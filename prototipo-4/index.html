@@ -22,9 +22,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #estilo{display:flex;border:3px solid #05080a;background:#05080a;gap:3px}
 #estilo button{min-width:52px;min-height:44px;border:0;background:#20282b;color:#c9d2d3}
 #estilo button[aria-pressed=true]{background:#ffc53d;color:#241a00}
-#titulo{position:fixed;left:16px;right:16px;top:clamp(74px,12vh,120px);margin:0;text-align:center;font-weight:400;font-size:clamp(54px,min(15vw,11vh),104px);line-height:.92;text-shadow:4px 4px 0 #05080a;opacity:0;transition:opacity .45s steps(5);pointer-events:none;z-index:2}
+#estilo button:disabled{opacity:.4;cursor:default}
+#titulo{position:fixed;left:16px;right:16px;top:clamp(74px,12vh,120px);margin:0;text-align:center;font-weight:400;font-size:clamp(54px,min(15vw,11vh),104px);line-height:.92;text-shadow:3px 0 #05080a,-3px 0 #05080a,0 3px #05080a,0 -3px #05080a,3px 3px #05080a,-3px 3px #05080a,3px -3px #05080a,-3px -3px #05080a,6px 6px #05080a;opacity:0;transition:opacity .45s steps(5);pointer-events:none;z-index:2}
 #titulo.on{opacity:1}
-#andar{position:fixed;right:16px;top:74px;margin:0;text-align:right;line-height:.86;text-shadow:3px 3px 0 #05080a;opacity:0;transition:opacity .4s steps(4);z-index:2;pointer-events:none}
+#andar{position:fixed;right:16px;top:74px;margin:0;text-align:right;line-height:.86;text-shadow:2px 0 #05080a,-2px 0 #05080a,0 2px #05080a,0 -2px #05080a,2px 2px #05080a,-2px 2px #05080a,2px -2px #05080a,-2px -2px #05080a,4px 4px #05080a;opacity:0;transition:opacity .4s steps(4);z-index:2;pointer-events:none}
 #andar.on{opacity:1}
 #andar b{display:block;font-weight:400;font-size:62px;color:#ffc53d}
 .memo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;background:#e6e0d0;color:#1d2426;border:3px solid #0a0d0e;padding:16px 18px}
@@ -39,7 +40,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #inicio p{grid-column:1/-1;margin:0;color:#c9d2d3}
 #pular{position:fixed;right:14px;bottom:clamp(14px,3vh,30px);min-height:44px;padding:0 14px;background:rgba(10,14,16,.72);border:3px solid #05080a;z-index:2}
 #fala:not([hidden])~#pular{bottom:calc(clamp(14px,3vh,30px) + 92px)}
-@media(max-height:480px){#fala,#inicio{left:16px;transform:none;width:min(39vw,400px)}#acoes,#inicio{grid-template-columns:minmax(0,1fr)}.bt{min-height:46px}#titulo{top:64px;left:42vw}#fala:not([hidden])~#pular{bottom:14px}}
+@media(max-height:480px){#fala,#inicio{left:16px;transform:none;width:min(39vw,400px)}#fala{width:max(172px,min(calc(50vw - 146px),400px))}#acoes,#inicio{grid-template-columns:minmax(0,1fr)}.bt{min-height:46px}#titulo{top:64px;left:42vw}#fala:not([hidden])~#pular{bottom:14px}}
 </style>
 </head>
 <body>
@@ -61,12 +62,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div id="acoes" hidden><button class="bt" id="denovo" type="button">Ver de novo</button><a class="bt s" href="telas.html">Telas da história</a></div>
 </div>
 <button id="pular" type="button" hidden>Pular</button>
-<script src="abertura/bob.js"></script>
-<script src="abertura/px.js"></script>
-<script src="abertura/sala.js"></script>
-<script src="abertura/predio2d.js"></script>
-<script src="abertura/predio3d.js"></script>
-<script src="abertura/cenas.js"></script>
-<script src="abertura/abertura.js"></script>
+<script src="abertura/bob.js?v=2"></script>
+<script src="abertura/px.js?v=2"></script>
+<script src="abertura/sala.js?v=2"></script>
+<script src="abertura/predio2d.js?v=2"></script>
+<script src="abertura/predio3d.js?v=2"></script>
+<script src="abertura/cenas.js?v=2"></script>
+<script src="abertura/abertura.js?v=2"></script>
 </body>
 </html>

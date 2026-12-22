@@ -1,13 +1,21 @@
 // ---------- A abertura: junta a contratação com o prédio, nas versões 2D e 3D ----------
 {
   const $ = id => document.getElementById(id), { tela, R, liso } = Px, calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const cv = $('cena'), g = cv.getContext('2d'), cg = $('gl'), tem3d = Predio3D.inicia(cg), CORTE = Contrato.CORTE, FIM = CORTE + Predio2D.DURA, [tx, tk] = tela(512, 256);
-  let W = 0, H = 0, por, pk, modo = '2d', t = 0, vida = 0, toca = false, comecou = false, ult = 0, salaQ = -1, rolou = -1;
+  const cv = $('cena'), g = cv.getContext('2d'), cg = $('gl'), CORTE = Contrato.CORTE, FIM = CORTE + Predio2D.DURA;
+  let W = 0, H = 0, por, pk, modo = '2d', t = 0, vida = 0, toca = false, comecou = false, ult = 0, rolou = -1;
 
   function mede() {
     const w = innerWidth, h = innerHeight, s = Math.max(1, Math.round(Math.min(w / 130, h / 215) - .15)); W = Math.ceil(w / s); H = Math.ceil(h / s); cv.width = W; cv.height = H; cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; g.imageSmoothingEnabled = false;
-    Predio2D.prepara(W, H); Contrato.prepara(W, H); [por, pk] = tela(W, H); if (tem3d) { const k = Math.max(1, Math.floor(Math.min(w / 192, h / 262))); Predio3D.tamanho(cg, Math.ceil(w / k), Math.ceil(h / k)); cg.style.width = Math.ceil(w / k) * k + 'px'; cg.style.height = Math.ceil(h / k) * k + 'px'; } salaQ = -1; pinta();
+    Predio2D.prepara(W, H); Contrato.prepara(W, H); [por, pk] = tela(W, H); tela3d(); pinta();
   }
+
+  // ---- a versão 3D: prepara em segundo plano, ajusta a resolução ao aparelho e, se der errado, volta pro 2D
+  let tem3d = Predio3D.inicia(cg), pronto3d = false, pontos = matchMedia('(pointer: coarse)').matches ? 170000 : 400000, media = 16, conta = 0, quadros = 0;
+  function tela3d() { if (!tem3d) return; const w = innerWidth, h = innerHeight, d = devicePixelRatio || 1, k = Math.max(1, Math.ceil(Math.max(1, Math.sqrt(w * h / pontos)) * d - .3)) / d, a = Math.ceil(w / k / 2) * 2, b = Math.ceil(h / k / 2) * 2; Predio3D.tamanho(cg, a, b, H / 120); cg.style.width = a * k + 'px'; cg.style.height = b * k + 'px'; }
+  function sem3d() { if (tem3d) { tem3d = pronto3d = false; if (modo === '3d') troca('2d'); } document.querySelectorAll('[data-m="3d"]').forEach(b => { b.disabled = true; b.title = 'Este aparelho não consegue mostrar a versão 3D'; }); }
+  function prepara3d() { if (!tem3d || pronto3d || ++quadros < 20) return; pronto3d = Predio3D.pronto(); if (Predio3D.falhou) return sem3d(); if (pronto3d) { const c = Sala.camadas(vida); if (c) Predio3D.sala(c); } }
+  function vigia3d(ms) { media += (Math.min(250, ms) - media) * .08; if (++conta < 24 || media < 40) return; const antes = cg.width; while (pontos > 50000 && cg.width === antes) { pontos *= .7; tela3d(); } media = 16; conta = 0; }
+  cg.addEventListener('webglcontextlost', sem3d);
 
   // ---- som, todo gerado em código
   const Som = (() => {
@@ -24,9 +32,9 @@
   const FALAS = [[.3, 2.05, 'Você sabe empilhar?'], [2.95, A - .05, 'Serve.'], [C0 + .5, CORTE + .15, 'Não pagamos você para fazer perguntas.'], [FIM + .3, 1e9, 'Apenas empilhe.']];
 
   function pinta() {
-    const q0 = t - CORTE, q = Math.min(Predio2D.DURA, q0), em3d = modo === '3d' && tem3d; cg.style.visibility = em3d && q0 >= 0 ? 'visible' : 'hidden'; g.imageSmoothingEnabled = false;
+    const q0 = t - CORTE, q = Math.min(Predio2D.DURA, q0), em3d = q0 >= 0 && modo === '3d' && tem3d && Predio3D.pronto(q); cg.style.visibility = em3d ? 'visible' : 'hidden'; g.imageSmoothingEnabled = false;
     if (q0 < 0) { Contrato.pinta(g, t); return null; }
-    let cam; if (em3d) { if (q > 13) { const k = Math.floor(vida * 12); if (k !== salaQ) { salaQ = k; tk.clearRect(0, 0, 512, 256); tk.drawImage(Sala.pinta(vida), 0, 0, 252, 120, 0, 0, 504, 240); Predio3D.sala(tx); } } g.clearRect(0, 0, W, H); cam = Predio3D.pinta(q, vida); } else cam = Predio2D.pinta(g, q, vida);
+    let cam; if (em3d) { if (q > 8) { const c = Sala.camadas(vida); if (c) Predio3D.sala(c); } g.clearRect(0, 0, W, H); cam = Predio3D.pinta(q, vida); } else cam = Predio2D.pinta(g, q, vida);
     if (q0 < Contrato.ABRE && !calmo) { const a = Contrato.abertura(q0), l = Math.round(a.l / 2), b = Math.round(a.b); Contrato.pinta(pk, t); pk.clearRect(Math.round(a.x) - l, Math.round(a.y) - l, l * 2, l * 2); g.drawImage(por, 0, 0); const x = Math.round(a.x) - l, y = Math.round(a.y) - l; R(g, x - b, y - b, l * 2 + b * 2, b, '#e6e0d0'); R(g, x - b, y + l * 2, l * 2 + b * 2, b, '#e6e0d0'); R(g, x - b, y, b, l * 2, '#e6e0d0'); R(g, x + l * 2, y, b, l * 2, '#e6e0d0'); }
     return cam;
   }
@@ -39,14 +47,14 @@
     const alto = liso(10, 170, cam.andar); Som.ar(.05 + alto * .32, .02 + (1 - liso(2, 14, cam.andar)) * .06); const d = Math.floor(cam.andar / 10); if (rolou !== d) { if (rolou >= 0 && q > 3 && q < 15.6) Som.andar(); rolou = d; }
     if (t > FIM - .4) { const b = Sala.tabuleiro(vida).bate; if (b < .1 && !toques.b) { toques.b = 1; Som.bloco(); } else if (b > .2) toques.b = 0; }
   }
-  function quadro(ts) { requestAnimationFrame(quadro); const dt = Math.min(.05, (ts - ult) / 1000 || 0); ult = ts; if (document.hidden) return; vida += dt; if (toca) { const a = t; t = Math.min(FIM + 9, t + dt); if (calmo && t > CORTE + 2.6 && t < FIM) t = FIM; const cam = pinta(); textos(cam); toques(a, cam); } else if (!comecou) { t = CORTE + 2.2; textos(pinta()); } }
+  function quadro(ts) { requestAnimationFrame(quadro); const dt = Math.min(.05, (ts - ult) / 1000 || 0); if (toca && t > CORTE && modo === '3d' && pronto3d) vigia3d(ts - ult); ult = ts; if (document.hidden) return; prepara3d(); vida += dt; if (toca) { const a = t; t = Math.min(FIM + 9, t + dt); if (calmo && t > CORTE + 2.6 && t < FIM) t = FIM; const cam = pinta(); textos(cam); toques(a, cam); } else if (!comecou) { t = CORTE + 2.2; textos(pinta()); } }
 
   function comeca(m) { if (m) troca(m); Som.liga(); t = calmo ? .3 : 0; vida = 10; rolou = -1; comecou = true; toca = true; $('inicio').hidden = true; $('falaT').textContent = ''; $('pular').focus({ preventScroll: true }); }
-  function troca(m) { modo = m === '3d' && tem3d ? '3d' : '2d'; salaQ = -1; for (const b of $('estilo').children) b.setAttribute('aria-pressed', b.dataset.m === modo); if (!toca) pinta(); }
+  function troca(m) { modo = m === '3d' && tem3d ? '3d' : '2d'; media = 16; conta = 0; for (const b of $('estilo').children) b.setAttribute('aria-pressed', b.dataset.m === modo); if (!toca) pinta(); }
   $('inicio').addEventListener('click', e => { const b = e.target.closest('button'); if (b) comeca(b.dataset.m); }); $('estilo').addEventListener('click', e => { const b = e.target.closest('button'); if (b) troca(b.dataset.m); });
   $('pular').onclick = () => { t = FIM + .3; $('fala').scrollIntoView?.({ block: 'nearest' }); }; $('denovo').onclick = () => comeca();
   $('som').onclick = e => { const v = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', v); e.currentTarget.textContent = v ? 'Som' : 'Mudo'; Som.muda(v); };
   addEventListener('keydown', e => { if (!comecou || e.target.closest('button,a')) return; if (e.key === ' ') { e.preventDefault(); toca = !toca; if (!toca) Som.cala(); } });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) Som.cala(); }); if (!tem3d) document.querySelectorAll('[data-m="3d"]').forEach(b => { b.disabled = true; b.title = 'Este aparelho não consegue mostrar a versão 3D'; });
+  document.addEventListener('visibilitychange', () => { media = 16; conta = 0; if (document.hidden) Som.cala(); }); if (!tem3d) sem3d();
   let espera; addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(mede, 120); }); mede(); requestAnimationFrame(quadro);
 }
