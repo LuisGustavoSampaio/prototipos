@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Apenas Empilhe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:only dark;--s:1}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:#11171a;color:#f4f0e6;font:21px/1.25 'Jersey 10',ui-monospace,monospace}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 20px;padding:12px 16px 8px}
+header a{color:#ffcb3d;min-height:32px;text-underline-offset:4px}
+h1{margin:0;font-size:32px;line-height:1;font-weight:400}
+header p{margin:0;flex:1 1 300px;color:#c3d0cf}
+#fila{flex:1;min-height:0;display:flex;gap:24px;overflow:auto hidden;scroll-snap-type:x mandatory;padding:4px max(16px,calc(50vw - 195px*var(--s))) 4px}
+.tela{flex:none;width:calc(390px*var(--s));scroll-snap-align:center}
+.cx{width:calc(390px*var(--s));height:calc(843px*var(--s));overflow:hidden;box-shadow:0 0 0 3px rgba(255,255,255,.14)}
+.cx>div{transform:scale(var(--s));transform-origin:0 0}
+.tela p{line-height:1.2}
+.tela>p{margin:8px 0 0;text-align:center;color:#c3d0cf}
+nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:6px 16px 12px;max-width:520px;width:100%;margin:0 auto}
+nav button{min-height:46px;font:inherit;font-size:23px;color:#231a00;background:#ffcb3d;border:3px solid #05090a;cursor:pointer}
+nav button:disabled{background:#4d5a5c;color:#dfe6e5;cursor:default}
+a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<header><a href="../index.html">Todos os protótipos</a><h1>Apenas Empilhe</h1><p>Você empilha blocos numa empresa que ninguém explica. Cada promoção sua apaga um andar.</p></header>
+<main id="fila" tabindex="0" aria-label="Telas">
+<section class="tela" id="tela-1" aria-label="Primeiro dia"><div class="cx"><div style="position: relative; width: 390px; height: 843px; overflow: hidden; background: #0d1214; color: #f4f0e6; font-family: 'Jersey 10', ui-monospace, monospace; font-size: 21px; line-height: 1.2">
+<img src="img/e1.png" alt="Prédio de escritórios com 64 janelas acesas e um funcionário em cada uma, menos na sua, que só tem um computador ligado; o Bob está na portinha do térreo" style="position: absolute; left: 0; top: 0; width: 390px; height: 843px; display: block"><div style="position: absolute; left: 24px; right: 24px; top: 20px; display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 38px; font-weight: 400; line-height: 1">Estagiário</h2>
+<p style="margin: 0; font-size: 21px; color: #b4c1c4">Crachá 1</p>
+</div><div style="position: absolute; left: 98px; right: 28px; top: 684px; height: 128px; display: flex; flex-direction: column; justify-content: space-between; color: #1d2426">
+<p style="margin: 0; padding-top: 6px; font-size: 24px; line-height: 1.16; text-wrap: pretty">Não pagamos você para fazer perguntas. Apenas empilhe.</p>
+<a href="#tela-2" style="align-self: flex-end; display: flex; align-items: center; min-height: 44px; padding: 0 4px; font-size: 23px; line-height: 1; color: #1f5468; text-decoration: underline; text-underline-offset: 5px">Começar</a>
+</div>
+</div></div><p>Primeiro dia</p></section>
+<section class="tela" id="tela-2" aria-label="Perdeu"><div class="cx"><div style="position: relative; width: 390px; height: 843px; overflow: hidden; background: #11171a; color: #f4f0e6; font-family: 'Jersey 10', ui-monospace, monospace; font-size: 21px; line-height: 1.2">
+<img src="img/e2.png" alt="Um crachá da empresa pendurado, com o espaço da foto vazio" style="position: absolute; left: 0; top: 0; width: 390px; height: 843px; display: block"><p style="position: absolute; left: 204px; top: 176px; width: 88px; margin: 0; color: #3d4a4e; font-size: 22px; line-height: 1">Crachá<span style="display: block; font-size: 66px; line-height: 1; color: #1d2426">7</span></p>
+<p style="position: absolute; left: 88px; top: 276px; width: 214px; box-sizing: border-box; margin: 0; padding: 4px 0 6px; text-align: center; font-size: 40px; line-height: 1; color: #b3261e; background: #e6e0d0; border: 4px solid #b3261e; transform: rotate(-7deg)">DESLIGADO</p>
+<div style="position: absolute; left: 24px; right: 24px; bottom: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 33px; font-weight: 400; line-height: 1">Vaga aberta: a sua.</h2>
+<p style="margin: 0; font-size: 22px; line-height: 1.2; color: #b4c1c4">Escolha uma linha para o seu currículo.</p>
+<button type="button" style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 4px 14px; text-align: left; font-family: 'Jersey 10', ui-monospace, monospace; font-size: 23px; font-weight: 400; line-height: 1.1; color: #ffd98f; background: #2a3337; border: 3px solid #ffc53d; border-radius: 0">Trocar a mão 1 vez por dia</button>
+<button type="button" style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 4px 14px; text-align: left; font-family: 'Jersey 10', ui-monospace, monospace; font-size: 23px; font-weight: 400; line-height: 1.1; color: #d3dadb; background: #1a2124; border: 3px solid #39464b; border-radius: 0">Primeira troca na loja grátis</button>
+<button type="button" style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 4px 14px; text-align: left; font-family: 'Jersey 10', ui-monospace, monospace; font-size: 23px; font-weight: 400; line-height: 1.1; color: #d3dadb; background: #1a2124; border: 3px solid #39464b; border-radius: 0">Começar com 5 moedas</button>
+<a href="#tela-3" style="box-sizing: border-box; display: flex; align-items: center; justify-content: center; min-height: 54px; padding: 6px 12px; font-size: 25px; line-height: 1.1; text-decoration: none; text-align: center; color: #241a00; background: #ffc53d; border: 3px solid #05080a; box-shadow: inset 3px 3px 0 rgba(255,255,255,0.35), inset -3px -3px 0 rgba(0,0,0,0.25)">Voltar ao trabalho</a>
+</div>
+</div></div><p>Perdeu</p></section>
+<section class="tela" id="tela-3" aria-label="Venceu"><div class="cx"><div style="position: relative; width: 390px; height: 843px; overflow: hidden; background: #0d1214; color: #f4f0e6; font-family: 'Jersey 10', ui-monospace, monospace; font-size: 21px; line-height: 1.2">
+<img src="img/e3.png" alt="O mesmo prédio com o andar mais baixo todo apagado; a sua janela agora fica no segundo andar" style="position: absolute; left: 0; top: 0; width: 390px; height: 843px; display: block"><div style="position: absolute; left: 24px; right: 24px; top: 20px; display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 38px; font-weight: 400; line-height: 1">Assistente</h2>
+<p style="margin: 0; font-size: 21px; color: #b4c1c4">Crachá 9</p>
+</div><div style="position: absolute; left: 146px; right: 28px; top: 684px; height: 128px; display: flex; flex-direction: column; justify-content: space-between; color: #f4f0e6">
+<p style="margin: 0; padding-top: 6px; font-size: 24px; line-height: 1.16; text-wrap: pretty">O pessoal do primeiro andar não veio hoje.</p>
+<a href="#tela-4" style="align-self: flex-end; display: flex; align-items: center; min-height: 44px; padding: 0 4px; font-size: 23px; line-height: 1; color: #ffc53d; text-decoration: underline; text-underline-offset: 5px">Continuar</a>
+</div>
+</div></div><p>Venceu</p></section>
+<section class="tela" id="tela-4" aria-label="Mais alto, mais vazio"><div class="cx"><div style="position: relative; width: 390px; height: 843px; overflow: hidden; background: #0d1214; color: #f4f0e6; font-family: 'Jersey 10', ui-monospace, monospace; font-size: 21px; line-height: 1.2">
+<img src="img/e4.png" alt="O prédio com cinco andares apagados e a sua janela no sexto" style="position: absolute; left: 0; top: 0; width: 390px; height: 843px; display: block"><div style="position: absolute; left: 24px; right: 24px; top: 20px; display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 38px; font-weight: 400; line-height: 1">Gerente</h2>
+<p style="margin: 0; font-size: 21px; color: #b4c1c4">Crachá 24</p>
+</div><div style="position: absolute; left: 146px; right: 28px; top: 684px; height: 128px; display: flex; flex-direction: column; justify-content: space-between; color: #f4f0e6">
+<p style="margin: 0; padding-top: 6px; font-size: 24px; line-height: 1.16; text-wrap: pretty">Você nunca sai pra almoçar.</p>
+<a href="#tela-5" style="align-self: flex-end; display: flex; align-items: center; min-height: 44px; padding: 0 4px; font-size: 23px; line-height: 1; color: #ffc53d; text-decoration: underline; text-underline-offset: 5px">Continuar</a>
+</div>
+</div></div><p>Mais alto, mais vazio</p></section>
+<section class="tela" id="tela-5" aria-label="O topo"><div class="cx"><div style="position: relative; width: 390px; height: 843px; overflow: hidden; background: #0d1214; color: #f4f0e6; font-family: 'Jersey 10', ui-monospace, monospace; font-size: 21px; line-height: 1.2">
+<img src="img/e5.png" alt="Chove. O prédio inteiro está apagado e só a sua janela, no último andar, tem luz" style="position: absolute; left: 0; top: 0; width: 390px; height: 843px; display: block"><div style="position: absolute; left: 24px; right: 24px; top: 20px; display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 38px; font-weight: 400; line-height: 1">Presidente</h2>
+<p style="margin: 0; font-size: 21px; color: #b4c1c4">Crachá 31</p>
+</div><div style="position: absolute; left: 146px; right: 28px; top: 684px; height: 128px; display: flex; flex-direction: column; justify-content: space-between; color: #f4f0e6">
+<p style="margin: 0; padding-top: 6px; font-size: 24px; line-height: 1.16; text-wrap: pretty">Só sobrou você.</p>
+<a href="#tela-6" style="align-self: flex-end; display: flex; align-items: center; min-height: 44px; padding: 0 4px; font-size: 23px; line-height: 1; color: #ffc53d; text-decoration: underline; text-underline-offset: 5px">Entrar na sala</a>
+</div>
+</div></div><p>O topo</p></section>
+<section class="tela" id="tela-6" aria-label="A sala do presidente"><div class="cx"><div style="position: relative; width: 390px; height: 843px; overflow: hidden; background: #06090b; color: #f4f0e6; font-family: 'Jersey 10', ui-monospace, monospace; font-size: 21px; line-height: 1.2">
+<img src="img/e6.png" alt="Sala escura com um computador ligado sobre a mesa e nenhuma cadeira; na tela, um tabuleiro com um espaço vazio; o Bob espera na porta aberta" style="position: absolute; left: 0; top: 0; width: 390px; height: 843px; display: block"><div style="position: absolute; left: 24px; right: 24px; bottom: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 31px; font-weight: 400; line-height: 1.12">Não tem ninguém. Só um computador: versão 31.</h2>
+<p style="margin: 0; font-size: 24px; line-height: 1.2; color: #bfe8ff">É o número do seu crachá.</p>
+<p style="margin: 0; font-size: 22px; line-height: 1.2; color: #b4c1c4">O Bob pergunta se já pode ir pra casa.</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<a href="#tela-7" style="box-sizing: border-box; display: flex; align-items: center; justify-content: center; min-height: 54px; padding: 6px 12px; font-size: 25px; line-height: 1.1; text-decoration: none; text-align: center; color: #15131c; background: #e6e0d0; border: 3px solid #05080a; box-shadow: inset 3px 3px 0 rgba(255,255,255,0.35), inset -3px -3px 0 rgba(0,0,0,0.25)">Empilhar</a>
+<a href="#tela-8" style="box-sizing: border-box; display: flex; align-items: center; justify-content: center; min-height: 54px; padding: 6px 12px; font-size: 25px; line-height: 1.1; text-decoration: none; text-align: center; color: #f4f0e6; background: #26343a; border: 3px solid #05080a; box-shadow: inset 3px 3px 0 rgba(255,255,255,0.1), inset -3px -3px 0 rgba(0,0,0,0.25)">Desligar</a>
+</div>
+</div>
+</div></div><p>A sala do presidente</p></section>
+<section class="tela" id="tela-7" aria-label="Se você empilha"><div class="cx"><div style="position: relative; width: 390px; height: 843px; overflow: hidden; background: #0d1214; color: #f4f0e6; font-family: 'Jersey 10', ui-monospace, monospace; font-size: 21px; line-height: 1.2">
+<img src="img/e7.png" alt="O prédio apagado com a sua janela acesa; no lugar do Bob há uma máquina de vendas" style="position: absolute; left: 0; top: 0; width: 390px; height: 843px; display: block"><div style="position: absolute; left: 24px; right: 24px; top: 20px; display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 38px; font-weight: 400; line-height: 1">Presidente</h2>
+<p style="margin: 0; font-size: 21px; color: #b4c1c4">Crachá 32</p>
+</div><div style="position: absolute; left: 98px; right: 28px; top: 684px; height: 128px; display: flex; flex-direction: column; justify-content: space-between; color: #1d2426">
+<p style="margin: 0; padding-top: 6px; font-size: 24px; line-height: 1.16; text-wrap: pretty">A loja agora é automática. Apenas empilhe.</p>
+<a href="#tela-1" style="align-self: flex-end; display: flex; align-items: center; min-height: 44px; padding: 0 4px; font-size: 23px; line-height: 1; color: #1f5468; text-decoration: underline; text-underline-offset: 5px">Ver de novo</a>
+</div>
+</div></div><p>Se você empilha</p></section>
+<section class="tela" id="tela-8" aria-label="Se você desliga"><div class="cx"><div style="position: relative; width: 390px; height: 843px; overflow: hidden; background: #191f21; color: #f4f0e6; font-family: 'Jersey 10', ui-monospace, monospace; font-size: 21px; line-height: 1.2">
+<img src="img/e8.png" alt="Amanhece. O prédio está todo apagado e o Bob está na calçada, indo embora" style="position: absolute; left: 0; top: 0; width: 390px; height: 843px; display: block"><div style="position: absolute; left: 24px; right: 24px; bottom: 32px; display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-size: 34px; font-weight: 400; line-height: 1.12">Você se desligou.<br>O Bob foi pra casa.</h2>
+<a href="#tela-1" style="box-sizing: border-box; display: flex; align-items: center; justify-content: center; min-height: 54px; padding: 6px 12px; font-size: 25px; line-height: 1.1; text-decoration: none; text-align: center; color: #f4f0e6; background: #26343a; border: 3px solid #05080a; box-shadow: inset 3px 3px 0 rgba(255,255,255,0.1), inset -3px -3px 0 rgba(0,0,0,0.25)">Ver de novo</a>
+</div>
+</div></div><p>Se você desliga</p></section>
+<section class="tela" id="tela-9" aria-label="Mapa"><div class="cx"><div style="position: relative; width: 390px; height: 843px; overflow: hidden; background: #0d1214; color: #f4f0e6; font-family: 'Jersey 10', ui-monospace, monospace; font-size: 21px; line-height: 1.2">
+<img src="img/em.png" alt="O prédio com três andares apagados e a sua janela no quarto" style="position: absolute; left: 0; top: 0; width: 390px; height: 843px; display: block"><div style="position: absolute; left: 24px; right: 24px; top: 20px; display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 38px; font-weight: 400; line-height: 1">O prédio</h2>
+<p style="margin: 0; font-size: 21px; color: #b4c1c4">Venceu o dia, subiu um andar</p>
+</div><p style="position: absolute; left: 272px; top: 206px; width: 110px; margin: 0; font-size: 21px; line-height: 1; color: #dfe5df">Presidente</p>
+<p style="position: absolute; left: 272px; top: 245px; width: 110px; margin: 0; font-size: 21px; line-height: 1; color: #dfe5df">Diretor</p>
+<p style="position: absolute; left: 272px; top: 284px; width: 110px; margin: 0; font-size: 21px; line-height: 1; color: #dfe5df">Gerente</p>
+<p style="position: absolute; left: 272px; top: 323px; width: 110px; margin: 0; font-size: 21px; line-height: 1; color: #dfe5df">Supervisor</p>
+<p style="position: absolute; left: 272px; top: 362px; width: 110px; margin: 0; font-size: 21px; line-height: 1; color: #ffc53d">Coordenador</p>
+<p style="position: absolute; left: 272px; top: 401px; width: 110px; margin: 0; font-size: 21px; line-height: 1; color: #8d999c">Analista</p>
+<p style="position: absolute; left: 272px; top: 440px; width: 110px; margin: 0; font-size: 21px; line-height: 1; color: #8d999c">Assistente</p>
+<p style="position: absolute; left: 272px; top: 479px; width: 110px; margin: 0; font-size: 21px; line-height: 1; color: #8d999c">Estagiário</p><div style="position: absolute; left: 20px; right: 20px; bottom: 20px; box-sizing: border-box; padding: 16px; background: #20282b; border: 3px solid #0a0d0e; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 29px; font-weight: 400; line-height: 1">Coordenador</h2>
+<p style="margin: 0; font-size: 21px; line-height: 1.2; text-wrap: pretty">Metas 5% maiores que no Normal. Se vencer, este andar apaga.</p>
+<a href="#tela-1" style="box-sizing: border-box; display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 6px 12px; font-size: 25px; line-height: 1.1; text-decoration: none; text-align: center; color: #241a00; background: #ffc53d; border: 3px solid #05080a; box-shadow: inset 3px 3px 0 rgba(255,255,255,0.35), inset -3px -3px 0 rgba(0,0,0,0.25)">Começar o dia</a>
+</div>
+</div></div><p>Mapa</p></section>
+<section class="tela" id="tela-10" aria-label="Habilidades"><div class="cx"><div style="position: relative; width: 390px; height: 843px; overflow: hidden; background: #1d1713; color: #f4f0e6; font-family: 'Jersey 10', ui-monospace, monospace; font-size: 21px; line-height: 1.2">
+<img src="img/eh.png" alt="Uma folha de currículo presa por um clipe sobre a mesa, com o espaço da foto vazio e oito linhas" style="position: absolute; left: 0; top: 0; width: 390px; height: 843px; display: block"><h2 style="position: absolute; left: 51px; top: 122px; margin: 0; font-size: 40px; font-weight: 400; line-height: 1; color: #1d2426">Currículo</h2>
+<p style="position: absolute; left: 51px; top: 168px; margin: 0; font-size: 22px; line-height: 1; color: #4a5354">Crachá 15</p>
+<h2 style="position: absolute; left: 51px; top: 216px; margin: 0; font-size: 24px; font-weight: 400; line-height: 1; color: #1f5468">Experiência</h2>
+<p style="position: absolute; left: 51px; top: 252px; width: 288px; margin: 0; font-size: 23px; line-height: 1; color: #1d2426">Troca a mão 1 vez por dia</p>
+<p style="position: absolute; left: 51px; top: 300px; width: 288px; margin: 0; font-size: 23px; line-height: 1; color: #1d2426">Primeira troca na loja grátis</p>
+<p style="position: absolute; left: 51px; top: 348px; width: 288px; margin: 0; font-size: 23px; line-height: 1; color: #1d2426">Começa com 5 moedas</p>
+<p style="position: absolute; left: 51px; top: 396px; width: 288px; margin: 0; font-size: 23px; line-height: 1; color: #1d2426">Vê a próxima mão</p>
+<p style="position: absolute; left: 51px; top: 444px; width: 288px; margin: 0; font-size: 23px; line-height: 1; color: #1d2426">Escolhe a primeira relíquia</p>
+<p style="position: absolute; left: 30px; right: 30px; top: 704px; margin: 0; font-size: 24px; line-height: 1.2; color: #f1e8d8; text-wrap: pretty">Cabe uma página só. Depois da oitava linha, para entrar uma nova, sai uma velha.</p>
+</div></div><p>Habilidades</p></section>
+</main>
+<nav aria-label="Trocar de tela"><button type="button" id="ant">Anterior</button><span id="onde" aria-live="polite"></span><button type="button" id="prox">Próxima</button></nav>
+<script>
+{
+  const fila = document.getElementById('fila'), telas = [...document.querySelectorAll('.tela')], ant = document.getElementById('ant'), prox = document.getElementById('prox');
+  const suave = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  let n = 0;
+  const marca = () => { document.getElementById('onde').textContent = (n + 1) + ' de ' + telas.length; ant.disabled = !n; prox.disabled = n === telas.length - 1; };
+  const vai = (k, modo) => { n = Math.max(0, Math.min(telas.length - 1, k)); telas[n].scrollIntoView({ behavior: modo || suave(), inline: 'center', block: 'nearest' }); marca(); };
+  const mede = () => { const s = Math.min(1, (fila.clientHeight - 46) / 843, (innerWidth - 32) / 390); document.documentElement.style.setProperty('--s', Math.max(.35, s).toFixed(4)); vai(n, 'auto'); };
+  ant.onclick = () => vai(n - 1); prox.onclick = () => vai(n + 1);
+  // link leva pra tela dele; botão de dentro da tela passa pra próxima
+  fila.addEventListener('click', e => { const a = e.target.closest('a[href^="#tela-"]'), t = e.target.closest('.tela'); if (a) { e.preventDefault(); vai(+a.hash.slice(6) - 1); } else if (e.target.closest('.cx button')) vai(telas.indexOf(t) + 1); else if (t && telas.indexOf(t) !== n) vai(telas.indexOf(t)); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); vai(n + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); vai(n - 1); } });
+  let espera; fila.addEventListener('scroll', () => { clearTimeout(espera); espera = setTimeout(() => { const m = fila.getBoundingClientRect(), c = m.left + m.width / 2; let b = 0, d = 1e9; telas.forEach((t, i) => { const r = t.getBoundingClientRect(), q = Math.abs(r.left + r.width / 2 - c); if (q < d) { d = q; b = i; } }); n = b; marca(); }, 90); });
+  addEventListener('resize', mede); mede(); marca();
+}
+</script>
+</body>
+</html>

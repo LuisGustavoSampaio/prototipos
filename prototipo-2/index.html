@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Recibloco</title>
+<meta name="claude:search" content="Conceito jogável de um puzzle de blocos com roguelite sobre uma fábrica de reciclagem falida. O jogador aceita contratos, arrasta peças de plástico, metal, vidro e papel para um tabuleiro 8×8, prensa linhas completas e usa o dinheiro para comprar máquinas que mudam a fábrica na tela. Pixel art industrial, com um cachorro chamado Bob.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:only dark;--bg:#22383d;--p1:#2c484e;--p2:#19292d;--ln:#0d181b;--ink:#f6f1e4;--mute:#b4cbcb;--am:#ffcb3d;--vd:#5fd39a;--cor:#ff8b76;--cel:40px;--gap:3px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.25 'Jersey 10',ui-monospace,monospace;overflow-x:clip;-webkit-font-smoothing:none;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0;font-weight:400;text-wrap:pretty}
+h1{font-size:40px;line-height:1}h2{font-size:32px;line-height:1}h3{font-size:25px;line-height:1}
+button{font:inherit;color:inherit;border-radius:0;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+.mudo{color:var(--mute)}.din{color:var(--vd);white-space:nowrap}
+.bt{min-height:54px;padding:8px 20px;border:3px solid var(--ln);background:var(--am);color:#231a00;font-size:26px;line-height:1;box-shadow:inset 3px 3px 0 rgba(255,255,255,.4),inset -3px -3px 0 rgba(0,0,0,.22),0 4px 0 var(--ln)}
+.bt.s{background:var(--p1);color:var(--ink);box-shadow:inset 3px 3px 0 rgba(255,255,255,.12),inset -3px -3px 0 rgba(0,0,0,.25),0 4px 0 var(--ln)}
+.bt:active{transform:translateY(3px)}.bt:disabled{opacity:.5;cursor:default}
+/* topo: a fábrica */
+#topo{position:relative;height:min(57.5vw,46vh,460px);min-height:210px;overflow:hidden;background:#5e4a40;border-bottom:4px solid var(--ln)}
+#topo.faixa{height:clamp(66px,11vh,110px);min-height:0}
+#cena{display:block;image-rendering:pixelated;position:absolute;left:0;top:0}
+#hud{background:var(--p2);border-bottom:4px solid var(--ln)}
+#hud>div{max-width:1080px;margin:0 auto;padding:2px 16px;display:flex;justify-content:space-between;align-items:center;font-size:28px;line-height:1}
+#som{min-width:60px;min-height:44px;background:none;border:0;font-size:22px;padding:0;text-align:right;color:var(--mute);text-decoration:underline;text-underline-offset:4px}
+main{max-width:1080px;margin:0 auto;padding:18px 16px 40px}
+/* fábrica */
+#fabrica .fala{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.bob svg{display:block;width:80px;height:80px}
+.fala p{background:var(--ink);color:#16262a;border:3px solid var(--ln);padding:10px 14px;font-size:23px;line-height:1.15}
+.acao{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0 26px}
+.acao .bt{flex:1 1 220px}
+.cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;margin-bottom:12px}
+#maqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.mq{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;min-height:84px;padding:10px 12px;background:var(--p1);border:3px solid var(--ln);box-shadow:inset 3px 3px 0 rgba(255,255,255,.08),0 4px 0 var(--ln)}
+.mq canvas{width:52px;height:52px;image-rendering:pixelated;background:var(--p2);border:2px solid var(--ln)}
+.mq span{display:block;color:var(--mute);line-height:1.1;margin-top:3px}
+.mq em{font-style:normal;font-size:23px;padding:5px 9px;background:var(--p2);white-space:nowrap}
+.mq.da em{background:var(--am);color:#231a00}.mq.tem{background:#2d5a4c}.mq.tem em{background:none;color:var(--vd)}
+.mq:disabled{cursor:default}
+.espia{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:26px;padding-top:18px;border-top:3px solid var(--ln)}
+.espia p{flex:1 1 240px}
+.espia button{min-height:44px;min-width:58px;background:var(--p2);border:3px solid var(--ln);padding:0 12px}
+.espia button[aria-pressed=true]{background:var(--ink);color:#16262a}
+/* contratos */
+#lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;margin:16px 0}
+.ct{display:flex;flex-direction:column;gap:10px;text-align:left;padding:16px;background:#e9e2cf;color:#1c2b2f;border:3px solid var(--ln);box-shadow:0 4px 0 var(--ln)}
+.ct:not(:disabled):hover{background:#f6f0de}.ct:disabled{background:#8d9a97;cursor:default}
+.ct .mudo{color:#40565a}.ct:disabled .mudo{color:#1c2b2f}
+.mix{display:flex;gap:3px}.mix i{height:24px;background-size:24px 24px;image-rendering:pixelated}
+.ct dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:0 10px;margin:0}
+.ct dt{font-size:18px;color:#40565a}.ct:disabled dt{color:#1c2b2f}.ct dd{margin:0;font-size:26px;line-height:1;white-space:nowrap}
+/* turno */
+#turno{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px;padding-top:0}
+body.jogo main{padding:10px 12px 10px;max-width:980px}
+#info{width:100%;max-width:420px;display:flex;flex-direction:column;gap:6px}
+.meta{position:relative;height:34px;background:var(--ln);border:3px solid var(--ln)}
+.meta i{position:absolute;inset:0 auto 0 0;width:0;background:var(--vd);transition:width .35s steps(12)}
+.meta b{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 8px;font-weight:400;font-size:22px;text-shadow:2px 2px 0 var(--ln)}
+.lin{display:flex;justify-content:space-between;gap:10px;align-items:center;line-height:1.1}
+#conta{min-height:54px;display:flex;flex-direction:column;justify-content:center;background:var(--p2);border:3px solid var(--ln);padding:3px 10px;text-align:center;font-size:21px;line-height:1.1}
+#conta b{font-weight:400;font-size:27px;color:var(--am)}#conta small{font-size:18px;color:var(--mute)}
+#pal{position:relative}
+#tab{position:relative;display:grid;grid-template-columns:repeat(8,var(--cel));grid-auto-rows:var(--cel);gap:var(--gap);padding:8px;background:var(--p2);border:4px solid var(--ln);touch-action:none}
+.c{background-color:#2b444a;background-size:100% 100%;image-rendering:pixelated}
+.c.g{background-color:var(--k)!important;opacity:.75}.c.l{box-shadow:0 0 0 2px #fff}.c.q{box-shadow:0 0 0 2px #9dffd0}
+#mao{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:420px}
+.pc{display:grid;place-items:center;height:clamp(84px,13.5vh,118px);padding:0;background:var(--p1);border:3px solid var(--ln);touch-action:none}
+.pc[aria-pressed=true]{border-color:var(--am)}.pc.nao .fm{opacity:.35}.pc:disabled{background:var(--p2);cursor:default}
+.fm{display:grid;gap:2px;pointer-events:none}.fm i{background-size:100% 100%;image-rendering:pixelated}
+#voa{position:fixed;left:0;top:0;z-index:9;pointer-events:none;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+#voa .fm{gap:var(--gap)}
+#res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;max-width:420px}
+.rs{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;background:var(--p2);border:3px solid var(--ln);font-size:18px;padding:0 2px}
+.rs i{flex:none;width:16px;height:16px;background-size:100% 100%;image-rendering:pixelated}.rs span{display:none}
+.solta{position:absolute;z-index:5;left:50%;pointer-events:none;font-size:46px;line-height:1;color:#fff;text-shadow:3px 3px 0 var(--ln),-2px 0 0 var(--ln),0 -2px 0 var(--ln);white-space:nowrap}
+.cac{position:absolute;z-index:4;width:7px;height:7px;pointer-events:none}
+.placa{position:absolute;z-index:3;background:repeating-linear-gradient(135deg,#ffcb3d 0 10px,#1d1a1c 10px 20px);border:2px solid var(--ln);pointer-events:none}
+@media(min-width:860px){
+ body.jogo main{padding-top:20px}
+ #turno{grid-template-columns:auto minmax(300px,380px);justify-content:center;column-gap:32px;align-items:start;grid-template-areas:"t i" "t m" "t r";grid-template-rows:auto auto 1fr;row-gap:14px}
+ #pal{grid-area:t}#info{grid-area:i}#mao{grid-area:m}#res{grid-area:r;grid-template-columns:minmax(0,1fr)}
+ .rs{justify-content:flex-start;text-align:left;padding:7px 12px;gap:12px;font-size:23px;line-height:1.05}.rs i{width:36px;height:36px}.rs span{display:block;font-size:19px;color:var(--mute)}
+}
+/* resultado */
+#fim{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(10,20,23,.78);overflow:auto}
+#fim>div{width:min(100%,440px);display:flex;flex-direction:column;gap:14px;padding:20px;background:var(--p1);border:4px solid var(--ln)}
+#fim .fala{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.fds{display:flex;flex-wrap:wrap;gap:8px 16px}.fds span{display:flex;align-items:center;gap:7px}.fds i{width:24px;height:24px;background-size:100% 100%;image-rendering:pixelated}
+.nota{display:flex;flex-direction:column;gap:6px;background:var(--p2);padding:12px 14px}.nota .tot{font-size:32px;line-height:1.1;border-top:3px solid var(--bg);padding-top:8px}
+@media(prefers-reduced-motion:reduce){.meta i{transition:none}}
+</style>
+</head>
+<body>
+<div id="topo">
+  <canvas id="cena" role="img" aria-label="A fábrica de reciclagem Recibloco"></canvas>
+</div>
+<div id="hud"><div><div>Caixa <span class="din" id="caixa">R$ 0</span></div><button id="som" type="button" aria-pressed="true">Som</button></div></div>
+<main>
+  <section id="fabrica">
+    <div class="fala"><div class="bob" id="bobF" aria-hidden="true"></div><p id="falaF" aria-live="polite"></p></div>
+    <div class="acao"><button class="bt" id="irC" type="button">Pegar contrato</button></div>
+    <div class="cab"><h2>Máquinas</h2><p class="mudo" id="qtd"></p></div>
+    <div id="maqs"></div>
+    <div class="espia"><p class="mudo" id="espT">Prévia do conceito: veja a fábrica com mais máquinas.</p><div id="esp" style="display:flex;gap:8px" role="group" aria-label="Prévia da fábrica"></div></div>
+    <div class="acao" style="margin-bottom:0"><button class="bt s" id="zera" type="button">Recomeçar do zero</button></div>
+  </section>
+  <section id="contratos" hidden>
+    <div class="cab"><h1>Contratos</h1><p class="mudo">Os blocos mostram o que mais vem no lixo.</p></div>
+    <div id="lista"></div>
+    <button class="bt s" id="voltaF" type="button">Voltar pra fábrica</button>
+  </section>
+  <section id="turno" hidden>
+    <div id="info">
+      <div class="meta"><i id="barra"></i><b><span id="feito"></span><span id="alvo"></span></b></div>
+      <div class="lin"><span id="resta"></span><span id="combo" class="mudo"></span><button class="bt s" id="troca" type="button" style="min-height:44px;font-size:20px;padding:2px 12px">Trocar peças</button></div>
+      <div id="conta" aria-live="polite"></div>
+    </div>
+    <div id="pal"><div id="tab" tabindex="0" role="application" aria-label="Pátio de 8 por 8. Escolha uma peça, mova com as setas e aperte Enter."></div></div>
+    <div id="mao"></div>
+    <div id="res"></div>
+  </section>
+</main>
+<div id="voa" hidden></div>
+<div id="fim" hidden role="dialog" aria-modal="true" aria-labelledby="fimT"><div id="fimC"></div></div>
+<script>
+// Bobinho, o mascote: sprite 32×32 desenhado em código.
+// Os mesmos dados da página do mascote. Só desenha; não sabe nada do jogo.
+(function (root) {
+  'use strict';
+  // Paleta: cada letra é uma cor
+  const PAL = {
+    k: '#1d1a1c', w: '#f4f0e6', s: '#d3cbbd', g: '#a9adb3', G: '#5d626b', D: '#3c4048',
+    c: '#ecd9bf', t: '#d6a77c', T: '#a8764f', e: '#121016', h: '#ffffff', n: '#24202a',
+    N: '#6a6070', p: '#ff8fa3', P: '#e0667f', b: '#4fb3ff', r: '#f2a28f',
+  };
+
+  // Metade esquerda (16 colunas); a direita é o espelho
+  const HALF = [
+    '................',
+    '................',
+    '...........kkkkk',
+    '.........kkwwwww',
+    '.......kkwwggwww',
+    '......kwwgggwwwt',
+    '.....kwwggwwwwtt',
+    '....kGGwwwcccctt',
+    '...kGGGGccctttct',
+    '...kGDGGcttttttt',
+    '..kGGDGGttteettc',
+    '..kGDGgGtteheetc',
+    '..kGDGgGtteeeetc',
+    '..kGDGgGttteetcc',
+    '..kGDGGGtcwwccnN',
+    '..kGDGgGtwwwwcnn',
+    '..kGDGgswwwwwkwk',
+    '..kGDGgswwwwwwkw',
+    '..kGDGGGswwwwwww',
+    '..kGDGgGsssswwww',
+    '..kGDGgGwwwwssww',
+    '..kGDGgGwwwwwsww',
+    '...kGDGkwwwwwwww',
+    '....kkkkswwwwwww',
+    '.......kswwswwww',
+    '......kkswwwwwww',
+    '.....kwwwwwwkwsw',
+    '....kwwwwwwwkssw',
+    '....kwwwwwwwkkkk',
+    '....kwgwgwgwk...',
+    '.....kkkkkkk....',
+    '................',
+  ];
+  const BASE = HALF.map(r => [...(r + [...r].reverse().join(''))]);
+  // Rabo peludo enrolado do lado, branco com uma faixa cinza (só de um lado)
+  const TAIL = [
+    [1, 19, 'k'],
+    [0, 20, 'k'], [1, 20, 'w'],
+    [0, 21, 'k'], [1, 21, 'w'],
+    [0, 22, 'k'], [1, 22, 'w'], [2, 22, 'w'],
+    [0, 23, 'k'], [1, 23, 'w'], [2, 23, 'g'], [3, 23, 'w'],
+    [0, 24, 'k'], [1, 24, 's'], [2, 24, 'G'], [3, 24, 'g'], [4, 24, 'w'], [5, 24, 'w'], [6, 24, 'k'],
+    [1, 25, 'k'], [2, 25, 's'], [3, 25, 'G'], [4, 25, 'g'], [5, 25, 'w'],
+    [2, 26, 'k'], [3, 26, 'k'], [4, 26, 'k'],
+  ];
+  for (const [x, y, ch] of TAIL) BASE[y][x] = ch;
+
+  // Mudanças por expressão: [x, y, cor]; sym() espelha pro outro lado do rosto
+  const sym = list => list.flatMap(([x, y, ch]) => [[x, y, ch], [31 - x, y, ch]]);
+  const eyesTan = sym([10, 11, 12, 13].flatMap(x => [[x, 10, 't'], [x, 11, 't'], [x, 12, 't'], [x, 13, 't']]));
+  const FACES = {
+    normal: [],
+    piscando: [...eyesTan, ...sym([[10, 12, 'e'], [11, 12, 'e'], [12, 12, 'e'], [13, 12, 'e']])],
+    // Como na foto da praia: olhos espremidos, sorriso aberto e a língua pra fora
+    feliz: [
+      ...eyesTan, ...sym([[10, 12, 'e'], [11, 11, 'e'], [12, 11, 'e'], [13, 12, 'e'], [9, 14, 'r']]),
+      ...[12, 13, 14, 15, 16, 17, 18, 19].flatMap(x => [16, 17, 18, 19, 20, 21].map(y => [x, y, 'w'])),
+      ...[12, 13, 14, 15, 16, 17, 18, 19].map(x => [x, 16, 'k']),
+      [12, 17, 'k'], [13, 17, 'P'], [14, 17, 'p'], [15, 17, 'p'], [16, 17, 'p'], [17, 17, 'p'], [18, 17, 'P'], [19, 17, 'k'],
+      [13, 18, 'k'], [14, 18, 'p'], [15, 18, 'p'], [16, 18, 'p'], [17, 18, 'p'], [18, 18, 'k'],
+      [13, 19, 'k'], [14, 19, 'p'], [15, 19, 'P'], [16, 19, 'P'], [17, 19, 'p'], [18, 19, 'k'],
+      [14, 20, 'k'], [15, 20, 'p'], [16, 20, 'p'], [17, 20, 'k'],
+      [15, 21, 'k'], [16, 21, 'k'],
+    ],
+    // Como na foto do secador: olhos meio fechados e a língua lambendo o focinho
+    lambendo: [
+      ...eyesTan, ...sym([[10, 11, 'T'], [11, 11, 'T'], [12, 11, 'T'], [13, 11, 'T'], [10, 12, 'e'], [11, 12, 'e'], [12, 12, 'e'], [13, 12, 'e'], [11, 13, 'e'], [12, 13, 'e'], [9, 14, 'r']]),
+      [13, 16, 'w'], [14, 16, 'k'], [15, 16, 'k'], [16, 16, 'k'], [14, 17, 'w'],
+      [18, 13, 'k'], [18, 14, 'p'], [19, 14, 'k'], [18, 15, 'P'], [19, 15, 'k'],
+      [17, 16, 'p'], [18, 16, 'p'], [19, 16, 'k'], [18, 17, 'k'],
+    ],
+    triste: [
+      ...sym([[13, 8, 'k'], [12, 9, 'k'], [11, 9, 'k'], [11, 10, 'T'], [12, 10, 'T']]),
+      [10, 14, 'b'], [10, 15, 'b'],
+      ...sym([[13, 16, 'w'], [14, 16, 'w'], [15, 16, 'k'], [13, 17, 'w'], [14, 17, 'k'], [15, 17, 'w']]),
+    ],
+  };
+
+  function grid(face) {
+    const g = BASE.map(r => r.slice());
+    for (const [x, y, ch] of FACES[face]) g[y][x] = ch;
+    return g;
+  }
+  // Desenha juntando pixels vizinhos da mesma cor numa linha
+  function svg(face, cls) {
+    const g = grid(face);
+    let r = '';
+    g.forEach((row, y) => {
+      for (let x = 0; x < 32;) {
+        const ch = row[x];
+        let w = 1;
+        while (x + w < 32 && row[x + w] === ch) w++;
+        if (PAL[ch]) r += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="1" fill="' + PAL[ch] + '"/>';
+        x += w;
+      }
+    });
+    return '<svg class="' + (cls || '') + '" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">' + r + '</svg>';
+  }
+
+  root.Bob = { svg, faces: Object.keys(FACES) };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+// ---------- Regras: tabuleiro, resíduos, prensa e contratos. Não mexe na tela ----------
+const Regras = (() => {
+  // As cores são as das lixeiras (Resolução CONAMA 275/2001)
+  const MAT = [
+    { id: 'plastico', nome: 'Plástico', cor: '#e5513f', regra: '4 ou mais na mesma prensada: preço +2.' },
+    { id: 'metal', nome: 'Metal', cor: '#f0b52c', regra: 'Pesado: cada bloco vale 20 kg em vez de 10.' },
+    { id: 'vidro', nome: 'Vidro', cor: '#2fae78', regra: 'Quebra junto: leva os vidros encostados.' },
+    { id: 'papel', nome: 'Papel', cor: '#3f8bd8', regra: '3 ou mais na prensada: o combo dura mais 2 peças.' },
+    { id: 'rejeito', nome: 'Radioativo', cor: '#8b5fd3', regra: 'Não pesa nada, mas cada um tirado dá preço +1.' },
+  ];
+  const CONTRATOS = [
+    { id: 'predio', nome: 'Condomínio Boa Vista', fala: 'Garrafa PET e papelão. Serviço tranquilo.', pecas: 15, meta: 900, bonus: 300, mix: [4, 1, 1, 4], rejeito: [] },
+    { id: 'bar', nome: 'Bar do Nelson', fala: 'O fim de semana rendeu: garrafa e latinha.', pecas: 18, meta: 2000, bonus: 800, mix: [1, 3, 4, 1], rejeito: [] },
+    { id: 'cais', nome: 'Cais 7', fala: 'Contêiner esquecido. Ninguém quis abrir.', pecas: 21, meta: 5000, bonus: 2500, mix: [2, 3, 2, 2], rejeito: [[7, 1], [7, 3], [7, 6], [6, 1], [6, 6]] },
+  ];
+  const MAQUINAS = [
+    { id: 'esteira', nome: 'Esteira nova', efeito: '+2 peças por turno', preco: 600 },
+    { id: 'garra', nome: 'Garra', efeito: 'Troca as peças 1 vez por turno', preco: 1400 },
+    { id: 'ima', nome: 'Ímã', efeito: 'Metal pesa 30 kg', preco: 2800 },
+    { id: 'prensa', nome: 'Prensa hidráulica', efeito: '2 linhas juntas ou mais: preço +2', preco: 4800 },
+    { id: 'forno', nome: 'Forno de vidro', efeito: 'Vidro que quebra junto pesa 30 kg', preco: 7500 },
+    { id: 'solar', nome: 'Painel solar', efeito: 'Tudo rende 20% a mais', preco: 11000 },
+  ];
+  const FORMAS = {
+    m1: ['X'], d2h: ['XX'], d2v: ['X', 'X'], i3h: ['XXX'], i3v: ['X', 'X', 'X'], i4h: ['XXXX'], i4v: ['X', 'X', 'X', 'X'], i5h: ['XXXXX'], i5v: ['X', 'X', 'X', 'X', 'X'],
+    o2: ['XX', 'XX'], o3: ['XXX', 'XXX', 'XXX'], r23: ['XXX', 'XXX'], r32: ['XX', 'XX', 'XX'],
+    l3a: ['X.', 'XX'], l3b: ['.X', 'XX'], l3c: ['XX', 'X.'], l3d: ['XX', '.X'], l4a: ['X.', 'X.', 'XX'], l4d: ['XX', '.X', '.X'], l4e: ['XXX', 'X..'], l4h: ['..X', 'XXX'],
+    t4a: ['XXX', '.X.'], t4c: ['X.', 'XX', 'X.'], s4a: ['.XX', 'XX.'], s4c: ['X.', 'XX', '.X'], c5a: ['XXX', 'X..', 'X..'], c5d: ['..X', '..X', 'XXX'],
+  };
+  const SACO = Object.keys(FORMAS).concat('m1', 'o2');
+  const N = 8, CASAS = {}, DIM = {};
+  for (const id in FORMAS) { const f = FORMAS[id]; CASAS[id] = []; f.forEach((l, r) => [...l].forEach((x, c) => x === 'X' && CASAS[id].push([r, c]))); DIM[id] = { h: f.length, w: f[0].length }; }
+
+  function sorte(T) { let t = (T.rng = (T.rng + 0x6D2B79F5) >>> 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  const tem = (T, id) => T.maq.includes(id);
+
+  function novoTurno(ci, maq, semente) {
+    const K = CONTRATOS[ci], T = { ci, maq: maq.slice(), rng: semente || Math.floor(Math.random() * 1e9), b: Array(N * N).fill(-1), pid: Array(N * N).fill(0), np: 1, saco: [], mao: [], resta: K.pecas, valor: 0, combo: 0, parado: 0, folga: 3, trocas: 0, prensado: [0, 0, 0, 0, 0], linhas: 0, maior: 0, fim: null };
+    if (tem(T, 'esteira')) T.resta += 2;
+    if (tem(T, 'garra')) T.trocas = 1;
+    for (const [r, c] of K.rejeito) { T.b[r * N + c] = 4; T.pid[r * N + c] = T.np++; }
+    chega(T); return T;
+  }
+  function tira(T) {
+    if (!T.saco.length) { T.saco = SACO.slice(); for (let i = T.saco.length - 1; i > 0; i--) { const j = Math.floor(sorte(T) * (i + 1)); [T.saco[i], T.saco[j]] = [T.saco[j], T.saco[i]]; } }
+    const mix = CONTRATOS[T.ci].mix, soma = mix.reduce((a, b) => a + b, 0); let q = sorte(T) * soma, m = 0; while ((q -= mix[m]) > 0) m++;
+    return { f: T.saco.pop(), m };
+  }
+  function chega(T) { const k = Math.min(3, T.resta); T.mao = Array.from({ length: k }, () => tira(T)); T.resta -= k; }
+  function troca(T) { if (!T.trocas || T.fim) return false; T.trocas--; T.mao = T.mao.map(p => p && tira(T)); if (!algumaCabe(T)) T.fim = 'cheio'; return true; }
+  function cabe(T, f, r, c) { if (r < 0 || c < 0 || r + DIM[f].h > N || c + DIM[f].w > N) return false; return CASAS[f].every(([a, b]) => T.b[(r + a) * N + c + b] === -1); }
+  function cabeAlgum(T, f) { for (let r = 0; r <= N - DIM[f].h; r++) for (let c = 0; c <= N - DIM[f].w; c++) if (cabe(T, f, r, c)) return true; return false; }
+  const algumaCabe = T => T.mao.some(p => p && cabeAlgum(T, p.f));
+  function cheias(b) { const L = []; for (let i = 0; i < N; i++) { const h = [], v = []; for (let j = 0; j < N; j++) { h.push(i * N + j); v.push(j * N + i); } if (h.every(k => b[k] !== -1)) L.push(h); if (v.every(k => b[k] !== -1)) L.push(v); } return L; }
+
+  // Uma prensada. Lucro = quilos × preço
+  function conta(T, b, elo, combo) {
+    const L = cheias(b); if (!L.length) return null;
+    const some = new Set(L.flat()), junto = new Set(), fila = [...some].filter(k => b[k] === 2);
+    while (fila.length) { const k = fila.pop(), r = k / N | 0, c = k % N; for (const q of [r ? k - N : -1, r < N - 1 ? k + N : -1, c ? k - 1 : -1, c < N - 1 ? k + 1 : -1]) if (q >= 0 && b[q] === 2 && !some.has(q) && !junto.has(q)) { junto.add(q); fila.push(q); } }
+    const n = [0, 0, 0, 0, 0]; let kg = 0;
+    for (const k of some) { n[b[k]]++; kg += b[k] === 4 ? 0 : b[k] === 1 ? (tem(T, 'ima') ? 30 : 20) : 10; }
+    kg += junto.size * (tem(T, 'forno') ? 30 : 10); n[2] += junto.size;
+    const puras = L.filter(l => b[l[0]] !== 4 && l.every(k => b[k] === b[l[0]])).length, pr = [];
+    if (L.length > 1) pr.push([L.length + ' linhas', L.length - 1]);
+    if (combo > 1) pr.push(['combo ' + combo, combo - 1]);
+    if (elo > 1) pr.push(['efeito em cadeia', elo - 1]);
+    if (puras) pr.push(['fardo puro', 2 * puras]);
+    if (n[0] >= 4) pr.push(['plástico', 2]);
+    if (n[4]) pr.push(['radioativo', n[4]]);
+    if (L.length > 1 && tem(T, 'prensa')) pr.push(['prensa hidráulica', 2]);
+    const preco = 1 + pr.reduce((a, x) => a + x[1], 0);
+    return { linhas: L, some: [...some], junto: [...junto], n, kg, preco, pr, valor: Math.round(kg * preco * (tem(T, 'solar') ? 1.2 : 1)) };
+  }
+  function corpos(T) { const visto = new Set(), out = []; for (let k = 0; k < N * N; k++) { if (T.b[k] === -1 || visto.has(k)) continue; const c = [], f = [k]; visto.add(k); while (f.length) { const q = f.pop(), r = q / N | 0, x = q % N; c.push(q); for (const y of [r ? q - N : -1, r < N - 1 ? q + N : -1, x ? q - 1 : -1, x < N - 1 ? q + 1 : -1]) if (y >= 0 && !visto.has(y) && T.b[y] !== -1 && T.pid[y] === T.pid[q]) { visto.add(y); f.push(y); } } out.push(c); } return out; }
+  function cai(T) {
+    const d = Array(N * N).fill(0); let mexeu = true, g = 0;
+    while (mexeu && g++ < 40) { mexeu = false; for (const c of corpos(T).sort((a, b) => Math.max(...b) - Math.max(...a))) { const s = new Set(c); if (!c.every(k => k + N < N * N && (T.b[k + N] === -1 || s.has(k + N)))) continue; const v = c.map(k => [T.b[k], T.pid[k], d[k]]); c.forEach(k => { T.b[k] = -1; T.pid[k] = 0; d[k] = 0; }); c.forEach((k, i) => { T.b[k + N] = v[i][0]; T.pid[k + N] = v[i][1]; d[k + N] = v[i][2] + 1; }); mexeu = true; } }
+    return d.map((q, k) => [k, q]).filter(x => x[1] && T.b[x[0]] !== -1);
+  }
+  // Prévia: o que esta peça renderia aqui (só a primeira prensada)
+  function previa(T, i, r, c) { const p = T.mao[i]; if (!p || !cabe(T, p.f, r, c)) return null; const b = T.b.slice(), casas = CASAS[p.f].map(([a, x]) => (r + a) * N + c + x); casas.forEach(k => b[k] = p.m); return { casas, conta: conta(T, b, 1, T.combo + 1) }; }
+  function poe(T, i, r, c) {
+    const p = T.mao[i]; if (T.fim || !p || !cabe(T, p.f, r, c)) return null;
+    const casas = CASAS[p.f].map(([a, x]) => (r + a) * N + c + x), id = T.np++; casas.forEach(k => { T.b[k] = p.m; T.pid[k] = id; }); T.mao[i] = null;
+    const ev = { casas, m: p.m, etapas: [], nova: false };
+    for (let elo = 1; elo < 20; elo++) {
+      const x = conta(T, T.b, elo, T.combo + 1); if (!x) break;
+      T.combo++; T.parado = 0; T.folga = x.n[3] >= 3 ? 5 : 3; x.combo = T.combo;
+      for (const k of x.some.concat(x.junto)) { T.b[k] = -1; T.pid[k] = 0; }
+      x.quedas = cai(T); x.depois = T.b.slice(); T.valor += x.valor; T.linhas += x.linhas.length; T.maior = Math.max(T.maior, x.valor); x.n.forEach((q, m) => T.prensado[m] += q); x.total = T.valor; ev.etapas.push(x);
+    }
+    if (!ev.etapas.length && T.combo && ++T.parado >= T.folga) { T.combo = 0; T.folga = 3; }
+    if (T.valor >= CONTRATOS[T.ci].meta) T.fim = 'entregue';
+    else { if (T.mao.every(x => !x) && T.resta) { chega(T); ev.nova = true; } if (T.mao.every(x => !x)) T.fim = 'acabou'; else if (!algumaCabe(T) && !T.trocas) T.fim = 'cheio'; }
+    return ev;
+  }
+  const faltam = T => T.resta + T.mao.filter(Boolean).length;
+  // contrato perdido: o que foi prensado é vendido pela metade do preço
+  const paga = T => T.fim === 'entregue' ? T.valor + CONTRATOS[T.ci].bonus : Math.round(T.valor / 20) * 10;
+  return { MAT, CONTRATOS, MAQUINAS, CASAS, DIM, N, novoTurno, poe, previa, cabe, cabeAlgum, algumaCabe, troca, faltam, paga, cheias };
+})();
+</script>
+<script>
+// ---------- A fábrica em pixel art. Tudo desenhado em código; cada máquina comprada muda o desenho ----------
+const Cena = (() => {
+  const H = 112, CH = 92;                     // altura da cena e linha do chão
+  const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, t) => { a = hx(a); b = hx(b); return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  const CO = Regras.MAT.map(m => m.cor), LET = { R: ['110', '101', '110', '101', '101'], E: ['111', '100', '110', '100', '111'], C: ['111', '100', '100', '100', '111'], I: ['111', '010', '010', '010', '111'], B: ['110', '101', '110', '101', '110'], L: ['100', '100', '100', '100', '111'], O: ['111', '101', '101', '101', '111'] };
+  const NOME = 'RECIBLOCO', CONSERTO = [4, 1, 6, 8, 2, 5];     // ordem em que as letras voltam a acender
+  const BOB = ['....kkkkk....', '..kkwwwwwkk..', '.kGwwwgwwwGk.', 'kGGtttwtttGGk', 'kGDtetttetDGk', 'kGDtetttetDGk', 'kGDwwwnwwwDGk', 'kGDwwnnnwwDGk', '.kDwwwkwwwDk.', '..kswwwwwsk..', '.kwwwwwwwwwk.', '.kwwkwwwkwwk.', '..kkkkkkkkk..'], BP = { k: '#1d1a1c', w: '#f4f0e6', s: '#d3cbbd', g: '#a9adb3', G: '#5d626b', D: '#3c4048', t: '#d6a77c', e: '#121016', n: '#24202a' };
+  const cv = document.getElementById('cena'), cx = cv.getContext('2d'), fundo = document.createElement('canvas'), fx = fundo.getContext('2d');
+  let W = 200, esc = 2, corte = 0, alt = H, maq = [], fardos = [], carga = [], chave = '', bate = 0, tq = 0;
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)');
+  const tem = id => maq.includes(id), R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const sorte = s => () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), s | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const fardo = (g, x, y, m) => { const c = CO[m]; R(g, x, y, 9, 7, c); R(g, x, y, 9, 1, mix(c, '#ffffff', .4)); R(g, x, y + 6, 9, 1, mix(c, '#000000', .4)); R(g, x + 8, y, 1, 7, mix(c, '#000000', .3)); R(g, x + 2, y, 1, 7, mix(c, '#000000', .45)); R(g, x + 6, y, 1, 7, mix(c, '#000000', .45)); };
+  const spr = (g, x, y, l, p) => l.forEach((r, j) => [...r].forEach((q, i) => p[q] && R(g, x + i, y + j, 1, 1, p[q])));
+
+  function pintaFundo() {
+    fundo.width = W; fundo.height = H; const g = fx, t = maq.length / 6, q = sorte(7), m = (a, b) => mix(a, b, t), F = (W >> 1) - 54;
+    // céu: fumaça e fim de tarde no começo, manhã limpa no fim
+    const cs = [m('#4d4650', '#2b7f96'), m('#7d5c55', '#4fa3b0'), m('#b77a55', '#8accc4'), m('#dba066', '#dff0d2')];
+    for (let y = 0; y < CH; y++) { const v = y / CH * 3, i = Math.min(2, v | 0), f = v - i; for (let k = 0; k < 4; k++) { g.fillStyle = mix(cs[i], cs[i + 1], Math.max(0, Math.min(1, Math.round(f * 6 + (((k * 2 + y) % 4) / 4 - .4)) / 6))); for (let x = k; x < W; x += 4) g.fillRect(x, y, 1, 1); } }
+    const sx = F - 26, sy = Math.round(46 - 22 * t); for (let j = -8; j <= 8; j++) { const w = Math.sqrt(66 - j * j) | 0; R(g, sx - w, sy + j, w * 2 + 1, 1, m('#f0b478', '#fff6cf')); }
+    if (t > .3) for (let i = 0; i < 4; i++) { const x = (i * 71 + 20) % W, y = 8 + i * 9 % 26; g.globalAlpha = (t - .3) * 1.1; R(g, x, y + 2, 22, 3, '#ffffff'); R(g, x + 5, y, 11, 2, '#ffffff'); R(g, x + 3, y + 5, 14, 1, '#cfe6e6'); g.globalAlpha = 1; }
+    // cidade ao fundo
+    for (let x = -4; x < W; ) { const w = 9 + q() * 11 | 0, h = 12 + q() * 24 | 0, c = m('#7a5a55', '#6fb0b4'); R(g, x, CH - 14 - h, w, h + 14, c); for (let j = CH - 10 - h; j < CH - 16; j += 4) for (let i = x + 2; i < x + w - 2; i += 3) if (q() < .35) R(g, i, j, 1, 2, m('#d9a066', '#d8f0e6')); x += w + (q() * 4 | 0); }
+    // morros: lixão que vira área verde
+    for (let x = 0; x < W; x++) { const d = Math.abs(x - W / 2) / (W / 2), h = 8 + d * 12 + Math.sin(x * .09) * 4 + Math.sin(x * .23) * 2, c = m('#5e4a40', '#4c9a63'); R(g, x, CH - h, 1, h, c); R(g, x, CH - h, 1, 1, mix(c, '#ffffff', .16)); if (q() < .5 * (1 - t)) R(g, x, CH - h + 2 + q() * (h - 4), 2, 1, CO[q() * 4 | 0]); }
+    const arv = (x, y, e) => { R(g, x, y - 5 * e, Math.max(1, e), 5 * e, '#5b4433'); for (const [a, b, r] of [[0, -8, 4], [-3, -6, 3], [3, -6, 3]]) for (let j = -r; j <= r; j++) { const w = Math.sqrt(r * r - j * j) * e; R(g, x + a * e - w, y + (b + j) * e, w * 2 + 1, 1, j < -r / 3 ? '#7cc77a' : '#3f8f5a'); } };
+    const na = Math.round(t * 9); for (let i = 0; i < na; i++) { const l = i % 2 ? 1 : -1; arv((W >> 1) + l * (72 + (i >> 1) * 19 + (i * 7) % 6), CH - 2, 1 + (i % 3 === 0 ? .4 : 0)); }
+    // chão
+    R(g, 0, CH, W, H - CH, m('#4b3f3a', '#5c6a6b')); R(g, 0, CH, W, 1, m('#6d5a4d', '#93a5a3')); for (let i = 0; i < W / 5; i++) R(g, q() * W, CH + 3 + q() * 16, 1 + q() * 5, 1, m('#362d2a', '#53605f'));
+    if (t > .5) for (let x = 3; x < W; x += 16) R(g, x, CH + 12, 9, 1, '#f0c93c');
+    // chaminé, paredes e telhado em dente de serra
+    const tij = m('#6b4a40', '#c0603f'), esq = mix(tij, '#000000', .28), cla = mix(tij, '#ffffff', .14);
+    R(g, F + 88, 12, 9, 40, tij); R(g, F + 95, 12, 2, 40, esq); R(g, F + 87, 11, 11, 3, mix(tij, '#ffffff', .2)); R(g, F + 88, 20, 9, 3, m('#8a7768', '#f4f0e6'));
+    R(g, F, 44, 108, CH - 44, tij); for (let y = 46; y < CH; y += 4) for (let x = F + (y % 8 ? 0 : 4); x < F + 108; x += 8) { R(g, x, y, 1, 3, esq); if (q() < .2) R(g, x + 1, y, 6, 3, cla); } for (let y = 45; y < CH; y += 4) R(g, F, y, 108, 1, mix(tij, '#000000', .14));
+    for (let k = 0; k < 4; k++) { const x = F + k * 27; for (let i = 0; i < 27; i++) { const h = Math.round((1 - i / 27) * 13); R(g, x + i, 44 - h, 1, h + 1, m('#4d4644', '#3f5a62')); R(g, x + i, 44 - h, 1, 1, m('#7d6d66', '#8fb3ba')); } R(g, x, 32, 3, 12, m('#3a2f2d', '#a6e0e6')); if (t < .4 && k % 2) R(g, x + 9, 38, 5, 3, '#241c1b'); if (tem('solar') && k < 3) for (let i = 0; i < 3; i++) { R(g, x + 7 + i * 6, 34 + i * 3, 6, 4, '#17325e'); R(g, x + 7 + i * 6, 34 + i * 3, 5, 1, '#6fa6e8'); R(g, x + 9 + i * 6, 34 + i * 3, 1, 4, '#4d7fc4'); } }
+    // vão aberto: dá pra ver a linha de produção
+    R(g, F + 5, 58, 98, CH - 58, m('#1f1a1c', '#2d4247')); R(g, F + 5, 58, 98, 2, '#15110f'); for (let i = 0; i < 6; i++) R(g, F + 12 + i * 17, 60, 1, CH - 60, m('#2a2325', '#3b555b')); R(g, F + 3, 56, 102, 2, m('#8a7348', '#f0c93c')); for (let i = 0; i < 102; i += 8) R(g, F + 3 + i, 56, 4, 2, '#1d1a1c');
+    for (let i = 0; i < 4; i++) { const x = F + 9 + i * 26; R(g, x, 47, 14, 7, '#241d1c'); if (i / 4 < t) { R(g, x + 1, 48, 12, 5, '#ffe29a'); R(g, x + 6, 48, 1, 5, '#241d1c'); } else { R(g, x + 1, 48, 12, 5, '#3b302d'); R(g, x, 49, 14, 2, '#7d6248'); R(g, x + 1, 52, 12, 1, '#694f39'); } }
+    // monte de lixo do lado de fora: some aos poucos
+    const mo = Math.round(26 * (1 - t * .85)); for (let j = 0; j < mo; j++) { const w = Math.sqrt(1 - Math.pow(j / mo, 1.4)) * mo * 1.05; for (let x = -w; x < w; x += 3) R(g, F + 134 + x + (j % 2), CH - j, 3, 1.2, q() < .3 ? CO[q() * 4 | 0] : mix('#5a4a42', '#2e2523', q())); }
+  }
+  function letreiro(g, F, n) { const x0 = F + 9, y = 21; R(g, x0 - 3, y - 3, NOME.length * 8 + 4, 16, '#1b2528'); R(g, x0 - 3, y - 3, NOME.length * 8 + 4, 1, '#51676b'); R(g, x0 + 6, y + 13, 2, 7, '#3a4a4d'); R(g, x0 + 58, y + 13, 2, 7, '#3a4a4d');
+    [...NOME].forEach((c, i) => { const k = CONSERTO.indexOf(i), on = k < 0 || k < n, pisca = on && n < 3 && i === 3 && (tq % 23 < 2 || tq % 37 < 1), col = on && !pisca ? '#ffe08a' : '#3b4a4c', dy = !on && i === 6 ? 2 : 0; LET[c].forEach((l, r) => [...l].forEach((p, q) => { if (p === '1') R(g, x0 + i * 8 + q * 2, y + r * 2 + dy, 2, 2, col); })); }); }
+
+  function quadro() {
+    const k = [W, maq.join()].join('|'); if (k !== chave) { chave = k; pintaFundo(); }
+    const g = cx, n = maq.length, t = n / 6, F = (W >> 1) - 54, anda = tem('esteira') ? tq : (tq % 11 < 7 ? tq * .45 : 0);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.setTransform(1, 0, 0, 1, 0, -corte); g.drawImage(fundo, 0, 0); letreiro(g, F, n);
+    // fumaça: preta e pesada no começo, vapor claro no fim
+    for (let i = 0; i < 9; i++) { const a = (tq * .35 + i * 5) % 45, r = 2 + a * .13; g.globalAlpha = Math.max(0, (.62 - t * .38) * (1 - a / 45)); R(g, F + 92 + a * .55 + Math.sin(a * .3 + i) * 2 - r, 9 - a * .5 - r, r * 2, r * 2, mix('#2b2425', '#ffffff', t)); } g.globalAlpha = 1;
+    // esteira
+    const ey = 82, nova = tem('esteira'); R(g, F + 7, ey, 94, 4, nova ? '#39474b' : '#3a302d'); R(g, F + 7, ey, 94, 1, nova ? '#8fa3a6' : '#6b5a4f'); for (let i = 0; i < 12; i++) { const x = F + 7 + (((i * 8 - anda) % 94) + 94) % 94; R(g, x, ey + 1, 3, 1, nova ? '#f0c93c' : '#524541'); } for (let i = 0; i < 9; i++) { if (!nova && (i === 2 || i === 6)) continue; R(g, F + 10 + i * 11, ey + 4, 3, 2, '#1a1718'); } for (const x of [9, 48, 96]) R(g, F + x, ey + 4, 2, CH - ey - 4, '#1a1718');
+    for (let i = 0; i < 5; i++) { const x = 100 - ((anda * .9 + i * 11) % 42); R(g, F + x, ey - 3 - (i % 2), 4, 3 + (i % 2), CO[(i * 3 + 1) % 4]); R(g, F + x, ey - 3 - (i % 2), 4, 1, mix(CO[(i * 3 + 1) % 4], '#ffffff', .35)); }
+    if (tem('ima')) { const x = F + 84, b = Math.sin(tq * .13) * 2; R(g, x + 3, 60, 1, 6 + b, '#8fa3a6'); R(g, x - 1, 66 + b, 9, 4, '#d8483a'); R(g, x - 1, 69 + b, 3, 2, '#e9eef0'); R(g, x + 5, 69 + b, 3, 2, '#e9eef0'); for (let i = 0; i < 3; i++) R(g, x + i * 3, 73 + b + ((tq >> 1) + i * 2) % 5, 2, 1, '#f0b52c'); }
+    // prensa
+    const hid = tem('prensa'), px = F + (hid ? 42 : 46), pw = hid ? 20 : 13, c = bate > 0 ? 9 : Math.max(0, Math.sin(tq * (hid ? .16 : .09)) * 5), pc = hid ? '#f0c93c' : '#7a5b48'; R(g, px, 60, 2, 23, mix(pc, '#000000', .35)); R(g, px + pw - 2, 60, 2, 23, mix(pc, '#000000', .35)); R(g, px - 1, 59, pw + 2, 4, pc); R(g, px - 1, 59, pw + 2, 1, mix(pc, '#ffffff', .4)); R(g, px + pw / 2 - 1, 63, 2, 3 + c, '#b9c6c8'); R(g, px + 2, 66 + c, pw - 4, 5, hid ? '#d94f38' : '#8f8a80'); R(g, px + 2, 70 + c, pw - 4, 1, '#15110f'); if (hid) for (let i = 0; i < pw; i += 5) R(g, px + i, 60, 2, 2, '#1d1a1c'); if (bate > 0) { g.globalAlpha = .7; R(g, px - 4, 78, 4, 1, '#fff'); R(g, px + pw, 78, 4, 1, '#fff'); R(g, px - 3, 75, 2, 1, '#fff'); R(g, px + pw + 1, 75, 2, 1, '#fff'); g.globalAlpha = 1; bate--; }
+    // fardos prontos saindo
+    fardos = fardos.filter(f => (f.x -= nova ? 1.5 : 1) > -2 || (carga.push(f.m), carga.length > 9 && carga.shift(), false)); for (const f of fardos) fardo(g, F + 8 + f.x, ey - 7, f.m);
+    if (tem('forno')) { const x = F + 8, b = tq % 6 < 3; R(g, x, 63, 15, 12, '#6a4038'); R(g, x, 63, 15, 1, '#a86a58'); R(g, x + 3, 67, 9, 6, '#2b1210'); R(g, x + 4, 68, 7, 5, b ? '#ff8a3c' : '#ffa04c'); R(g, x + 5, 70, 5, 3, '#ffe08a'); R(g, x + 6, 58, 3, 5, '#4a2f2a'); g.globalAlpha = .16; R(g, x - 1, 62, 18, 20, '#ff9a3c'); g.globalAlpha = 1; }
+    if (tem('garra')) { const a = Math.sin(tq * .06), x = F + 116 + a * 11, y = 58 + Math.max(0, Math.cos(tq * .12)) * 12; R(g, F + 100, 48, 40, 2, '#f0c93c'); R(g, F + 137, 48, 3, CH - 48, '#d3a92a'); R(g, F + 137, 48, 1, CH - 48, '#ffe08a'); R(g, x, 50, 1, y - 50, '#c9d3d4'); R(g, x - 3, y, 7, 2, '#8fa3a6'); R(g, x - 4, y + 2, 2, 4, '#c9d3d4'); R(g, x + 3, y + 2, 2, 4, '#c9d3d4'); R(g, x - 1, y + 3, 3, 3, CO[(tq / 52 | 0) % 4]); }
+    // luminárias e gente trabalhando
+    for (let i = 0; i < 1 + Math.floor(t * 3); i++) { const x = F + 26 + i * 24; R(g, x, 60, 5, 1, '#ffe9b0'); g.globalAlpha = .07; for (let j = 0; j < 22; j++) R(g, x - j * .35, 61 + j, 5 + j * .7, 1, '#ffe29a'); g.globalAlpha = 1; }
+    const gente = Math.floor(n / 2) + (n > 0 ? 1 : 0); for (let i = 0; i < gente; i++) { const v = tq * .07 + i * 2.4, x = F + 22 + i * 21 + Math.sin(v) * 6, p = Math.floor(tq / 4 + i) % 2; R(g, x, CH - 5, 1, 4 + p, '#22333a'); R(g, x + 2, CH - 5, 1, 5 - p, '#22333a'); R(g, x - 1, CH - 10, 5, 5, ['#e87f35', '#3f8bd8', '#2fae78', '#e87f35'][i]); R(g, x, CH - 13, 3, 3, ['#8d5a3c', '#e0ac80', '#5d3a28', '#c98d62'][i]); R(g, x - 1, CH - 14, 5, 2, '#f0c93c'); }
+    // caminhão e o Bob na porta
+    const ca = n < 2 ? '#7c5a46' : n < 5 ? '#c9743a' : '#2fae78', tx = F - 46, ty = CH - 1; R(g, tx + 14, ty - 8, 30, 4, '#2b3335'); R(g, tx + 14, ty - 10, 30, 2, mix(ca, '#000000', .3)); R(g, tx, ty - 18, 14, 14, ca); R(g, tx, ty - 18, 14, 1, mix(ca, '#ffffff', .35)); R(g, tx + 2, ty - 15, 7, 5, '#bfe3e6'); R(g, tx, ty - 7, 2, 2, '#ffe29a'); if (n < 2) { R(g, tx + 4, ty - 8, 5, 2, '#53392c'); R(g, tx + 10, ty - 14, 2, 4, '#5e4434'); }
+    carga.forEach((m, i) => fardo(g, tx + 15 + (i % 3) * 9.5, ty - 17 - (i / 3 | 0) * 7, m)); for (const x of [4, 20, 34]) { R(g, tx + x, ty - 5, 6, 6, '#15110f'); R(g, tx + x + 2, ty - 3, 2, 2, '#93a5a3'); }
+    spr(g, F + 104, CH - 9 - (tq % 60 < 3 ? 1 : 0), BOB, BP);
+    if (t < .7) { const q = sorte(3); for (let i = 0; i < 7 - n; i++) { const x = q() * W, y = CH + 4 + q() * 11; R(g, x, y, 5, 4, ['#2a2426', '#33302f', CO[i % 4]][i % 3]); R(g, x + 1, y - 1, 2, 1, '#6d6460'); } } else for (let i = 0; i < W / 26; i++) { R(g, i * 26 + 3, CH + 17, 9, 4, '#3f8f5a'); R(g, i * 26 + 5, CH + 15, 5, 2, '#5cb271'); R(g, i * 26 + 6, CH + 16, 1, 1, CO[i % 4]); }
+  }
+  function mede() { const w = cv.parentElement.clientWidth, h = cv.parentElement.clientHeight; if (!w) return; const inteira = !cv.parentElement.classList.contains('faixa'); esc = Math.max(1.5, Math.min(6, inteira ? h / H : w / 190)); if (!inteira) esc = Math.min(esc, 3); W = Math.ceil(w / esc); alt = inteira ? H : Math.ceil(h / esc); corte = inteira ? 0 : Math.max(0, Math.min(H - alt, CH + 6 - alt)); cv.width = W; cv.height = alt; cv.style.width = W * esc + 'px'; cv.style.height = alt * esc + 'px'; quadro(); }
+  let ult = 0; function gira(ts) { requestAnimationFrame(gira); if (calmo.matches || document.hidden || ts - ult < 80) return; ult = ts; tq++; quadro(); }
+  const ro = new ResizeObserver(mede); ro.observe(cv.parentElement); requestAnimationFrame(gira);
+  return { maquinas(m) { maq = m.slice(); quadro(); }, prensa(ms) { bate = 4; ms.forEach((m, i) => fardos.push({ m, x: 34 + i * 10 })); if (calmo.matches) { carga.push(...ms); carga = carga.slice(-9); fardos = []; } quadro(); }, mede, CO, mix };
+})();
+</script>
+<script>
+// ---------- Telas, arrastar, animações e som ----------
+{
+  const $ = id => document.getElementById(id), { MAT, CONTRATOS, MAQUINAS, CASAS, DIM, N } = Regras;
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)'), real = v => 'R$ ' + String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const espera = ms => new Promise(r => setTimeout(r, calmo.matches ? Math.min(ms, 60) : ms)), CHAVE = 'recibloco-1';
+  const novo = () => ({ caixa: 0, maq: [], turnos: 0, entregues: [0, 0, 0], som: true, festa: false });
+  let G = novo(), T = null, tela = 'fabrica', ocupado = false, sel = -1, arr = null, cel = 40, cur = [3, 3];
+  const guarda = () => { try { localStorage.setItem(CHAVE, JSON.stringify(G)); } catch (e) {} };
+
+  // ---- desenhos dos resíduos (12×12): dá pra reconhecer pela textura, não só pela cor
+  const TEX = MAT.map((m, i) => {
+    const c = document.createElement('canvas'); c.width = c.height = 12; const g = c.getContext('2d'), r = (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(x, y, w, h); }, cl = Cena.mix(m.cor, '#ffffff', .42), md = Cena.mix(m.cor, '#ffffff', .2), es = Cena.mix(m.cor, '#000000', .36);
+    r(0, 0, 12, 12, m.cor); r(0, 0, 12, 1, cl); r(0, 0, 1, 12, cl); r(0, 11, 12, 1, es); r(11, 0, 1, 12, es);
+    if (i === 0) { r(5, 2, 2, 1, '#ffffff'); r(5, 3, 2, 1, cl); r(4, 4, 4, 6, cl); r(4, 6, 4, 2, es); r(7, 4, 1, 6, md); r(4, 4, 1, 2, '#ffffff'); }
+    if (i === 1) { for (let y = 3; y < 10; y += 2) r(2, y, 8, 1, es); for (let y = 2; y < 10; y += 2) r(2, y, 8, 1, cl); for (const [x, y] of [[1, 1], [10, 1], [1, 10], [10, 10]]) r(x, y, 1, 1, '#7a5410'); }
+    if (i === 2) { r(2, 2, 8, 8, md); for (let k = 0; k < 5; k++) { r(3 + k, 7 - k, 1, 1, '#ffffff'); r(5 + k, 9 - k, 1, 1, cl); } r(2, 9, 2, 1, es); r(8, 2, 2, 1, '#ffffff'); }
+    if (i === 3) { for (let y = 2; y < 11; y += 3) { r(1, y, 10, 2, md); r(1, y, 10, 1, cl); r(1, y + 2, 10, 1, es); } r(5, 0, 2, 12, '#f1ead6'); r(6, 0, 1, 12, '#c9bd9e'); }
+    if (i === 4) { r(2, 2, 8, 8, '#2a1a44'); r(5, 5, 2, 2, '#d8ff6a'); r(5, 2, 2, 2, '#d8ff6a'); r(2, 7, 3, 2, '#d8ff6a'); r(7, 7, 3, 2, '#d8ff6a'); }
+    return 'url(' + c.toDataURL() + ')';
+  });
+  const bobo = f => window.Bob.svg(f);
+
+  // ---- som gerado em código
+  const Som = (() => {
+    let a = null, s = null; const liga = () => { if (!G.som) return null; try { a = a || new (window.AudioContext || window.webkitAudioContext)(); if (a.state === 'suspended') a.resume(); if (!s) { s = a.createGain(); s.gain.value = .5; s.connect(a.destination); } } catch (e) { return null; } return a; };
+    const tom = (f, d, v, tp = 'square', t = 0, f2) => { const x = liga(); if (!x) return; const o = x.createOscillator(), g = x.createGain(), q = x.currentTime + t; o.type = tp; o.frequency.setValueAtTime(f, q); if (f2) o.frequency.exponentialRampToValueAtTime(f2, q + d); g.gain.setValueAtTime(v, q); g.gain.exponentialRampToValueAtTime(.0008, q + d); o.connect(g).connect(s); o.start(q); o.stop(q + d + .02); };
+    const chi = (d, v, fr, tp = 'lowpass', t = 0) => { const x = liga(); if (!x) return; const n = x.sampleRate * d | 0, b = x.createBuffer(1, n, x.sampleRate), z = b.getChannelData(0); for (let i = 0; i < n; i++) z[i] = (Math.random() * 2 - 1) * (1 - i / n); const o = x.createBufferSource(), f = x.createBiquadFilter(), g = x.createGain(); o.buffer = b; f.type = tp; f.frequency.value = fr; g.gain.value = v; o.connect(f).connect(g).connect(s); o.start(x.currentTime + t); };
+    return { pega: () => tom(420, .05, .05), poe: () => { tom(150, .1, .25, 'triangle', 0, 70); chi(.06, .16, 900); }, prensa: k => { tom(90, .28, .5, 'sawtooth', 0, 38); chi(.22, .5, 700); tom(300 + k * 60, .1, .08, 'square', .2); }, vidro: () => { for (let i = 0; i < 5; i++) tom(1700 + Math.random() * 1900, .12, .05, 'sine', i * .03); chi(.2, .16, 4200, 'highpass'); }, caixa: () => { tom(880, .08, .1); tom(1320, .22, .1, 'square', .08); }, nao: () => tom(130, .14, .1, 'square', 0, 90), ganha: () => [523, 659, 784, 1047].forEach((f, i) => tom(f, .2, .1, 'square', i * .1)), perde: () => [330, 262, 196].forEach((f, i) => tom(f, .25, .1, 'triangle', i * .16)), compra: () => { chi(.1, .3, 1800); tom(196, .12, .16, 'square'); tom(392, .2, .1, 'square', .12); } };
+  })();
+
+  // ---- telas
+  function vai(t) {
+    tela = t; for (const x of ['fabrica', 'contratos', 'turno']) $(x).hidden = x !== t;
+    document.body.classList.toggle('jogo', t === 'turno'); $('topo').classList.toggle('faixa', t !== 'fabrica'); $('hud').hidden = t === 'turno'; scrollTo(0, 0); Cena.maquinas(G.maq); Cena.mede();
+    if (t === 'fabrica') pintaFabrica(); if (t === 'contratos') pintaContratos(); if (t === 'turno') pintaTurno(true);
+  }
+  function falaBob() {
+    const n = G.maq.length, prox = MAQUINAS.filter(m => !G.maq.includes(m.id)).sort((a, b) => a.preco - b.preco)[0];
+    if (n === 6) return ['feliz', 'Quem diria. Agora tem até gente querendo comprar a gente.'];
+    if (!G.turnos) return ['normal', 'O banco quer fechar a gente. Eu quero ver ele achar a chave.'];
+    if (prox && G.caixa >= prox.preco) return ['feliz', 'Já dá pra comprar: ' + prox.nome + '.'];
+    return ['normal', ['O caminhão pegou de primeira hoje. Estranho.', 'Mais um turno e a gente troca essa lâmpada.', 'Alguém jogou fora um sofá bom. Já é meu.', 'O vizinho parou de reclamar do cheiro.', 'Faltam poucas letras no letreiro.', 'Falta só uma máquina.'][Math.min(5, n)]];
+  }
+  function icone(cv, id, tem) {
+    const g = cv.getContext('2d'), r = (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(x, y, w, h); }, A = '#ffcb3d', E = '#1a1718', Z = '#a9bcbe'; cv.width = cv.height = 16; g.globalAlpha = tem ? 1 : .9;
+    if (id === 'esteira') { r(1, 9, 14, 3, Z); for (let x = 1; x < 15; x += 4) r(x, 9, 2, 1, A); for (const x of [2, 7, 12]) r(x, 12, 2, 2, Z); r(3, 5, 4, 4, MAT[0].cor); r(9, 6, 3, 3, MAT[3].cor); }
+    if (id === 'garra') { r(7, 0, 2, 5, Z); r(4, 5, 8, 2, A); r(3, 7, 2, 5, A); r(11, 7, 2, 5, A); r(5, 11, 1, 2, A); r(10, 11, 1, 2, A); r(6, 9, 4, 4, MAT[2].cor); }
+    if (id === 'ima') { r(3, 2, 3, 9, '#e5513f'); r(10, 2, 3, 9, '#e5513f'); r(3, 2, 10, 3, '#e5513f'); r(3, 9, 3, 2, '#fff'); r(10, 9, 3, 2, '#fff'); r(4, 13, 2, 1, A); r(10, 13, 2, 1, A); r(7, 12, 2, 1, A); }
+    if (id === 'prensa') { r(2, 1, 12, 3, A); r(2, 4, 2, 11, Z); r(12, 4, 2, 11, Z); r(7, 4, 2, 4, Z); r(4, 8, 8, 2, '#e5513f'); r(5, 11, 6, 3, MAT[3].cor); }
+    if (id === 'forno') { r(2, 4, 12, 11, '#9a5a49'); r(2, 4, 12, 1, '#c98a72'); r(9, 0, 3, 4, '#6a4038'); r(5, 8, 6, 6, E); r(6, 9, 4, 5, '#ff8a3c'); r(7, 11, 2, 3, '#ffe08a'); }
+    if (id === 'solar') { r(1, 4, 14, 7, '#17325e'); for (const x of [5, 10]) r(x, 4, 1, 7, '#6fa6e8'); r(1, 7, 14, 1, '#6fa6e8'); r(1, 4, 14, 1, '#cfe2ff'); r(7, 11, 2, 4, Z); r(12, 0, 3, 3, A); }
+  }
+  function pintaFabrica() {
+    const [f, t] = falaBob(); $('bobF').innerHTML = bobo(f); $('falaF').textContent = t; $('caixa').textContent = real(G.caixa); $('qtd').textContent = G.maq.length + ' de 6';
+    $('maqs').innerHTML = MAQUINAS.map((m, i) => { const tem = G.maq.includes(m.id), da = !tem && G.caixa >= m.preco; return '<button type="button" class="mq' + (tem ? ' tem' : da ? ' da' : '') + '" data-i="' + i + '"' + (da ? '' : ' disabled') + '><canvas aria-hidden="true"></canvas><div><h3>' + m.nome + '</h3><span>' + m.efeito + '</span></div><em>' + (tem ? 'Rodando' : real(m.preco)) + '</em></button>'; }).join('');
+    $('maqs').querySelectorAll('canvas').forEach((c, i) => icone(c, MAQUINAS[i].id, G.maq.includes(MAQUINAS[i].id)));
+    espia(-1); $('som').textContent = G.som ? 'Som' : 'Mudo'; $('som').setAttribute('aria-pressed', G.som);
+  }
+  function espia(n) { $('esp').innerHTML = [[-1, 'Hoje'], [2, '2'], [4, '4'], [6, '6']].map(([k, r]) => '<button type="button" data-n="' + k + '" aria-pressed="' + (k === n) + '"' + (k > 0 ? ' aria-label="Com ' + k + ' máquinas"' : '') + '>' + r + '</button>').join(''); Cena.maquinas(n < 0 ? G.maq : MAQUINAS.slice(0, n).map(m => m.id)); }
+  $('esp').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { Som.pega(); espia(+b.dataset.n); $('topo').scrollIntoView({ block: 'nearest' }); } });
+  $('maqs').addEventListener('click', e => {
+    const b = e.target.closest('.mq'); if (!b || b.disabled) return; const m = MAQUINAS[b.dataset.i]; if (G.caixa < m.preco || G.maq.includes(m.id)) return;
+    G.caixa -= m.preco; G.maq.push(m.id); Som.compra(); pintaFabrica(); $('falaF').textContent = m.nome + ' instalada. ' + m.efeito + '.'; $('bobF').innerHTML = bobo('feliz'); scrollTo({ top: 0, behavior: calmo.matches ? 'auto' : 'smooth' });
+    if (G.maq.length === 6 && !G.festa) { G.festa = true; Som.ganha(); setTimeout(() => cartao('A fábrica virou empresa', 'feliz', 'Quem diria. Agora tem até gente querendo comprar a gente.', '<p>Você tirou a Recibloco da falência em ' + G.turnos + ' turnos.</p>', 'Ver a fábrica', () => vai('fabrica')), calmo.matches ? 0 : 1400); } guarda();
+  });
+  const liberado = i => !i || G.entregues[i - 1] > 0;
+  function pintaContratos() {
+    $('lista').innerHTML = CONTRATOS.map((c, i) => { const ok = liberado(i), s = c.mix.concat(c.rejeito.length ? 2 : 0); return '<button type="button" class="ct" data-i="' + i + '"' + (ok ? '' : ' disabled') + '><h2>' + c.nome + '</h2><p class="mudo">' + (ok ? c.fala : 'Entregue o contrato ' + CONTRATOS[i - 1].nome + ' pra liberar.') + '</p><div class="mix" role="img" aria-label="' + s.map((q, m) => q ? MAT[m].nome + ' ' + q : '').filter(Boolean).join(', ') + '">' + s.map((q, m) => q ? '<i style="flex:' + q + ';background-image:' + TEX[m] + '"></i>' : '').join('') + '</div><dl><div><dt>Meta</dt><dd>' + real(c.meta) + '</dd></div><div><dt>Bônus</dt><dd>' + real(c.bonus) + '</dd></div><div><dt>Peças</dt><dd>' + (c.pecas + (G.maq.includes('esteira') ? 2 : 0)) + '</dd></div></dl></button>'; }).join('');
+  }
+  $('lista').addEventListener('click', e => { const b = e.target.closest('.ct'); if (!b || b.disabled) return; Som.pega(); T = Regras.novoTurno(+b.dataset.i, G.maq); sel = -1; cur = [3, 3]; ocupado = false; vai('turno'); });
+  $('irC').onclick = () => { Som.pega(); vai('contratos'); }; $('voltaF').onclick = () => vai('fabrica');
+  $('som').onclick = () => { G.som = !G.som; guarda(); pintaFabrica(); Som.pega(); };
+  $('zera').onclick = e => { const b = e.currentTarget; if (b.dataset.ok) { const s = G.som; G = novo(); G.som = s; delete b.dataset.ok; b.textContent = 'Recomeçar do zero'; guarda(); pintaFabrica(); scrollTo(0, 0); } else { b.dataset.ok = 1; b.textContent = 'Apagar tudo mesmo?'; setTimeout(() => { delete b.dataset.ok; b.textContent = 'Recomeçar do zero'; }, 3000); } };
+
+  // ---- turno
+  const tab = $('tab'), casa = Array.from({ length: N * N }, () => { const d = document.createElement('div'); d.className = 'c'; tab.append(d); return d; });
+  const veste = (d, m) => { d.style.backgroundImage = m < 0 ? '' : TEX[m]; };
+  const pintaTab = b => casa.forEach((d, k) => { veste(d, b[k]); d.style.transform = d.style.opacity = ''; });
+  const forma = (p, s) => { const d = DIM[p.f], q = new Set(CASAS[p.f].map(([r, c]) => r + ',' + c)); let h = '<div class="fm" style="grid-template-columns:repeat(' + d.w + ',' + s + 'px);grid-auto-rows:' + s + 'px">'; for (let r = 0; r < d.h; r++) for (let c = 0; c < d.w; c++) h += '<i' + (q.has(r + ',' + c) ? ' style="background-image:' + TEX[p.m] + '"' : '') + '></i>'; return h + '</div>'; };
+  function tamanho() {
+    if (tela !== 'turno') return; const lado = innerWidth >= 860, w = document.querySelector('main').clientWidth, cabeH = innerHeight - $('topo').offsetHeight;
+    const maxW = lado ? 560 : w - 24, maxH = lado ? cabeH - 56 : cabeH - $('info').offsetHeight - $('mao').offsetHeight - $('res').offsetHeight - 54;
+    cel = Math.max(27, Math.min(62, Math.floor((Math.min(maxW, maxH) - 24 - 21) / 8))); tab.style.setProperty('--cel', cel + 'px');
+  }
+  function pintaMao() {
+    $('mao').innerHTML = [0, 1, 2].map(i => { const p = T.mao[i]; if (!p) return '<button type="button" class="pc" disabled aria-label="Vazio"></button>'; const d = DIM[p.f], s = Math.min(24, Math.floor(92 / Math.max(d.w, 3)), Math.floor(($('mao').firstChild ? $('mao').firstChild.clientHeight || 84 : 84) * .8 / d.h) - 2); return '<button type="button" class="pc' + (Regras.cabeAlgum(T, p.f) ? '' : ' nao') + '" data-i="' + i + '" aria-pressed="' + (i === sel) + '" aria-label="Peça de ' + MAT[p.m].nome + ', ' + CASAS[p.f].length + ' blocos">' + forma(p, s) + '</button>'; }).join('');
+  }
+  function pintaInfo() {
+    const c = CONTRATOS[T.ci]; $('barra').style.width = Math.min(100, T.valor / c.meta * 100) + '%'; $('feito').textContent = real(T.valor); $('alvo').textContent = 'Meta ' + real(c.meta);
+    const f = Regras.faltam(T); $('resta').textContent = f === 1 ? 'Última peça' : f + ' peças'; $('combo').textContent = T.combo > 1 ? 'Combo ' + T.combo + ' · dura ' + (T.folga - T.parado) : '';
+    $('troca').hidden = !G.maq.includes('garra'); $('troca').disabled = !T.trocas || ocupado;
+  }
+  const dica = h => { $('conta').innerHTML = h; };
+  function dicaPadrao() { if (Regras.algumaCabe(T) === false && T.trocas) return dica('Nada cabe. <b>Use a garra pra trocar as peças.</b>'); dica(!G.turnos && !T.linhas ? 'Arraste uma peça pro pátio. Linha cheia vai pra prensa.' : 'Quilos × preço = o que entra no caixa.'); }
+  const resumo = x => '<span><b>' + x.kg + ' kg × R$ ' + x.preco + '</b></span>' + (x.pr.length ? '<small>' + x.pr.map(p => p[0] + ' +' + p[1]).join(' · ') + '</small>' : '');
+  function pintaTurno(tudo) { if (tudo) { $('res').innerHTML = MAT.slice(0, CONTRATOS[T.ci].rejeito.length && innerWidth >= 860 ? 5 : 4).map((m, i) => '<button type="button" class="rs" data-m="' + i + '"><i style="background-image:' + TEX[i] + '"></i><div>' + m.nome + '<span>' + m.regra + '</span></div></button>').join(''); if (CONTRATOS[T.ci].rejeito.length) setTimeout(() => T && !T.linhas && dica('<span style="color:#c9a8ff">Roxo é radioativo.</span><small>Não pesa nada, mas cada um tirado dá preço +1.</small>'), 50); } pintaInfo(); pintaMao(); tamanho(); pintaTab(T.b); if (tudo) dicaPadrao(); }
+  $('res').addEventListener('click', e => { const b = e.target.closest('.rs'); if (!b || ocupado) return; const m = MAT[b.dataset.m]; dica('<span>' + m.nome + '</span><small>' + m.regra + '</small>'); });
+  $('troca').onclick = () => { if (ocupado || !Regras.troca(T)) return; Som.compra(); sel = -1; pintaInfo(); pintaMao(); dicaPadrao(); if (T.fim) acaba(); };
+
+  // marcação de onde a peça cai
+  let marca = null;
+  function limpaMarca() { casa.forEach(d => d.classList.remove('g', 'l', 'q')); marca = null; }
+  function mostra(i, r, c) {
+    const v = Regras.previa(T, i, r, c), k = i + ',' + r + ',' + c; if (marca && marca.k === k) return; limpaMarca(); if (!v) { return; } marca = { k, i, r, c };
+    v.casas.forEach(q => { casa[q].classList.add('g'); casa[q].style.setProperty('--k', MAT[T.mao[i].m].cor); }); if (v.conta) { v.conta.some.forEach(q => casa[q].classList.add('l')); v.conta.junto.forEach(q => casa[q].classList.add('q')); dica(resumo(v.conta)); } else dicaPadrao();
+  }
+  function perto(p, r, c) { if (Regras.cabe(T, p.f, r, c)) return [r, c]; return null; }
+  function mira(p, x, y) { // x,y: canto da peça em px dentro do tabuleiro
+    const q = cel + 3, fc = x / q, fr = y / q; let best = null; for (let r = Math.round(fr) - 1; r <= Math.round(fr) + 1; r++) for (let c = Math.round(fc) - 1; c <= Math.round(fc) + 1; c++) { const d = Math.hypot(r - fr, c - fc); if (d < 1.15 && (!best || d < best[2]) && perto(p, r, c)) best = [r, c, d]; } return best; }
+
+  // arrastar
+  $('mao').addEventListener('pointerdown', e => {
+    const b = e.target.closest('.pc'); if (!b || b.disabled || ocupado || arr) return; e.preventDefault(); const i = +b.dataset.i, p = T.mao[i], d = DIM[p.f];
+    arr = { id: e.pointerId, i, p, b, x0: e.clientX, y0: e.clientY, mexeu: false, w: d.w * (cel + 3) - 3, h: d.h * (cel + 3) - 3, sobe: e.pointerType === 'mouse' ? 0 : 56 }; $('voa').innerHTML = forma(p, cel); $('voa').style.setProperty('--gap', '3px'); Som.pega(); b.focus({ preventScroll: true });
+  });
+  addEventListener('pointermove', e => {
+    if (!arr || e.pointerId !== arr.id) return; if (!arr.mexeu && Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0) < 7) return;
+    if (!arr.mexeu) { arr.mexeu = true; $('voa').hidden = false; arr.b.style.opacity = .3; sel = -1; } const x = e.clientX - arr.w / 2, y = e.clientY - arr.h / 2 - arr.sobe; $('voa').style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    const t = casa[0].getBoundingClientRect(), m = mira(arr.p, x - t.left, y - t.top); arr.m = m; if (m) mostra(arr.i, m[0], m[1]); else if (marca) { limpaMarca(); dicaPadrao(); }
+  });
+  const solta = e => {
+    if (!arr || e.pointerId !== arr.id) return; const a = arr; arr = null; $('voa').hidden = true; a.b.style.opacity = '';
+    if (e.type === 'pointercancel') { limpaMarca(); return; }
+    if (!a.mexeu) { sel = sel === a.i ? -1 : a.i; $('mao').querySelectorAll('.pc').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === sel)); limpaMarca(); if (sel >= 0) dica('Agora toque no pátio, onde ela deve cair.'); return; }
+    limpaMarca(); if (a.m) joga(a.i, a.m[0], a.m[1]); else { Som.nao(); dicaPadrao(); }
+  };
+  addEventListener('pointerup', solta); addEventListener('pointercancel', solta);
+  // tocar na peça e depois no pátio, ou usar o teclado
+  const alvo = e => { const p = T.mao[sel], t = casa[0].getBoundingClientRect(), d = DIM[p.f], q = cel + 3; return mira(p, e.clientX - t.left - d.w * q / 2, e.clientY - t.top - d.h * q / 2); };
+  tab.addEventListener('pointermove', e => { if (arr || sel < 0 || ocupado || e.pointerType !== 'mouse') return; const m = alvo(e); if (m) mostra(sel, m[0], m[1]); else limpaMarca(); });
+  tab.addEventListener('pointerleave', () => { if (!arr && marca) { limpaMarca(); } });
+  tab.addEventListener('click', e => { if (sel < 0 || ocupado || !T.mao[sel]) return; const m = alvo(e); if (m) joga(sel, m[0], m[1]); else Som.nao(); });
+  $('mao').addEventListener('click', e => { if (e.detail) return; const b = e.target.closest('.pc'); if (!b || b.disabled || ocupado) return; sel = +b.dataset.i; pintaMao(); tab.focus(); anda(0, 0); });
+  function anda(a, b) { const d = DIM[T.mao[sel].f]; cur = [Math.max(0, Math.min(N - d.h, cur[0] + a)), Math.max(0, Math.min(N - d.w, cur[1] + b))]; limpaMarca(); if (Regras.cabe(T, T.mao[sel].f, cur[0], cur[1])) mostra(sel, cur[0], cur[1]); else CASAS[T.mao[sel].f].forEach(([r, c]) => casa[(cur[0] + r) * N + cur[1] + c].classList.add('l')); }
+  tab.addEventListener('keydown', e => { if (ocupado || !T) return; const n = +e.key; if (n >= 1 && n <= 3 && T.mao[n - 1]) { sel = n - 1; pintaMao(); anda(0, 0); return; } if (sel < 0 || !T.mao[sel]) return; const m = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key]; if (m) { e.preventDefault(); anda(...m); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (Regras.cabe(T, T.mao[sel].f, cur[0], cur[1])) joga(sel, cur[0], cur[1]); else Som.nao(); } });
+
+  // jogada: encaixa, prensa, cai, soma
+  function cacos(ks, cor) { if (calmo.matches) return; for (const k of ks) { const d = casa[k]; for (let i = 0; i < 4; i++) { const p = document.createElement('div'); p.className = 'cac'; p.style.cssText = 'left:' + (d.offsetLeft + 4 + cel * .4) + 'px;top:' + (d.offsetTop + 4 + cel * .4) + 'px;background:' + (i % 2 ? '#fff' : cor); $('pal').append(p); const a = Math.random() * 6.28, v = 24 + Math.random() * 46; p.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * v + 'px,' + (Math.sin(a) * v + 30) + 'px) rotate(200deg)', opacity: 0 }], { duration: 420 + Math.random() * 200, easing: 'cubic-bezier(.2,.7,.6,1)' }).onfinish = () => p.remove(); } } }
+  function placas(L) { if (calmo.matches) return; for (const l of L) { const a = casa[l[0]], z = casa[l[7]], dei = l[1] - l[0] === 1, x = a.offsetLeft + 4, y = a.offsetTop + 4, w = z.offsetLeft + cel - a.offsetLeft, h = z.offsetTop + cel - a.offsetTop; for (const s of [-1, 1]) { const p = document.createElement('div'); p.className = 'placa'; const e = 10; p.style.cssText = dei ? 'left:' + x + 'px;width:' + w + 'px;height:' + e + 'px;top:' + (s < 0 ? y - e : y + h) + 'px' : 'top:' + y + 'px;height:' + h + 'px;width:' + e + 'px;left:' + (s < 0 ? x - e : x + w) + 'px'; $('pal').append(p); const q = -s * (cel / 2 - 1), t = dei ? 'translateY(' + q + 'px)' : 'translateX(' + q + 'px)'; p.animate([{ transform: 'none' }, { transform: t, offset: .45 }, { transform: t, offset: .7 }, { transform: 'none', opacity: 0 }], { duration: 400, easing: 'cubic-bezier(.6,0,.4,1)' }).onfinish = () => p.remove(); } } }
+  async function joga(i, r, c) {
+    if (ocupado) return; const meu = T, antes = T.b.slice(), v0 = T.valor, ev = Regras.poe(T, i, r, c); if (!ev) return; ocupado = true; sel = -1; limpaMarca(); let b = antes; ev.casas.forEach(k => b[k] = ev.m); pintaTab(b); Som.poe(); const maoNova = T.mao; if (ev.nova) T.mao = [null, null, null]; pintaMao(); T.mao = maoNova; $('troca').disabled = true;
+    if (!calmo.matches) ev.casas.forEach(k => casa[k].animate([{ transform: 'scale(1.18)' }, { transform: 'scale(.94)' }, { transform: 'none' }], 150));
+    $('resta').textContent = Regras.faltam(T) + ' peças'; if (ev.etapas.length) await espera(130); let soma = v0;
+    for (const x of ev.etapas) {
+      if (T !== meu) return; x.some.forEach(k => casa[k].classList.add('l')); x.junto.forEach(k => casa[k].classList.add('q')); dica(resumo(x)); await espera(170);
+      placas(x.linhas); Som.prensa(Math.min(8, x.combo)); if (!calmo.matches) { x.linhas.forEach(l => { const dei = l[1] - l[0] === 1; l.forEach(k => casa[k].animate([{ transform: 'none', filter: 'none' }, { transform: dei ? 'scaleY(.12)' : 'scaleX(.12)', filter: 'brightness(2.2)' }], { duration: 190, fill: 'forwards' })); }); $('pal').animate([{ transform: 'none' }, { transform: 'translateY(5px)' }, { transform: 'translateY(-2px)' }, { transform: 'none' }], { duration: 170, delay: 150 }); }
+      if (x.junto.length) { Som.vidro(); cacos(x.junto, MAT[2].cor); } await espera(210);
+      Cena.prensa(x.linhas.map(l => { const n = [0, 0, 0, 0, 0]; l.forEach(k => n[b[k]]++); return n.indexOf(Math.max(...n)); })); soma += x.valor; $('feito').textContent = real(soma); $('barra').style.width = Math.min(100, soma / CONTRATOS[T.ci].meta * 100) + '%';
+      const s = document.createElement('div'); s.className = 'solta'; s.textContent = '+' + real(x.valor); const lk = x.linhas[0]; s.style.top = Math.max(10, Math.min(casa[63].offsetTop - 30, (casa[lk[0]].offsetTop + casa[lk[7]].offsetTop) / 2 - 10)) + 'px'; s.style.transform = 'translateX(-50%)'; $('pal').append(s); if (calmo.matches) setTimeout(() => s.remove(), 700); else s.animate([{ transform: 'translate(-50%,8px) scale(.7)' }, { transform: 'translate(-50%,0) scale(1.1)', offset: .15 }, { transform: 'translate(-50%,-4px)', offset: .7, opacity: 1 }, { transform: 'translate(-50%,-34px)', opacity: 0 }], { duration: 950, fill: 'forwards' }).onfinish = () => s.remove();
+      casa.forEach(d => { d.getAnimations().forEach(a => a.cancel()); d.classList.remove('l', 'q'); }); b = x.depois; pintaTab(b); let mx = 0; if (!calmo.matches) for (const [k, d] of x.quedas) { mx = Math.max(mx, d); casa[k].animate([{ transform: 'translateY(' + -d * (cel + 3) + 'px)' }, { transform: 'none' }], { duration: 90 + d * 55, easing: 'cubic-bezier(.5,0,.9,.6)' }); } await espera(x.quedas.length ? 130 + mx * 55 : 120);
+    }
+    if (T !== meu) return; ocupado = false; pintaInfo(); pintaMao(); if (T.fim) return acaba(); if (!ev.etapas.length || !Regras.algumaCabe(T)) dicaPadrao();
+  }
+  function cartao(titulo, cara, fala, corpo, botao, fn) { $('fimC').innerHTML = '<h1 id="fimT">' + titulo + '</h1><div class="fala"><div class="bob" aria-hidden="true">' + bobo(cara) + '</div><p>' + fala + '</p></div>' + corpo + '<button class="bt" type="button" id="fimB">' + botao + '</button>'; $('fim').hidden = false; $('fimB').onclick = () => { $('fim').hidden = true; fn(); }; $('fimB').focus({ preventScroll: true }); }
+  async function acaba() {
+    ocupado = true; const c = CONTRATOS[T.ci], ok = T.fim === 'entregue', g = Regras.paga(T), t = T; G.turnos++; if (ok) G.entregues[T.ci]++; G.caixa += g; guarda(); await espera(500); ok ? Som.ganha() : Som.perde();
+    const prox = MAQUINAS.filter(m => !G.maq.includes(m.id)).sort((a, b) => a.preco - b.preco)[0], motivo = t.fim === 'cheio' ? 'O pátio encheu.' : 'As peças acabaram.';
+    cartao(ok ? 'Contrato entregue' : 'Contrato perdido', ok ? 'feliz' : 'normal', ok ? (T.ci === 2 ? 'O pessoal do cais nem olhou pra trás.' : 'Pagaram direitinho. Anota a data.') : motivo + ' O que foi prensado a gente vende pela metade.', '<div class="fds">' + t.prensado.map((q, m) => q ? '<span><i style="background-image:' + TEX[m] + '"></i>' + q + ' ' + MAT[m].nome.toLowerCase() + '</span>' : '').join('') + '</div><div class="nota"><div class="lin"><span>Material prensado</span><span>' + real(t.valor) + '</span></div>' + (ok ? '<div class="lin"><span>Bônus do contrato</span><span class="din">+' + real(c.bonus) + '</span></div>' : '<div class="lin"><span>Vendido pela metade</span><span style="color:var(--cor)">−' + real(t.valor - g) + '</span></div>') + '<div class="lin tot"><span>Entrou no caixa</span><span class="din">' + real(g) + '</span></div></div>' + (prox ? '<p class="mudo">' + (G.caixa >= prox.preco ? 'Já dá pra comprar: ' + prox.nome + '.' : 'Faltam ' + real(prox.preco - G.caixa) + ' pra ' + prox.nome + '.') + '</p>' : ''), 'Voltar pra fábrica', () => { T = null; ocupado = false; Som.caixa(); vai('fabrica'); });
+  }
+
+  addEventListener('resize', () => { if (tela === 'turno') { tamanho(); if (!ocupado) pintaMao(); } });
+  function abre(d) { try { Object.assign(G, JSON.parse(localStorage.getItem(CHAVE)) || {}); } catch (e) {} if (d && d.G) G = d.G; if (d && d.T && !d.T.fim) { T = d.T; vai('turno'); } else vai('fabrica'); }
+  const q = window.claude && window.claude.hot; if (q && q.snapshot) q.snapshot(() => ({ G, T: ocupado ? null : T }));
+  if (q && q.ready) q.ready(abre); else abre(q && q.data);
+}
+</script>
+</body>
+</html>

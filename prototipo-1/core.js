@@ -1,0 +1,711 @@
+// Lógica pura do jogo: tabuleiro, peças, pontuação, fases, moedas e loja.
+// Não mexe na tela. A página (index.html) só chama estas funções e desenha o resultado.
+(function (root) {
+  'use strict';
+
+  // ---------- Números do jogo (mexa aqui pra balancear) ----------
+  const CONFIG = {
+    levels: 4,                                  // run curta: 4 níveis × 3 fases
+    phaseNames: ['Fase pequena', 'Fase grande', 'Chefe'],
+    pieces: [15, 18, 18],                       // peças por fase
+    targets: [                                  // meta de pontos [pequena, grande, chefe] por nível, no Normal
+      [210, 380, 510],                          // nível 1 dá pra passar sem relíquia
+      [1330, 2240, 3260],                       // daqui pra frente a build é que decide
+      [5360, 8090, 11310],                      // (relíquias + melhorias de jogada)
+      [15650, 23120, 31280],                    // níveis 2-4 subiram ×1,2 / ×1,4 / ×1,6 quando as relíquias ficaram mais fortes
+    ],
+    // Dificuldade multiplica todas as metas. Calibrado com robôs:
+    // um que planeja a mão inteira (jogador bom) e um que olha uma peça por vez (mediano).
+    difficulties: {
+      facil: { name: 'Fácil', mul: 0.75, desc: 'Pra aprender ou jogar com calma.' },   // bom 91%, mediano 72%
+      normal: { name: 'Normal', mul: 1, desc: 'Desafio na medida.' },                  // bom 69%, mediano 46% (com a linha separada em deitada e em pé)
+      dificil: { name: 'Difícil', mul: 1.2, desc: 'Metas 20% maiores.' },              // bom 51%, mediano 26%
+      brutal: { name: 'Brutal', mul: 1.5, desc: 'Metas 50% maiores. Boa sorte.' },    // bom 32%, mediano 11%
+    },
+    chipsPerBlock: 10,                          // Fichas por bloco limpo
+    monoMult: 2,                                // +Mult por linha de uma cor só (se as cores estiverem ligadas)
+    comboGrace: 3,                              // o combo acaba se passar 3 peças seguidas sem limpar
+    fall: 'pecas',                              // queda depois de limpar: 'pecas' = toda peça sem apoio cai inteira nos espaços vazios (pode dar cadeia);
+                                                // 'linhas' = só o que está acima da linha limpa desce; 'nao' = nada cai
+    handSize: 3,
+    bagSize: 2,                                 // quantos itens cabem na mochila
+    itemUses: 3,                                // quantas vezes cada item funciona antes de sair da mochila
+    moldMax: 3,                                 // o Molde completa uma linha em que faltam até tantos blocos
+    size: 8,
+    // economia
+    startCoins: 0,
+    rewards: [3, 4, 5],                         // moedas por bater a meta [pequena, grande, chefe]
+    leftoverCap: 3,                             // +1 moeda por peça que sobrou, até este limite
+    interestCap: 5,                             // juros: +1 a cada 5 moedas guardadas, até este limite
+    maxRelics: 5,
+    shopSize: 3,
+    rerollBase: 3,                              // atualizar a loja custa 3, depois 6, 9... na mesma loja
+    rerollStep: 3,
+    upPrice: 3,                                 // preço de uma melhoria de jogada
+    upSlots: 2,                                 // melhorias à venda em cada loja
+  };
+
+  // ---------- Chefes ----------
+  const BOSSES = {
+    encolhe: { name: 'Encolhe', desc: 'O tabuleiro perde uma linha e uma coluna: fica 7×7.', size: 7, targetMul: 1.4 },
+    pressa: { name: 'Pressa', desc: 'Só 11 peças em vez de 18.', pieces: 11, targetMul: 0.25 },
+    semcor: { name: 'Sem cor', desc: 'Linhas de uma cor só não dão Mult.', needsColors: true, targetMul: 1 },
+  };
+
+  // ---------- Relíquias ----------
+  // Raridade: o peso é a chance da RARIDADE em cada carta da loja (não de cada relíquia).
+  // A loja sorteia primeiro a raridade e depois uma relíquia dela, então ter 4 ou 5 épicas não lota a loja.
+  const RARITY = {
+    comum: { name: 'Comum', weight: 50 },
+    rara: { name: 'Rara', weight: 34 },
+    epica: { name: 'Épica', weight: 14 },
+    lendaria: { name: 'Lendária', weight: 2 },
+  };
+  // type: o tipo do bônus (a loja mostra o valor, em FACE no index.html). fx (abaixo): o que a relíquia soma numa jogada que limpa linha.
+  const RELICS = {
+    prumo: { name: 'Prumo', desc: '+4 Mult a cada limpeza.', price: 5, type: 'Mult', rarity: 'comum' },
+    pedreiro: { name: 'Pedreiro', desc: '+50 Fichas a cada limpeza.', price: 4, type: 'Fichas', rarity: 'comum' },
+    juros: { name: 'Juros altos', desc: 'Juros dobram: +2 moedas a cada 5 guardadas (até 10).', price: 4, type: 'Moedas', rarity: 'comum' },
+    colecionador: { name: 'Colecionador', desc: '+2 Mult por relíquia que você tem.', price: 6, type: 'Mult', rarity: 'rara' },
+    avarento: { name: 'Avarento', desc: '+2 Mult a cada 5 moedas guardadas.', price: 6, type: 'Moedas', rarity: 'rara' },
+    domino: { name: 'Dominó', desc: 'Ganha +1 Mult pra sempre a cada combo par: ×2, ×4, ×6...', price: 6, type: 'Cresce', rarity: 'rara' },
+    ultima: { name: 'Última chance', desc: '×3 Mult nas peças da última mão da fase.', price: 6, type: '×Mult', rarity: 'rara' },
+    // épicas: uma pedra pra cada cor (só aparecem as das cores em jogo)
+    rubi: { name: 'Rubi', desc: '×2 Mult se a jogada limpar 3 ou mais blocos vermelhos.', price: 7, type: '×Mult', rarity: 'epica', needsColors: true, color: 0 },
+    topazio: { name: 'Topázio', desc: '×2 Mult se a jogada limpar 3 ou mais blocos amarelos.', price: 7, type: '×Mult', rarity: 'epica', needsColors: true, color: 1 },
+    esmeralda: { name: 'Esmeralda', desc: '×2 Mult se a jogada limpar 3 ou mais blocos verdes.', price: 7, type: '×Mult', rarity: 'epica', needsColors: true, color: 2 },
+    safira: { name: 'Safira', desc: '×2 Mult se a jogada limpar 3 ou mais blocos azuis.', price: 7, type: '×Mult', rarity: 'epica', needsColors: true, color: 3 },
+    ametista: { name: 'Ametista', desc: '×2 Mult se a jogada limpar 3 ou mais blocos roxos.', price: 7, type: '×Mult', rarity: 'epica', needsColors: true, color: 4 },
+    arcoiris: { name: 'Arco-íris', desc: '×3 Mult se a jogada limpar uma linha com até 2 cores.', price: 9, type: '×Mult', rarity: 'lendaria', needsColors: true },
+  };
+  // blocos limpos da cor da pedra (épicas)
+  const gem = a => { const c = RELICS[a.R.id].color; let n = 0; for (const k of a.cleared) if (a.b[k] === c) n++; return a.S.colorsOn && n >= 3 ? { k: 'xmult', v: 2 } : null; };   // vale até no chefe Sem cor (ele só tira o bônus de linha de uma cor)
+
+  const RELIC_FX = {
+    prumo: () => ({ k: 'mult', v: 4 }),
+    pedreiro: () => ({ k: 'chips', v: 50 }),
+    colecionador: a => ({ k: 'mult', v: 2 * a.S.relics.length }),
+    domino: a => a.R.x ? { k: 'mult', v: a.R.x } : null,
+    avarento: a => { const v = 2 * Math.floor(a.S.coins / 5); return v ? { k: 'mult', v } : null; },
+    ultima: a => a.lastHand ? { k: 'xmult', v: 3 } : null,
+    rubi: gem, topazio: gem, esmeralda: gem, safira: gem, ametista: gem,
+    arcoiris: a => a.few && a.S.colorsOn ? { k: 'xmult', v: 3 } : null,
+  };
+
+  // ---------- Melhorias de jogada (como os planetas do Balatro) ----------
+  // Cada nível acima do 1 soma estas Fichas e Mult quando a jogada é desse tipo.
+  const PLAYS = {
+    // a linha de uma só era a melhoria óbvia (94% das limpezas): agora é uma pra cada direção
+    deitada: { name: 'Linha deitada', desc: 'jogadas que limpam 1 linha deitada', chips: 10, mult: 1 },
+    empe: { name: 'Linha em pé', desc: 'jogadas que limpam 1 linha em pé', chips: 10, mult: 1 },
+    dupla: { name: 'Linha dupla', desc: 'jogadas que limpam 2 linhas de uma vez', chips: 15, mult: 1 },
+    tripla: { name: 'Linha tripla+', desc: 'jogadas que limpam 3 linhas ou mais', chips: 20, mult: 2 },
+    cruz: { name: 'Cruz', desc: 'jogadas que limpam linha e coluna juntas', chips: 20, mult: 2 },
+    cor: { name: 'Linha de cor', desc: 'linhas de uma cor só', chips: 10, mult: 1, needsColors: true },
+  };
+
+  // Que tipo de jogada foi: cruz (linha e coluna juntas) vale mais que contar linhas
+  function playType(rows, cols) {
+    const lines = rows.length + cols.length;
+    if (rows.length && cols.length) return 'cruz';
+    if (lines >= 3) return 'tripla';
+    if (lines === 2) return 'dupla';
+    return rows.length ? 'deitada' : 'empe';
+  }
+
+  // ---------- Formas das peças ("X" = bloco) ----------
+  const SHAPES = {
+    m1: ['X'],
+    d2h: ['XX'], d2v: ['X', 'X'],
+    i3h: ['XXX'], i3v: ['X', 'X', 'X'],
+    i4h: ['XXXX'], i4v: ['X', 'X', 'X', 'X'],
+    i5h: ['XXXXX'], i5v: ['X', 'X', 'X', 'X', 'X'],
+    o2: ['XX', 'XX'],
+    o3: ['XXX', 'XXX', 'XXX'],
+    r23: ['XXX', 'XXX'], r32: ['XX', 'XX', 'XX'],
+    l3a: ['X.', 'XX'], l3b: ['.X', 'XX'], l3c: ['XX', 'X.'], l3d: ['XX', '.X'],
+    l4a: ['X.', 'X.', 'XX'], l4b: ['.X', '.X', 'XX'], l4c: ['XX', 'X.', 'X.'], l4d: ['XX', '.X', '.X'],
+    l4e: ['XXX', 'X..'], l4f: ['XXX', '..X'], l4g: ['X..', 'XXX'], l4h: ['..X', 'XXX'],
+    t4a: ['XXX', '.X.'], t4b: ['.X.', 'XXX'], t4c: ['X.', 'XX', 'X.'], t4d: ['.X', 'XX', '.X'],
+    s4a: ['.XX', 'XX.'], s4b: ['XX.', '.XX'], s4c: ['X.', 'XX', '.X'], s4d: ['.X', 'XX', 'X.'],
+    c5a: ['XXX', 'X..', 'X..'], c5b: ['XXX', '..X', '..X'], c5c: ['X..', 'X..', 'XXX'], c5d: ['..X', '..X', 'XXX'],
+  };
+
+  // Bolsa inicial (o "baralho"): 29 peças. Ao acabar, ela é embaralhada de novo.
+  const BAG = [
+    'm1', 'm1', 'd2h', 'd2v', 'i3h', 'i3v', 'i4h', 'i4v', 'i5h', 'i5v',
+    'o2', 'o2', 'o3', 'r23', 'r32',
+    'l3a', 'l3b', 'l3c', 'l3d',
+    'l4a', 'l4d', 'l4e', 'l4h',
+    't4a', 't4c', 's4a', 's4c', 'c5a', 'c5d',
+  ];
+
+  const CELLS = {};
+  const DIMS = {};
+  for (const id in SHAPES) {
+    const rows = SHAPES[id];
+    CELLS[id] = [];
+    rows.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === 'X') CELLS[id].push([r, c]); }));
+    DIMS[id] = { h: rows.length, w: rows[0].length };
+  }
+
+  // ---------- Itens da mochila ----------
+  // S.items guarda os ids na ordem em que entraram, até CONFIG.bagSize, e passa de uma fase pra outra.
+  // S.uses guarda, na mesma ordem, quantos usos sobram em cada um. O item só sai da mochila no último.
+  const ITEMS = {
+    giro: { name: 'Giro', desc: 'Gire à vontade as peças da mão. Cada uso vale até vir a próxima mão.', price: 4 },
+    molde: { name: 'Molde', desc: 'Complete uma linha ou coluna em que faltam até ' + CONFIG.moldMax + ' blocos, sem gastar peça.', price: 5 },
+    balde: { name: 'Balde', desc: 'Pinte uma linha ou coluna inteira do tabuleiro da cor que quiser.', price: 4, needsColors: true },
+  };
+  // As viradas de cada forma, a partir dela mesma, de 90 em 90 graus
+  const TURNS = {};
+  {
+    const byRows = new Map(Object.keys(SHAPES).map(id => [SHAPES[id].join('/'), id]));
+    for (const id in SHAPES) {
+      const cyc = [id];
+      let rows = SHAPES[id];
+      for (let k = 1; k < 4; k++) {
+        const up = rows.slice().reverse();
+        rows = [...rows[0]].map((_, c) => up.map(row => row[c]).join(''));
+        const t = byRows.get(rows.join('/'));
+        if (!t || t === id) break;
+        cyc.push(t);
+      }
+      TURNS[id] = cyc;
+    }
+  }
+  function countItem(S, id) { return (S.items || []).filter(x => x === id).length; }
+  function hasItem(S, id) { return countItem(S, id) > 0; }
+  function usesLeft(S, k) { const u = (S.uses || [])[k]; return u > 0 ? u : CONFIG.itemUses; }
+  // Com dois iguais, gasta primeiro o que já está mais usado: é o que libera espaço antes
+  function nextItem(S, id) {
+    let k = -1;
+    (S.items || []).forEach((x, j) => { if (x === id && (k < 0 || usesLeft(S, j) < usesLeft(S, k))) k = j; });
+    return k;
+  }
+  function useItem(S, id) {
+    const k = nextItem(S, id);
+    if (k < 0) return false;
+    S.uses = S.items.map((_, j) => usesLeft(S, j) - (j === k ? 1 : 0));
+    if (!S.uses[k]) { S.items.splice(k, 1); S.uses.splice(k, 1); }
+    return true;
+  }
+  function sellsItem(S, id) { return !ITEMS[id].needsColors || S.colorsOn; }
+  function canBuyItem(S, id) { return S.status === 'shop' && sellsItem(S, id) && (S.items || []).length < CONFIG.bagSize && S.coins >= ITEMS[id].price; }
+  function buyItem(S, id) {
+    if (!canBuyItem(S, id)) return false;
+    S.coins -= ITEMS[id].price;
+    S.uses = (S.items = S.items || []).map((_, k) => usesLeft(S, k));
+    S.items.push(id); S.uses.push(CONFIG.itemUses);
+    return true;
+  }
+  // Trocar: com a mochila cheia, o item novo entra no espaço k e o que estava lá vai embora
+  function canSwapItem(S, id) { return S.status === 'shop' && sellsItem(S, id) && (S.items || []).length >= CONFIG.bagSize && S.coins >= ITEMS[id].price; }
+  function swapItem(S, id, k) {
+    if (!canSwapItem(S, id) || !S.items[k]) return false;
+    S.coins -= ITEMS[id].price;
+    S.uses = S.items.map((_, j) => j === k ? CONFIG.itemUses : usesLeft(S, j));
+    S.items[k] = id;
+    return true;
+  }
+  // Uma linha do tabuleiro: axis 'r' (deitada) ou 'c' (em pé) e o número dela
+  function lineKs(S, axis, i) { return Array.from({ length: S.n }, (_, j) => axis === 'r' ? i * S.n + j : j * S.n + i); }
+
+  // Giro: libera girar qualquer peça desta mão. Acaba quando vem a próxima mão (deal).
+  function spin(S) {
+    if (S.status !== 'play' || S.livre || !useItem(S, 'giro')) return false;
+    S.livre = true;
+    return true;
+  }
+  function turn(S, i) {
+    const p = S.hand[i];
+    if (!S.livre || !p || TURNS[p.s].length < 2) return false;
+    p.s = TURNS[p.s][1];
+    return true;
+  }
+
+  // Balde: pinta os blocos que já estão na linha. Devolve as casas que mudaram de cor.
+  function canPaint(S, axis, i, c) { return c >= 0 && c < S.numColors && lineKs(S, axis, i).some(k => S.board[k] !== -1 && S.board[k] !== c); }
+  function paintLine(S, axis, i, c) {
+    if (S.status !== 'play' || !canPaint(S, axis, i, c) || !useItem(S, 'balde')) return null;
+    const ks = lineKs(S, axis, i).filter(k => S.board[k] !== -1 && S.board[k] !== c);
+    for (const k of ks) S.board[k] = c;
+    return ks;
+  }
+
+  // Molde: completa uma linha na cor que mais aparece nela. Pontua igual a uma jogada, mas não gasta peça.
+  function gaps(S, axis, i) { return lineKs(S, axis, i).filter(k => S.board[k] === -1); }
+  function canMold(S, axis, i) { const f = gaps(S, axis, i).length; return f > 0 && f <= CONFIG.moldMax; }
+  function moldLines(S) {
+    const out = [];
+    for (const axis of ['r', 'c']) for (let i = 0; i < S.n; i++) if (canMold(S, axis, i)) out.push({ axis, i });
+    return out;
+  }
+  function moldColor(S, axis, i) {
+    const n = {}; let best = 0;
+    for (const k of lineKs(S, axis, i)) { const v = S.board[k]; if (v !== -1) { n[v] = (n[v] || 0) + 1; if (n[v] > (n[best] || 0)) best = v; } }
+    return best;
+  }
+  function mold(S, axis, i) {
+    if (S.status !== 'play' || !canMold(S, axis, i) || !useItem(S, 'molde')) return null;
+    const color = moldColor(S, axis, i), ks = gaps(S, axis, i);
+    put(S, ks, color);
+    return resolve(S, ks, color);
+  }
+
+  // Nenhuma peça cabe: dá pra escapar com o que tem na mochila?
+  // turn = alguma peça cabe girada; lines = linhas que, completadas, deixam a partida continuar;
+  // paint = só pintando a linha antes de completar é que dá (os pontos batem a meta).
+  // Com vários usos dá pra encadear Moldes; `vistos` evita refazer a mesma situação em outra ordem.
+  function escapes(S, vistos) {
+    const dentro = !!vistos;                       // numa jogada já simulada, basta saber se existe uma saída
+    vistos = vistos || new Map();
+    if (anyFits(S)) return null;
+    const turn = hasItem(S, 'giro') && S.hand.some(p => p && TURNS[p.s].some(s => fits(S, s)));
+    let lines = [], paint = false;
+    if (hasItem(S, 'molde')) {
+      const all = moldLines(S), salva = l => survives(S, l, -1, vistos);
+      lines = !dentro ? all.filter(salva) : all.some(salva) ? all : [];
+      paint = !lines.length && hasItem(S, 'balde') && all.some(l => Array.from({ length: S.numColors }, (_, c) => c).some(c => canPaint(S, l.axis, l.i, c) && survives(S, l, c, vistos)));
+    }
+    return turn || lines.length || paint ? { turn, lines, paint } : null;
+  }
+  function survives(S, l, c, vistos) {
+    const T = JSON.parse(JSON.stringify(S));
+    T.status = 'play'; T.lostReason = null;
+    if (c >= 0) paintLine(T, l.axis, l.i, c);
+    mold(T, l.axis, l.i);
+    if (T.status !== 'lost') return true;
+    if (T.lostReason !== 'espaco') return false;
+    const key = T.board.join() + '|' + T.score + '|' + T.items.join() + T.uses.join();
+    if (!vistos.has(key)) vistos.set(key, !!escapes(T, vistos));
+    return vistos.get(key);
+  }
+
+  // ---------- Sorteio com semente (mulberry32) ----------
+  function rand(S) {
+    let t = (S.rng = (S.rng + 0x6D2B79F5) >>> 0);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  function pick(S, arr) { return arr[Math.floor(rand(S) * arr.length)]; }
+  function shuffle(S, arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rand(S) * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  // ---------- Run ----------
+  function newRun(o) {
+    o = o || {};
+    const seed = o.seed || 1 + Math.floor(Math.random() * 999999);
+    const S = {
+      v: 3, seed, rng: (seed * 2654435761) >>> 0,
+      colorsOn: !!o.colorsOn, numColors: o.numColors || 4,
+      diff: CONFIG.difficulties[o.diff] ? o.diff : 'normal',
+      level: 0, phase: 0, bosses: [], boss: null,
+      status: 'intro', lostReason: null,
+      n: CONFIG.size, board: [], hand: [], pile: [], left: 0,
+      score: 0, target: 0, piecesTotal: 0, combo: 0, since: 0,
+      coins: CONFIG.startCoins, relics: [], items: [], uses: [], shop: null, lastReward: null,
+      levels: { deitada: 1, empe: 1, dupla: 1, tripla: 1, cruz: 1, cor: 1 },
+      stats: { best: 0, points: 0, lines: 0, mono: 0, placed: 0, maxCombo: 0, coins: 0, ups: 0 },
+    };
+    const pool = Object.keys(BOSSES).filter(id => S.colorsOn || !BOSSES[id].needsColors);
+    for (let i = 0; i < CONFIG.levels; i++) {
+      const options = pool.filter(id => id !== S.bosses[i - 1]);
+      S.bosses.push(pick(S, options));
+    }
+    setupPhase(S);
+    return S;
+  }
+
+  function setupPhase(S) {
+    const boss = S.phase === 2 ? S.bosses[S.level] : null;
+    const def = boss ? BOSSES[boss] : {};
+    S.boss = boss;
+    S.n = def.size || CONFIG.size;
+    S.board = new Array(S.n * S.n).fill(-1);
+    S.pid = new Array(S.n * S.n).fill(0);   // de qual peça é cada bloco (pra peça cair inteira)
+    S.piecesTotal = def.pieces || CONFIG.pieces[S.phase];
+    const dm = (CONFIG.difficulties[S.diff] || CONFIG.difficulties.normal).mul;
+    S.target = Math.round(CONFIG.targets[S.level][S.phase] * (def.targetMul || 1) * dm / 10) * 10;
+    S.left = S.piecesTotal;
+    S.hand = [];
+    S.livre = false;                         // Giro ligado: dá pra girar as peças desta mão
+    S.pile = [];
+    S.score = 0; S.combo = 0; S.since = 0;
+    S.status = 'intro'; S.lostReason = null;
+  }
+
+  function startPhase(S) {
+    S.status = 'play';
+    deal(S);
+  }
+
+  function draw(S) {
+    if (!S.pile.length) S.pile = shuffle(S, BAG.slice());
+    return { s: S.pile.pop(), c: Math.floor(rand(S) * S.numColors) };
+  }
+
+  function deal(S) {
+    const k = Math.min(CONFIG.handSize, S.left);
+    S.livre = false;
+    S.hand = [];
+    for (let i = 0; i < k; i++) S.hand.push(draw(S));
+    S.left -= k;
+  }
+
+  // ---------- Tabuleiro ----------
+  function canPlace(S, s, r, c) {
+    const n = S.n;
+    for (const [dr, dc] of CELLS[s]) {
+      const rr = r + dr, cc = c + dc;
+      if (rr < 0 || cc < 0 || rr >= n || cc >= n || S.board[rr * n + cc] !== -1) return false;
+    }
+    return true;
+  }
+
+  function fits(S, s) {
+    const n = S.n, d = DIMS[s];
+    for (let r = 0; r <= n - d.h; r++) for (let c = 0; c <= n - d.w; c++) if (canPlace(S, s, r, c)) return true;
+    return false;
+  }
+
+  // Com o Giro ligado, vale a peça em qualquer posição
+  function anyFits(S) { return S.hand.some(p => p && (S.livre ? TURNS[p.s].some(s => fits(S, s)) : fits(S, p.s))); }
+
+  function fullLines(board, n) {
+    const rows = [], cols = [];
+    for (let i = 0; i < n; i++) {
+      let rf = true, cf = true;
+      for (let j = 0; j < n; j++) {
+        if (board[i * n + j] === -1) rf = false;
+        if (board[j * n + i] === -1) cf = false;
+      }
+      if (rf) rows.push(i);
+      if (cf) cols.push(i);
+    }
+    return { rows, cols };
+  }
+
+  function lineCells(n, rows, cols) {
+    const out = [];
+    for (const r of rows) out.push(Array.from({ length: n }, (_, c) => r * n + c));
+    for (const c of cols) out.push(Array.from({ length: n }, (_, r) => r * n + c));
+    return out;
+  }
+
+  // O que aconteceria se a peça fosse colocada aqui (pra mostrar na tela antes de soltar)
+  function preview(S, s, r, c) {
+    if (!canPlace(S, s, r, c)) return null;
+    const b = S.board.slice(), n = S.n, cells = [];
+    for (const [dr, dc] of CELLS[s]) { const k = (r + dr) * n + (c + dc); b[k] = 0; cells.push(k); }
+    const { rows, cols } = fullLines(b, n);
+    const cleared = new Set();
+    lineCells(n, rows, cols).forEach(ks => ks.forEach(k => cleared.add(k)));
+    return { cells, cleared: [...cleared] };
+  }
+
+  // ---------- Jogada ----------
+  // Ordem da pontuação: soma todas as Fichas, soma todo o Mult, depois aplica os ×Mult.
+  // Pontua as linhas que estiverem completas agora: é uma etapa da jogada. A primeira é a linha que a
+  // peça fechou; se a queda fechar outra linha, vem mais uma etapa (cadeia), e assim por diante.
+  function clearStep(S, lastHand, chain) {
+    const n = S.n, b = S.board;
+    const { rows, cols } = fullLines(b, n);
+    const lines = rows.length + cols.length;
+    if (!lines) return null;
+    const st = { rows, cols, lines, chain, fired: [], grew: -1 };
+    const cleared = new Set();
+    let mono = 0, few = 0;
+    for (const ks of lineCells(n, rows, cols)) {
+      ks.forEach(k => cleared.add(k));
+      const cs = new Set(ks.map(k => b[k]));
+      if (cs.size === 1) mono++;
+      if (cs.size <= 2) few++;        // Arco-íris: linha com até 2 cores
+    }
+    S.combo++; S.since = 0;
+    const colorOk = S.colorsOn && S.boss !== 'semcor';
+
+    // Dominó cresce a cada combo par (×2, ×4, ×6...), antes de pontuar: a jogada que fez o combo já ganha
+    const di = S.relics.findIndex(x => x.id === 'domino');
+    if (di >= 0 && S.combo % 2 === 0) { S.relics[di].x++; st.grew = di; }
+
+    const parts = [{ t: cleared.size + ' blocos', v: CONFIG.chipsPerBlock * cleared.size, k: 'chips', base: true }, { t: 'Base', v: 1, k: 'mult' }];
+    if (lines > 1) parts.push({ t: lines + ' linhas de uma vez', v: lines - 1, k: 'mult' });
+    if (S.combo > 1) parts.push({ t: 'Combo ×' + S.combo, v: S.combo - 1, k: 'mult' });
+    if (chain > 1) parts.push({ t: 'Cadeia ×' + chain, v: chain - 1, k: 'mult' });
+    if (S.colorsOn && mono) {
+      const label = mono > 1 ? mono + ' linhas de uma cor' : 'Linha de uma cor';
+      parts.push({ t: colorOk ? label : label + ' (Sem cor)', v: colorOk ? CONFIG.monoMult * mono : 0, k: 'mult' });
+    }
+    // Melhorias compradas na loja
+    const type = playType(rows, cols), L = S.levels[type];
+    st.type = type;
+    if (L > 1) parts.push({ t: PLAYS[type].name + ' nv' + L, v: PLAYS[type].chips * (L - 1), m: PLAYS[type].mult * (L - 1), k: 'lvl', up: type });
+    if (colorOk && mono && S.levels.cor > 1) {
+      const Lc = S.levels.cor - 1;
+      parts.push({ t: PLAYS.cor.name + ' nv' + S.levels.cor, v: PLAYS.cor.chips * Lc * mono, m: PLAYS.cor.mult * Lc * mono, k: 'lvl', up: 'cor' });
+    }
+    S.relics.forEach((R, j) => {
+      const fx = RELIC_FX[R.id];
+      const out = fx && fx({ S, R, lines, mono, few, colorOk, lastHand, cleared, b });
+      if (out) { parts.push({ t: RELICS[R.id].name, v: out.v, k: out.k, relic: j }); st.fired.push(j); }
+    });
+
+    let chips = 0, mult = 0;
+    for (const x of parts) {
+      if (x.k === 'chips') chips += x.v;
+      else if (x.k === 'mult') mult += x.v;
+      else if (x.k === 'lvl') { chips += x.v; mult += x.m; }
+    }
+    for (const x of parts) if (x.k === 'xmult') mult *= x.v;
+
+    st.cleared = [...cleared];
+    st.clearedColors = st.cleared.map(k => b[k]);
+    st.mono = mono;
+    st.parts = parts;
+    st.chips = chips;
+    st.mult = mult;
+    st.points = chips * mult;
+    st.combo = S.combo;
+    st.before = b.slice();                     // tabuleiro com as linhas cheias (pra animar o estouro)
+    for (const k of cleared) { b[k] = -1; S.pid[k] = 0; }
+    st.falls = gravity(S, rows);               // quem caiu, pra onde e quantas casas
+    st.after = b.slice();
+    S.score += st.points;
+    const sx = S.stats;
+    sx.points += st.points; sx.lines += lines; sx.mono += mono;
+    sx.maxCombo = Math.max(sx.maxCombo, S.combo);
+    return st;
+  }
+
+  // Blocos da mesma peça que se tocam formam um corpo rígido (cai inteiro)
+  function bodies(S) {
+    const n = S.n, b = S.board, pid = S.pid, seen = new Uint8Array(n * n), out = [];
+    for (let k = 0; k < n * n; k++) {
+      if (b[k] === -1 || seen[k]) continue;
+      const comp = [], stack = [k]; seen[k] = 1;
+      while (stack.length) {
+        const q = stack.pop(); comp.push(q);
+        const r = (q / n) | 0, c = q % n;
+        const nb = [r > 0 ? q - n : -1, r < n - 1 ? q + n : -1, c > 0 ? q - 1 : -1, c < n - 1 ? q + 1 : -1];
+        for (const x of nb) if (x >= 0 && !seen[x] && b[x] !== -1 && pid[x] === pid[q]) { seen[x] = 1; stack.push(x); }
+      }
+      out.push(comp);
+    }
+    return out;
+  }
+
+  // Queda depois de limpar. Devolve [{ to: casa final, d: quantas casas caiu }]
+  function gravity(S, rows) {
+    const n = S.n, b = S.board, pid = S.pid, falls = [];
+    if (CONFIG.fall === 'linhas') {
+      if (!rows.length) return falls;
+      const nb = new Array(n * n).fill(-1), np = new Array(n * n).fill(0);
+      for (let rr = n - 1; rr >= 0; rr--) {
+        if (rows.includes(rr)) continue;
+        const sh = rows.filter(x => x > rr).length;
+        for (let cc = 0; cc < n; cc++) {
+          const k = rr * n + cc;
+          if (b[k] === -1) continue;
+          const to = (rr + sh) * n + cc;
+          nb[to] = b[k]; np[to] = pid[k];
+          if (sh) falls.push({ to, d: sh });
+        }
+      }
+      for (let k = 0; k < n * n; k++) { b[k] = nb[k]; pid[k] = np[k]; }
+      return falls;
+    }
+    if (CONFIG.fall !== 'pecas') return falls;
+    // peças inteiras: desce uma casa de cada vez o corpo que não tem apoio, até tudo assentar
+    const mv = new Array(n * n).fill(0);
+    let moved = true, guard = 0;
+    while (moved && guard++ < n * 4) {
+      moved = false;
+      const comps = bodies(S).sort((A, B) => Math.max(...B) - Math.max(...A));
+      for (const comp of comps) {
+        const set = new Set(comp);
+        if (!comp.every(k => k + n < n * n && (b[k + n] === -1 || set.has(k + n)))) continue;
+        const vals = comp.map(k => [b[k], pid[k], mv[k]]);
+        comp.forEach(k => { b[k] = -1; pid[k] = 0; mv[k] = 0; });
+        comp.forEach((k, j) => { b[k + n] = vals[j][0]; pid[k + n] = vals[j][1]; mv[k + n] = vals[j][2] + 1; });
+        moved = true;
+      }
+    }
+    for (let k = 0; k < n * n; k++) if (b[k] !== -1 && mv[k] > 0) falls.push({ to: k, d: mv[k] });
+    return falls;
+  }
+
+  function place(S, i, r, c) {
+    const p = S.hand[i];
+    if (S.status !== 'play' || !p || !canPlace(S, p.s, r, c)) return null;
+    const placed = CELLS[p.s].map(([dr, dc]) => (r + dr) * S.n + c + dc);
+    put(S, placed, p.c);
+    S.hand[i] = null;
+    S.stats.placed++;
+    return resolve(S, placed, p.c);
+  }
+
+  // Coloca blocos no tabuleiro como uma peça só (caem juntos)
+  function put(S, ks, c) {
+    if (!S.pid || S.pid.length !== S.n * S.n) S.pid = S.board.map((v, k) => v === -1 ? 0 : 1e6 + k); // jogo salvo de antes
+    S.nextPid = (S.nextPid || 0) + 1;
+    for (const k of ks) { S.board[k] = c; S.pid[k] = S.nextPid; }
+  }
+
+  // Resolve a jogada (de uma peça ou do Molde): limpa, pontua, faz cair e vê se a fase acabou
+  function resolve(S, placed, color) {
+    const lastHand = S.left === 0;               // não vem mais peça: esta é a última mão da fase
+
+    const steps = [];
+    for (let chain = 1; chain <= 30; chain++) {
+      const st = clearStep(S, lastHand, chain);
+      if (!st) break;
+      steps.push(st);
+      if (CONFIG.fall !== 'pecas') break;   // sem queda de peças não tem como fechar linha nova
+    }
+    const ev = Object.assign({ rows: [], cols: [], lines: 0, cleared: [], clearedColors: [], mono: 0, chips: 0, mult: 0, parts: [], fired: [], grew: -1, falls: [] }, steps[0] || {});
+    ev.placed = placed; ev.color = color;
+    ev.steps = steps;
+    ev.chain = steps.length;
+    ev.points = steps.reduce((a, x) => a + x.points, 0);   // total da jogada (todas as etapas)
+    ev.combo = S.combo;
+    ev.comboLost = false;
+    if (steps.length) S.stats.best = Math.max(S.stats.best, ev.points);
+    else {
+      S.since++;
+      if (S.since >= CONFIG.comboGrace && S.combo > 0) { ev.comboLost = S.combo > 1; S.combo = 0; }
+    }
+
+    if (S.score >= S.target) {
+      const last = S.level === CONFIG.levels - 1 && S.phase === 2;
+      if (last) S.status = 'victory';
+      else {
+        S.lastReward = reward(S);
+        S.coins += S.lastReward.total;
+        S.stats.coins += S.lastReward.total;
+        openShop(S);
+      }
+    } else {
+      if (S.hand.every(x => !x) && S.left > 0) { deal(S); ev.newHand = true; }
+      if (S.hand.every(x => !x)) { S.status = 'lost'; S.lostReason = 'pecas'; }
+      else if (!anyFits(S)) { S.status = 'lost'; S.lostReason = 'espaco'; }
+    }
+    return ev;
+  }
+
+  // ---------- Moedas e loja ----------
+  function hasRelic(S, id) { return S.relics.some(x => x.id === id); }
+
+  function reward(S) {
+    const base = CONFIG.rewards[S.phase];
+    const leftover = Math.min(CONFIG.leftoverCap, remaining(S));
+    const high = hasRelic(S, 'juros');
+    const interest = Math.min(high ? CONFIG.interestCap * 2 : CONFIG.interestCap, Math.floor(S.coins / 5) * (high ? 2 : 1));
+    return { base, leftover, interest, total: base + leftover + interest };
+  }
+
+  // Sorteia as ofertas sem repetir, com peso pela raridade
+  function shopItems(S) {
+    const pool = Object.keys(RELICS).filter(id => !hasRelic(S, id) && (S.colorsOn || !RELICS[id].needsColors) && (RELICS[id].color == null || RELICS[id].color < S.numColors));
+    const out = [];
+    while (out.length < CONFIG.shopSize && pool.length) {
+      // primeiro a raridade (só as que ainda têm relíquia), depois uma relíquia dela
+      const tiers = Object.keys(RARITY).filter(t => pool.some(id => RELICS[id].rarity === t));
+      const total = tiers.reduce((a, t) => a + RARITY[t].weight, 0);
+      let roll = rand(S) * total, t = 0;
+      while ((roll -= RARITY[tiers[t]].weight) > 0) t++;
+      const ids = pool.filter(id => RELICS[id].rarity === tiers[t]);
+      const id = ids[Math.floor(rand(S) * ids.length)];
+      out.push(id); pool.splice(pool.indexOf(id), 1);
+    }
+    return out;
+  }
+
+  function upItems(S) {
+    const pool = Object.keys(PLAYS).filter(id => S.colorsOn || !PLAYS[id].needsColors);
+    return shuffle(S, pool).slice(0, CONFIG.upSlots);
+  }
+
+  function openShop(S) {
+    S.shop = { items: shopItems(S), ups: upItems(S), rerolls: 0 };
+    S.status = 'shop';
+  }
+
+  function canBuyUp(S, k) {
+    const id = S.shop && S.shop.ups && S.shop.ups[k];
+    return !!id && S.coins >= CONFIG.upPrice;
+  }
+
+  function buyUp(S, k) {
+    if (S.status !== 'shop' || !canBuyUp(S, k)) return false;
+    const id = S.shop.ups[k];
+    S.coins -= CONFIG.upPrice;
+    S.levels[id]++;
+    S.stats.ups++;
+    S.shop.ups[k] = null;
+    return true;
+  }
+
+  function rerollCost(S) { return CONFIG.rerollBase + CONFIG.rerollStep * (S.shop ? S.shop.rerolls : 0); }
+  function sellPrice(id) { return Math.floor(RELICS[id].price / 2); }
+
+  function canBuy(S, k) {
+    const id = S.shop && S.shop.items[k];
+    return !!id && S.coins >= RELICS[id].price && S.relics.length < CONFIG.maxRelics;
+  }
+
+  function buy(S, k) {
+    if (S.status !== 'shop' || !canBuy(S, k)) return false;
+    const id = S.shop.items[k];
+    S.coins -= RELICS[id].price;
+    S.relics.push({ id, x: 0 });
+    S.shop.items[k] = null;
+    return true;
+  }
+
+  // Dá pra vender na loja ou no meio da fase
+  function canSell(S) { return S.status === 'shop' || S.status === 'play'; }
+  function sell(S, j) {
+    if (!canSell(S) || !S.relics[j]) return false;
+    S.coins += sellPrice(S.relics[j].id);
+    S.relics.splice(j, 1);
+    return true;
+  }
+
+  function reroll(S) {
+    if (S.status !== 'shop') return false;
+    const cost = rerollCost(S);
+    if (S.coins < cost) return false;
+    S.coins -= cost;
+    S.shop.rerolls++;
+    S.shop.items = shopItems(S);
+    S.shop.ups = upItems(S);
+    return true;
+  }
+
+  function nextPhase(S) {
+    if (S.status !== 'shop') return;
+    S.shop = null;
+    S.phase++;
+    if (S.phase > 2) { S.phase = 0; S.level++; }
+    setupPhase(S);
+  }
+
+  function remaining(S) { return S.left + S.hand.filter(Boolean).length; }
+  function comboLeft(S) { return S.combo > 0 ? CONFIG.comboGrace - S.since : 0; }
+
+  const Core = {
+    ITEMS, TURNS, countItem, hasItem, useItem, usesLeft, nextItem, canBuyItem, buyItem, canSwapItem, swapItem, lineKs, spin, turn, canPaint, paintLine, gaps, canMold, moldLines, moldColor, mold, escapes,
+    CONFIG, BOSSES, RELICS, RARITY, PLAYS, SHAPES, CELLS, DIMS, BAG,
+    newRun, startPhase, clearStep, canPlace, fits, anyFits, preview, place, nextPhase, remaining, comboLeft, fullLines,
+    reward, canBuy, buy, sell, canSell, canBuyUp, buyUp, playType, reroll, rerollCost, sellPrice, hasRelic,
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = Core;
+  else root.Core = Core;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

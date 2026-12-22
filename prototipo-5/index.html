@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>A Trilha</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:only dark;--s:1}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:#0d2420;color:#f4f0e6;font:21px/1.25 'Jersey 10',ui-monospace,monospace}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 20px;padding:12px 16px 8px}
+header a{color:#ffcb3d;min-height:32px;text-underline-offset:4px}
+h1{margin:0;font-size:32px;line-height:1;font-weight:400}
+header p{margin:0;flex:1 1 300px;color:#c3d0cf}
+#fila{flex:1;min-height:0;display:flex;gap:24px;overflow:auto hidden;scroll-snap-type:x mandatory;padding:4px max(16px,calc(50vw - 195px*var(--s))) 4px}
+.tela{flex:none;width:calc(390px*var(--s));scroll-snap-align:center}
+.cx{width:calc(390px*var(--s));height:calc(843px*var(--s));overflow:hidden;box-shadow:0 0 0 3px rgba(255,255,255,.14)}
+.cx>div{transform:scale(var(--s));transform-origin:0 0}
+.tela p{line-height:1.2}
+.tela>p{margin:8px 0 0;text-align:center;color:#c3d0cf}
+nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:6px 16px 12px;max-width:520px;width:100%;margin:0 auto}
+nav button{min-height:46px;font:inherit;font-size:23px;color:#231a00;background:#ffcb3d;border:3px solid #05090a;cursor:pointer}
+nav button:disabled{background:#4d5a5c;color:#dfe6e5;cursor:default}
+a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<header><a href="../index.html">Todos os protótipos</a><h1>A Trilha</h1><p>Aconchegante: acenda lanternas pela mata até encontrar o guardião.</p></header>
+<main id="fila" tabindex="0" aria-label="Telas">
+<section class="tela" id="tela-1" aria-label="Mapa"><div class="cx"><div style="position: relative; width: 390px; height: 843px; overflow: hidden; background: #0d2420; color: #f4f0e6; font-family: 'Jersey 10', ui-monospace, monospace; font-size: 21px; line-height: 1.2">
+<img src="img/a1.png" alt="Trilha iluminada por lanternas subindo a mata ao entardecer até um cervo gigante no horizonte" style="position: absolute; left: 0; top: 0; width: 390px; height: 843px; display: block"><div style="position: absolute; left: 24px; right: 24px; top: 20px; display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 38px; font-weight: 400; line-height: 1">Mata do Cervo</h2>
+<p style="margin: 0; font-size: 21px; color: #dbe4d6">3 de 5 lanternas acesas</p>
+</div><div style="position: absolute; left: 20px; right: 20px; bottom: 20px; box-sizing: border-box; padding: 12px; background: #12302a; border: 3px solid #071512; display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; text-wrap: pretty; font-size: 23px; line-height: 1.2">O caminho se divide</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<button type="button" style="min-height: 62px; width: 100%; padding: 4px 6px; font-family: 'Jersey 10', ui-monospace, monospace; font-size: 25px; font-weight: 400; line-height: 1.1; color: #241a00; background: #ffc53d; border: 3px solid #061113; border-radius: 0; box-shadow: inset 3px 3px 0 rgba(255,255,255,0.35), inset -3px -3px 0 rgba(0,0,0,0.25)"><span style="display: block; font-size: 25px">Ponte</span><span style="display: block; font-size: 19px">1 fase e a loja</span></button>
+<button type="button" style="min-height: 62px; width: 100%; padding: 4px 6px; font-family: 'Jersey 10', ui-monospace, monospace; font-size: 25px; font-weight: 400; line-height: 1.1; color: #f4f0e6; background: #2c5a49; border: 3px solid #061113; border-radius: 0; box-shadow: inset 3px 3px 0 rgba(255,255,255,0.14), inset -3px -3px 0 rgba(0,0,0,0.25)"><span style="display: block; font-size: 25px">Bosque</span><span style="display: block; font-size: 19px">2 fases, 1 relíquia</span></button>
+</div>
+</div>
+</div></div><p>Mapa</p></section>
+<section class="tela" id="tela-2" aria-label="Habilidades"><div class="cx"><div style="position: relative; width: 390px; height: 843px; overflow: hidden; background: #0f2620; color: #f4f0e6; font-family: 'Jersey 10', ui-monospace, monospace; font-size: 21px; line-height: 1.2">
+<img src="img/b1.png" alt="Árvore grande com lanternas penduradas nos galhos, algumas acesas, e o Bob dormindo ao pé dela" style="position: absolute; left: 0; top: 0; width: 390px; height: 843px; display: block"><div style="position: absolute; left: 24px; right: 24px; top: 20px; display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 38px; font-weight: 400; line-height: 1">A árvore</h2>
+<p style="margin: 0; font-size: 21px; color: #c3d3c6">5 de 9 lanternas acesas</p>
+</div><div style="position: absolute; left: 20px; right: 20px; bottom: 20px; box-sizing: border-box; padding: 16px; background: #12302a; border: 3px solid #071512; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 29px; font-weight: 400; line-height: 1; color: #ffd98f">Freguês antigo</h2>
+<p style="margin: 0; text-wrap: pretty; font-size: 21px; line-height: 1.2">A primeira troca de cartas em cada loja é grátis.</p>
+<button type="button" style="min-height: 52px; width: 100%; padding: 6px 14px; font-family: 'Jersey 10', ui-monospace, monospace; font-size: 25px; font-weight: 400; line-height: 1.1; color: #241a00; background: #ffc53d; border: 3px solid #061113; border-radius: 0; box-shadow: inset 3px 3px 0 rgba(255,255,255,0.35), inset -3px -3px 0 rgba(0,0,0,0.25)">Acender por 4 sementes</button>
+</div>
+</div></div><p>Habilidades</p></section>
+</main>
+<nav aria-label="Trocar de tela"><button type="button" id="ant">Anterior</button><span id="onde" aria-live="polite"></span><button type="button" id="prox">Próxima</button></nav>
+<script>
+{
+  const fila = document.getElementById('fila'), telas = [...document.querySelectorAll('.tela')], ant = document.getElementById('ant'), prox = document.getElementById('prox');
+  const suave = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  let n = 0;
+  const marca = () => { document.getElementById('onde').textContent = (n + 1) + ' de ' + telas.length; ant.disabled = !n; prox.disabled = n === telas.length - 1; };
+  const vai = (k, modo) => { n = Math.max(0, Math.min(telas.length - 1, k)); telas[n].scrollIntoView({ behavior: modo || suave(), inline: 'center', block: 'nearest' }); marca(); };
+  const mede = () => { const s = Math.min(1, (fila.clientHeight - 46) / 843, (innerWidth - 32) / 390); document.documentElement.style.setProperty('--s', Math.max(.35, s).toFixed(4)); vai(n, 'auto'); };
+  ant.onclick = () => vai(n - 1); prox.onclick = () => vai(n + 1);
+  // link leva pra tela dele; botão de dentro da tela passa pra próxima
+  fila.addEventListener('click', e => { const a = e.target.closest('a[href^="#tela-"]'), t = e.target.closest('.tela'); if (a) { e.preventDefault(); vai(+a.hash.slice(6) - 1); } else if (e.target.closest('.cx button')) vai(telas.indexOf(t) + 1); else if (t && telas.indexOf(t) !== n) vai(telas.indexOf(t)); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); vai(n + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); vai(n - 1); } });
+  let espera; fila.addEventListener('scroll', () => { clearTimeout(espera); espera = setTimeout(() => { const m = fila.getBoundingClientRect(), c = m.left + m.width / 2; let b = 0, d = 1e9; telas.forEach((t, i) => { const r = t.getBoundingClientRect(), q = Math.abs(r.left + r.width / 2 - c); if (q < d) { d = q; b = i; } }); n = b; marca(); }, 90); });
+  addEventListener('resize', mede); mede(); marca();
+}
+</script>
+</body>
+</html>
