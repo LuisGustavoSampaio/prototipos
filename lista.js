@@ -25,9 +25,9 @@ const PROTOTIPOS = [
   {
     pasta: 'prototipo-4',
     nome: 'Apenas Empilhe',
-    tipo: 'Telas',
-    ideia: 'Você empilha blocos numa empresa que ninguém explica. Cada promoção sua apaga um andar.',
-    capa: 'capas/prototipo-4.png',
+    tipo: 'Abertura e telas',
+    ideia: 'O Bob é contratado para empilhar blocos num prédio espelhado de 200 andares. Ninguém explica por quê.',
+    capa: 'capas/apenas-empilhe.png',
   },
   {
     pasta: 'prototipo-5',

@@ -38,7 +38,7 @@ h2{margin:0;font-size:31px;line-height:1;font-weight:400}
 <script src="lista.js"></script>
 <script>
 {
-  const POS = { 'prototipo-1': '50% 88%', 'prototipo-2': '50% 100%', 'prototipo-3': '50% 62%', 'prototipo-4': '50% 38%', 'prototipo-5': '50% 22%', 'prototipo-6': '50% 74%', 'prototipo-7': '50% 14%', 'prototipo-8': '50% 38%' };
+  const POS = { 'prototipo-1': '50% 88%', 'prototipo-2': '50% 100%', 'prototipo-3': '50% 62%', 'prototipo-4': '50% 100%', 'prototipo-5': '50% 22%', 'prototipo-6': '50% 74%', 'prototipo-7': '50% 14%', 'prototipo-8': '50% 38%' };
   document.getElementById('lista').innerHTML = PROTOTIPOS.map((p, i) => '<a href="' + p.pasta + '/index.html"' + (p.tipo === 'Dá pra jogar' ? ' class="joga"' : '') + '><div class="capa" style="background-image:url(' + p.capa + ');background-position:' + (POS[p.pasta] || 'center') + '"></div><div class="t"><b>' + (i + 1) + '</b><h2>' + p.nome + '</h2><p>' + p.ideia + '</p><em>' + p.tipo + '</em></div></a>').join('');
 }
 </script>
