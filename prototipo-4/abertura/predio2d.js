@@ -1,6 +1,6 @@
 // ---------- O prédio: 200 andares de vidro espelhado em pixel art, da lua até a mesa do Bob ----------
 const Predio2D = (() => {
-  const { mix, bay, tela, R, sorte, acaso, liso, entre, degrade, luz, marca, escreve, linha, tons, mapa } = Px;
+  const { mix, bay, tela, R, sorte, acaso, liso, entre, degrade, luz, marca, linha, tons, mapa } = Px;
   // P: altura de um andar em pixels. PARA: quanto o reflexo anda em relação à fachada
   const P = 15, TOPO = 200, CHAO = -1, GONDOLA = 117, SOBRE = 203.6, BAIXO = 3.6, ZFIM = 120, PARA = .30;
   const T_TOPO = 3, T_DESCE = 12.6, T_PARA = .5, T_ZOOM = 2.6, DURA = T_TOPO + T_DESCE + T_PARA + T_ZOOM;
@@ -168,7 +168,6 @@ const Predio2D = (() => {
     const n0 = Math.max(2, Math.floor(cam.y - H / 2 / z)), n1 = Math.min(TOPO, Math.ceil(cam.y + H / 2 / z) + 1), nc = cols.length, meioC = F.meioC, laje = grossa(z), mu = Math.max(1, Math.round(s)), bate = Sala.tabuleiro(t).bate < .17 ? 1 : 0;
     if (X(bw) < 0) return F; for (let n = n0; n <= n1; n++) {
       const a = yy(n), b = yy(n - 1), gh = b - a - laje; if (b < 0 || a > H) continue;
-      if (n % 40 === 0 && n < TOPO) { tecnico(g, F, n, a, b, t); continue; }
       const ac = n === 2 ? acc2 : acc, cheio = acaso(n, 7) > .93 && n < 188, prob = n > 190 ? .02 : cheio ? .74 : .05 + .36 * (1 - liso(3, 30, n));
       for (let c = 0; c < nc; c++) {
         const x = X(ac[c]), w = X(ac[c + 1]) - x - mu; if (x + w < 0 || x > W || w < 1) continue; const r = acaso(n, c, 3), presid = n === TOPO && c === meioC, eu = n === 2 && c === meioC;
@@ -182,11 +181,6 @@ const Predio2D = (() => {
       if (z < 60 && n !== 2) { g.globalAlpha = 1 - liso(50, 60, z); g.drawImage(faixa, 0, 0, bw, P, X(0), a, X(bw) - X(0), b - a); g.globalAlpha = 1; }
     }
     return F;
-  }
-  // andar técnico: venezianas, a plaquinha do número e as luzes de obstáculo
-  function tecnico(g, F, n, a, b, t) {
-    const s = F.s, x = F.X(0), w = F.X(bw) - x, h = b - a; R(g, x, a, w, h, '#0e1a30'); for (let j = 1; j < P - 2; j += 2) { R(g, x, a + j * s, w, Math.max(1, s), '#2a4266'); R(g, x, a + j * s, w * .3, Math.max(1, s), '#4a6c9c', .45); } for (let c = 1; c < cols.length; c++) R(g, F.X(acc[c]) - 1, a, Math.max(1, s), h, '#070e1e'); R(g, x + w * .72, a, w * .28, h, '#02081a', .35); R(g, x, a, w, 1, '#6c93c8'); R(g, x, b - 2, w, 2, '#050b1a');
-    const m = F.X(bw / 2); R(g, m - 13, a + 2, 27, 11, '#050b16'); R(g, m - 12, a + 3, 25, 9, '#0d2230'); escreve(g, String(n), m + 1, a + 5, '#ffc53d', false, 1, .5); luz(g, m, a + 7, 16, '#ffc53d', .25); const p = Math.floor(t * 1.4) % 2; for (const k of [x - 1, x + w]) { R(g, k, a + 5, 2, 3, p ? '#ff6a55' : '#5b2420'); if (p) luz(g, k + 1, a + 6, 9, '#ff5a48', .7); }
   }
   function topo(g, F, t) {
     const y = F.yy(TOPO); if (y < -10 || y > H + TA) return; const x = F.X(0) - 12, m = F.X(bw / 2);
@@ -203,7 +197,7 @@ const Predio2D = (() => {
   const tampado = (x, y) => { const d = refl.pontos || (refl.pontos = refl.getContext('2d').getImageData(0, 0, RW, refl.height).data), k = (Math.max(0, Math.min(refl.height - 1, Math.round(y))) * RW + Math.max(0, Math.min(RW - 1, Math.round(x)))) * 4; return d[k + 1] < 88; };
   // o sol batendo no vidro: some atrás das nuvens e dos prédios do outro lado
   function sol(g, cam, F, q, t) {
-    if (cam.z > P + .1) return; const x = F.X(bw * .66 - q * .9), y = Math.round(H * .42 + Math.sin(q * .3) * 3), d = (SOBRE - cam.y) * P * PARA; let f = liso(140, 128, cam.y) * (1 - liso(20, 8, cam.y)); if (f < .03) return; let livre = 0; for (let i = -2; i < 3; i++) for (let j = -2; j < 3; j++) livre += tampado(x - W / 2 - cam.x + RW / 2 + i * 4, y + d + j * 5) ? 0 : .04; f *= .10 + .90 * livre; const alto = cam.y + (H / 2 - y) / P; f *= liso(.45, 1.3, Math.abs(alto + .5 - Math.round((alto + .5) / 40) * 40)); f *= .88 + .12 * Math.sin(t * 9); luz(g, x, y, 46, '#ffd9a0', .70 * f); luz(g, x, y, 20, '#fff4d8', .9 * f); R(g, x - 2, y - 2, 5, 5, '#ffffff', f); for (const [i, j, l] of [[1, 0, 26], [0, 1, 34], [1, 1, 12], [1, -1, 12]]) for (let k = 3; k < l; k++) { const a = f * Math.pow(1 - k / l, 1.5); if (a < .05) break; R(g, x + i * k, y + j * k, 1, 1, '#fff6e0', a); R(g, x - i * k, y - j * k, 1, 1, '#fff6e0', a); }
+    if (cam.z > P + .1) return; const x = F.X(bw * .66 - q * .9), y = Math.round(H * .42 + Math.sin(q * .3) * 3), d = (SOBRE - cam.y) * P * PARA; let f = liso(140, 128, cam.y) * (1 - liso(20, 8, cam.y)); if (f < .03) return; let livre = 0; for (let i = -2; i < 3; i++) for (let j = -2; j < 3; j++) livre += tampado(x - W / 2 - cam.x + RW / 2 + i * 4, y + d + j * 5) ? 0 : .04; f *= .10 + .90 * livre; f *= .88 + .12 * Math.sin(t * 9); luz(g, x, y, 46, '#ffd9a0', .70 * f); luz(g, x, y, 20, '#fff4d8', .9 * f); R(g, x - 2, y - 2, 5, 5, '#ffffff', f); for (const [i, j, l] of [[1, 0, 26], [0, 1, 34], [1, 1, 12], [1, -1, 12]]) for (let k = 3; k < l; k++) { const a = f * Math.pow(1 - k / l, 1.5); if (a < .05) break; R(g, x + i * k, y + j * k, 1, 1, '#fff6e0', a); R(g, x - i * k, y - j * k, 1, 1, '#fff6e0', a); }
   }
   function passaros(g, cam, t, q) { for (let i = 0; i < 9; i++) { const v = i < 5 ? 1 : -1, h = (i < 5 ? 134 : 62) + ((i * 7) % 5) * 1.3, x = i < 5 ? (q - 5.6) * 30 + i * 9 - 30 - (i % 2) * 4 : W - (q - 9.4) * 26 - i * 9 + 60, y = H / 2 - (h - cam.y) * P * .9 + Math.sin(t * 1.4 + i) * 2, a = Math.floor(t * 7 + i * .7) % 3; if (x < -8 || x > W + 8 || y < -8 || y > H) continue; const k = v > 0 ? '#1b2c48' : '#33465f'; R(g, x, y, 2, 1, k); for (const s of [-1, 1]) { R(g, x + (s > 0 ? 2 : -2), y - (a === 0 ? 1 : a === 1 ? 0 : -1), 2, 1, k); if (a !== 1) R(g, x + (s > 0 ? 4 : -3), y - (a === 0 ? 2 : -2), 1, 1, k); } } }
 
