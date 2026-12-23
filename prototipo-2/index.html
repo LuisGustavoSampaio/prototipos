@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="abertura/abertura.css?v=1">
+<script>/* quem ainda não viu a abertura espera no escuro, sem ver o jogo piscar atrás */ { let viu = false; try { viu = (JSON.parse(localStorage.getItem('recibloco-1')) || {}).viu; } catch (e) {} if (!viu) document.documentElement.classList.add('ab-espera'); }</script>
 <style>
 :root{color-scheme:only dark;--bg:#22383d;--p1:#2c484e;--p2:#19292d;--ln:#0d181b;--ink:#f6f1e4;--mute:#b4cbcb;--am:#ffcb3d;--vd:#5fd39a;--cor:#ff8b76;--cel:40px;--gap:3px}
 *{box-sizing:border-box;min-width:0}
@@ -109,7 +111,7 @@ body.jogo main{padding:10px 12px 10px;max-width:980px}
     <div class="cab"><h2>Máquinas</h2><p class="mudo" id="qtd"></p></div>
     <div id="maqs"></div>
     <div class="espia"><p class="mudo" id="espT">Prévia do conceito: veja a fábrica com mais máquinas.</p><div id="esp" style="display:flex;gap:8px" role="group" aria-label="Prévia da fábrica"></div></div>
-    <div class="acao" style="margin-bottom:0"><button class="bt s" id="zera" type="button">Recomeçar do zero</button></div>
+    <div class="acao" style="margin-bottom:0"><button class="bt s" id="verA" type="button">Rever a abertura</button><button class="bt s" id="zera" type="button">Recomeçar do zero</button></div>
   </section>
   <section id="contratos" hidden>
     <div class="cab"><h1>Contratos</h1><p class="mudo">Os blocos mostram o que mais vem no lixo.</p></div>
@@ -427,13 +429,25 @@ const Cena = (() => {
   return { maquinas(m) { maq = m.slice(); quadro(); }, prensa(ms) { bate = 4; ms.forEach((m, i) => fardos.push({ m, x: 34 + i * 10 })); if (calmo.matches) { carga.push(...ms); carga = carga.slice(-9); fardos = []; } quadro(); }, mede, CO, mix };
 })();
 </script>
+<script src="abertura/px.js?v=1"></script>
+<script src="abertura/elenco.js?v=1"></script>
+<script src="abertura/cinema.js?v=1"></script>
+<script src="abertura/quarto.js?v=1"></script>
+<script src="abertura/porta.js?v=1"></script>
+<script src="abertura/fachada.js?v=1"></script>
+<script src="abertura/galpao.js?v=1"></script>
+<script src="abertura/recepcao.js?v=1"></script>
+<script src="abertura/funcao.js?v=1"></script>
+<script src="abertura/patio.js?v=1"></script>
+<script src="abertura/som.js?v=1"></script>
+<script src="abertura/abertura.js?v=1"></script>
 <script>
 // ---------- Telas, arrastar, animações e som ----------
 {
   const $ = id => document.getElementById(id), { MAT, CONTRATOS, MAQUINAS, CASAS, DIM, N } = Regras;
   const calmo = matchMedia('(prefers-reduced-motion: reduce)'), real = v => 'R$ ' + String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const espera = ms => new Promise(r => setTimeout(r, calmo.matches ? Math.min(ms, 60) : ms)), CHAVE = 'recibloco-1';
-  const novo = () => ({ caixa: 0, maq: [], turnos: 0, entregues: [0, 0, 0], som: true, festa: false });
+  const novo = () => ({ caixa: 0, maq: [], turnos: 0, entregues: [0, 0, 0], som: true, festa: false, viu: false });
   let G = novo(), T = null, tela = 'fabrica', ocupado = false, sel = -1, arr = null, cel = 40, cur = [3, 3];
   const guarda = () => { try { localStorage.setItem(CHAVE, JSON.stringify(G)); } catch (e) {} };
 
@@ -458,6 +472,9 @@ const Cena = (() => {
     return { pega: () => tom(420, .05, .05), poe: () => { tom(150, .1, .25, 'triangle', 0, 70); chi(.06, .16, 900); }, prensa: k => { tom(90, .28, .5, 'sawtooth', 0, 38); chi(.22, .5, 700); tom(300 + k * 60, .1, .08, 'square', .2); }, vidro: () => { for (let i = 0; i < 5; i++) tom(1700 + Math.random() * 1900, .12, .05, 'sine', i * .03); chi(.2, .16, 4200, 'highpass'); }, caixa: () => { tom(880, .08, .1); tom(1320, .22, .1, 'square', .08); }, nao: () => tom(130, .14, .1, 'square', 0, 90), ganha: () => [523, 659, 784, 1047].forEach((f, i) => tom(f, .2, .1, 'square', i * .1)), perde: () => [330, 262, 196].forEach((f, i) => tom(f, .25, .1, 'triangle', i * .16)), compra: () => { chi(.1, .3, 1800); tom(196, .12, .16, 'square'); tom(392, .2, .1, 'square', .12); } };
   })();
 
+  // ---- a abertura (pasta abertura/): passa na primeira vez, ao recomeçar do zero e quando a pessoa pede
+  function historia(o) { if (typeof Abertura === 'undefined') return; Abertura.abre(Object.assign({ som: G.som, aoSom: v => { G.som = v; guarda(); }, aoFechar: () => { G.viu = true; guarda(); vai('fabrica'); }, aoSair: () => $('irC').focus({ preventScroll: true }) }, o)); }
+
   // ---- telas
   function vai(t) {
     tela = t; for (const x of ['fabrica', 'contratos', 'turno']) $(x).hidden = x !== t;
@@ -467,7 +484,7 @@ const Cena = (() => {
   function falaBob() {
     const n = G.maq.length, prox = MAQUINAS.filter(m => !G.maq.includes(m.id)).sort((a, b) => a.preco - b.preco)[0];
     if (n === 6) return ['feliz', 'Quem diria. Agora tem até gente querendo comprar a gente.'];
-    if (!G.turnos) return ['normal', 'O banco quer fechar a gente. Eu quero ver ele achar a chave.'];
+    if (!G.turnos) return ['lambendo', 'O banco quer fechar a gente. Eu quero ver ele achar a chave.'];
     if (prox && G.caixa >= prox.preco) return ['feliz', 'Já dá pra comprar: ' + prox.nome + '.'];
     return ['normal', ['O caminhão pegou de primeira hoje. Estranho.', 'Mais um turno e a gente troca essa lâmpada.', 'Alguém jogou fora um sofá bom. Já é meu.', 'O vizinho parou de reclamar do cheiro.', 'Faltam poucas letras no letreiro.', 'Falta só uma máquina.'][Math.min(5, n)]];
   }
@@ -498,9 +515,9 @@ const Cena = (() => {
     $('lista').innerHTML = CONTRATOS.map((c, i) => { const ok = liberado(i), s = c.mix.concat(c.rejeito.length ? 2 : 0); return '<button type="button" class="ct" data-i="' + i + '"' + (ok ? '' : ' disabled') + '><h2>' + c.nome + '</h2><p class="mudo">' + (ok ? c.fala : 'Entregue o contrato ' + CONTRATOS[i - 1].nome + ' pra liberar.') + '</p><div class="mix" role="img" aria-label="' + s.map((q, m) => q ? MAT[m].nome + ' ' + q : '').filter(Boolean).join(', ') + '">' + s.map((q, m) => q ? '<i style="flex:' + q + ';background-image:' + TEX[m] + '"></i>' : '').join('') + '</div><dl><div><dt>Meta</dt><dd>' + real(c.meta) + '</dd></div><div><dt>Bônus</dt><dd>' + real(c.bonus) + '</dd></div><div><dt>Peças</dt><dd>' + (c.pecas + (G.maq.includes('esteira') ? 2 : 0)) + '</dd></div></dl></button>'; }).join('');
   }
   $('lista').addEventListener('click', e => { const b = e.target.closest('.ct'); if (!b || b.disabled) return; Som.pega(); T = Regras.novoTurno(+b.dataset.i, G.maq); sel = -1; cur = [3, 3]; ocupado = false; vai('turno'); });
-  $('irC').onclick = () => { Som.pega(); vai('contratos'); }; $('voltaF').onclick = () => vai('fabrica');
+  $('verA').onclick = () => historia({ direto: true }); $('irC').onclick = () => { Som.pega(); vai('contratos'); }; $('voltaF').onclick = () => vai('fabrica');
   $('som').onclick = () => { G.som = !G.som; guarda(); pintaFabrica(); Som.pega(); };
-  $('zera').onclick = e => { const b = e.currentTarget; if (b.dataset.ok) { const s = G.som; G = novo(); G.som = s; delete b.dataset.ok; b.textContent = 'Recomeçar do zero'; guarda(); pintaFabrica(); scrollTo(0, 0); } else { b.dataset.ok = 1; b.textContent = 'Apagar tudo mesmo?'; setTimeout(() => { delete b.dataset.ok; b.textContent = 'Recomeçar do zero'; }, 3000); } };
+  $('zera').onclick = e => { const b = e.currentTarget; if (b.dataset.ok) { const s = G.som; G = novo(); G.som = s; delete b.dataset.ok; b.textContent = 'Recomeçar do zero'; guarda(); pintaFabrica(); scrollTo(0, 0); historia(); } else { b.dataset.ok = 1; b.textContent = 'Apagar tudo mesmo?'; setTimeout(() => { delete b.dataset.ok; b.textContent = 'Recomeçar do zero'; }, 3000); } };
 
   // ---- turno
   const tab = $('tab'), casa = Array.from({ length: N * N }, () => { const d = document.createElement('div'); d.className = 'c'; tab.append(d); return d; });
@@ -589,7 +606,7 @@ const Cena = (() => {
   }
 
   addEventListener('resize', () => { if (tela === 'turno') { tamanho(); if (!ocupado) pintaMao(); } });
-  function abre(d) { try { Object.assign(G, JSON.parse(localStorage.getItem(CHAVE)) || {}); } catch (e) {} if (d && d.G) G = d.G; if (d && d.T && !d.T.fim) { T = d.T; vai('turno'); } else vai('fabrica'); }
+  function abre(d) { try { Object.assign(G, JSON.parse(localStorage.getItem(CHAVE)) || {}); } catch (e) {} if (d && d.G) G = d.G; if (d && d.T && !d.T.fim) { T = d.T; vai('turno'); } else { vai('fabrica'); const c = new URLSearchParams(location.search).get('abertura'); if (!G.viu || c) historia({ cena: c }); } document.documentElement.classList.remove('ab-espera'); }
   const q = window.claude && window.claude.hot; if (q && q.snapshot) q.snapshot(() => ({ G, T: ocupado ? null : T }));
   if (q && q.ready) q.ready(abre); else abre(q && q.data);
 }
