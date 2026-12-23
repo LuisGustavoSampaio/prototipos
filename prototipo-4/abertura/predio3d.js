@@ -153,7 +153,7 @@ vec3 salaBob(vec3 p,vec3 d){
   const float D=2.4;float dz=max(-d.z,.05),b=d.y>0.?(1.97-p.y)/max(d.y,1e-4):(1.03-p.y)/min(d.y,-1e-4),z=D/dz,t=min(b,z);vec3 q=p+d*t,c;float fu=B-q.z;
   if(t==z)c=folha(0.,q.x/lupa.y,clamp(1.5+(q.y-1.5)/lupa.y,1.01,1.99),true).rgb;else if(d.y>0.)c=mix(vec3(.47,.53,.41),vec3(1.05,1.06,.95),step(abs(fract(q.x/1.05)-.5),.32)*step(abs(fract(fu/.95+.15)-.5),.17));else c=mix(vec3(.31,.36,.30),vec3(.36,.41,.34),step(.5,fract(floor(q.x/.7)*.5+floor(fu/.7)*.5)));
   c*=1.10-.10*fu;float s=1.45/dz,k;vec4 f;vec2 m;if(s<t){m=p.xy+d.xy*s;f=folha(1.,m.x/lupa.z,1.03+(m.y-1.03)/lupa.z,true);if(f.a>.5)c=f.rgb*.98;}
-  if(d.y<0.){k=1.+.42/lupa.x;s=(1.5-.25*k-p.y)/d.y;vec3 h=p+d*s;fu=B-h.z;if(s>0.&&fu>.42&&fu<.90&&h.x>-.733*k&&h.x<.767*k)c=mix(vec3(.62,.41,.27),vec3(.72,.49,.33),step(.5,fract(fu*9.)));}
+  if(d.y<0.){k=1.+.42/lupa.x;s=(1.5-.25*k-p.y)/d.y;vec3 h=p+d*s;fu=B-h.z;if(s>0.&&fu>.42&&fu<.90&&h.x>-.8*k&&h.x<.767*k)c=mix(vec3(.62,.41,.27),vec3(.72,.49,.33),step(.5,fract(fu*9.)));}
   s=.66/dz;if(s<t){k=1.+.66/lupa.x;m=p.xy+d.xy*s;f=folha(2.,m.x/k,1.5+(m.y-1.5)/k,false);if(f.a>.5)c=f.rgb;}
   s=.42/dz;if(s<t){k=1.+.42/lupa.x;m=p.xy+d.xy*s;f=folha(3.,m.x/k,1.5+(m.y-1.5)/k,false);if(f.a>.5)c=f.rgb;}return c;}
 #endif

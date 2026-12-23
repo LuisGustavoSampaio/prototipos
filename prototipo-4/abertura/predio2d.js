@@ -4,7 +4,7 @@ const Predio2D = (() => {
   const { mix, bay, tela, R, sorte, acaso, liso, entre, degrade, luz, linha, marca, escreve } = Px;
   const P = 13, TOPO = 200, CHAO = -.62, GONDOLA = 117, SOBRE = 203.4;          // P = altura de um andar em pixels
   const T_TOPO = 3, T_DESCE = 12.6, T_PARA = .5, T_ZOOM = 2.6, DURA = T_TOPO + T_DESCE + T_PARA + T_ZOOM, ZFIM = 120;
-  let W = 0, H = 0, cols = [], acc = [], bw = 0, ceu, refl, RW = 0, longe, perto, nuvens = [], frente = [], salas = [], torres = [], ant, meio, gm;
+  let W = 0, H = 0, cols = [], acc = [], acc2 = [], bw = 0, ceu, refl, RW = 0, longe, perto, nuvens = [], frente = [], salas = [], torres = [], ant, meio, gm;
 
   // ---- a câmera: q em segundos desde o corte pro prédio
   function camera(q) {
@@ -20,7 +20,8 @@ const Predio2D = (() => {
     const q = sorte(50 + i), [c, g] = tela(12, 11), v = q(); R(g, 0, 0, 12, 11, mix('#cdd6a8', '#a9b58e', v * .5)); R(g, 0, 0, 12, 1, '#f3f7d6'); R(g, 3, 1, 6, 1, '#fbfde6'); const s = mix('#3d4a3f', '#2d3833', q()), m = i % 2 ? 2 : 4; R(g, m + 1, 3, 3, 3, s); R(g, m, 6, 5, 4, s); R(g, 0, 9, 12, 2, '#6f7758'); R(g, m === 2 ? 8 : 0, 5, 3, 4, '#2b332c'); R(g, m === 2 ? 8 : 2, 6, 1, 2, '#8fd0ea'); if (i > 5) for (let j = 1; j < 5; j += 2) R(g, 0, j, 12, 1, '#8d9678'); return c; }
 
   function prepara(w, h) {
-    W = w; H = h; cols = W > 300 ? [6, 9, 12, 13, 13, 13, 13, 13, 13, 13, 12, 9, 6] : [7, 10, 13, 13, 13, 13, 13, 10, 7]; acc = [0]; cols.forEach(c => acc.push(acc[acc.length - 1] + c)); bw = acc[acc.length - 1];
+    W = w; H = h; cols = W > 300 ? [6, 9, 12, 13, 13, 13, 13, 13, 13, 13, 12, 9, 6] : [7, 10, 13, 13, 13, 13, 13, 10, 7]; acc = [0]; cols.forEach(c => acc.push(acc[acc.length - 1] + c)); bw = acc[acc.length - 1]; acc2 = acc.slice(); acc2[cols.length >> 1] -= 3; acc2[(cols.length >> 1) + 1] += 3;   // acc2: o andar do Bob, com a janela dele mais larga
+   
     [meio, gm] = tela(W, H); ant = tela(W, H); salas = Array.from({ length: 8 }, (_, i) => salinha(i));
     // céu de manhã cedo: azul fundo lá em cima, claro e quente perto da rua
     { const n = Math.ceil(H + (SOBRE + 4) * P * .22); const [c, g] = tela(W, n), q = sorte(4); degrade(g, 0, 0, W, n, ['#0a1733', '#12305f', '#1d5490', '#3f86b8', '#84b9cf', '#e6cfa6', '#f0a873'], 6); for (let i = 0; i < W * 1.1; i++) { const y = q() * q() * n * .42; R(g, q() * W, y, 1, 1, '#e8f1fb', .25 + q() * .6 * (1 - y / n * 2)); } ceu = c; }
@@ -47,20 +48,20 @@ const Predio2D = (() => {
       if (n % 40 === 0 && n < TOPO) { R(g, X(0), a, X(bw) - X(0), b - a, '#14253f'); for (let j = 1; j < 12; j += 2) R(g, X(0), a + j * s, X(bw) - X(0), Math.max(1, s), '#27405f'); R(g, W / 2 - 9 * s, a + 2 * s, 18 * s, 9 * s, '#0b1830'); if (z < 20) escreve(g, String(n), W >> 1, a + 4, '#a9c6e6', false, 1, .5); continue; }
       const cheio = acaso(n, 7) > .93 && n < 190, prob = n > 192 ? 0 : cheio ? .7 : .035 + .40 * (1 - liso(3, 26, n));
       for (let c = 0; c < nc; c++) {
-        const x = X(acc[c]), w = X(acc[c + 1]) - x - mu, borda = c < 3 ? 3 - c : c > nc - 4 ? nc - 4 - c : 0, r = acaso(n, c, 3), eu = n === 2 && c === meioC; if (x + w < 0 || x > W) continue;
+        const ac = n === 2 ? acc2 : acc, x = X(ac[c]), w = X(ac[c + 1]) - x - mu, larg = Math.min(12, ac[c + 1] - ac[c] - 1), borda = c < 3 ? 3 - c : c > nc - 4 ? nc - 4 - c : 0, r = acaso(n, c, 3), eu = n === 2 && c === meioC; if (x + w < 0 || x > W) continue;
         const jx = Math.round((acaso(n, c, 1) - .5) * 3) + borda * 9, jy = Math.round((acaso(n, c, 2) - .5) * 5), sx = Math.max(0, Math.min(RW - w, x - W / 2 + RW / 2 + jx)), sy = Math.max(0, Math.min(refl.height - gh, a + desl + jy));
         const presid = n === TOPO && c === meioC;
-        if ((r < prob || n === 2) && !presid && z < 60) { g.drawImage(salas[Math.floor(acaso(n, c, 5) * 8)], borda > 0 ? 12 - Math.min(12, cols[c] - 1) : 0, 0, Math.min(12, cols[c] - 1), 11, x, a, w, gh); g.globalAlpha = .16; g.drawImage(refl, sx, sy, w, gh, x, a, w, gh); g.globalAlpha = 1; }
+        if ((r < prob || n === 2) && !presid && z < 60) { g.drawImage(salas[Math.floor(acaso(n, c, 5) * 8)], borda > 0 ? 12 - larg : 0, 0, larg, 11, x, a, w, gh); g.globalAlpha = .16; g.drawImage(refl, sx, sy, w, gh, x, a, w, gh); g.globalAlpha = 1; }
         else { g.drawImage(refl, sx, sy, w, gh, x, a, w, gh); const k = acaso(n, c, 4); if (k < .22) R(g, x, a, w, gh, '#061a44', .20); else if (k > .86) R(g, x, a, w, gh, '#dff2ff', .13); if (k > .955 && z < 20 && w > 8) { for (let i = 0; i < 6; i++) { R(g, x + 2 + i, a + 8 - i, 1, 1, '#ffffff', .75); R(g, x + 5 + i, a + 9 - i, 1, 1, '#ffffff', .4); } } }
         // no último andar, um computador ligado e ninguém na sala
         if (presid) { R(g, x, a, w, gh, '#081a30'); R(g, x + 3, a + 3, 6, 4, '#bfe8ff'); R(g, x + 4, a + 4, 4, 2, '#123240'); R(g, x + 5, a + 7, 2, 1, '#7fa9bd'); R(g, x + 2, a + 8, 8, 1, '#24425a'); }
         // a sua janela
-        if (eu && z < 60) { R(g, x, a, w, gh, '#0c1c26'); R(g, x + 2 * s, a + 2 * s, 8 * s, 6 * s, '#bfe8ff'); R(g, x + 3 * s, a + 3 * s, 6 * s, 4 * s, '#123240'); [['#ff6b57', 3, 6], ['#ff6b57', 4, 6], ['#ffc53d', 5, 5], ['#34d399', 5, 6], ['#4fb3ff', 7, 6], ['#4fb3ff', 8, 6]].forEach(([k, i, j]) => R(g, x + i * s, a + j * s, Math.ceil(s), Math.ceil(s), k)); R(g, x + 5 * s, a + 8 * s, 2 * s, s, '#7fa9bd'); }
+        if (eu && z < 60) { const e = x + 3 * s; R(g, x, a, w, gh, '#0c1c26'); R(g, e + 2 * s, a + 2 * s, 8 * s, 6 * s, '#bfe8ff'); R(g, e + 3 * s, a + 3 * s, 6 * s, 4 * s, '#123240'); [['#ff6b57', 3, 6], ['#ff6b57', 4, 6], ['#ffc53d', 5, 5], ['#34d399', 5, 6], ['#4fb3ff', 7, 6], ['#4fb3ff', 8, 6]].forEach(([k, i, j]) => R(g, e + i * s, a + j * s, Math.ceil(s), Math.ceil(s), k)); R(g, e + 5 * s, a + 8 * s, 2 * s, s, '#7fa9bd'); }
       }
       R(g, X(0), b - la, X(bw) - X(0), la, '#0a1b3b'); R(g, X(0), b - la, X(bw) - X(0), Math.max(1, Math.round(s * .5)), '#2f66b0');
     }
     const top = Math.max(0, yy(TOPO)), bas = Math.min(H, yy(1)); if (bas > top) {
-      for (let c = 0; c < nc; c++) R(g, X(acc[c + 1]) - mu, top, mu, bas - top, '#081633');
+      const divide = Math.min(bas, Math.max(top, yy(2))); for (let c = 0; c < nc; c++) { R(g, X(acc[c + 1]) - mu, top, mu, divide - top, '#081633'); R(g, X(acc2[c + 1]) - mu, divide, mu, bas - divide, '#081633'); }
       const som = [.44, .24, .09]; for (let i = 0; i < 3; i++) { R(g, X(acc[i]), top, X(acc[i + 1]) - X(acc[i]), bas - top, '#040c22', som[i]); R(g, X(acc[nc - 1 - i]), top, X(acc[nc - i]) - X(acc[nc - 1 - i]), bas - top, '#040c22', som[i] * .8 + .08); }
       R(g, X(0) - mu, top, mu, bas - top, '#5f9be0'); R(g, X(bw), top, mu, bas - top, '#050d22');
     }
@@ -95,9 +96,9 @@ const Predio2D = (() => {
   // o Bob na sala dele: só aparece de verdade quando a câmera encosta no vidro
   function sala(g, cam, F, t) { const v = liso(17, 34, cam.z); if (v <= 0) return; const a = F.yy(2), b = F.yy(1), la = Math.max(1, Math.round((b - a) * 2 / 13)), gh = b - a - la, k = cam.z / 60, w = 252 * k, x = Math.round(W / 2 - w / 2), art = Sala.pinta(t); g.save(); g.beginPath(); g.rect(F.X(acc[2]), a, F.X(acc[cols.length - 2]) - F.X(acc[2]), gh); g.clip(); g.globalAlpha = v; g.drawImage(art, 0, 0, 252, 60, x, a, Math.round(w), Math.round(60 * k)); g.drawImage(art, 0, 60, 252, 60, x, a, Math.round(w), Math.round(60 * k)); g.globalAlpha = 1;
     // o reflexo vai sumindo conforme a gente chega perto
-    const o = .34 * (1 - liso(40, 108, cam.z)) + .07; g.globalAlpha = o; const desl = (SOBRE - cam.y) * P * .30; g.drawImage(refl, Math.max(0, (RW - W) / 2), Math.min(refl.height - gh, a + desl), Math.min(W, RW), gh, 0, a, Math.min(W, RW), gh); g.globalAlpha = 1;
+    const o = .34 * (1 - liso(40, 108, cam.z)) + .07 - .05 * liso(96, 120, cam.z); g.globalAlpha = o; const desl = (SOBRE - cam.y) * P * .30; g.drawImage(refl, Math.max(0, (RW - W) / 2), Math.min(refl.height - gh, a + desl), Math.min(W, RW), gh, 0, a, Math.min(W, RW), gh); g.globalAlpha = 1;
     const u = Math.max(1, Math.round(k)); for (let j = 0; j < gh; j += u) { const d = Math.round((gh - j) * .62 / u) * u; R(g, W / 2 - 66 * k + d, a + j, 9 * u, u, '#ffffff', .11); R(g, W / 2 - 52 * k + d, a + j, 3 * u, u, '#ffffff', .11); } g.restore();
-    const mu = Math.max(1, Math.round(cam.z / P * .7)); for (let c = 2; c < cols.length - 1; c++) R(g, F.X(acc[c]) - mu, a, mu, b - a, '#081633'); }
+    const mu = Math.max(1, Math.round(cam.z / P * .7)); for (let c = 2; c < cols.length - 1; c++) R(g, F.X(acc2[c]) - mu, a, mu, b - a, '#081633'); }
 
   function brilhoSol(g, cam, F, q, t) { const x = Math.round(W / 2 + bw * .17 - q * .5), y = Math.round(H * .40 + Math.sin(q * .3) * 2), desl = (SOBRE - cam.y) * P * .30, top = F.yy(TOPO); if (cam.z > P + .1 || y < top + 4 || cam.andar % 40 === 0) return; let f = Math.min(1, (y - top) / 26); if (tampado(x - W / 2 + RW / 2, y + desl)) f *= .12; f *= 1 - liso(18, 7, cam.y); if (f < .05) return; f *= .86 + .14 * Math.sin(t * 9);
     luz(g, x, y, 34, '#ffe9c4', .62, f); luz(g, x, y, 12, '#ffffff', 1, f); const n = Math.round(23 * f); for (let i = 1; i <= n; i++) { const o = Math.pow(1 - i / (n + 1), 1.4); for (const [a, b] of [[i, 0], [-i, 0], [0, i], [0, -i]]) if (o > bay(x + a, y + b) * .8) R(g, x + a, y + b, 1, 1, '#ffffff', Math.min(1, o + .25)); if (i <= n * .5) for (const [a, b] of [[i, i], [-i, -i], [i, -i], [-i, i]]) if (o > bay(x + a, y + b)) R(g, x + a, y + b, 1, 1, '#fff3d6', o); } R(g, x - 2, y - 1, 5, 3, '#ffffff', f); R(g, x - 1, y - 2, 3, 5, '#ffffff', f); }
@@ -115,7 +116,7 @@ const Predio2D = (() => {
     gm.clearRect(0, 0, W, H); const F = fachada(gm, cam, t); g.drawImage(meio, 0, 0);
     if (ultimo && Math.abs(q - ultimo.q) < .12 && cam.e === 0) { const v = Math.abs(cam.y - ultimo.y) * P; if (v > 2.6) { g.globalAlpha = Math.min(.42, (v - 2.6) * .14); g.drawImage(ant[0], 0, 0); g.globalAlpha = 1; } } ant[1].clearRect(0, 0, W, H); ant[1].drawImage(meio, 0, 0); ultimo = { q, y: cam.y };
     telhado(g, F, t); gondola(g, F, t); if (z < 60) rua(g, cam, F, t); else terreo(g, F);
-    if (z < 34) { const c = F.meioC, a = F.yy(2), x = F.X(acc[c]), w = F.X(acc[c + 1]) - x, o = (1 - liso(16, 30, z)) * liso(16, 5, cam.y); if (o > 0) { const e = Math.max(1, Math.round(s)); R(g, x - e, a - e, w + e, e, '#ffc53d', o); R(g, x - e, F.yy(1) - e, w + e, e, '#ffc53d', o); R(g, x - e, a - e, e, F.yy(1) - a + e, '#ffc53d', o); R(g, x + w - e, a - e, e, F.yy(1) - a + e, '#ffc53d', o); } }
+    if (z < 34) { const c = F.meioC, a = F.yy(2), x = F.X(acc2[c]), w = F.X(acc2[c + 1]) - x, o = (1 - liso(16, 30, z)) * liso(16, 5, cam.y); if (o > 0) { const e = Math.max(1, Math.round(s)); R(g, x - e, a - e, w + e, e, '#ffc53d', o); R(g, x - e, F.yy(1) - e, w + e, e, '#ffc53d', o); R(g, x - e, a - e, e, F.yy(1) - a + e, '#ffc53d', o); R(g, x + w - e, a - e, e, F.yy(1) - a + e, '#ffc53d', o); } }
     sala(g, cam, F, t); brilhoSol(g, cam, F, q, t); passaros(g, cam, t, q); nuv(frente); return cam;
   }
   // de perto, o térreo vira só a marquise
