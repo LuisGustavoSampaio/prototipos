@@ -880,6 +880,15 @@ body.fim #app{visibility:hidden}
 @media(max-height:690px){#app{gap:4px;padding:3px 7px 6px}}
 @media(max-height:640px){#tray{--handH:clamp(72px,12vh,96px)}body:not(.dia) #pcs{display:none}}
 body.dia #sumv{background:rgba(5,16,18,.8)}
+.semana{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 14px}
+.semana span{display:grid;justify-items:center;gap:3px;font-size:17px;line-height:1;color:var(--mute)}
+.semana i{display:grid;place-items:center;width:100%;height:24px;background:var(--bg);border:3px solid var(--line)}
+.semana .f i{background:var(--go)}
+.semana .h{color:var(--chips)}
+.semana .h i{background:var(--chips)}
+.semana .novo i{animation:cpop .35s cubic-bezier(.25,1.8,.5,1) .25s both}
+.promo{margin:-6px 0 0;color:var(--chips)}
+.smc .semana{margin:2px 0 8px}
 .smbtn{margin-top:12px}
 .rosto{flex:none;width:84px;height:84px;margin-bottom:6px;border:4px solid var(--line);background:0 0/168px 84px;image-rendering:pixelated}
 @media(max-height:570px){#app{gap:3px;padding:2px 7px 5px}}
@@ -4338,20 +4347,22 @@ body.dia #sumv{background:rgba(5,16,18,.8)}
       const b = document.createElement('div'); b.className = 'cbanner win'; b.style.top = E.board.offsetTop + E.board.offsetHeight * .3 + 'px'; b.style.fontSize = Math.min(60, innerWidth * .15) + 'px'; b.textContent = 'META BATIDA!'; E.wrap.appendChild(b); setTimeout(() => b.remove(), 1050);
       if (!reduce) { sAnim($('flash'), 'go'); const r = $('bar').getBoundingClientRect(); for (const x of [.25, .75]) COLORS.concat('#ffffff').forEach(c => burst(r.left + r.width * x, r.top, c, 6, 1.6)); } Sfx.play('won'); vibe([30, 40, 30, 40, 60]); await espera(1100); if (hoje) await placar();
     }
+    // a semana em cinco quadradinhos: feito, hoje e o que falta. A estrela é a avaliação
+    const ESTRELA = ['...X...', '..XXX..', 'XXXXXXX', '.XXXXX.', '.XX.XX.', '.X...X.'], tira = (n, feito) => '<div class="semana">' + ['Seg', 'Ter', 'Qua', 'Qui', 'Sex'].map((x, i) => { const f = i < n || (feito && i === n), h = i === n && !feito; return '<span class="' + (f ? 'f' : h ? 'h' : '') + (feito && i === n ? ' novo' : '') + '"><i>' + (f ? pxIcon(CHECK, '#0b1416') : i === 4 ? pxIcon(ESTRELA, h ? '#241a00' : '#ffc53d') : '') + '</i>' + x + '</span>'; }).join('') + '</div>';
     // ---- os dias de trabalho: o jogo do protótipo 1 inteiro, com a meta do dia e o currículo no lugar das relíquias
     let hoje = null; Object.assign(ICONS, { extra: ['................', '.....kkkkkk.....', '...kkyyyyyykk...', '..kkyywSSwyykk..', '..kywwwkwwwwYk..', '.kyywwwkwwwwYYk.', '.kywwwwkwwwwwYk.', '.kySwwwkwwwwSYk.', '.kySwwwrrrrwSYk.', '.kywwwwwwwwwwYk.', '.kyywwwwwwwwYYk.', '..kyssssssssYk..', '..kkYYsSSsYYkk..', '...kkYYYYYYkk...', '.....kkkkkk.....', '................'], foco: ['................', '.....kkkkkk.....', '...kkrrrrrrkk...', '..krrrrwwrrrrk..', '..krrwwwwwwrrk..', '.krrwwrrrrwwRRk.', '.krrwrrrrrrwRRk.', '.krwwrrllrrwwRk.', '.krwwrrllrrwwRk.', '.krrwrrrrrrwRRk.', '.krrwwrrrrwwRRk.', '..krrwwwwwwRRk..', '..krrRRwwRRRRk..', '...kkRRRRRRkk...', '.....kkkkkk.....', '................'], equipe: ['................', '................', '.kkkkkk..kkkkkk.', 'kuuuuuBkkhhhhhGk', 'kubbbbBkkhggggGk', 'kubkbkBkkhgkgkGk', 'kubbbbBkkhggggGk', 'kubbbbBkkhggggGk', 'kubkkbBkkhgkkgGk', 'kubbbbbwwgggggGk', 'kubbbbbwwgggggGk', 'kBBBBBBkkGGGGGGk', '.kkkkkk..kkkkkk.', '..kk.kk..kk.kk..', '................', '................'], pressao: ['................', '................', '.....kkkkkk.....', '...kksssssskk...', '..kkssyyyysSkk..', '..ksggyyyyrkSk..', '.kssggwwwwkrSSk.', '.ksggwwwwkwrrSk.', '.ksggwwkkwwrrSk.', '.ksrrwwkkwwrrSk.', '.kswwwwwwwwwwSk.', '.ksswwwwwwwwSSk.', '..kSwSSSSSSwSk..', '..kkSSwwwwSSkk..', '...kkSSSSSSkk...', '.....kkkkkk.....'], resiste: ['................', '................', '................', '.kkkkkkkkkkkkk..', '.kwwwwwwwwwwsk..', '.kwkkkkkkkkksk..', '.kwkhkhkhkhkskk.', '.kwkgkgkgkgkssk.', '.kwkgkgkgkgkssk.', '.kwkGkGkGkGkskk.', '.kwkkkkkkkkksk..', '.kssssssssssSk..', '.kkkkkkkkkkkkk..', '................', '................', '................'], organiza: ['.kkkkkkkkkkkkkk.', '.kuuuuuuuuuuuBk.', '.kubbbbbbbbbbBk.', '.kubbbkllkbbbBk.', '.kBBBBBBBBBBBBk.', '.kkkkkkkkkkkkkk.', '.kuuuuuuuuuuuBk.', '.kubbbbbbbbbbBk.', '.kubbbkllkbbbBk.', '.kBBBBBBBBBBBBk.', '.kkkkkkkkkkkkkk.', '.kuuuuuuuuuuuBk.', '.kubbbkllkbbbBk.', '.kBBBBBBBBBBBBk.', '.kkkkkkkkkkkkkk.', '..kk........kk..'], proativo: ['.......yy.......', '.......yy.......', '................', '..y..........y..', '...y........y...', '.....kkkkkk.....', '....kyyyyyyk....', '...kyyyyyyyyk...', '...kyyllllyyk...', 'yy.kyyllllyyk.yy', '...kyyllllyyk...', 'kkkkkkkkkkkkkkkk', 'hhhhhhhhhhhhhhhh', 'gggggggggggggggg', 'kkkkkkkkkkkkkkkk', '................'] });
     async function dia(d) {
       const minha = ++vez; livre = false; alvo = null; dica1 = null; tk = null; ultimo = true; paraPata(); await ligado; if (minha !== vez) return; hoje = d; Pontos.zera(); Fogo.out(true); desfaz(); document.body.classList.remove('fim', 'guiado'); document.body.classList.add('dia'); settings.vib = true;
       S = C.newRun({ numColors: 4, colorsOn: true }); Object.assign(S, { target: d.meta, piecesTotal: d.pecas, left: d.pecas }); Curriculo.aplica(C, S, d.linhas); busy = false; hudKey = ''; resetCalc(); renderAll(); poePlacar(S.score);
-      modal('<h2>Dia ' + d.n + '</h2><div class="bobrow"><span class="rosto" style="background-image:url(' + d.rosto + ')"></span><div class="say">' + d.fala + '</div></div>' + phaseText(S) + '<div class="row"><button class="main" data-a="start" type="button">Começar</button></div>');
+      modal('<h2>' + d.nome + '</h2>' + tira(d.n) + '<div class="bobrow"><span class="rosto" style="background-image:url(' + d.rosto + ')"></span><div class="say">' + d.fala + '</div></div>' + phaseText(S) + (d.avaliacao ? '<p class="promo">Quem passa é promovido.</p>' : '') + '<div class="row"><button class="main" data-a="start" type="button">Começar</button></div>');
     }
     E.modal.addEventListener('click', e => { if (hoje && e.target.closest('[data-a=start]')) setTimeout(() => { livre = true; avisa('comecou'); }); });
     // o placar do dia, igual ao da fase, sem as moedas
     async function placar() {
       const sobra = C.remaining(S), v = document.createElement('div'), linhas = [['pts', 'Pontos', num(S.score) + ' / ' + num(S.target)], ['', 'Maior jogada', num(S.stats.best)], ['', 'Maior combo', '×' + S.stats.maxCombo]]; if (sobra) linhas.push(['', sobra > 1 ? 'Sobraram' : 'Sobrou', sobra + (sobra > 1 ? ' peças' : ' peça')]);
-      v.id = 'sumv'; v.innerHTML = '<div class="smc"><div class="smtop">' + bobHTML('feliz', true) + '<h2>Dia ' + hoje.n + ' completo!</h2></div><div class="smrows"></div><div class="smbtn"></div></div>'; document.body.appendChild(v); Fogo.out(true); Sfx.play('bark'); await espera(reduce ? 0 : 300); const l = v.querySelector('.smrows');
+      v.id = 'sumv'; v.innerHTML = '<div class="smc"><div class="smtop">' + bobHTML('feliz', true) + '<h2>' + (hoje.avaliacao ? 'Semana completa!' : hoje.nome + ' completa!') + '</h2></div>' + tira(hoje.n, true) + '<div class="smrows"></div><div class="smbtn"></div></div>'; document.body.appendChild(v); Fogo.out(true); Sfx.play('bark'); await espera(reduce ? 0 : 300); const l = v.querySelector('.smrows');
       for (let i = 0; i < linhas.length; i++) { l.insertAdjacentHTML('beforeend', '<div class="smrw ' + linhas[i][0] + '"><span>' + linhas[i][1] + '</span><span>' + linhas[i][2] + '</span></div>'); Sfx.play('row', { i }); vibe(8); await espera(reduce ? 0 : 220); }
-      v.querySelector('.smbtn').innerHTML = '<button type="button" class="main">Subir de andar</button>'; const b = v.querySelector('.smbtn button'); b.focus({ preventScroll: true }); await new Promise(r => b.addEventListener('click', r, { once: true })); Sfx.init(); Sfx.play('pick');
+      v.querySelector('.smbtn').innerHTML = '<button type="button" class="main">' + hoje.segue + '</button>'; const b = v.querySelector('.smbtn button'); b.focus({ preventScroll: true }); await new Promise(r => b.addEventListener('click', r, { once: true })); Sfx.init(); Sfx.play('pick');
     }
     // o cartão do fim, o mesmo do placar da fase
     async function fecha() {

@@ -21,7 +21,7 @@ const Fred = (() => {
   // ombro e mão mandam: o cotovelo se ajeita sozinho
   const cotovelo = (sx, sy, hx, hy, l, lado) => { const dx = hx - sx, dy = hy - sy, q = Math.hypot(dx, dy) || 1, h = Math.sqrt(Math.max(0, l * l - q * q / 4)); return [(sx + hx) / 2 - dy / q * h * lado, (sy + hy) / 2 + dx / q * h * lado]; };
 
-  // p: passo (fase do andar), anda (0 a 1), mao (x, y da mão livre), dedo ('aponta', 'cima', 'polegar' ou nada), olha (-1, 0, 1), boca (0 ou 1), pisca, testa (sobrancelha)
+  // p: passo (fase do andar), anda (0 a 1), mao (x, y da mão livre), dedo ('aponta', 'cima', 'polegar', 'joinha' ou nada), olha (-1, 0, 1), boca (0 ou 1), pisca, testa (sobrancelha)
   function figura(p) {
     const d = new Array(LW * LH).fill(null), f = p.passo || 0, a = p.anda || 0, sobe = Math.round(Math.abs(Math.sin(f)) * 1.4 * a), gira = Math.sin(f) * 1.2 * a, x = MEIO + gira, y = -sobe - (p.respira || 0), pe = [Math.sin(f) * 5 * a, -Math.sin(f) * 5 * a], alto = [Math.max(0, Math.cos(f)) * 3 * a, Math.max(0, -Math.cos(f)) * 3 * a];
     // pernas curtas e sapatos
@@ -52,7 +52,7 @@ const Fred = (() => {
     P(d, x - 3, 36 + y, 4, 2, '#ffffff'); P(d, x + 6, 36 + y, 4, 2, '#ffffff'); P(d, x - 2, 38 + y, 3, 1, CAMISA[1]); P(d, x + 6, 38 + y, 3, 1, CAMISA[1]);
     // braço livre: o que acena, mostra e aponta
     const sd = [x + 14, 39.5 + y], mao = p.mao || [x + 18, 52 + y], md = [mao[0] + (p.mao ? gira : -Math.sin(f) * 4 * a), mao[1] + (p.mao ? y : 0)], cd = cotovelo(...sd, ...md, 7.8, -1); parte(d, tubo(...sd, ...cd, 5, 4.5), CAMISA); parte(d, tubo(...cd, ...md, 3.6, 2.8), PELE); parte(d, bola(...md, 3.1, 2.9), PELE, .2);
-    if (p.dedo === 'aponta') { P(d, md[0] + 2, md[1] - 2, 5, 2, PELE[3]); P(d, md[0] + 2, md[1], 5, 1, PELE[1]); P(d, md[0] - 1, md[1] - 3, 2, 1, PELE[3]); } else if (p.dedo === 'cima') { P(d, md[0] - 1, md[1] - 7, 2, 5, PELE[3]); P(d, md[0] + 1, md[1] - 7, 1, 5, PELE[1]); } else if (p.dedo === 'aberta') { for (const [i, j, h] of [[-3, -5, 3], [-1, -6, 4], [1, -6, 4], [3, -4, 3]]) { P(d, md[0] + i, md[1] + j, 1, h, PELE[3]); P(d, md[0] + i + 1, md[1] + j, 1, h, PELE[1]); } } else if (p.dedo === 'polegar') { P(d, md[0] - 5, md[1] - 1, 4, 2, PELE[3]); P(d, md[0] - 5, md[1] + 1, 4, 1, PELE[1]); }
+    if (p.dedo === 'aponta') { P(d, md[0] + 2, md[1] - 2, 5, 2, PELE[3]); P(d, md[0] + 2, md[1], 5, 1, PELE[1]); P(d, md[0] - 1, md[1] - 3, 2, 1, PELE[3]); } else if (p.dedo === 'cima') { P(d, md[0] - 1, md[1] - 7, 2, 5, PELE[3]); P(d, md[0] + 1, md[1] - 7, 1, 5, PELE[1]); } else if (p.dedo === 'aberta') { for (const [i, j, h] of [[-3, -5, 3], [-1, -6, 4], [1, -6, 4], [3, -4, 3]]) { P(d, md[0] + i, md[1] + j, 1, h, PELE[3]); P(d, md[0] + i + 1, md[1] + j, 1, h, PELE[1]); } } else if (p.dedo === 'polegar') { P(d, md[0] - 5, md[1] - 1, 4, 2, PELE[3]); P(d, md[0] - 5, md[1] + 1, 4, 1, PELE[1]); } else if (p.dedo === 'joinha') { P(d, md[0] - 3, md[1] - 7, 3, 6, PELE[3]); P(d, md[0] - 3, md[1] - 7, 1, 4, PELE[4]); P(d, md[0], md[1] - 6, 1, 4, PELE[1]); for (const j of [-2, 0, 2]) { P(d, md[0], md[1] + j, 4, 1, PELE[2]); P(d, md[0] + 1, md[1] + j + 1, 3, 1, PELE[1]); } }
     // contorno escuro por fora, como o do Bob
     const [c, g] = tela(LW, LH); for (let j = 0; j < LH; j++) for (let i = 0; i < LW; i++) { const v = d[j * LW + i]; if (v) R(g, i, j, 1, 1, v); else if ((i && d[j * LW + i - 1]) || (i < LW - 1 && d[j * LW + i + 1]) || (j && d[(j - 1) * LW + i]) || (j < LH - 1 && d[(j + 1) * LW + i])) R(g, i, j, 1, 1, CONTORNO); } c.cabeca = [Math.round(hx), Math.round(hy)]; return c;
   }
@@ -126,10 +126,16 @@ const Fred = (() => {
     if (u < .9) { if (!fora) fora = Predio2D.porFora(vida); const k = 1 + 1.9 * Math.pow(Math.max(0, u) / .9, 2.1); g.globalAlpha = 1 - liso(.42, .88, u); g.drawImage(fora, Math.round(W / 2 - W / 2 * k), Math.round(H / 2 - H / 2 * k), Math.round(W * k), Math.round(H * k)); g.globalAlpha = 1; }
     if (c.z > .92) R(g, 0, 0, W, H, '#071014', liso(.92, 1, c.z)); Predio2D.vinheta(g);
   }
-  // ---- a mesma sala nos dias de trabalho. q: zoom (0 de longe, 1 dentro do monitor), fred (a pose dele, ou nada), cara, olha e tela
+  // luz apagada: sobra o brilho do monitor e os olhos dele
+  function noite(g, c, q, vida) {
+    const lugar = (d, ax, ay) => { const e = tam(c, d, 2), h = px(c, d); return [Math.round(W / 2 + (ax - 126) * e - c.X * h), Math.round(H / 2 + (ay - 30) * e + (c.Y - 1.5) * h), e]; }, [x0, y0, e] = lugar(.42, 139, 10), x1 = x0 + Math.round(19 * e), y1 = y0 + Math.round(20 * e), a = .85 * q.escuro, K = '#04080c';
+    R(g, 0, 0, W, Math.max(0, y0), K, a); R(g, 0, y1, W, Math.max(0, H - y1), K, a); R(g, 0, y0, Math.max(0, x0), y1 - y0, K, a); R(g, x1, y0, Math.max(0, W - x1), y1 - y0, K, a); luz(g, (x0 + x1) >> 1, (y0 + y1) >> 1, Math.round(34 * e), '#5fd8bf', .34 * q.escuro);
+    if (vida % 1.9 < .14) return; for (const k of [102, 110]) { const [x, y, z] = lugar(.66, k, 24); R(g, x, y + z, z * 4, z * 3, '#0b1014'); R(g, x, y + z, z * 2, z * 2, '#e9f6f2'); R(g, x + z * 3, y + z * 3, z, z, '#7fd6c4'); }
+  }
+  // ---- a mesma sala nos dias de trabalho. q: zoom (0 de longe, 1 dentro do monitor), fred (a pose dele, ou nada), cara, olha, tela e escuro (0 a 1)
   function visita(g, vida, q) {
     const c = camera(q.zoom > 0 ? ZOOM + Math.min(1, q.zoom) * (DUR - ZOOM) : 5, q.fred ? 0 : 130), e = { luz: .09, olha: q.olha || 0, treme: 0, parado: true, tela: q.tela, cara: q.cara }; ultimo = ''; const art = salao(g, c, vida, e), img = ampliada(art, ['v', Math.floor(vida * 12), e.olha, e.tela, e.cara].join()); folha(g, c, img, 0, .66); folha(g, c, img, 1, .42);
-    if (q.fred) { fig = retratada(q.fred); figK = ''; poeFred(g, c, alvo()[1]); } deperto(g, c, vida); if (c.z > .92) R(g, 0, 0, W, H, '#071014', liso(.92, 1, c.z)); Predio2D.vinheta(g);
+    if (q.fred) { fig = retratada(q.fred); figK = ''; poeFred(g, c, alvo()[1]); } if (q.escuro) noite(g, c, q, vida); deperto(g, c, vida); if (c.z > .92) R(g, 0, 0, W, H, '#071014', liso(.92, 1, c.z)); Predio2D.vinheta(g);
   }
   // o retrato da caixa de fala: dois quadros, boca fechada e boca aberta
   function retrato() {

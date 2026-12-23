@@ -44,7 +44,7 @@ const Elevador = (() => {
   function pinta(g, q) {
     fundo = fundo || fazFundo(); const k = tg, m = w >> 1, f = Math.round(q.andar), v = q.vida || 0; k.drawImage(fundo, 0, 0);
     // botões: o recorde fica aceso fraquinho, o andar de agora brilha
-    for (let i = 2; i <= Math.min(TOPO, q.recorde || 0); i++) { const [x, y] = lugar(i); R(k, x, y, P - 1, P - 1, '#a8782a'); R(k, x, y, P - 1, 1, '#d6a445'); }
+    for (let i = 1; i <= Math.min(TOPO, q.recorde || 0); i++) { const [x, y] = lugar(i); R(k, x, y, P - 1, P - 1, '#a8782a'); R(k, x, y, P - 1, 1, '#d6a445'); }
     const l = lugar(f); if (l) { luz(k, l[0] + 1, l[1] + 1, 9, '#ffb02e', .8); R(k, l[0], l[1], P - 1, P - 1, '#ffd35c'); R(k, l[0], l[1], P - 1, 1, '#fff3c4'); }
     // o visor: a seta e o número
     const n = f < 1 ? 'T' : String(f); escreve(k, n, m + (n.length > 1 ? 5 : 2), 11, '#ffb02e', true, 1, .5); if (q.subindo && Math.floor(v * 5) % 2 === 0) { const s = q.subindo > 0; for (let i = 0; i < 4; i++) R(k, m - 11 + (s ? 3 - i : i), 12 + i, 1 + (s ? i : 3 - i) * 2, 1, '#ffb02e'); }

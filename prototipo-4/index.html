@@ -88,8 +88,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #pular{position:fixed;right:14px;bottom:clamp(14px,calc(var(--a)*.03),30px);min-height:44px;padding:0 14px;background:rgba(10,14,16,.72);border:3px solid #05080a;z-index:2}
 #fala:not([hidden])~#pular{bottom:calc(clamp(14px,calc(var(--a)*.03),30px) + var(--fala,98px) + 8px)}
 /* ---------- os dias de trabalho ---------- */
-#hoje{margin:0;white-space:nowrap;font-size:19px;line-height:1;color:#ffc53d;text-align:center;text-shadow:0 2px #05080a}
+#hoje{display:grid;gap:2px;margin:0;padding-top:3px;white-space:nowrap;font-size:16px;line-height:.9;color:#aebabc;text-align:center;text-shadow:0 2px #05080a}
+#hoje b{font-weight:400;font-size:19px;color:#ffc53d}
 #dia{position:fixed;left:16px;right:16px;top:36%;margin:0;text-align:center;font-size:clamp(64px,calc(var(--l)*.22),104px);line-height:.9;color:#ffc53d;text-shadow:3px 0 #05080a,-3px 0 #05080a,0 3px #05080a,0 -3px #05080a,3px 3px #05080a,-3px 3px #05080a,3px -3px #05080a,-3px -3px #05080a,6px 6px #05080a;opacity:0;pointer-events:none;z-index:2}
+#dia.teto{top:clamp(76px,calc(var(--a)*.16),150px)}
 #dia.on{opacity:1;animation:dia .22s steps(4)}
 @keyframes dia{0%{opacity:0;transform:scale(1.35)}100%{opacity:1;transform:none}}
 .dia #dia:not(.on){transition:opacity .25s steps(3)}
@@ -126,18 +128,18 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #cvC.on{visibility:visible;animation:bate .16s steps(3)}
 @keyframes bate{0%{transform:translate(-50%,0) rotate(-9deg) scale(2.1);opacity:.4}100%{transform:translate(-50%,0) rotate(-9deg) scale(1);opacity:1}}
 @media(max-height:600px){.jogando.dia #barra{justify-content:space-between}.jogando.dia #barra a{display:flex}.jogando.dia #som{min-height:34px}#cvO .bt{min-height:50px;padding:3px 12px 5px}#cv h3{margin:8px 0 4px}}
-@media(max-width:345px){#cv header{gap:10px}#cvF{width:52px;height:52px;background-size:46px 46px}#cv h2{font-size:29px}#cvD{font-size:18px!important}#hoje{font-size:17px}.jogando #barra{gap:6px;padding-inline:6px}}
+@media(max-width:345px){#cv header{gap:10px}#cvF{width:52px;height:52px;background-size:46px 46px}#cv h2{font-size:29px}#cvD{font-size:18px!important}#hoje{font-size:16px}#hoje b{font-size:18px}.jogando #barra{gap:6px;padding-inline:6px}}
 @media(prefers-reduced-motion:reduce){#jogo.apaga,#dia.on,#cv,#cv.sai,#cvL .nova,#cvC.on{animation:none}}
 </style>
 </head>
 <body>
 <div id="palco">
-<canvas id="cena" role="img" aria-label="Abertura: o Bob é contratado por uma empresa; a câmera desce um prédio espelhado de 200 andares até ele, trabalhando no segundo andar. O Fred, supervisor, chega na mesa e o treino do jogo começa no monitor. Depois vêm os dias de trabalho: bateu a meta, o Bob sobe de andar; não bateu, é demitido e volta com uma linha a mais no currículo."></canvas>
+<canvas id="cena" role="img" aria-label="Abertura: o Bob é contratado por uma empresa; a câmera desce um prédio espelhado de 200 andares até ele, trabalhando no segundo andar. O Fred, supervisor, chega na mesa e o treino do jogo começa no monitor. Depois vem a semana de trabalho: na sexta o Fred avalia, e quem passa vira Analista no andar 40. Quem não bate a meta é demitido e volta com uma linha a mais no currículo."></canvas>
 <iframe id="jogo" title="O jogo no monitor do Bob. Use as setas para mover a peça e Enter para soltar." allow="autoplay" hidden></iframe>
 <canvas id="vidro" aria-hidden="true" hidden></canvas>
 <div id="barra">
   <a href="../index.html">Protótipos</a>
-  <p id="hoje" hidden></p>
+  <p id="hoje" hidden><b id="hojeD"></b><span id="hojeC"></span></p>
   <button id="som" type="button" aria-pressed="true">Som</button>
 </div>
 <h1 id="titulo" class="on">Apenas Empilhe</h1>
@@ -152,7 +154,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="fala" class="memo" hidden>
   <p id="falaT" class="so" aria-live="polite"></p>
   <p id="falaV" aria-hidden="true"><b id="quem"></b><span><span id="dita"></span><span id="resto"></span></span></p>
-  <div id="acoes" hidden><button class="bt larga t" id="primeiro" type="button">Ir para o primeiro dia</button><button class="bt s t" id="refaz" type="button">Refazer o treino</button><button class="bt s t" id="denovo" type="button">Ver de novo</button><button class="bt larga d" id="outra" type="button">Trabalhar de novo</button><button class="bt s d" id="denovo2" type="button">Ver a abertura</button><a class="bt s d" href="telas.html">Telas da história</a></div>
+  <div id="acoes" hidden><button class="bt larga t" id="primeiro" type="button">Começar a semana</button><button class="bt s t" id="refaz" type="button">Refazer o treino</button><button class="bt s t" id="denovo" type="button">Ver de novo</button><button class="bt larga d" id="outra" type="button">Trabalhar de novo</button><button class="bt s d" id="denovo2" type="button">Ver a abertura</button><a class="bt s d" href="telas.html">Telas da história</a></div>
 </div>
 <button id="pular" type="button" hidden>Pular</button>
 <section id="cv" role="dialog" aria-labelledby="cvT" hidden>
@@ -165,16 +167,16 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </section>
 </div>
 <div id="gire" role="status" hidden><i aria-hidden="true"></i><p>Vire o celular em pé.</p></div>
-<script src="abertura/bob.js?v=18"></script>
-<script src="abertura/px.js?v=18"></script>
-<script src="abertura/sala.js?v=18"></script>
-<script src="abertura/predio2d.js?v=18"></script>
-<script src="abertura/cenas.js?v=18"></script>
-<script src="abertura/fred.js?v=18"></script>
-<script src="abertura/elevador.js?v=18"></script>
-<script src="jogo/curriculo.js?v=18"></script>
-<script src="abertura/treino.js?v=18"></script>
-<script src="abertura/dias.js?v=18"></script>
-<script src="abertura/abertura.js?v=18"></script>
+<script src="abertura/bob.js?v=19"></script>
+<script src="abertura/px.js?v=19"></script>
+<script src="abertura/sala.js?v=19"></script>
+<script src="abertura/predio2d.js?v=19"></script>
+<script src="abertura/cenas.js?v=19"></script>
+<script src="abertura/fred.js?v=19"></script>
+<script src="abertura/elevador.js?v=19"></script>
+<script src="jogo/curriculo.js?v=19"></script>
+<script src="abertura/treino.js?v=19"></script>
+<script src="abertura/dias.js?v=19"></script>
+<script src="abertura/abertura.js?v=19"></script>
 </body>
 </html>

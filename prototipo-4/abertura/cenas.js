@@ -250,8 +250,8 @@ const Contrato = (() => {
     R(g, 6, 73, PW - 12, 1, '#c9c1ad');
     for (let x = 8; x < PW - 9;) { const l = q() < .35 ? 2 : 1; R(g, x, 89, l, 9, '#1a2225'); x += l + (q() < .4 ? 2 : 1); } return c;
   }
-  const DIZERES = [['FUNCIONÁRIO', 25, 12, '#e6f0f1', false, 1], ['Nº 4812', 25, 19, '#86b0bf', false, 1], ['BOB', 47, 31, '#141d21', true, 1], ['ANDAR', 47, 45, '#8b8470', false, 1], ['2', 47, 53, '#2f5f73', true, 2], ['ESTAGIÁRIO', 8, 78, '#2f5f73', true, 1]];
-  function dizeres(g, X, Y, ang) { const co = Math.cos(ang), se = Math.sin(ang); for (const [s, x, y, cor, grande, k] of DIZERES) { let a = x; for (const l of s) { const dx = a - PW / 2, w = escreve(fora, l, 0, 0, cor, grande, k); escreve(g, l, Math.round(X + dx * co - y * se), Math.round(Y + dx * se + y * co), cor, grande, k); a += w + k; } } }
+  let cargo = ['ESTAGIÁRIO', '2']; const DIZERES = [['FUNCIONÁRIO', 25, 12, '#e6f0f1', false, 1], ['Nº 4812', 25, 19, '#86b0bf', false, 1], ['BOB', 47, 31, '#141d21', true, 1], ['ANDAR', 47, 45, '#8b8470', false, 1], ['2', 47, 53, '#2f5f73', true, 2], ['ESTAGIÁRIO', 8, 78, '#2f5f73', true, 1]];
+  function dizeres(g, X, Y, ang) { const co = Math.cos(ang), se = Math.sin(ang); for (const [q, x, y, cor, grande, k] of DIZERES) { const s = q === 'ESTAGIÁRIO' ? cargo[0] : q === '2' ? cargo[1] : q; let a = x; for (const l of s) { const dx = a - PW / 2, w = escreve(fora, l, 0, 0, cor, grande, k); escreve(g, l, Math.round(X + dx * co - y * se), Math.round(Y + dx * se + y * co), cor, grande, k); a += w + k; } } }
   const fora = tela(20, 20)[1]; let pontos;
   // gira ponto a ponto, escolhendo a cor que mais aparece em cada quadradinho: a borda não serrilha
   function gira(c, ang) {
@@ -288,5 +288,5 @@ const Contrato = (() => {
   }
   // o que se lê, já no tempo certo, e quem fala
   const FALAS = [[1.7, 3.35, 'Você sabe empilhar?', 'Agente'], [4.9, A + .4, 'Serve.', 'Agente'], [D0 + .74, C0 + .3, 'Não pagamos você para fazer perguntas.', 'Agente']];
-  return { prepara, pinta, denovo(g, q) { g.imageSmoothingEnabled = false; entrevista(g, 0, -1, q); }, passa, retrato, FALAS, LATE, TEMPO, A, D0, C0, CORTE, ABRE, CAMPOS, TINTA, ASSINA, BATE };
+  return { prepara, pinta, cracha(g, u, nome, andar) { g.imageSmoothingEnabled = false; cargo = [nome, andar]; cracha(g, u); cargo = ['ESTAGIÁRIO', '2']; }, denovo(g, q) { g.imageSmoothingEnabled = false; entrevista(g, 0, -1, q); }, passa, retrato, FALAS, LATE, TEMPO, A, D0, C0, CORTE, ABRE, CAMPOS, TINTA, ASSINA, BATE };
 })();
