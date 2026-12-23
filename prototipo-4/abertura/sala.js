@@ -21,8 +21,10 @@ const Sala = (() => {
     for (const x of [22, 58, 194, 230]) { const y = 27 + bate; R(g, x - 9, y + 2, 9, 9, '#2b332c'); R(g, x - 8, y + 3, 7, 6, '#8fd0ea'); R(g, x - 7, y + 6, 5, 2, '#3f6f86'); R(g, x + 1, y, 7, 7, '#39453b'); R(g, x + 2, y - 1, 5, 1, '#39453b'); R(g, x - 2, y + 8, 13, 5, '#39453b'); }
     for (const x of [22, 58, 194, 230]) { R(g, x - 11, 38, 24, 22, '#7b8869'); R(g, x - 11, 38, 24, 1, '#a5b18b'); R(g, x - 11, 39, 24, 1, '#5d684f'); }
   }
-  function eleMesmo(g, f, t, bate) {
-    R(g, 99, f + 19, 29, 28, '#2a3338'); R(g, 100, f + 18, 27, 1, '#46545c'); R(g, 99, f + 19, 1, 26, '#46545c'); const cara = t % 3.4 > 3.22 ? 'piscando' : 'normal'; g.drawImage(bob(cara), 100, f + 14 + bate);
+  // o Bob olhando de lado: olhos, focinho e boca andam um ponto
+  const virados = {}; function virado(cara, l) { if (!l) return bob(cara); const k = cara + l; if (virados[k]) return virados[k]; const b = bob(cara), [c, g] = tela(32, 32); g.drawImage(b, 0, 0); R(g, 9, 10, 1, 4, '#d6a77c'); R(g, 22, 10, 1, 4, '#d6a77c'); g.drawImage(b, 10, 10, 12, 9, 10 + l, 10, 12, 9); return virados[k] = c; }
+  function eleMesmo(g, f, t, bate, olha = 0) {
+    R(g, 99, f + 19, 29, 28, '#2a3338'); R(g, 100, f + 18, 27, 1, '#46545c'); R(g, 99, f + 19, 1, 26, '#46545c'); const cara = t % 3.4 > 3.22 ? 'piscando' : 'normal'; g.drawImage(virado(cara, olha), 100, f + 14 + bate);
     // contratado, agora de gravata: a ponta chega um quadro depois do corpo
     const y = f + 36 + bate, b = tabuleiro(t).bate, ponta = b < .085 ? -1 : b >= .17 && b < .26 ? 1 : 0, V = '#2b6cc4', E = '#173f7a', L = '#86c0ff';
     for (const [x, j, l] of [[110, 0, 4], [111, 1, 3], [112, 2, 2], [118, 0, 4], [118, 1, 3], [118, 2, 2]]) R(g, x, y + j, l, 1, j === 0 ? '#ffffff' : '#c3d0d4');
@@ -30,12 +32,12 @@ const Sala = (() => {
     for (const [x, j, l] of [[114, 3, 4], [114, 4, 4], [113, 5, 6], [113, 6, 6], [114, 7, 4], [115, 8, 2]]) { R(g, x, y + j + ponta, l, 1, V); R(g, x + l - 1, y + j + ponta, 1, 1, E); } for (const [x, j] of [[114, 6], [115, 5], [116, 4]]) R(g, x, y + j + ponta, 1, 1, L);
   }
   // o monitor fica em cima do gabinete deitado, à direita da caneca
-  function computador(g, f, j) {
+  function computador(g, f, j, mostra) {
     R(g, 137, f + 34, 24, 11, '#b8b19b'); R(g, 137, f + 34, 24, 1, '#e3dcc6'); R(g, 137, f + 35, 1, 9, '#cfc8b2'); R(g, 160, f + 34, 1, 11, '#8d8775'); R(g, 137, f + 44, 24, 1, '#6f6959'); R(g, 140, f + 37, 11, 1, '#4b473c'); R(g, 140, f + 38, 11, 1, '#d6cfb9'); R(g, 153, f + 37, 2, 1, '#34d399'); for (let i = 0; i < 7; i++) R(g, 140 + i * 2, f + 41, 1, 2, '#8d8775'); R(g, 139, f + 33, 20, 1, '#6f6959');
-    const y = f + 8; R(g, 137, y, 23, 25, '#c9c2ac'); R(g, 137, y, 23, 1, '#efe9d6'); R(g, 137, y + 1, 1, 23, '#dcd5bf'); R(g, 159, y, 1, 25, '#8d8775'); R(g, 137, y + 24, 23, 1, '#7c7665'); R(g, 139, y + 2, 19, 20, '#071014'); j.m.forEach((l, r) => l.forEach((q, x) => { R(g, 140 + x * 2, y + 4 + r * 2, 2, 2, r === j.pisca && q ? '#ffffff' : q ? CO[q] : (r + x) % 2 ? '#10232a' : '#0c1c22'); if (q && r !== j.pisca) R(g, 140 + x * 2, y + 4 + r * 2, 1, 1, mix(CO[q], '#ffffff', .4)); }));
+    const y = f + 8; R(g, 137, y, 23, 25, '#c9c2ac'); R(g, 137, y, 23, 1, '#efe9d6'); R(g, 137, y + 1, 1, 23, '#dcd5bf'); R(g, 159, y, 1, 25, '#8d8775'); R(g, 137, y + 24, 23, 1, '#7c7665'); R(g, 139, y + 2, 19, 20, '#071014'); if (mostra) { if (mostra === 'marca') marca(g, 144, y + 7, 9, '#8fd8c4'); return; } j.m.forEach((l, r) => l.forEach((q, x) => { R(g, 140 + x * 2, y + 4 + r * 2, 2, 2, r === j.pisca && q ? '#ffffff' : q ? CO[q] : (r + x) % 2 ? '#10232a' : '#0c1c22'); if (q && r !== j.pisca) R(g, 140 + x * 2, y + 4 + r * 2, 1, 1, mix(CO[q], '#ffffff', .4)); }));
   }
   function mesa(g, f) {
-    R(g, 78, f + 45, 94, 15, '#6e4a30'); R(g, 78, f + 45, 94, 1, '#b07c50'); R(g, 78, f + 46, 94, 1, '#8a5f3e'); R(g, 78, f + 49, 94, 1, '#4a3222'); for (const x of [94, 125, 156]) R(g, x, f + 50, 1, 10, '#523726'); R(g, 81, f + 41, 11, 4, '#ebe5d6'); R(g, 81, f + 43, 11, 1, '#c2bba8'); R(g, 82, f + 40, 10, 1, '#fffaf0');
+    R(g, 78, f + 45, 94, 15, '#6e4a30'); R(g, 78, f + 45, 94, 1, '#b07c50'); R(g, 78, f + 46, 94, 1, '#8a5f3e'); R(g, 78, f + 49, 94, 1, '#4a3222'); for (const x of [94, 125, 156]) R(g, x, f + 50, 1, 10, '#523726'); for (const x of [78, 156]) { R(g, x + 5, f + 53, 6, 1, '#c9a24a'); R(g, x + 5, f + 54, 6, 1, '#3c281b'); } R(g, 78, f + 59, 94, 1, '#2f1f15'); R(g, 81, f + 41, 11, 4, '#ebe5d6'); R(g, 81, f + 43, 11, 1, '#c2bba8'); R(g, 82, f + 40, 10, 1, '#fffaf0');
   }
   // a caneca preta da firma, com o quadrado da empresa: fica entre o Bob e o computador, com a alça virada pra ele
   function caneca(g, f, t) {
@@ -48,10 +50,11 @@ const Sala = (() => {
     for (let k = 0; k < 2; k++) for (let i = 0; i < 11; i++) R(g, x + 3 + k * 4 + Math.round(Math.sin(i * .62 - t * 3.4 + k * 2.2) * 1.3), y - 2 - i, 1, 1, '#ffffff', Math.ceil((1 - i / 11) * 4) * .17);
   }
   // as folhas, uma embaixo da outra: parede, colegas, Bob, mesa
-  let cam, cg, ultC = -1; function camadas(t) {
-    if (!cam) [cam, cg] = tela(252, 240); const n = Math.floor(t * 12); if (n === ultC) return cam; ultC = n; t = n / 12; const j = tabuleiro(t), bate = j.bate < .17 ? 1 : 0; cg.clearRect(0, 0, 252, 240); parede(cg);
+  // e: o que muda na cena do Fred. olha (-1, 0, 1), treme (0 ou 1), parado e o que o monitor mostra
+  let cam, cg, ultC = ''; function camadas(t, e = {}) {
+    if (!cam) [cam, cg] = tela(252, 240); const n = Math.floor(t * 12), k = [n, e.olha, e.treme, e.parado, e.tela].join(); if (k === ultC) return cam; ultC = k; t = n / 12; const j = tabuleiro(t), bate = !e.parado && j.bate < .17 ? 1 : 0, p = e.treme ? -1 : 0; cg.clearRect(0, 0, 252, 240); parede(cg);
     const em = (y, f) => { cg.save(); cg.beginPath(); cg.rect(0, y, 252, 60); cg.clip(); cg.translate(0, y); f(); cg.restore(); };
-    em(60, () => { divisoria(cg); colegas(cg, bate); }); em(120, () => { cg.translate(-8, 0); eleMesmo(cg, 0, t, bate); }); em(180, () => { computador(cg, 0, j); mesa(cg, 0); caneca(cg, 0, t); }); return cam;
+    em(60, () => { divisoria(cg); colegas(cg, j.bate < .17 ? 1 : 0); }); em(120, () => { cg.translate(-8, 0); eleMesmo(cg, 0, t, bate, e.olha); }); em(180, () => { computador(cg, 0, j, e.tela); mesa(cg, 0); caneca(cg, p, t); if (p) { R(cg, 81, 40, 11, 5, '#f4efe0'); R(cg, 82, 39, 10, 1, '#fffaf0'); R(cg, 81, 43, 11, 1, '#c2bba8'); R(cg, 129, 26, 1, 2, '#8a5a38'); R(cg, 132, 27, 1, 1, '#8a5a38'); } }); return cam;
   }
   return { camadas, tabuleiro };
 })();

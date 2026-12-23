@@ -145,7 +145,7 @@ const Predio2D = (() => {
   }
 
   function prepara(w, h) {
-    W = w; H = h; cols = W > 300 ? [5, 8, 12, 14, 15, 15, 16, 15, 15, 14, 12, 8, 5] : [5, 9, 13, 15, 16, 15, 13, 9, 5]; acc = [0]; cols.forEach(c => acc.push(acc[acc.length - 1] + c)); bw = acc[acc.length - 1]; acc2 = acc.slice(); acc2[cols.length >> 1] -= 3; acc2[(cols.length >> 1) + 1] += 3;   // acc2: o andar do Bob, com a janela dele mais larga
+    parado = ''; W = w; H = h; cols = W > 300 ? [5, 8, 12, 14, 15, 15, 16, 15, 15, 14, 12, 8, 5] : [5, 9, 13, 15, 16, 15, 13, 9, 5]; acc = [0]; cols.forEach(c => acc.push(acc[acc.length - 1] + c)); bw = acc[acc.length - 1]; acc2 = acc.slice(); acc2[cols.length >> 1] -= 3; acc2[(cols.length >> 1) + 1] += 3;   // acc2: o andar do Bob, com a janela dele mais larga
     ceu = fazCeu(); fazCidade(); refl = fazReflexo(); faixa = fazFaixa(acc); faixa2 = fazFaixa(acc2); telhado = fazTelhado(); terreo = fazTerreo(1); terreoG = fazTerreo(4); chao1 = fazChao(1); chao2 = fazChao(2); borda = fazBorda(W, H); mini = mini || fazMini(); if (!gente) fazGente(); if (!salas.length) for (let i = 0; i < 6; i++) { salas.push([salinha(i, 0), salinha(i, 1)]); salas2.push(salona(i)); }
     const q = sorte(61); estrelas = Array.from({ length: 14 }, () => [q() * W, q() * H * .9, q() * 6]); nuvens = []; const bota = (n, h0, h1, wmin, wmax, p, pal, frente) => { for (let i = 0; i < n; i++) nuvens.push({ x: q(), h: entre(h0, h1, (i + q()) / n), p, c: nuvem(Math.round(entre(wmin, wmax, q())), 500 + nuvens.length, pal), frente, v: (q() < .5 ? -1 : 1) * (1.2 + q() * 2.2) }); }; const L = W / 130;
     bota(Math.ceil(3 * L), 172, 199, 34, 62, .40, NOITE, false); bota(Math.ceil(5 * L), 142, 166, 60, 110, .55, NOITE.map((k, i) => mix(k, MANHA[i], .55)), false); bota(Math.ceil(5 * L), 78, 138, 44, 92, .50, MANHA, false); bota(Math.ceil(4 * L), 34, 76, 34, 66, .42, MANHA.map(k => mix(k, '#ffd9b0', .30)), false);
@@ -218,19 +218,23 @@ const Predio2D = (() => {
   // ================= o andar do Bob: a sala tem fundo de verdade =================
   // o Bob e a mesa em 4×, pra ficarem nítidos enquanto a câmera chega
   let nitida, nk, nUlt = -1; function ampliada(art, t) { const n = Math.floor(t * 12); if (!nitida) { [nitida, nk] = tela(1008, 480); nk.imageSmoothingEnabled = false; } if (n !== nUlt) { nUlt = n; nk.clearRect(0, 0, 1008, 480); nk.drawImage(art, 0, 120, 252, 120, 0, 0, 1008, 480); } return nitida; }
+  // o vidro: um resto de reflexo em cada janela e dois riscos de luz
+  function vidro(g, cam, F, v) {
+    const z = cam.z, a = F.yy(2), gh = F.yy(1) - a - grossa(z), cx = W / 2 + cam.x;
+    const o = (.24 * (1 - liso(22, 84, z)) + .05) * v, de = (SOBRE - cam.y) * P * PARA, sy = Math.max(0, Math.min(refl.height - gh, a + de)); g.globalAlpha = o; for (let c = 0; c < cols.length; c++) { const x = F.X(acc2[c]), w = Math.min(RW, F.X(acc2[c + 1]) - x); if (x + w < 0 || x > W) continue; g.globalAlpha = c === F.meioC ? o * .5 : o; g.drawImage(refl, Math.max(0, Math.min(RW - w, x - cx + RW / 2)), sy, w, gh, x, a, w, gh); } g.globalAlpha = 1;
+    for (let j = 0; j < gh; j++) { const d = Math.round((gh - j) * .62), k = z / 60; R(g, cx - 66 * k + d, a + j, 9 * k, 1, '#ffffff', .07 * v); R(g, cx - 52 * k + d, a + j, 3 * k, 1, '#ffffff', .07 * v); }
+  }
   // cada camada encolhe conforme a distância; no fim, tudo cai certinho na grade de pontos
   function sala(g, cam, F, t) {
     const z = cam.z, v = liso(15.5, 21, z), a = F.yy(2), b = F.yy(1), X0 = F.X(0), X1 = F.X(bw), caixilho = () => { if (z < 60 && b > 0 && a < H) { g.globalAlpha = 1 - liso(50, 60, z); g.drawImage(faixa2, 0, 0, bw, P, X0, a, X1 - X0, b - a); g.globalAlpha = 1; } }; if (v <= 0) return caixilho();
     const Df = H / ZFIM / .82842, D = H / z / .82842, x0 = Math.max(0, X0), x1 = Math.min(W, X1), gh = b - a - grossa(z), cx = W / 2 + cam.x, esc = d => z * D / (D + d), Y = (h, d) => H / 2 - (h - cam.y) * esc(d), tam = (d, final) => esc(d) * final / (ZFIM * Df / (Df + d)), parado = z === ZFIM; g.save(); g.beginPath(); g.rect(x0, a, x1 - x0, gh); g.clip(); g.globalAlpha = v; g.imageSmoothingEnabled = !parado;
     // teto e piso em perspectiva
-    const yp = Math.round(Y(1.97, 2.4)), yb = Math.round(Y(1.03, 2.4)); perspectiva(g, x0, x1, Math.max(a, 0), yp, yb, Math.min(H, a + gh), cam, D, cx);
+    const yp = Math.max(Math.round(Y(1.97, 2.4)), Math.ceil(H / 2 - (1.5 - cam.y) * esc(2.4) - 30 * tam(2.4, 1))), yb = Math.round(Y(1.03, 2.4)); perspectiva(g, x0, x1, Math.max(a, 0), yp, yb, Math.min(H, a + gh), cam, D, cx);
     // parede do fundo e colegas: a mesma sala se repete, espelhada, até o fim do andar
     const art = Sala.camadas(t), camada = (l, d, r) => { const e = tam(d, 1), w = 252 * e, y = Math.round(H / 2 - (1.5 - cam.y) * esc(d) - r * e), h = Math.round(60 * e); for (let i = Math.floor((x0 - cx) / w - .5); i * w - w / 2 + cx < x1; i++) { const k0 = Math.round(cx + i * w - w / 2), k1 = Math.round(cx + (i + 1) * w - w / 2); g.save(); if (i & 1) { g.translate(k0 + k1, 0); g.scale(-1, 1); } g.drawImage(art, 0, l * 60, 252, 60, k0, y, k1 - k0, h); g.restore(); } return y + h; }; camada(0, 2.4, 30); const pe = camada(1, 1.45, 21.4); R(g, x0, pe, x1 - x0, Math.max(1, Math.round(z / 60)), '#1a241c', .55 * v); g.globalAlpha = v;
     // o fundo um pouco mais escuro: quem fica na frente é o Bob
     R(g, x0, a, x1 - x0, gh, '#10231c', .20 * v); g.globalAlpha = v; const perto = ampliada(art, t), um = (l, d) => { const e = tam(d, 2), y = H / 2 - (1.5 - cam.y) * esc(d) - 30 * e; g.drawImage(perto, 0, l * 240, 1008, 240, Math.round(cx - 126 * e), Math.round(y), Math.round(252 * e), Math.round(60 * e)); }; um(0, .66); um(1, .42); g.imageSmoothingEnabled = false;
-    // o vidro: um resto de reflexo em cada janela e dois riscos de luz
-    const o = (.24 * (1 - liso(22, 84, z)) + .05) * v, de = (SOBRE - cam.y) * P * PARA, sy = Math.max(0, Math.min(refl.height - gh, a + de)); g.globalAlpha = o; for (let c = 0; c < cols.length; c++) { const x = F.X(acc2[c]), w = Math.min(RW, F.X(acc2[c + 1]) - x); if (x + w < 0 || x > W) continue; g.globalAlpha = c === F.meioC ? o * .5 : o; g.drawImage(refl, Math.max(0, Math.min(RW - w, x - cx + RW / 2)), sy, w, gh, x, a, w, gh); } g.globalAlpha = 1;
-    for (let j = 0; j < gh; j++) { const d = Math.round((gh - j) * .62), k = z / 60; R(g, cx - 66 * k + d, a + j, 9 * k, 1, '#ffffff', .07 * v); R(g, cx - 52 * k + d, a + j, 3 * k, 1, '#ffffff', .07 * v); } g.restore(); caixilho();
+    vidro(g, cam, F, v); g.restore(); caixilho();
   }
   // teto com placas de luz e piso quadriculado, ponto a ponto
   let persp, pk, pChave = ''; function perspectiva(g, x0, x1, yt, yp, yb, fim, cam, D, cx) {
@@ -251,9 +255,11 @@ const Predio2D = (() => {
   // cantoneiras douradas em volta da janela dele, enquanto a câmera procura
   function mira(g, cam, F, t) { const o = liso(16, 6, cam.y) * (1 - liso(20, 34, cam.z)); if (o <= 0) return; const c = F.meioC, s = F.s, x = F.X(acc2[c]) - 2 * s, w = F.X(acc2[c + 1]) - F.X(acc2[c]) + 3 * s, y = F.yy(2) - 2 * s, h = P * s + 2 * s, e = Math.max(1, Math.round(s)), l = 6 * s, r = Math.round((1 - liso(16, 6, cam.y)) * 14); for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const X = i ? x + w + r : x - r, Y = j ? y + h + r : y - r; R(g, i ? X - l : X, Y - (j ? e : 0), l, e, '#ffc53d', o); R(g, X - (i ? e : 0), j ? Y - l : Y, e, l, '#ffc53d', o); } }
 
-  function pinta(g, q, t) {
-    const cam = camera(q); g.imageSmoothingEnabled = false; arvores = arvores || { 1: [1, 2, 3].map(i => arvore(1, i * 7)), 2: [1, 2, 3].map(i => arvore(2, i * 7)) }; fundo(g, cam, t); if (cam.z < P + 1) ceuNuvens(g, cam, t, false);
+  let parado = ''; function pinta(g, q, t) {
+    const cam = camera(q), k = q >= DURA ? Math.floor(t * 12) + '/' + W + '/' + H : ''; if (k && k === parado) return cam; parado = k; g.imageSmoothingEnabled = false; arvores = arvores || { 1: [1, 2, 3].map(i => arvore(1, i * 7)), 2: [1, 2, 3].map(i => arvore(2, i * 7)) }; fundo(g, cam, t); if (cam.z < P + 1) ceuNuvens(g, cam, t, false);
     const F = fachada(g, cam, t); topo(g, F, t); sol(g, cam, F, q, t); gondola(g, F, t); rua(g, cam, F, t); sala(g, cam, F, t); perto(g, cam); mira(g, cam, F, t); if (cam.z < P + 1) { passaros(g, cam, t, q); ceuNuvens(g, cam, t, true); } const n = Math.exp(-Math.pow((cam.y - 151) / 5.5, 2)) * .34; if (n > .02) R(g, 0, 0, W, H, '#e8f1f5', Math.round(n * 24) / 24); g.drawImage(borda, 0, 0); return cam;
   }
-  return { prepara, camera, pinta, DURA };
+  // o último quadro sem a sala: a cena do Fred atravessa esta janela
+  function porFora(t) { const [c, g] = tela(W, H), cam = camera(DURA), F = fachada(g, cam, t); rua(g, cam, F, t); vidro(g, cam, F, 1); perto(g, cam); return c; }
+  return { prepara, camera, pinta, porFora, vinheta: g => g.drawImage(borda, 0, 0), DURA };
 })();
