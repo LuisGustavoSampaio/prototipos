@@ -31,13 +31,18 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .memo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;background:#e6e0d0;color:#1d2426;border:3px solid #0a0d0e;padding:16px 18px}
 .memo::before{content:"";width:42px;height:42px;border:10px solid #2f3a3d}
 #fala{position:fixed;left:50%;bottom:clamp(14px,3vh,30px);transform:translateX(-50%);width:min(calc(100% - 32px),560px);z-index:3}
-#falaV{margin:0;font-size:28px;line-height:1.12;min-height:62px;display:flex;align-items:center}
+#falaV{margin:0;font-size:28px;line-height:1.12;min-height:62px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+#quem{font-weight:400;font-size:20px;line-height:1;color:#2f5f73}
+#quem:empty{display:none}
+.memo.gente::before{width:63px;height:63px;border:0;background:var(--retrato) 0 0/63px 63px;image-rendering:pixelated}
+.memo.gente.voz::before{animation:conversa .24s steps(2) infinite}
+@keyframes conversa{50%{background-position:0 3px}}
 #resto{visibility:hidden}
 .so{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
 .memo::before{transition:none}
 .memo.voz::before{animation:voz .22s steps(2) infinite}
 @keyframes voz{50%{border-color:#2f5f73}}
-@media(prefers-reduced-motion:reduce){.memo.voz::before{animation:none}}
+@media(prefers-reduced-motion:reduce){.memo.voz::before,.memo.gente.voz::before{animation:none}}
 #acoes{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .bt{min-height:54px;display:flex;align-items:center;justify-content:center;padding:6px 10px;font-size:25px;line-height:1.05;text-align:center;text-decoration:none;border:3px solid #05080a;background:#ffc53d;color:#241a00;box-shadow:inset 3px 3px 0 rgba(255,255,255,.4),inset -3px -3px 0 rgba(0,0,0,.22)}
 .bt.s{background:#26343a;color:#f4f0e6;box-shadow:inset 3px 3px 0 rgba(255,255,255,.12),inset -3px -3px 0 rgba(0,0,0,.25)}
@@ -45,8 +50,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #inicio{position:fixed;left:50%;bottom:clamp(18px,5vh,54px);transform:translateX(-50%);width:min(calc(100% - 32px),440px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px;background:#20282b;border:3px solid #05080a;z-index:3}
 #inicio p{grid-column:1/-1;margin:0;color:#c9d2d3}
 #pular{position:fixed;right:14px;bottom:clamp(14px,3vh,30px);min-height:44px;padding:0 14px;background:rgba(10,14,16,.72);border:3px solid #05080a;z-index:2}
-#fala:not([hidden])~#pular{bottom:calc(clamp(14px,3vh,30px) + 92px)}
-@media(max-height:480px){#fala,#inicio{left:16px;transform:none;width:min(39vw,400px)}#fala{width:max(172px,min(calc(50vw - 146px),400px))}#acoes,#inicio{grid-template-columns:minmax(0,1fr)}.bt{min-height:46px}#titulo{top:64px;left:42vw}#fala:not([hidden])~#pular{bottom:14px}}
+#fala:not([hidden])~#pular{bottom:calc(clamp(14px,3vh,30px) + var(--fala,98px) + 8px)}
+@media(max-height:480px){#fala,#inicio{left:16px;transform:none;width:min(39vw,400px)}#fala{width:max(172px,min(calc(50vw - 146px),400px))}#falaV{font-size:22px}#acoes,#inicio{grid-template-columns:minmax(0,1fr)}.bt{min-height:46px}#titulo{top:64px;left:42vw}#fala:not([hidden])~#pular{bottom:14px}}
 </style>
 </head>
 <body>
@@ -65,16 +70,16 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </div>
 <div id="fala" class="memo" hidden>
   <p id="falaT" class="so" aria-live="polite"></p>
-  <p id="falaV" aria-hidden="true"><span><span id="dita"></span><span id="resto"></span></span></p>
+  <p id="falaV" aria-hidden="true"><b id="quem"></b><span><span id="dita"></span><span id="resto"></span></span></p>
   <div id="acoes" hidden><button class="bt" id="denovo" type="button">Ver de novo</button><a class="bt s" href="telas.html">Telas da história</a></div>
 </div>
 <button id="pular" type="button" hidden>Pular</button>
-<script src="abertura/bob.js?v=3"></script>
-<script src="abertura/px.js?v=3"></script>
-<script src="abertura/sala.js?v=3"></script>
-<script src="abertura/predio2d.js?v=3"></script>
-<script src="abertura/predio3d.js?v=3"></script>
-<script src="abertura/cenas.js?v=3"></script>
-<script src="abertura/abertura.js?v=3"></script>
+<script src="abertura/bob.js?v=4"></script>
+<script src="abertura/px.js?v=4"></script>
+<script src="abertura/sala.js?v=4"></script>
+<script src="abertura/predio2d.js?v=4"></script>
+<script src="abertura/predio3d.js?v=4"></script>
+<script src="abertura/cenas.js?v=4"></script>
+<script src="abertura/abertura.js?v=4"></script>
 </body>
 </html>

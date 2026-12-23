@@ -1,8 +1,8 @@
-// ---------- A contratação do Bob, toda em 2D: a entrevista, o contrato, a foto e o crachá ----------
+// ---------- A contratação do Bob, toda em 2D: a entrevista, o contrato, a dúvida, a foto e o crachá ----------
 const Contrato = (() => {
   const { mix, bay, tela, R, sorte, acaso, liso, entre, degrade, luz, marca, escreve, bob, linha } = Px;
-  // a cena inteira anda na mesma batida: 8 tempos de entrevista, 6 de contrato, 5 de foto e crachá
-  const TEMPO = .7, A = 8 * TEMPO, B = 6 * TEMPO, C = 5 * TEMPO, C0 = A + B, CORTE = C0 + C, ABRE = .95;
+  // a cena inteira anda na mesma batida: 8 tempos de entrevista, 6 de contrato, 4 de volta à sala, 4 de foto e crachá
+  const TEMPO = .7, A = 8 * TEMPO, B = 6 * TEMPO, D = 4 * TEMPO, C = 4 * TEMPO, D0 = A + B, C0 = D0 + D, CORTE = C0 + C, ABRE = .95;
   const CO = { r: ['#b93a2c', '#f2604d', '#ff9c8a'], y: ['#bd7f12', '#fbbf38', '#ffe391'], b: ['#2470b8', '#48a9f5', '#a3dbff'] };
   let W = 0, H = 0, cx = 0, calmo = false, borda;
 
@@ -84,17 +84,28 @@ const Contrato = (() => {
   // braço curto e peludo do Bob, do corpo até a pata
   function bracinho(g, x0, y0, x1, y1) { const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 2)), p = []; for (let i = 0; i <= n; i++) p.push([Math.round(entre(x0, x1, i / n)), Math.round(entre(y0, y1, i / n) - arco(i / n) * 1.5)]); for (const [x, y] of p) R(g, x - 3, y - 3, 7, 7, '#1d1a1c'); for (const [x, y] of p) { R(g, x - 2, y - 2, 5, 5, '#f4f0e6'); R(g, x - 2, y + 1, 5, 2, '#d3cbbd'); } R(g, x1 - 4, y1 - 3, 8, 7, '#1d1a1c'); R(g, x1 - 3, y1 - 4, 6, 9, '#1d1a1c'); R(g, x1 - 3, y1 - 3, 6, 7, '#f4f0e6'); R(g, x1 - 3, y1 + 2, 6, 2, '#d3cbbd'); R(g, x1 - 1, y1 + 1, 1, 3, '#1d1a1c'); R(g, x1 + 1, y1 + 1, 1, 3, '#1d1a1c'); }
 
-  function entrevista(g, u) {
+  // o Bob entorta a cabeça, como cachorro que não entendeu: o corpo fica e a cabeça escorrega em degraus
+  const tortos = new Map(); function torto(cara, k) { k = Math.round(k * 2) / 2; const chave = cara + k; if (tortos.has(chave)) return tortos.get(chave); const b = bob(cara), [t, h] = tela(40, 40), [c, g] = tela(40, 40); g.drawImage(b, 0, 23, 32, 9, 4, 27, 32, 9); for (let x = 0; x < 32; x++) h.drawImage(b, x, 0, 1, 24, x + 4, 4 + Math.round((x - 16) * .13 * k), 1, 24); for (let y = 0; y < 34; y++) g.drawImage(t, 0, y, 40, 1, Math.round((24 - y) * .17 * k), y, 40, 1); tortos.set(chave, c); return c; }
+  // a dúvida dele, num balão
+  const DUVIDA = ['..#####..', '.#######.', '###...###', '##.....##', '......###', '....####.', '...###...', '...##....', '.........', '...###...', '...###...'];
+  function balao(g, x, y, k) { if (k < .34) { R(g, x + 1, y + 13, 7, 6, '#0a0d0e'); R(g, x, y + 14, 9, 4, '#0a0d0e'); R(g, x + 1, y + 14, 7, 4, '#fbf7ec'); return; } const s = k < .7 ? -1 : 0; y += s; R(g, x + 2, y, 17, 20, '#0a0d0e'); R(g, x, y + 2, 21, 16, '#0a0d0e'); R(g, x + 1, y + 1, 19, 18, '#0a0d0e'); R(g, x + 2, y + 1, 17, 18, '#fbf7ec'); R(g, x + 1, y + 2, 19, 16, '#fbf7ec'); R(g, x + 2, y + 17, 17, 2, '#d8d0bc'); R(g, x + 19, y + 3, 1, 14, '#d8d0bc'); for (const [i, l] of [[0, 6], [1, 5], [2, 4], [3, 2]]) { R(g, x + 2 - i, y + 19 + i, l + 1, 1, '#0a0d0e'); if (l > 2) R(g, x + 3 - i, y + 19 + i, l - 2, 1, '#e9e3d2'); } DUVIDA.forEach((l, j) => [...l].forEach((q, i) => q === '#' && R(g, x + 6 + i, y + 5 + j, 1, 1, '#2f5f73'))); }
+  // a mão do agente: basta, sem conversa
+  const BASTA = ['...kk.kk.....', '..kllkmlkk...', '..klmkmlkmk..', '.kklmkmlkmk..', 'kmklmkmlkmk..', 'klkmmkmmkmk..', 'klkmmmmmmmkkk', 'klmmmmmmmmkmk', 'klmmmmmmmmdmk', '.kmmmmmmmddk.', '..kmmmmmddk..', '..kmmmmmdk...'], PELE = { k: '#140c09', l: '#e2a873', m: '#8a5a40', d: '#583828' }; let basta;
+  // volta: há quantos segundos a cena voltou pra sala, já com o contrato carimbado em cima da mesa
+  function entrevista(g, u, volta = -1) {
+    const r = volta, deVolta = r >= 0; if (deVolta) u = 4.8 + r;
     const desce = calmo ? 1 : liso(.15, 2.05, u), oy = Math.round((1 - desce) * T), of = Math.round((1 - desce) * T * .78), anda = Math.round(entre(1.6, -1.6, u / A)), y0 = yb + oy;
     poe(g, cidade, -4 + Math.round(anda * .5), of - Math.round(T * .78)); if (Math.floor(u * 1.7) % 2) R(g, cx + 30 + 21 + Math.round(anda * .5), Math.round(H * .24) - 26 + of - Math.round(T * .78), 1, 2, '#6b2420'); poe(g, janela, 0, oy - T); luz(g, cx + 2, y0 - 34, 60, '#a9d6ee', .24);
     // estica: a pilha pronta balança um tiquinho antes de firmar
-    const bx = cx + 2, d1 = seg(3.05, 3.5, u), d2 = seg(3.72, 4.2, u), pronto = u > 4.2, olha = u > 2.7 && u < 4.3, cara = (u > 2.35 && u < 2.5) || (u > 2.95 && u < 3.08) ? 'piscando' : u > 4.45 ? 'feliz' : 'normal', bal = pronto && u < 4.7 ? Math.round(Math.sin((u - 4.2) * 26) * (1 - (u - 4.2) / .5) * 1.4) : 0;
-    const inc = olha ? -Math.round(liso(2.7, 3.0, u) * 2 * (1 - liso(4.1, 4.4, u)) + (u > 3.6 && u < 4.1 ? 2 : 0)) : 0, resp = Math.sin(u * 2.4) > .3 ? 1 : 0, by = y0 - 27 + (cara === 'feliz' && Math.sin(u * 15) > 0 ? -1 : 0);
-    poe(g, poltrona, bx - 37 - anda * .4, y0 - 51); poe(g, vulto(bob(cara), '#0a0506'), bx - 13 + inc, by + 2, .45); poe(g, bob(cara), bx - 16 + inc, by);
+    const bx = cx + 2, d1 = seg(3.05, 3.5, u), d2 = seg(3.72, 4.2, u), pronto = u > 4.2, olha = u > 2.7 && u < 4.3, cara = deVolta ? ((r > .92 && r < 1.04) || (r > 2.0 && r < 2.1) ? 'piscando' : 'normal') : (u > 2.35 && u < 2.5) || (u > 2.95 && u < 3.08) ? 'piscando' : u > 4.45 ? 'feliz' : 'normal', bal = pronto && u < 4.7 ? Math.round(Math.sin((u - 4.2) * 26) * (1 - (u - 4.2) / .5) * 1.4) : 0;
+    const inc = olha ? -Math.round(liso(2.7, 3.0, u) * 2 * (1 - liso(4.1, 4.4, u)) + (u > 3.6 && u < 4.1 ? 2 : 0)) : 0, resp = Math.sin(u * 2.4) > .3 ? 1 : 0, duvida = deVolta ? liso(.06, .2, r) * (1 - liso(.68, .78, r)) : 0, by = y0 - 27 + (cara === 'feliz' && Math.sin(u * 15) > 0 ? -1 : 0) + (deVolta ? Math.round(liso(.70, .82, r) * 4) : 0), corpo = duvida > 0 ? torto(cara, duvida) : bob(cara), fora = duvida > 0 ? 4 : 0;
+    poe(g, poltrona, bx - 37 - anda * .4, y0 - 51); poe(g, vulto(corpo, '#0a0506'), bx - 13 + inc - fora, by + 2 - fora, .45); poe(g, corpo, bx - 16 + inc - fora, by - fora);
     // o tampo e os reflexos no verniz
     poe(g, mesaA, 0, y0); for (let j = 0; j < 26; j++) { const a = .24 * (1 - j / 26); g.globalAlpha = a; if (j < 17) g.drawImage(poltrona, 0, 50 - j, 74, 1, Math.round(bx - 37 - anda * .4), y0 + 2 + j, 74, 1); if (30 - j > 0) g.drawImage(bob(cara), 0, 30 - j, 32, 1, bx - 16 + inc, y0 + 2 + j, 32, 1); } g.globalAlpha = 1;
     for (let i = 0; i < 14; i++) { const x = (acaso(i, 1) * (W + 20) + u * (3 + acaso(i, 2) * 5)) % (W + 20) - 10, y = y0 - 62 + ((acaso(i, 3) * 66 - u * (2 + acaso(i, 4) * 4)) % 66 + 66) % 66; R(g, x, y, 1, 1, '#eaf6ff', .10 + .22 * Math.abs(Math.sin(u * .9 + i))); }
     const lx = cx - 52 + anda, ly = y0 + 11; R(g, lx - 9, ly - 1, 22, 3, '#070302', .5); poe(g, lampada, lx - 16, ly - 34); const treme = Math.sin(u * 31) > .96 ? .88 : 1; luz(g, lx, ly - 20, 38, '#ffb055', .62, treme); luz(g, lx, ly - 21, 13, '#ffe6b0', .7, treme);
+    // o contrato assinado e carimbado, esquecido na frente dele
+    if (deVolta) { const fx = bx + 5 + anda, fy = y0 + 9; for (let j = 0; j < 17; j++) { const l = 13 + j * .38; R(g, fx - l, fy + j, l * 2, 1, j === 0 ? '#fffaf0' : '#ebe5d6'); if (j === 5 || j === 7) R(g, fx - l + 4, fy + j, l * 2 - 8, 1, '#c3bba7'); } R(g, fx - 10, fy + 2, 3, 2, '#2f5f73'); R(g, fx - 5, fy + 2, 11, 1, '#59676b'); for (let i = -10; i < 11; i++) { const y = fy + 9 - Math.round(i * .13); R(g, fx + i, y - 1, 1, 4, '#1c7a53'); if (i > -9 && i < 10 && i % 2) R(g, fx + i, y, 1, 2, '#bfe0cf'); } R(g, fx - 10, fy + 13, 3, 2, '#1f4a78'); R(g, fx + 8, fy + 12, 4, 3, '#d6a445'); R(g, fx - 19, fy + 17, 39, 1, '#070302', .5); }
     // patas na beira da mesa
     const yk = y0 + 17, xr = cx - 32 + anda, xb = cx - 21 + anda, xy = cx - 43 + anda, voa = (d, x0, dy, alto) => { const e = liso(0, 1, d); return [entre(x0, xr, e), entre(yk, yk - dy, e) - arco(e) * alto]; };
     const [x1, y1] = voa(d1, xb, 8, 15), [x2, y2] = voa(d2, xy, 16, 15), s = k => (k > 0 && k < .09 ? 1 : 0); R(g, xr - 1, yk - 1, 13, 3, '#070302', .55); if (d1 < 1) R(g, x1 - 1, yk - 1, 12, 2, '#070302', .4 * (1 - d1 * .5)); if (d2 < 1) R(g, x2 - 1, yk - 1, 12, 2, '#070302', .4);
@@ -102,8 +113,11 @@ const Contrato = (() => {
     if (d2 <= 0) bloco(g, Math.round(x2), Math.round(y2), 'y'); bloco(g, xr, yk, 'r', s(u - 3.5) || s(u - 4.2)); if (d1 <= 0 || d1 >= 1) { if (px && d1 < 1) bracinho(g, bx - 9 + inc, y0 - 1, px[0], px[1]); bloco(g, Math.round(x1), Math.round(y1) + (s(u - 4.2)), 'b', s(u - 4.2)); } else { bracinho(g, bx - 9 + inc, y0 - 1, px[0], px[1]); bloco(g, Math.round(x1), Math.round(y1), 'b'); }
     if (d2 > 0) { if (px) bracinho(g, bx - 9 + inc, y0 - 1, px[0], px[1]); bloco(g, Math.round(x2) + bal, Math.round(y2), 'y'); }
     // o chefe, em primeiro plano, e no fim o contrato empurrado pela mesa
-    const fala = (u > 1.7 && u < 2.5) || (u > 4.9 && u < 5.12), folha = seg(5.18, 5.62, u), hx = cx + 43 - anda * 2.2, hy = y0 + 20 + (fala && Math.floor(u * 9) % 2 ? 1 : 0) + (u > 4.62 && u < 4.8 ? 2 : 0);
+    const fala = deVolta ? r > .72 && r < 2.0 : (u > 1.7 && u < 2.5) || (u > 4.9 && u < 5.12), folha = deVolta ? 0 : seg(5.18, 5.62, u), hx = cx + 43 - anda * 2.2, hy = y0 + 20 + (fala && Math.floor(u * 9) % 2 ? 1 : 0) + (u > 4.62 && u < 4.8 ? 2 : 0) - (deVolta ? Math.round(liso(.56, .72, r) * 3) : 0);
     if (folha > 0) { const e = freia(folha), fy = Math.round(entre(H - y0 + 6, 27, e)) + y0, fx = Math.round(entre(cx + 14, cx + 3, e)); for (let j = 0; j < 22; j++) { const l = 19 + j * .42; R(g, fx - l, fy + j, l * 2, 1, j === 0 ? '#fffaf0' : j % 4 === 2 && j > 4 ? '#c9c1ad' : '#ebe5d6'); if (j === 3 || j === 4) R(g, fx - 14, fy + j, 5, 1, '#2f5f73'); } R(g, fx - 28, fy + 22, 57, 2, '#070302', .5); const mx = fx + 15, my = fy + 17; for (let i = 0; i <= 26; i++) { const k = i / 26, x = Math.round(entre(mx + 9, cx + 34, k)), y = Math.round(entre(my + 5, my + 44, k)); R(g, x - 6, y - 5, 14, 12, '#0d141a'); R(g, x - 6, y - 5, 1, 6, '#d08f52'); } R(g, mx + 3, my + 1, 7, 9, '#f2eee2'); R(g, mx + 3, my + 8, 7, 2, '#aab4b8'); R(g, mx - 7, my - 1, 11, 8, '#2b1810'); R(g, mx - 6, my, 10, 6, '#c98f68'); R(g, mx - 6, my, 10, 1, '#ecbd95'); R(g, mx - 8, my + 1, 3, 2, '#c98f68'); R(g, mx - 8, my + 4, 3, 2, '#c98f68'); R(g, mx - 6, my + 3, 6, 1, '#8f5a3c'); }
+    if (deVolta) { const k = seg(.12, .30, r), some = seg(.64, .74, r), x = bx + 14, y = y0 - 56 + (Math.sin(r * 9) > .2 ? 1 : 0); if (k > 0 && some === 0) balao(g, x, y, k); else if (some > 0 && some < 1) for (let i = 0; i < 8; i++) { const a = i * .785 + .4, d = 8 + some * 9; R(g, x + 10 + Math.cos(a) * d, y + 10 + Math.sin(a) * d, 2, 2, '#fbf7ec', 1 - some * .6); }
+      // a mão sobe na hora em que ele corta o assunto
+      const e = freia(seg(.56, .74, r)) * (1 - arranca(seg(2.35, 2.7, r))), mx = Math.round(hx - 38), my = Math.round(hy + 60 - e * 56 + (e > .98 && fala && Math.floor(r * 5) % 2 ? 1 : 0)); if (e > 0) { basta = basta || mapa(BASTA, PELE); for (let y = my + 15; y < H; y++) { const l = 13 + Math.min(6, (y - my - 15) * .12), x0 = mx - (l - 13) / 2 + (y - my) * .10; R(g, x0, y, l, 1, '#0b1014'); R(g, x0, y, 1, 1, '#c98847'); R(g, x0 + 1, y, 1, 1, '#3a2a1e'); R(g, x0 + l - 1, y, 1, 1, '#22333e'); } R(g, mx + 1, my + 12, 11, 3, '#dfe2da'); R(g, mx + 1, my + 14, 11, 1, '#79858a'); R(g, mx + 1, my + 12, 1, 3, '#ffe9c4'); poe(g, basta, mx, my); } }
     poe(g, chefe, hx - 67, hy); poe(g, borda, 0, 0); if (u < .55) R(g, 0, 0, W, H, '#04070a', Math.ceil((1 - u / .55) * 6) / 6);
   }
 
@@ -239,7 +253,7 @@ const Contrato = (() => {
     g.putImageData(im, 0, 0); girados.set(chave, s); return s;
   }
   function cracha(g, u) {
-    const para = Math.max(0, u - .32), cai = u < .32 ? -(H * .75) * (1 - Math.pow(u / .32, 2)) : Math.sin(para * 17) * -7 * Math.exp(-para * 7), ang = calmo ? 0 : Math.sin(para * 5.4 + .5) * .085 * Math.exp(-para * 2.1) * (u < .32 ? .4 : 1) * (para > 1.55 ? 0 : 1), x = Math.sin(ang) * -34, desl = entre(2, 0, liso(0, 1.6, u));
+    const para = Math.max(0, u - .32), cai = u < .32 ? -(H * .75) * (1 - Math.pow(u / .32, 2)) : Math.sin(para * 17) * -7 * Math.exp(-para * 7), ang = calmo ? 0 : Math.sin(para * 5.4 + .5) * .085 * Math.exp(-para * 2.1) * (u < .32 ? .4 : 1) * (para > 1.2 ? 0 : 1), x = Math.sin(ang) * -34, desl = entre(2, 0, liso(0, 1.6, u));
     poe(g, mural, -12 + x * .10, -12 + desl); const X = cx + x, Y = by + cai; luz(g, cx, by + 40, 84, '#bfe0ec', .26);
     // cordão trançado e presilha de metal
     const topo = -6, py = Math.round(Y); for (let y = topo; y < py - 5; y++) { const k = (y - topo) / Math.max(1, py - 5 - topo); for (const l of [-1, 1]) { const a = Math.round(entre(cx + l * 15, X + l * 2.5, k)) - 2; R(g, a, y, 5, 1, (y + (l > 0 ? 3 : 0)) % 7 < 1 ? '#e6f0f1' : l < 0 ? '#2c6076' : '#214a5c'); R(g, a, y, 1, 1, l < 0 ? '#4b8aa3' : '#2f6379'); R(g, a + 4, y, 1, 1, '#122a35'); } }
@@ -253,15 +267,19 @@ const Contrato = (() => {
   const vulto3 = s => s.v || (s.v = vulto(s, '#040708'));
 
   // a câmera entra pelo furo quadrado do crachá, e do outro lado já é o prédio
-  let quadro; function passa(g, u) {
-    if (!quadro || quadro.width !== W || quadro.height !== H || u < .03) { const [c, k] = tela(W, H); quadro = c; cracha(k, C - 1.05); k.clearRect(Math.round(bx + FX - 3.5), Math.round(by + FY - 3.5), 7, 7); }
+  const FOTO = 1.05; let quadro; function passa(g, u) {
+    if (!quadro || quadro.width !== W || quadro.height !== H || u < .03) { const [c, k] = tela(W, H); quadro = c; cracha(k, C - FOTO); k.clearRect(Math.round(bx + FX - 3.5), Math.round(by + FY - 3.5), 7, 7); }
     const e = Math.pow(seg(0, ABRE, u), 1.7), k = Math.pow(Math.max(W, H) * 1.5 / 7, e), hx = Math.round(bx + FX - 3.5) + 3.5, hy = Math.round(by + FY - 3.5) + 3.5, a = liso(0, .75, u / ABRE), X = entre(hx, W / 2, a), Y = entre(hy, H * .45, a); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false; g.drawImage(quadro, X - hx * k, Y - hy * k, W * k, H * k);
   }
 
   function prepara(w, h) { W = w; H = h; cx = W >> 1; calmo = matchMedia('(prefers-reduced-motion: reduce)').matches; borda = fazBorda(W, H); preparaEntrevista(); preparaContrato(); preparaCracha(); quadro = null; }
-  const FOTO = 1.05;
-  function pinta(g, t) { g.imageSmoothingEnabled = false; if (t < A) entrevista(g, t); else if (t < C0) contrato(g, t - A); else { const u = t - C0; if (u < FOTO) foto(g, u); else { cracha(g, u - FOTO); if (u < FOTO + .14 && !calmo) R(g, 0, 0, W, H, '#ffffff', .8 * (1 - (u - FOTO) / .14)); } } }
-  // o que se ouve e o que se lê, já no tempo certo
-  const FALAS = [[1.7, 3.35, 'Você sabe empilhar?'], [4.9, A + .4, 'Serve.'], [C0 + 1.35, CORTE + .2, 'Não pagamos você para fazer perguntas.']];
-  return { prepara, pinta, passa, FALAS, TEMPO, A, B, C, CORTE, ABRE, CAMPOS, TINTA, ASSINA, BATE };
+  function pinta(g, t) { g.imageSmoothingEnabled = false; if (t < A) entrevista(g, t); else if (t < D0) contrato(g, t - A); else if (t < C0) entrevista(g, 0, t - D0); else { const u = t - C0; if (u < FOTO) foto(g, u); else { cracha(g, u - FOTO); if (u < FOTO + .14 && !calmo) R(g, 0, 0, W, H, '#ffffff', .8 * (1 - (u - FOTO) / .14)); } } }
+  // o retrato de quem fala, pra caixa de texto: o agente, no escuro, com a mesma luz da sala
+  function retrato() {
+    const [c, g] = tela(21, 21); tons(g, 0, 0, 21, 21, ['#0d1f27', '#17343f', '#234d5c', '#33697c'], (x, y) => 3.1 - Math.hypot(x - 4, y - 5) * .19); const m = (x, y) => { const d = Math.abs(x - 10); return (y > 2 && y < 13 && d < (y < 5 ? y - 1.4 : y < 10 ? 4.4 : 3.6)) || (y > 5 && y < 9 && d < 5.4) || (y > 10 && y < 15 && d < 3.6) || (y > 13 && d < 4 + (y - 13) * 2.1 && d < 9.5); };
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) if (m(x, y)) R(g, x, y, 1, 1, !m(x - 1, y) ? '#d99b5c' : !m(x, y - 1) ? '#8fb8cf' : !m(x + 1, y) ? '#2a404e' : '#0a0e11'); for (const [x, y, l] of [[8, 14, 5], [9, 15, 3], [9, 16, 3], [10, 17, 1]]) R(g, x, y, l, 1, '#e6e0d0'); R(g, 10, 15, 1, 6, '#2f5f73'); return c.toDataURL();
+  }
+  // o que se lê, já no tempo certo, e quem fala
+  const FALAS = [[1.7, 3.35, 'Você sabe empilhar?', 'Agente'], [4.9, A + .4, 'Serve.', 'Agente'], [D0 + .74, C0 + .3, 'Não pagamos você para fazer perguntas.', 'Agente']];
+  return { prepara, pinta, passa, retrato, FALAS, TEMPO, A, D0, C0, CORTE, ABRE, CAMPOS, TINTA, ASSINA, BATE };
 })();
