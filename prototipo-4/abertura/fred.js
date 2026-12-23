@@ -59,7 +59,7 @@ const Fred = (() => {
 
   // ================= a cena =================
   // tempo em segundos desde que a câmera começa a atravessar a janela
-  const CHEGA = 3, PASSO = .4, ZOOM = 10.8, DUR = 12.2, FALAS = [[3.2, 6.35, 'Olá, meu nome é Fred, eu sou o supervisor.', 'Fred'], [6.45, ZOOM, 'Vou te mostrar como é que vai ser seu trabalho, tente prestar atenção.', 'Fred']];
+  const CHEGA = 3, PASSO = .4, ZOOM = 10.8, DUR = 12.2, FALAS = [[3.2, 6.35, 'Olá, meu nome é Fred, eu sou o seu supervisor.', 'Fred'], [6.45, ZOOM, 'Vou te mostrar como é que vai ser seu trabalho, tente prestar atenção.', 'Fred']];
   const PISADAS = [6, 5, 4, 3, 2, 1, 0].map(k => CHEGA - k * PASSO), SOLTA = [54, 52];
   // onde está a mão livre em cada momento: acena, mostra o crachá, aponta o monitor, levanta o dedo
   const MAOS = [[-1, ...SOLTA], [3.3, 58, 25, 'aberta'], [4.4, ...SOLTA], [4.9, 47, 43, 'polegar'], [6.2, ...SOLTA], [6.7, 60, 32, 'aponta'], [9.05, 60, 27, 'cima'], [10.55, ...SOLTA]];

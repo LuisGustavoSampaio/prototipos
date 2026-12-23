@@ -20,6 +20,10 @@ body{color:#f4f0e6;font:22px/1.2 'Jersey 10',ui-monospace,monospace;-webkit-tap-
 #gire p{margin:0}
 #gire i{width:54px;height:96px;border:6px solid #f4f0e6;border-bottom-width:16px;background:#2f5f73;box-shadow:inset 0 0 0 4px #0d1214;animation:gire 2.4s steps(5) infinite}
 @keyframes gire{0%,15%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
+#jogo{position:fixed;border:0;z-index:1;background:#0f2427;color-scheme:only dark}
+#jogo.acende{animation:acende .5s steps(9) .12s both}
+@keyframes acende{0%{clip-path:inset(50% 0)}100%{clip-path:inset(0)}}
+#vidro{z-index:2;pointer-events:none}
 canvas{position:fixed;left:0;top:0;image-rendering:pixelated;display:block;touch-action:none;outline:0}
 button,a{font:inherit;color:inherit}
 button{cursor:pointer;border-radius:0}
@@ -43,16 +47,35 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .memo.gente.fred::before{background:var(--fred) 0 0/126px 63px}
 .memo.gente.fred.voz::before{animation:bigode .26s steps(2) infinite}
 @keyframes bigode{to{background-position:-126px 0}}
-.memo.treino #falaV{min-height:84px}
-#fala.treino{top:62px;bottom:auto}
-@media(max-height:700px){.memo.treino{padding:8px 14px}.memo.treino #falaV{min-height:76px}}
+/* no treino a fala fica enxuta no topo, pro tabuleiro ter o mesmo tamanho do protótipo 1 */
+#fala.treino{top:58px;bottom:auto;width:calc(100% - 16px)}
+.memo.treino{align-items:center;gap:14px;padding:5px 12px}
+.memo.treino #falaV{min-height:63px}
+.memo.treino #quem{display:none}
+@media(max-height:820px){
+.jogando #barra{padding:5px 8px}
+.jogando #barra a,.jogando #som{position:relative;min-height:34px;padding:0 9px;font-size:19px}
+.jogando #barra a::after,.jogando #som::after{content:"";position:absolute;inset:-8px}
+#fala.treino{top:43px}
+.memo.treino #falaV{min-height:48px;font-size:21px}
+.memo.gente.fred.treino::before{width:42px;height:42px;background-size:84px 42px}
+.memo.gente.fred.treino.voz::before{animation-name:bigodinho}
+}
+/* tela muito baixa: a fala e o botão de som dividem a mesma linha */
+@media(max-height:600px){
+.jogando #barra{justify-content:flex-end}
+.jogando #barra a{display:none}
+.jogando #som{min-height:64px}
+#fala.treino{top:5px;left:8px;transform:none;width:calc(100% - 82px)}
+}
+@keyframes bigodinho{to{background-position:-84px 0}}
 @keyframes conversa{50%{background-position:0 3px}}
 #resto{visibility:hidden}
 .so{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
 .memo::before{transition:none}
 .memo.voz::before{animation:voz .22s steps(2) infinite}
 @keyframes voz{50%{border-color:#2f5f73}}
-@media(prefers-reduced-motion:reduce){#gire i{animation:none}.memo.voz::before,.memo.gente.voz::before,.memo.gente.fred.voz::before{animation:none}}
+@media(prefers-reduced-motion:reduce){#gire i,#jogo.acende{animation:none}.memo.voz::before,.memo.gente.voz::before,.memo.gente.fred.voz::before,.memo.gente.fred.treino.voz::before{animation:none}}
 #acoes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px}
 #acoes .bt{flex:1 1 130px}
 .bt{min-height:54px;display:flex;align-items:center;justify-content:center;padding:6px 10px;font-size:25px;line-height:1.05;text-align:center;text-decoration:none;border:3px solid #05080a;background:#ffc53d;color:#241a00;box-shadow:inset 3px 3px 0 rgba(255,255,255,.4),inset -3px -3px 0 rgba(0,0,0,.22)}
@@ -66,7 +89,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </head>
 <body>
 <div id="palco">
-<canvas id="cena" role="img" aria-label="Abertura: o Bob é contratado por uma empresa; a câmera desce um prédio espelhado de 200 andares até ele, trabalhando no segundo andar. O Fred, supervisor, chega na mesa e o treino do jogo começa no monitor. No treino, use as setas para mover a peça e Enter para soltar."></canvas>
+<canvas id="cena" role="img" aria-label="Abertura: o Bob é contratado por uma empresa; a câmera desce um prédio espelhado de 200 andares até ele, trabalhando no segundo andar. O Fred, supervisor, chega na mesa e o treino do jogo começa no monitor."></canvas>
+<iframe id="jogo" title="Treino: o jogo no monitor do Bob. Use as setas para mover a peça e Enter para soltar." allow="autoplay" hidden></iframe>
+<canvas id="vidro" aria-hidden="true" hidden></canvas>
 <div id="barra">
   <a href="../index.html">Protótipos</a>
   <button id="som" type="button" aria-pressed="true">Som</button>
@@ -85,13 +110,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <button id="pular" type="button" hidden>Pular</button>
 </div>
 <div id="gire" role="status" hidden><i aria-hidden="true"></i><p>Vire o celular em pé.</p></div>
-<script src="abertura/bob.js?v=16"></script>
-<script src="abertura/px.js?v=16"></script>
-<script src="abertura/sala.js?v=16"></script>
-<script src="abertura/predio2d.js?v=16"></script>
-<script src="abertura/cenas.js?v=16"></script>
-<script src="abertura/fred.js?v=16"></script>
-<script src="abertura/treino.js?v=16"></script>
-<script src="abertura/abertura.js?v=16"></script>
+<script src="abertura/bob.js?v=17"></script>
+<script src="abertura/px.js?v=17"></script>
+<script src="abertura/sala.js?v=17"></script>
+<script src="abertura/predio2d.js?v=17"></script>
+<script src="abertura/cenas.js?v=17"></script>
+<script src="abertura/fred.js?v=17"></script>
+<script src="abertura/treino.js?v=17"></script>
+<script src="abertura/abertura.js?v=17"></script>
 </body>
 </html>
