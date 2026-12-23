@@ -1,6 +1,6 @@
 // ---------- A abertura: junta a contratação com o prédio, nas versões 2D e 3D ----------
 {
-  const $ = id => document.getElementById(id), { tela, R, liso } = Px, calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id), { tela, liso } = Px, calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cv = $('cena'), g = cv.getContext('2d'), cg = $('gl'), CORTE = Contrato.CORTE, FIM = CORTE + Predio2D.DURA;
   let W = 0, H = 0, por, pk, modo = '2d', t = 0, vida = 0, toca = false, comecou = false, ult = 0, rolou = -1;
 
@@ -25,31 +25,37 @@
     const chi = (d, v, f, tp = 'lowpass', em = 0) => { if (!a) return; const o = a.createBufferSource(), k = a.createBiquadFilter(), e = a.createGain(), q = a.currentTime + em; o.buffer = rb; k.type = tp; k.frequency.value = f; e.gain.setValueAtTime(v, q); e.gain.exponentialRampToValueAtTime(.0001, q + d); o.connect(k).connect(e).connect(m); o.start(q, Math.random()); o.stop(q + d + .03); };
     const alvo = (n, v) => n && n.gain.setTargetAtTime(v, a.currentTime, .12);
     return { liga, muda(v) { on = v; if (a) m.gain.setTargetAtTime(v ? .55 : 0, a.currentTime, .03); }, cala() { if (a) { alvo(vg, 0); alvo(sg, 0); } }, ar(v, s) { if (a) { alvo(vg, v); alvo(sg, s); } },
-      voz(n) { for (let i = 0; i < n; i++) tom(96 + Math.random() * 34, .07, .10, 'square', i * .085); }, folha() { chi(.22, .16, 2600, 'highpass'); }, pata() { tom(150, .13, .30, 'triangle', 0, 80); chi(.05, .12, 700); }, carimbo() { tom(95, .30, .62, 'sawtooth', 0, 36); chi(.16, .6, 900); chi(.10, .2, 3000, 'highpass', .02); }, cai() { chi(.10, .16, 3800, 'highpass'); tom(980, .05, .05, 'triangle', .02); }, prende() { tom(210, .06, .18, 'square', 0, 120); chi(.05, .2, 2400); }, flash() { chi(.26, .22, 5200, 'highpass'); tom(2400, .12, .03, 'sine'); }, tique() { tom(1500, .025, .03); }, corta() { chi(.9, .34, 900, 'bandpass'); tom(70, 1.0, .20, 'sawtooth', 0, 210); }, titulo() { for (const [f, e] of [[110, 0], [164.8, .05], [220, .1], [277.2, .16]]) { tom(f, 2.6, .075, 'triangle', e); tom(f * 1.004, 2.6, .045, 'sawtooth', e); } }, andar() { tom(620, .03, .022, 'sine'); }, chega() { tom(784, .7, .12, 'sine'); tom(587, 1.1, .12, 'sine', .22); }, bloco() { tom(190, .07, .07, 'triangle', 0, 110); } };
+      folha() { chi(.22, .16, 2600, 'highpass'); }, pata() { tom(150, .13, .30, 'triangle', 0, 80); chi(.05, .12, 700); }, carimbo() { tom(95, .30, .62, 'sawtooth', 0, 36); chi(.16, .6, 900); chi(.10, .2, 3000, 'highpass', .02); }, prende() { tom(210, .06, .18, 'square', 0, 120); chi(.05, .2, 2400); }, flash() { chi(.26, .22, 5200, 'highpass'); tom(2400, .12, .03, 'sine'); }, corta() { chi(.9, .34, 900, 'bandpass'); tom(70, 1.0, .20, 'sawtooth', 0, 210); }, tecla(i) { chi(.028, .20, 2600 + (i % 3) * 500, 'bandpass'); tom(1250 + (i % 4) * 90, .018, .025); }, empilha(n) { tom(300 * n, .07, .26, 'triangle', 0, 170 * n); chi(.03, .22, 1500); }, tinta() { chi(.12, .20, 520); tom(120, .10, .12, 'sine', 0, 60); }, chacoalha() { for (const [f, e] of [[1900, .05], [2500, .09], [1500, .14]]) tom(f, .05, .035, 'triangle', e); }, foco() { tom(1760, .05, .05, 'sine'); tom(1760, .05, .05, 'sine', .09); }, brilho() { for (let i = 0; i < 4; i++) tom(1320 * Math.pow(1.26, i), .22, .016, 'sine', i * .05); }, sobe() { chi(.7, .12, 1400, 'bandpass'); tom(110, .7, .06, 'sawtooth', 0, 330); },
+      letra(c) { tom(88 + (c.charCodeAt(0) * 7) % 46, .055, .10, 'square'); },
+      // o compasso da cena: um baixo a cada tempo e uma nota solta no contratempo
+      tempo(k) { const b = [55, 55, 65.4, 49][(k >> 2) % 4]; tom(b, .5, .24, 'triangle'); tom(b * 2, .16, .04, 'sine'); chi(.04, .07, 160); }, ponteio(k) { tom([220, 261.6, 329.6, 293.7, 220, 261.6, 349.2, 329.6][k % 8], .32, .032, 'triangle'); if (k > 7) chi(.02, .035, 6200, 'highpass'); }, titulo() { for (const [f, e] of [[110, 0], [164.8, .05], [220, .1], [277.2, .16]]) { tom(f, 2.6, .075, 'triangle', e); tom(f * 1.004, 2.6, .045, 'sawtooth', e); } }, andar() { tom(620, .03, .022, 'sine'); }, chega() { tom(784, .7, .12, 'sine'); tom(587, 1.1, .12, 'sine', .22); }, bloco() { tom(190, .07, .07, 'triangle', 0, 110); } };
   })();
-  const { A, B } = Contrato, C0 = A + B;
-  const SONS = [[.35, () => Som.voz(6)], [3.0, () => Som.voz(2)], [A + .02, () => Som.folha()], [A + 1.02, () => Som.pata()], [A + 2.12, () => Som.carimbo()], [C0 + .06, () => Som.cai()], [C0 + .45, () => Som.prende()], [C0 + .86, () => Som.flash()], ...[1.2, 1.3, 1.4, 1.52, 1.64, 1.76].map(x => [C0 + x, () => Som.tique()]), [C0 + .55, () => Som.voz(9)], [CORTE, () => Som.corta()], [CORTE + 1.0, () => Som.titulo()], [CORTE + 15.9, () => Som.chega()], [FIM + .35, () => Som.voz(4)]];
-  const FALAS = [[.3, 2.05, 'Você sabe empilhar?'], [2.95, A - .05, 'Serve.'], [C0 + .5, CORTE + .15, 'Não pagamos você para fazer perguntas.'], [FIM + .3, 1e9, 'Apenas empilhe.']];
+  // ---- o que toca e o que se lê, na mesma batida da cena
+  const { A, B, TEMPO, CAMPOS, TINTA, ASSINA, BATE } = Contrato, C0 = A + B, VEL = 30;
+  const SONS = [[3.5, () => Som.empilha(1)], [4.2, () => Som.empilha(1.35)], [5.18, () => Som.folha()], [A + .02, () => Som.folha()], [A + TINTA, () => Som.tinta()], [A + ASSINA, () => Som.pata()], [A + BATE, () => { Som.carimbo(); Som.chacoalha(); }], [C0 + .44, () => Som.foco()], [C0 + .7, () => Som.flash()], [C0 + 1.37, () => Som.prende()], [C0 + 2.1, () => Som.brilho()], [CORTE - .7, () => Som.sobe()], [CORTE, () => Som.corta()], [CORTE + 1.0, () => Som.titulo()], [CORTE + 15.9, () => Som.chega()]];
+  for (const [s, , a, r] of CAMPOS) for (let i = 0; i < s.length; i++) SONS.push([A + a + i * r, () => Som.tecla(i)]);
+  for (let k = 0; k * TEMPO < CORTE - .1; k++) { SONS.push([k * TEMPO + .01, () => Som.tempo(k)]); if (k > 1) SONS.push([(k + .5) * TEMPO, () => Som.ponteio(k)]); }
+  const FALAS = [...Contrato.FALAS, [FIM + .3, 1e9, 'Apenas empilhe.']], falaDe = x => comecou && FALAS.find(([a, b]) => x >= a && x < b), letras = (f, x) => calmo ? f[2].length : Math.max(0, Math.min(f[2].length, Math.floor((x - f[0]) * VEL) + 1));
 
   function pinta() {
     const q0 = t - CORTE, q = Math.min(Predio2D.DURA, q0), em3d = q0 >= 0 && modo === '3d' && tem3d && Predio3D.pronto(q); cg.style.visibility = em3d ? 'visible' : 'hidden'; g.imageSmoothingEnabled = false;
     if (q0 < 0) { Contrato.pinta(g, t); return null; }
     let cam; if (em3d) { if (q > 8) { const c = Sala.camadas(vida); if (c) Predio3D.sala(c); } g.clearRect(0, 0, W, H); cam = Predio3D.pinta(q, vida); } else cam = Predio2D.pinta(g, q, vida);
-    if (q0 < Contrato.ABRE && !calmo) { const a = Contrato.abertura(q0), l = Math.round(a.l / 2), b = Math.round(a.b); Contrato.pinta(pk, t); pk.clearRect(Math.round(a.x) - l, Math.round(a.y) - l, l * 2, l * 2); g.drawImage(por, 0, 0); const x = Math.round(a.x) - l, y = Math.round(a.y) - l; R(g, x - b, y - b, l * 2 + b * 2, b, '#e6e0d0'); R(g, x - b, y + l * 2, l * 2 + b * 2, b, '#e6e0d0'); R(g, x - b, y, b, l * 2, '#e6e0d0'); R(g, x + l * 2, y, b, l * 2, '#e6e0d0'); }
+    if (q0 < Contrato.ABRE && !calmo) { Contrato.passa(pk, q0); g.drawImage(por, 0, 0); }
     return cam;
   }
   function textos(cam) {
-    const q = t - CORTE, f = comecou && FALAS.find(([a, b]) => t >= a && t < b), fim = comecou && t >= FIM + .3; $('fala').hidden = !f; if (f && $('falaT').textContent !== f[2]) $('falaT').textContent = f[2]; $('acoes').hidden = !fim; $('pular').hidden = !comecou || fim;
+    const q = t - CORTE, f = falaDe(t), fim = comecou && t >= FIM + .3; $('fala').hidden = !f; if (f) { const n = letras(f, t); if ($('falaT').textContent !== f[2]) $('falaT').textContent = f[2]; if (textos.f !== f || textos.n !== n) { textos.f = f; textos.n = n; $('dita').textContent = f[2].slice(0, n); $('resto').textContent = f[2].slice(n); $('fala').classList.toggle('voz', n < f[2].length); } } $('acoes').hidden = !fim; $('pular').hidden = !comecou || fim;
     $('titulo').classList.toggle('on', !comecou || (q > .95 && q < 3.1)); $('andar').classList.toggle('on', comecou && q > 3.5); if (cam) { const n = String(cam.andar); if ($('num').textContent !== n) $('num').textContent = n; }
   }
   function toques(antes, cam) {
-    for (const [s, f] of SONS) if (antes < s && t >= s) f(); const q = t - CORTE; if (!cam) { Som.ar(0, .05); return; }
+    for (const [s, f] of SONS) if (antes < s && t >= s) f(); const dita = falaDe(t); if (dita && !calmo) { const n = letras(dita, t), a = antes < dita[0] ? 0 : letras(dita, antes); if (n > a && n % 2 && /[^\s?.]/.test(dita[2][n - 1])) Som.letra(dita[2][n - 1]); } const q = t - CORTE; if (!cam) { Som.ar(0, .05); return; }
     const alto = liso(10, 170, cam.andar); Som.ar(.05 + alto * .32, .02 + (1 - liso(2, 14, cam.andar)) * .06); const d = Math.floor(cam.andar / 10); if (rolou !== d) { if (rolou >= 0 && q > 3 && q < 15.6) Som.andar(); rolou = d; }
     if (t > FIM - .4) { const b = Sala.tabuleiro(vida).bate; if (b < .1 && !toques.b) { toques.b = 1; Som.bloco(); } else if (b > .2) toques.b = 0; }
   }
   function quadro(ts) { requestAnimationFrame(quadro); const dt = Math.min(.05, (ts - ult) / 1000 || 0); if (toca && t > CORTE && modo === '3d' && pronto3d) vigia3d(ts - ult); ult = ts; if (document.hidden) return; prepara3d(); vida += dt; if (toca) { const a = t; t = Math.min(FIM + 9, t + dt); if (calmo && t > CORTE + 2.6 && t < FIM) t = FIM; const cam = pinta(); textos(cam); toques(a, cam); } else if (!comecou) { t = CORTE + 2.2; textos(pinta()); } }
 
-  function comeca(m) { if (m) troca(m); Som.liga(); t = calmo ? .3 : 0; vida = 10; rolou = -1; comecou = true; toca = true; $('inicio').hidden = true; $('falaT').textContent = ''; $('pular').focus({ preventScroll: true }); }
+  function comeca(m) { if (m) troca(m); Som.liga(); t = calmo ? .3 : 0; vida = 10; rolou = -1; comecou = true; toca = true; $('inicio').hidden = true; $('falaT').textContent = ''; textos.f = null; $('pular').focus({ preventScroll: true }); }
   function troca(m) { modo = m === '3d' && tem3d ? '3d' : '2d'; media = 16; conta = 0; for (const b of $('estilo').children) b.setAttribute('aria-pressed', b.dataset.m === modo); if (!toca) pinta(); }
   $('inicio').addEventListener('click', e => { const b = e.target.closest('button'); if (b) comeca(b.dataset.m); }); $('estilo').addEventListener('click', e => { const b = e.target.closest('button'); if (b) troca(b.dataset.m); });
   $('pular').onclick = () => { t = FIM + .3; $('fala').scrollIntoView?.({ block: 'nearest' }); }; $('denovo').onclick = () => comeca();
