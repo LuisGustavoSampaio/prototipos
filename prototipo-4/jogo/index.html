@@ -860,7 +860,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 
 /* ==================== No monitor do Bob (protótipo 4) ====================
    O que ainda não existe lá fica desligado: nível e fases, moedas, relíquias, mochila e opções. */
-#app>header,#relics,#pockets,#bagMenu,#potes,#apuro{display:none!important}
+#app>header,body:not(.dia) #relics,#pockets,#bagMenu,#potes,#apuro,#tip .tr,#tip .hintx{display:none!important}
 #tray{grid-template-columns:minmax(0,1fr)}
 #app{max-width:none;padding:6px 8px 9px;gap:7px}
 body.guiado #pcs{display:none}
@@ -878,7 +878,10 @@ body.fim #app{visibility:hidden}
 .smc{max-width:340px}
 .smrows{margin-bottom:0}
 @media(max-height:690px){#app{gap:4px;padding:3px 7px 6px}}
-@media(max-height:640px){#tray{--handH:clamp(72px,13.2vh,96px)}#pcs{display:none}}
+@media(max-height:640px){#tray{--handH:clamp(72px,12vh,96px)}body:not(.dia) #pcs{display:none}}
+body.dia #sumv{background:rgba(5,16,18,.8)}
+.smbtn{margin-top:12px}
+.rosto{flex:none;width:84px;height:84px;margin-bottom:6px;border:4px solid var(--line);background:0 0/168px 84px;image-rendering:pixelated}
 @media(max-height:570px){#app{gap:3px;padding:2px 7px 5px}}
 </style>
 </head>
@@ -926,6 +929,7 @@ body.fim #app{visibility:hidden}
 <div id="modal" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
 
 <script src="core.js"></script>
+<script src="curriculo.js"></script>
 <script src="bob.js"></script>
 <script>
 {
@@ -1441,7 +1445,7 @@ body.fim #app{visibility:hidden}
     cell = Math.max(18, Math.min(64, Math.floor(cell / px) * px));
     slotH = E.hand.clientHeight || 110;
     slotW = ((E.hand.clientWidth || 330) - 8) / 3;
-    mBase = Math.max(10, Math.floor(cell * 0.72));
+    mBase = Math.max(10, Math.floor(Math.min(cell * 0.72, slotH * 0.32)));
     mpx = Math.max(1, Math.round(mBase / 9));
     root.setProperty('--cell', cell + 'px');
     root.setProperty('--gap', gap + 'px');
@@ -1471,7 +1475,7 @@ body.fim #app{visibility:hidden}
       const p = S && S.status === 'play' ? S.hand[i] : null;
       if (!p) return '<div class="slot" data-i="' + i + '"></div>';
       const ok = C.fits(S, p.s), ph = pieceHTML(p), d = C.DIMS[p.s];
-      let m = Math.min(mBase, Math.floor((slotW - 8) / d.w) - mpx, Math.floor((slotH - 12) / d.h) - mpx);
+      let m = Math.min(mBase, Math.floor((slotW - 8) / d.w) - mpx, Math.floor((slotH - 10 + mpx) / d.h) - mpx);
       m = Math.max(6, Math.floor(m / mpx) * mpx);
       return '<div class="slot' + (ok ? '' : ' no') + (fresh ? ' new' : '') + '" data-i="' + i + '"><div class="mini" style="--m:' + m + 'px;grid-template-columns:repeat(' + ph.cols + ',var(--m))">' + ph.html + '</div></div>';
     }).join('');
@@ -1629,7 +1633,7 @@ body.fim #app{visibility:hidden}
     const j = +el.dataset.j, R = S && S.relics[j];
     if (!R) return hideTip();
     const D = C.RELICS[R.id], now = relicNow(R);
-    const canSell = C.canSell(S) && !busy && !drag;
+    const canSell = false;   // linha do currículo não se vende
     let html = '<div class="th"><span class="ico" style="--rc:' + RARC[D.rarity] + '">' + iconSVG(R.id) + '</span><b class="tn">' + D.name + '</b></div><div class="tr">' + rarityBadge(R.id) + '</div><p>' + colorize(D.desc) + '</p>' + (now ? '<p class="now">' + colorize(now) + '</p>' : '');
     if (pinned) html += canSell ? '<button type="button" data-sell="' + j + '">Vender por ' + C.sellPrice(R.id) + ' moedas</button>' : '<p class="hintx">Dá pra vender durante a fase ou na loja.</p>';
     else html += '<p class="hintx">Clique pra vender.</p>';
@@ -4312,12 +4316,13 @@ body.fim #app{visibility:hidden}
 
     // monta o exercício: as peças caem no lugar com a queda do próprio jogo
     async function monta(p, calma) {
-      const minha = ++vez; livre = false; settings.vib = false; alvo = null; tk = null; paraPata(); await ligado; Pontos.zera(); Fogo.out(true); $('app').classList.remove('gray'); E.board.classList.remove('lose'); $('bar').classList.remove('full'); document.querySelectorAll('.cbanner,#sumv').forEach(o => o.remove()); document.body.classList.remove('fim');
+      const minha = ++vez; livre = false; settings.vib = false; alvo = null; tk = null; paraPata(); await ligado; Pontos.zera(); Fogo.out(true); desfaz(); hoje = null; E.modal.hidden = true; document.body.classList.remove('fim', 'dia');
       S = C.newRun({ seed: 7, diff: 'normal', numColors: 4, colorsOn: true }); Object.assign(S, { status: 'play', target: p.meta, left: 0, piecesTotal: p.mao.length, nextPid: 0 }); const cai = p.pecas.map(([f, cor, r, c]) => { const ks = casas(IDS[f], r, c); S.nextPid++; for (const k of ks) { S.board[k] = COR[cor]; S.pid[k] = S.nextPid; } return ks; }).sort((a, b) => Math.max(...b) - Math.max(...a));
       const pecas = p.mao.map(([f, cor]) => ({ s: IDS[f], c: COR[cor] })); S.hand = pecas.length === 1 ? [null, pecas[0], null] : pecas; ultimo = !p.alvo; document.body.classList.toggle('guiado', !ultimo); busy = true; hudKey = ''; resetCalc(); const mao = S.hand; S.hand = [null, null, null]; renderAll(); S.hand = mao; poePlacar(0);
       if (!reduce) { const cls = {}; for (const k of cai.flat()) { cls[k] = E.board.children[k].className; E.board.children[k].className = 'c'; } if (calma) { await espera(calma); if (minha !== vez) return; } for (const ks of cai) { if (minha !== vez) return; for (const k of ks) E.board.children[k].className = cls[k]; animateFall(ks.map(k => ({ to: k, d: (Math.min(...ks) >> 3) + 1 }))); await espera(85); } await espera(330); if (minha !== vez) return; }
       renderHand(true); renderHUD(); Sfx.play('deal'); busy = false; settings.vib = true; alvo = p.alvo || null; marca(); livre = true; avisa('livre'); dica1 = p.alvo ? [1, p.alvo] : p.dica; mostraJa(p.ja ? 700 : 5200);
     }
+    function desfaz() { $('app').classList.remove('gray'); E.board.classList.remove('lose'); $('bar').classList.remove('full'); document.querySelectorAll('.cbanner,#sumv').forEach(o => o.remove()); }
     // o tabuleiro despeja o que sobrou antes do próximo exercício
     async function limpa() { livre = false; paraPata(); if (!S) return; Pontos.zera(); Fogo.out(true); if (!reduce) { [...E.board.children].forEach((el, k) => { if (el.classList.contains('b')) el.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(' + cell * 5 + 'px)', opacity: 0 }], { duration: 300, delay: (k % 8) * 18, easing: 'cubic-bezier(.5,0,1,.6)', fill: 'forwards' }); }); await espera(430); } }
     function jogou() { livre = false; alvo = null; tk = null; paraPata(); document.querySelectorAll('.c.alvo').forEach(el => el.classList.remove('alvo')); avisa('soltou'); }
@@ -4331,7 +4336,22 @@ body.fim #app{visibility:hidden}
     async function vence() {
       $('bar').classList.add('full'); if (!ultimo) { Sfx.play('near'); return espera(500); }
       const b = document.createElement('div'); b.className = 'cbanner win'; b.style.top = E.board.offsetTop + E.board.offsetHeight * .3 + 'px'; b.style.fontSize = Math.min(60, innerWidth * .15) + 'px'; b.textContent = 'META BATIDA!'; E.wrap.appendChild(b); setTimeout(() => b.remove(), 1050);
-      if (!reduce) { sAnim($('flash'), 'go'); const r = $('bar').getBoundingClientRect(); for (const x of [.25, .75]) COLORS.concat('#ffffff').forEach(c => burst(r.left + r.width * x, r.top, c, 6, 1.6)); } Sfx.play('won'); vibe([30, 40, 30, 40, 60]); await espera(1100);
+      if (!reduce) { sAnim($('flash'), 'go'); const r = $('bar').getBoundingClientRect(); for (const x of [.25, .75]) COLORS.concat('#ffffff').forEach(c => burst(r.left + r.width * x, r.top, c, 6, 1.6)); } Sfx.play('won'); vibe([30, 40, 30, 40, 60]); await espera(1100); if (hoje) await placar();
+    }
+    // ---- os dias de trabalho: o jogo do protótipo 1 inteiro, com a meta do dia e o currículo no lugar das relíquias
+    let hoje = null; Object.assign(ICONS, { extra: ['................', '.....kkkkkk.....', '...kkyyyyyykk...', '..kkyywSSwyykk..', '..kywwwkwwwwYk..', '.kyywwwkwwwwYYk.', '.kywwwwkwwwwwYk.', '.kySwwwkwwwwSYk.', '.kySwwwrrrrwSYk.', '.kywwwwwwwwwwYk.', '.kyywwwwwwwwYYk.', '..kyssssssssYk..', '..kkYYsSSsYYkk..', '...kkYYYYYYkk...', '.....kkkkkk.....', '................'], foco: ['................', '.....kkkkkk.....', '...kkrrrrrrkk...', '..krrrrwwrrrrk..', '..krrwwwwwwrrk..', '.krrwwrrrrwwRRk.', '.krrwrrrrrrwRRk.', '.krwwrrllrrwwRk.', '.krwwrrllrrwwRk.', '.krrwrrrrrrwRRk.', '.krrwwrrrrwwRRk.', '..krrwwwwwwRRk..', '..krrRRwwRRRRk..', '...kkRRRRRRkk...', '.....kkkkkk.....', '................'], equipe: ['................', '................', '.kkkkkk..kkkkkk.', 'kuuuuuBkkhhhhhGk', 'kubbbbBkkhggggGk', 'kubkbkBkkhgkgkGk', 'kubbbbBkkhggggGk', 'kubbbbBkkhggggGk', 'kubkkbBkkhgkkgGk', 'kubbbbbwwgggggGk', 'kubbbbbwwgggggGk', 'kBBBBBBkkGGGGGGk', '.kkkkkk..kkkkkk.', '..kk.kk..kk.kk..', '................', '................'], pressao: ['................', '................', '.....kkkkkk.....', '...kksssssskk...', '..kkssyyyysSkk..', '..ksggyyyyrkSk..', '.kssggwwwwkrSSk.', '.ksggwwwwkwrrSk.', '.ksggwwkkwwrrSk.', '.ksrrwwkkwwrrSk.', '.kswwwwwwwwwwSk.', '.ksswwwwwwwwSSk.', '..kSwSSSSSSwSk..', '..kkSSwwwwSSkk..', '...kkSSSSSSkk...', '.....kkkkkk.....'], resiste: ['................', '................', '................', '.kkkkkkkkkkkkk..', '.kwwwwwwwwwwsk..', '.kwkkkkkkkkksk..', '.kwkhkhkhkhkskk.', '.kwkgkgkgkgkssk.', '.kwkgkgkgkgkssk.', '.kwkGkGkGkGkskk.', '.kwkkkkkkkkksk..', '.kssssssssssSk..', '.kkkkkkkkkkkkk..', '................', '................', '................'], organiza: ['.kkkkkkkkkkkkkk.', '.kuuuuuuuuuuuBk.', '.kubbbbbbbbbbBk.', '.kubbbkllkbbbBk.', '.kBBBBBBBBBBBBk.', '.kkkkkkkkkkkkkk.', '.kuuuuuuuuuuuBk.', '.kubbbbbbbbbbBk.', '.kubbbkllkbbbBk.', '.kBBBBBBBBBBBBk.', '.kkkkkkkkkkkkkk.', '.kuuuuuuuuuuuBk.', '.kubbbkllkbbbBk.', '.kBBBBBBBBBBBBk.', '.kkkkkkkkkkkkkk.', '..kk........kk..'], proativo: ['.......yy.......', '.......yy.......', '................', '..y..........y..', '...y........y...', '.....kkkkkk.....', '....kyyyyyyk....', '...kyyyyyyyyk...', '...kyyllllyyk...', 'yy.kyyllllyyk.yy', '...kyyllllyyk...', 'kkkkkkkkkkkkkkkk', 'hhhhhhhhhhhhhhhh', 'gggggggggggggggg', 'kkkkkkkkkkkkkkkk', '................'] });
+    async function dia(d) {
+      const minha = ++vez; livre = false; alvo = null; dica1 = null; tk = null; ultimo = true; paraPata(); await ligado; if (minha !== vez) return; hoje = d; Pontos.zera(); Fogo.out(true); desfaz(); document.body.classList.remove('fim', 'guiado'); document.body.classList.add('dia'); settings.vib = true;
+      S = C.newRun({ numColors: 4, colorsOn: true }); Object.assign(S, { target: d.meta, piecesTotal: d.pecas, left: d.pecas }); Curriculo.aplica(C, S, d.linhas); busy = false; hudKey = ''; resetCalc(); renderAll(); poePlacar(S.score);
+      modal('<h2>Dia ' + d.n + '</h2><div class="bobrow"><span class="rosto" style="background-image:url(' + d.rosto + ')"></span><div class="say">' + d.fala + '</div></div>' + phaseText(S) + '<div class="row"><button class="main" data-a="start" type="button">Começar</button></div>');
+    }
+    E.modal.addEventListener('click', e => { if (hoje && e.target.closest('[data-a=start]')) setTimeout(() => { livre = true; avisa('comecou'); }); });
+    // o placar do dia, igual ao da fase, sem as moedas
+    async function placar() {
+      const sobra = C.remaining(S), v = document.createElement('div'), linhas = [['pts', 'Pontos', num(S.score) + ' / ' + num(S.target)], ['', 'Maior jogada', num(S.stats.best)], ['', 'Maior combo', '×' + S.stats.maxCombo]]; if (sobra) linhas.push(['', sobra > 1 ? 'Sobraram' : 'Sobrou', sobra + (sobra > 1 ? ' peças' : ' peça')]);
+      v.id = 'sumv'; v.innerHTML = '<div class="smc"><div class="smtop">' + bobHTML('feliz', true) + '<h2>Dia ' + hoje.n + ' completo!</h2></div><div class="smrows"></div><div class="smbtn"></div></div>'; document.body.appendChild(v); Fogo.out(true); Sfx.play('bark'); await espera(reduce ? 0 : 300); const l = v.querySelector('.smrows');
+      for (let i = 0; i < linhas.length; i++) { l.insertAdjacentHTML('beforeend', '<div class="smrw ' + linhas[i][0] + '"><span>' + linhas[i][1] + '</span><span>' + linhas[i][2] + '</span></div>'); Sfx.play('row', { i }); vibe(8); await espera(reduce ? 0 : 220); }
+      v.querySelector('.smbtn').innerHTML = '<button type="button" class="main">Subir de andar</button>'; const b = v.querySelector('.smbtn button'); b.focus({ preventScroll: true }); await new Promise(r => b.addEventListener('click', r, { once: true })); Sfx.init(); Sfx.play('pick');
     }
     // o cartão do fim, o mesmo do placar da fase
     async function fecha() {
@@ -4356,7 +4376,7 @@ body.fim #app{visibility:hidden}
       if (!S || S.status !== 'play' || busy || drag || !livre) return; const D = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key], pega = i => { const p = S.hand[i]; if (!p) return; paraPata(); Sfx.init(); Sfx.play('pick'); const d = C.DIMS[p.s]; tk = { i, r: Math.max(0, 5 - d.h), c: (8 - d.w) >> 1 }; };
       if (/^[1-3]$/.test(e.key)) pega(+e.key - 1); else if (D) { if (!tk) pega(S.hand.findIndex(Boolean)); else { const d = C.DIMS[S.hand[tk.i].s]; tk.r = Math.max(0, Math.min(8 - d.h, tk.r + D[0])); tk.c = Math.max(0, Math.min(8 - d.w, tk.c + D[1])); Sfx.play('tick'); } } else if ((e.key === 'Enter' || e.key === ' ') && tk) { if (!tk.pv) { Sfx.play('miss'); if (alvo) avisa('errou'); e.preventDefault(); return; } const q = tk; tk = null; clearMarks(); hideForecast(q.pv.cleared.length > 0); doPlace(q.i, q.r, q.c, q.pv); e.preventDefault(); return; } else if (e.key === 'Escape' && tk) tk = null; else return; e.preventDefault(); desenhaTk();
     });
-    window.Jogo = { ouve(o) { ouve = o; }, monta, limpa, fecha, som(v) { settings.sound = !!v; }, acorda() { Sfx.init(); }, get livre() { return livre; }, get ocupado() { return busy; }, get pontos() { return S ? S.score : 0; }, get S() { return S; } };
+    window.Jogo = { ouve(o) { ouve = o; }, monta, limpa, fecha, dia, icone: iconSVG, som(v) { settings.sound = !!v; }, acorda() { Sfx.init(); }, get livre() { return livre; }, get ocupado() { return busy; }, get pontos() { return S ? S.score : 0; }, get S() { return S; } };
     return { pronto: () => chegou(), marca, mira, fora, jogou, depois };
   })();
 

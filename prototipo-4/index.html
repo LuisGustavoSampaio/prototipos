@@ -23,6 +23,8 @@ body{color:#f4f0e6;font:22px/1.2 'Jersey 10',ui-monospace,monospace;-webkit-tap-
 #jogo{position:fixed;border:0;z-index:1;background:#0f2427;color-scheme:only dark}
 #jogo.acende{animation:acende .5s steps(9) .12s both}
 @keyframes acende{0%{clip-path:inset(50% 0)}100%{clip-path:inset(0)}}
+#jogo.apaga{animation:apaga .2s steps(5) both}
+@keyframes apaga{0%{clip-path:inset(0)}70%{clip-path:inset(49.6% 0)}100%{clip-path:inset(49.6% 50%)}}
 #vidro{z-index:2;pointer-events:none}
 canvas{position:fixed;left:0;top:0;image-rendering:pixelated;display:block;touch-action:none;outline:0}
 button,a{font:inherit;color:inherit}
@@ -85,38 +87,94 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #inicio p{margin:0;color:#c9d2d3;text-align:center}
 #pular{position:fixed;right:14px;bottom:clamp(14px,calc(var(--a)*.03),30px);min-height:44px;padding:0 14px;background:rgba(10,14,16,.72);border:3px solid #05080a;z-index:2}
 #fala:not([hidden])~#pular{bottom:calc(clamp(14px,calc(var(--a)*.03),30px) + var(--fala,98px) + 8px)}
+/* ---------- os dias de trabalho ---------- */
+#hoje{margin:0;white-space:nowrap;font-size:19px;line-height:1;color:#ffc53d;text-align:center;text-shadow:0 2px #05080a}
+#dia{position:fixed;left:16px;right:16px;top:36%;margin:0;text-align:center;font-size:clamp(64px,calc(var(--l)*.22),104px);line-height:.9;color:#ffc53d;text-shadow:3px 0 #05080a,-3px 0 #05080a,0 3px #05080a,0 -3px #05080a,3px 3px #05080a,-3px 3px #05080a,3px -3px #05080a,-3px -3px #05080a,6px 6px #05080a;opacity:0;pointer-events:none;z-index:2}
+#dia.on{opacity:1;animation:dia .22s steps(4)}
+@keyframes dia{0%{opacity:0;transform:scale(1.35)}100%{opacity:1;transform:none}}
+.dia #dia:not(.on){transition:opacity .25s steps(3)}
+#acoes[data-de=treino] .d,#acoes[data-de=dias] .t{display:none}
+#acoes .bt.larga{flex:1 1 100%}
+#zera{background:none;border:0;padding:8px 4px 2px;min-height:40px;font-size:19px;color:#aebabc;text-decoration:underline;text-underline-offset:3px}
+#cv{position:fixed;left:50%;bottom:clamp(12px,calc(var(--a)*.03),30px);transform:translateX(-50%);width:min(calc(100% - 20px),480px);max-height:calc(100% - 76px);overflow:auto;padding:14px 14px 16px;background:#e6e0d0;color:#1d2426;border:3px solid #0a0d0e;box-shadow:0 0 0 100vmax rgba(5,8,10,.45);z-index:3;animation:papel .3s steps(7)}
+@keyframes papel{0%{transform:translate(-50%,110%)}100%{transform:translate(-50%,0)}}
+#cv.sai{animation:papelsai .24s steps(6) forwards}
+@keyframes papelsai{100%{transform:translate(-50%,115%)}}
+#cv header{display:flex;align-items:flex-end;gap:12px;padding-bottom:10px;border-bottom:3px solid #1d2426}
+#cvF{flex:none;width:64px;height:64px;border:3px solid #1d2426;background:#8fb9cc 50% 100%/58px 58px no-repeat;image-rendering:pixelated}
+#cv h2{margin:0;font-weight:400;font-size:36px;line-height:.9}
+#cv header p{margin:4px 0 0;font-size:20px;line-height:1;color:#59676b}
+#cvD{white-space:nowrap;margin-left:auto!important;color:#a5392c!important}
+#cv h3{margin:12px 0 6px;font-weight:400;font-size:22px;line-height:1;color:#2f5f73}
+#cvL{list-style:none;margin:0;padding:0;font-size:20px;line-height:1.1}
+#cvL li{display:flex;align-items:center;gap:8px;min-width:0;padding:4px 0;border-bottom:2px solid #cfc7b2}
+#cv .ic{flex:none;display:block;width:24px;height:24px}#cv .ic svg{display:block;width:100%;height:100%}
+#cvL.muitas{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;font-size:19px}#cvL.muitas span{display:none}
+#cvL li.vazia{color:#8a8472}
+#cvL b,#cvO b{font-weight:400}
+#cvL span{margin-left:auto;text-align:right;color:#59676b}
+#cvL .nova{animation:nova .4s steps(9)}
+@keyframes nova{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0)}}
+#cvO{display:grid;gap:8px}
+#cvO .bt{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;column-gap:12px;min-height:58px;padding:6px 10px 8px;font-size:23px;line-height:1.05;text-align:left}
+#cvO .ic{grid-row:1/3;width:36px;height:36px}
+#cvO .bt b{align-self:end}#cvO .bt span{align-self:start}
+#cvO .bt span{font-size:20px;color:#c9d2d3}
+#cvO .bt .f{color:#ffc53d}#cvO .bt .m{color:#ff8a78}#cvO .bt .x{color:#ff9bd2}#cvO .bt .p{color:#7df0c2}
+#cv.feito #cvO .bt{opacity:.35}#cv.feito #cvO .bt.eu{opacity:1;outline:3px solid #ffc53d}
+#cvC{position:absolute;left:50%;bottom:52px;padding:4px 14px 6px;border:5px solid #1c7a53;color:#1c7a53;font-size:42px;line-height:1;letter-spacing:2px;transform:translate(-50%,0) rotate(-9deg);background:rgba(230,224,208,.82);visibility:hidden}
+#cvC.on{visibility:visible;animation:bate .16s steps(3)}
+@keyframes bate{0%{transform:translate(-50%,0) rotate(-9deg) scale(2.1);opacity:.4}100%{transform:translate(-50%,0) rotate(-9deg) scale(1);opacity:1}}
+@media(max-height:600px){.jogando.dia #barra{justify-content:space-between}.jogando.dia #barra a{display:flex}.jogando.dia #som{min-height:34px}#cvO .bt{min-height:50px;padding:3px 12px 5px}#cv h3{margin:8px 0 4px}}
+@media(max-width:345px){#cv header{gap:10px}#cvF{width:52px;height:52px;background-size:46px 46px}#cv h2{font-size:29px}#cvD{font-size:18px!important}#hoje{font-size:17px}.jogando #barra{gap:6px;padding-inline:6px}}
+@media(prefers-reduced-motion:reduce){#jogo.apaga,#dia.on,#cv,#cv.sai,#cvL .nova,#cvC.on{animation:none}}
 </style>
 </head>
 <body>
 <div id="palco">
-<canvas id="cena" role="img" aria-label="Abertura: o Bob é contratado por uma empresa; a câmera desce um prédio espelhado de 200 andares até ele, trabalhando no segundo andar. O Fred, supervisor, chega na mesa e o treino do jogo começa no monitor."></canvas>
-<iframe id="jogo" title="Treino: o jogo no monitor do Bob. Use as setas para mover a peça e Enter para soltar." allow="autoplay" hidden></iframe>
+<canvas id="cena" role="img" aria-label="Abertura: o Bob é contratado por uma empresa; a câmera desce um prédio espelhado de 200 andares até ele, trabalhando no segundo andar. O Fred, supervisor, chega na mesa e o treino do jogo começa no monitor. Depois vêm os dias de trabalho: bateu a meta, o Bob sobe de andar; não bateu, é demitido e volta com uma linha a mais no currículo."></canvas>
+<iframe id="jogo" title="O jogo no monitor do Bob. Use as setas para mover a peça e Enter para soltar." allow="autoplay" hidden></iframe>
 <canvas id="vidro" aria-hidden="true" hidden></canvas>
 <div id="barra">
   <a href="../index.html">Protótipos</a>
+  <p id="hoje" hidden></p>
   <button id="som" type="button" aria-pressed="true">Som</button>
 </div>
 <h1 id="titulo" class="on">Apenas Empilhe</h1>
+<p id="dia" aria-hidden="true"></p>
 <p id="andar">Andar<b id="num">200</b></p>
 <div id="inicio">
   <p>Fica melhor com som.</p>
+  <button class="bt" id="trabalha" type="button" hidden>Ir trabalhar</button>
   <button class="bt" id="ver" type="button">Ver a abertura</button>
+  <button id="zera" type="button" hidden></button>
 </div>
 <div id="fala" class="memo" hidden>
   <p id="falaT" class="so" aria-live="polite"></p>
   <p id="falaV" aria-hidden="true"><b id="quem"></b><span><span id="dita"></span><span id="resto"></span></span></p>
-  <div id="acoes" hidden><button class="bt" id="denovo" type="button">Ver de novo</button><button class="bt s" id="refaz" type="button">Refazer o treino</button><a class="bt s" href="telas.html">Telas da história</a></div>
+  <div id="acoes" hidden><button class="bt larga t" id="primeiro" type="button">Ir para o primeiro dia</button><button class="bt s t" id="refaz" type="button">Refazer o treino</button><button class="bt s t" id="denovo" type="button">Ver de novo</button><button class="bt larga d" id="outra" type="button">Trabalhar de novo</button><button class="bt s d" id="denovo2" type="button">Ver a abertura</button><a class="bt s d" href="telas.html">Telas da história</a></div>
 </div>
 <button id="pular" type="button" hidden>Pular</button>
+<section id="cv" role="dialog" aria-labelledby="cvT" hidden>
+  <header><span id="cvF" aria-hidden="true"></span><div><h2 id="cvT">Currículo</h2><p>Bob</p></div><p id="cvD"></p></header>
+  <h3>Experiência</h3>
+  <ul id="cvL"></ul>
+  <h3>O que você aprendeu?</h3>
+  <div id="cvO"></div>
+  <span id="cvC" aria-hidden="true">CONTRATADO</span>
+</section>
 </div>
 <div id="gire" role="status" hidden><i aria-hidden="true"></i><p>Vire o celular em pé.</p></div>
-<script src="abertura/bob.js?v=17"></script>
-<script src="abertura/px.js?v=17"></script>
-<script src="abertura/sala.js?v=17"></script>
-<script src="abertura/predio2d.js?v=17"></script>
-<script src="abertura/cenas.js?v=17"></script>
-<script src="abertura/fred.js?v=17"></script>
-<script src="abertura/treino.js?v=17"></script>
-<script src="abertura/abertura.js?v=17"></script>
+<script src="abertura/bob.js?v=18"></script>
+<script src="abertura/px.js?v=18"></script>
+<script src="abertura/sala.js?v=18"></script>
+<script src="abertura/predio2d.js?v=18"></script>
+<script src="abertura/cenas.js?v=18"></script>
+<script src="abertura/fred.js?v=18"></script>
+<script src="abertura/elevador.js?v=18"></script>
+<script src="jogo/curriculo.js?v=18"></script>
+<script src="abertura/treino.js?v=18"></script>
+<script src="abertura/dias.js?v=18"></script>
+<script src="abertura/abertura.js?v=18"></script>
 </body>
 </html>

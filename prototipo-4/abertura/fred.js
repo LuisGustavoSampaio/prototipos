@@ -71,8 +71,8 @@ const Fred = (() => {
   const tam = (c, d, final) => final * (D0 + d) / (c.D + d), px = (c, d) => f / (c.D + d);
   // centro do quadro, lugar do Fred e até onde o dedo dele chega, em pontos da sala: na tela em pé cabem ele e o Bob
   const alvo = () => { const m = W / 4; return [m >= 39 ? Math.min(100, 47 + m) : 86, 64, 59]; };
-  function camera(u) {
-    const [centro] = alvo(), q = liso(.1, 1.9, u), z = Math.max(0, Math.min(1, (u - ZOOM) / (DUR - ZOOM))), fim = Math.max(W / 19, H / 20) * 1.06, S = 2 * Math.pow(fim / 2, liso(.1, 1, z)), falta = 1 - liso(0, .6, z), tx = 148.5 - (148.5 - entre(126, centro, q)) * 2 * falta / S, ty = 20 + 20 * falta / S, c = lente(tx, ty, S); c.z = z; return c;
+  function camera(u, meio) {
+    const centro = meio || alvo()[0], q = liso(.1, 1.9, u), z = Math.max(0, Math.min(1, (u - ZOOM) / (DUR - ZOOM))), fim = Math.max(W / 19, H / 20) * 1.06, S = 2 * Math.pow(fim / 2, liso(.1, 1, z)), falta = 1 - liso(0, .6, z), tx = 148.5 - (148.5 - entre(126, centro, q)) * 2 * falta / S, ty = 20 + 20 * falta / S, c = lente(tx, ty, S); c.z = z; return c;
   }
 
   // ---- a sala por dentro: teto com placas de luz e piso encerado, que reflete as placas
@@ -98,7 +98,10 @@ const Fred = (() => {
   // enquanto a câmera está parada na janela, deixa pronto o que a cena vai usar, um pedaço por quadro
   let aq = 0; function aquece(vida) { if (!fora) { fora = Predio2D.porFora(vida); return; } if (!monitor) { monitor = fazMonitor(); return; } if (aq < 16) { const u = CHEGA - 2 + aq++ / 12; retratada(pose(Math.floor(u * 12) / 12)); } }
   function entraFred(g, c, u) {
-    const [, fx] = alvo(), n = Math.floor(u * 12) / 12, k = n.toFixed(3); if (k !== figK) { figK = k; fig = retratada(pose(n)); } const x = fx - Math.max(0, CHEGA - u) * 10 / PASSO, e = tam(c, .5, 2), h = px(c, .5), X = W / 2 + (x - 126) * e - c.X * h, Y = H / 2 + 32 * e + (c.Y - 1.5) * h;
+    const [, fx] = alvo(), n = Math.floor(u * 12) / 12, k = n.toFixed(3); if (k !== figK) { figK = k; fig = retratada(pose(n)); } poeFred(g, c, fx - Math.max(0, CHEGA - u) * 10 / PASSO);
+  }
+  function poeFred(g, c, x) {
+    const e = tam(c, .5, 2), h = px(c, .5), X = W / 2 + (x - 126) * e - c.X * h, Y = H / 2 + 32 * e + (c.Y - 1.5) * h;
     if (!sombra) { let q;[sombra, q] = tela(84, 7); for (let j = -3; j <= 3; j++) { const l = Math.sqrt(1 - j * j / 12) * 40; for (let i = -l; i < l; i++) if (((Math.round(42 + i) + j) & 1) || Math.abs(j) < 2) R(q, 42 + i, j + 3, 1, 1, '#0c1410'); } }
     g.globalAlpha = .34; g.drawImage(sombra, Math.round(X - 21 * e), Math.round(Y - 1.5 * e), Math.round(42 * e), Math.round(3.5 * e)); g.globalAlpha = 1;
     g.imageSmoothingEnabled = c.S !== 2; g.drawImage(fig, Math.round(X - MEIO * e), Math.round(Y - PE * e), Math.round(LW * e), Math.round(LH * e)); g.imageSmoothingEnabled = false;
@@ -123,9 +126,14 @@ const Fred = (() => {
     if (u < .9) { if (!fora) fora = Predio2D.porFora(vida); const k = 1 + 1.9 * Math.pow(Math.max(0, u) / .9, 2.1); g.globalAlpha = 1 - liso(.42, .88, u); g.drawImage(fora, Math.round(W / 2 - W / 2 * k), Math.round(H / 2 - H / 2 * k), Math.round(W * k), Math.round(H * k)); g.globalAlpha = 1; }
     if (c.z > .92) R(g, 0, 0, W, H, '#071014', liso(.92, 1, c.z)); Predio2D.vinheta(g);
   }
+  // ---- a mesma sala nos dias de trabalho. q: zoom (0 de longe, 1 dentro do monitor), fred (a pose dele, ou nada), cara, olha e tela
+  function visita(g, vida, q) {
+    const c = camera(q.zoom > 0 ? ZOOM + Math.min(1, q.zoom) * (DUR - ZOOM) : 5, q.fred ? 0 : 130), e = { luz: .09, olha: q.olha || 0, treme: 0, parado: true, tela: q.tela, cara: q.cara }; ultimo = ''; const art = salao(g, c, vida, e), img = ampliada(art, ['v', Math.floor(vida * 12), e.olha, e.tela, e.cara].join()); folha(g, c, img, 0, .66); folha(g, c, img, 1, .42);
+    if (q.fred) { fig = retratada(q.fred); figK = ''; poeFred(g, c, alvo()[1]); } deperto(g, c, vida); if (c.z > .92) R(g, 0, 0, W, H, '#071014', liso(.92, 1, c.z)); Predio2D.vinheta(g);
+  }
   // o retrato da caixa de fala: dois quadros, boca fechada e boca aberta
   function retrato() {
     const [c, g] = tela(42, 21); for (const b of [0, 1]) { g.save(); g.beginPath(); g.rect(b * 21, 0, 21, 21); g.clip(); Px.degrade(g, b * 21, 0, 21, 21, ['#cdd7a8', '#a3b085', '#6f7d5f'], 5); R(g, b * 21, 0, 21, 2, '#5c6753'); R(g, b * 21 + 3, 0, 9, 1, '#fdffe9'); const v = figura({ boca: b, olha: 0 }), [x, y] = v.cabeca; g.drawImage(v, b * 21 + 10 - x, 11 - y); g.restore(); } return c.toDataURL();
   }
-  return { prepara, pinta, aquece, figura, retrato, FALAS, PISADAS, DUR, ZOOM };
+  return { prepara, pinta, visita, aquece, figura, retrato, FALAS, PISADAS, DUR, ZOOM };
 })();
