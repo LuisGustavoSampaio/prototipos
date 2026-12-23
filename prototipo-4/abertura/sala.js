@@ -1,13 +1,11 @@
-// ---------- A sala do segundo andar: 252×60 de fundo e 252×60 de frente. As duas versões do prédio usam este desenho ----------
+// ---------- A sala do segundo andar: quatro folhas de 252×60. O prédio põe cada uma numa distância ----------
 const Sala = (() => {
   const { mix, tela, R, degrade, marca, luz, bob } = Px, CO = { r: '#ff6b57', y: '#ffc53d', g: '#34d399', b: '#4fb3ff' };
-  let c, g, fixo, ult = -1;
   // o trabalho não acaba nunca: quatro peças, duas linhas, tudo de novo
   const PASSO = 1.05, VOLTA = 4 * PASSO + 1.1, PC = [['r', [[0, 0], [0, 1], [0, 2], [0, 3]], 0, 7], ['y', [[0, 4], [0, 5], [1, 4], [1, 5]], 0, 6], ['b', [[0, 6], [0, 7], [1, 6], [1, 7]], 0, 6], ['g', [[0, 0], [0, 1], [0, 2], [0, 3]], 0, 7]];
   function tabuleiro(t) { const u = t % VOLTA, m = Array.from({ length: 8 }, () => Array(8).fill(null)), bota = (k, y) => PC[k][1].forEach(([r, x]) => { if (r + y >= 0 && r + y < 8) m[r + y][x] = PC[k][0]; }); let bate = 9, pisca = -1;
     for (let k = 0; k < 4; k++) { const v = u - k * PASSO - (k === 3 ? .5 : 0); if (v < 0) break; const y = Math.min(PC[k][3], Math.floor(v / .72 * PC[k][3])); bota(k, y); if (v >= .72) bate = Math.min(bate, v - .72); if (k === 2 && v > .8) { if (v < 1.0) pisca = 7; else { m[7] = m[6]; m[6] = Array(8).fill(null); } } if (k === 3) { const cheia = v > .8; m[7] = ['g', 'g', 'g', 'g', 'y', 'y', 'b', 'b'].map((x, i) => i < 4 ? (v >= .72 ? 'g' : null) : x); if (cheia) pisca = v < 1.0 ? 7 : -2; } }
     if (pisca === -2) m[7] = Array(8).fill(null); return { m, bate, pisca }; }
-  function pintaFixo() { const [f, k] = tela(252, 120); fixo = f; parede(k); divisoria(k); }
   function parede(k) {
     degrade(k, 0, 0, 252, 60, ['#d2dab0', '#bcc79a', '#97a37f'], 5); R(k, 0, 0, 252, 5, '#5c6753'); for (let x = 8; x < 252; x += 40) { R(k, x, 2, 26, 3, '#fdffe9'); R(k, x + 1, 5, 24, 1, '#f3f7d6'); } for (let x = 20; x < 252; x += 40) R(k, x + 20, 5, 1, 32, '#a9b58e');
     // prateleiras com caixas nas cores dos blocos
@@ -45,22 +43,15 @@ const Sala = (() => {
     R(g, x - 3, y + 5, 3, 1, B); R(g, x - 3, y + 6, 3, 1, P); R(g, x - 3, y + 6, 1, 6, P); R(g, x - 3, y + 7, 1, 3, M); R(g, x - 3, y + 11, 3, 1, P); R(g, x - 2, y + 12, 2, 1, C);
     R(g, x, y + 1, 11, 14, P); R(g, x + 1, y, 9, 1, B); R(g, x, y + 1, 1, 2, B); R(g, x + 10, y + 1, 1, 2, B); R(g, x + 1, y + 1, 9, 1, '#3b2013'); R(g, x + 2, y + 1, 4, 1, '#8a5a38'); R(g, x + 1, y + 2, 9, 1, B); R(g, x + 2, y + 2, 3, 1, L);
     // luz da sala no esmalte preto
-    R(g, x, y + 3, 1, 11, C); R(g, x + 1, y + 4, 1, 9, M); R(g, x + 10, y + 3, 1, 11, C); R(g, x + 1, y + 14, 9, 1, C); marca(g, x + 4, y + 5, 5, '#ece6d7');
+    R(g, x, y + 3, 1, 11, M); R(g, x + 10, y + 3, 1, 11, C); R(g, x + 1, y + 14, 9, 1, C); marca(g, x + 3, y + 6, 5, '#ece6d7');
     // fumacinha: dois fios que ondulam pra cima, contra a parede
     for (let k = 0; k < 2; k++) for (let i = 0; i < 11; i++) R(g, x + 3 + k * 4 + Math.round(Math.sin(i * .62 - t * 3.4 + k * 2.2) * 1.3), y - 2 - i, 1, 1, '#ffffff', Math.ceil((1 - i / 11) * 4) * .17);
   }
-  // quem chega pra trabalhar: 11 pontos de altura, dois passos (os mesmos da versão 2D)
-  function gente(g) { for (const p of [0, 1]) { const x = 12 * p + 4, y = 251, q = (a, b, w, h, c) => R(g, x + a, y - b, w, h, c); q(0, 10, 3, 3, '#caa07a'); q(0, 10, 3, 1, '#231d1c'); q(-1, 7, 5, 5, '#22314a'); q(1, 7, 1, 3, '#e6e0d0'); q(-p, 2, 1, 3, '#141d2c'); q(2 + p, 2, 1, 3, '#141d2c'); q(4, 4, 3, 2, '#6b4a34'); } }
-  // quatro folhas de 252×60, uma embaixo da outra: parede, colegas, Bob, mesa. A versão 3D põe cada uma numa profundidade
+  // as folhas, uma embaixo da outra: parede, colegas, Bob, mesa
   let cam, cg, ultC = -1; function camadas(t) {
-    if (!cam) [cam, cg] = tela(256, 256); const n = Math.floor(t * 12); if (n === ultC) return null; ultC = n; t = n / 12; const j = tabuleiro(t), bate = j.bate < .17 ? 1 : 0; cg.clearRect(0, 0, 256, 256); parede(cg);
+    if (!cam) [cam, cg] = tela(252, 240); const n = Math.floor(t * 12); if (n === ultC) return cam; ultC = n; t = n / 12; const j = tabuleiro(t), bate = j.bate < .17 ? 1 : 0; cg.clearRect(0, 0, 252, 240); parede(cg);
     const em = (y, f) => { cg.save(); cg.beginPath(); cg.rect(0, y, 252, 60); cg.clip(); cg.translate(0, y); f(); cg.restore(); };
-    em(60, () => { divisoria(cg); colegas(cg, bate); }); em(120, () => { cg.translate(-8, 0); eleMesmo(cg, 0, t, bate); }); em(180, () => { computador(cg, 0, j); mesa(cg, 0); caneca(cg, 0, t); }); gente(cg); return cam;
+    em(60, () => { divisoria(cg); colegas(cg, bate); }); em(120, () => { cg.translate(-8, 0); eleMesmo(cg, 0, t, bate); }); em(180, () => { computador(cg, 0, j); mesa(cg, 0); caneca(cg, 0, t); }); return cam;
   }
-  function pinta(t) {
-    if (!c) { [c, g] = tela(252, 120); pintaFixo(); } const n = Math.floor(t * 12); if (n === ult) return c; ult = n; t = n / 12; const j = tabuleiro(t), bate = j.bate < .17 ? 1 : 0; g.clearRect(0, 0, 252, 120); g.drawImage(fixo, 0, 0);
-    colegas(g, bate); g.save(); g.translate(-8, 0); eleMesmo(g, 60, t, bate); g.restore(); computador(g, 60, j); mesa(g, 60); caneca(g, 60, t);
-    return c;
-  }
-  return { pinta, camadas, tabuleiro };
+  return { camadas, tabuleiro };
 })();

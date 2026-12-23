@@ -30,8 +30,12 @@ const Px = (() => {
   const ACENTO = { 'Á': ['A', [[1, -2], [2, -2]], [[3, -3], [2, -2]]], 'Ã': ['A', [[0, -2], [1, -2], [2, -2]], [[1, -3], [2, -3], [4, -3], [0, -2], [3, -2]]], 'Ç': ['C', [[1, 5]], [[2, 7], [3, 8], [2, 9]]] };
   const base = c => ACENTO[c] ? ACENTO[c][0] : c, larg = (s, F) => [...s].reduce((a, c) => a + (F[base(c)] || F[' '] || '00').split(' ')[0].length + 1, -1);
   function escreve(g, s, x, y, cor, grande, k = 1, alinha = 0) { const F = grande ? G57 : G35, w = larg(s, F) * k; x -= Math.round(w * alinha); for (const c of s) { if (ACENTO[c]) for (const [i, j] of ACENTO[c][grande ? 2 : 1]) R(g, x + i * k, y + j * k, k, k, cor); const l = (F[base(c)] || G35[base(c)] || G35[' ']).split(' '); l.forEach((r, j) => [...r].forEach((p, i) => p === '1' && R(g, x + i * k, y + j * k, k, k, cor))); x += (l[0].length + 1) * k; } return w; }
+  // pinta ponto a ponto com uma rampa de cores: f devolve o tom (0 é a primeira cor) ou null pra deixar vazio
+  function tons(g, x0, y0, w, h, rampa, f, seco) { const [t, k2] = tela(w, h), im = k2.createImageData(w, h), d = im.data, c = rampa.map(hx), n = c.length - 1; for (let y = 0, k = 0; y < h; y++) for (let x = 0; x < w; x++, k += 4) { const v = f(x, y); if (v === null) continue; const q = Math.max(0, Math.min(n, v)), i = seco ? Math.round(q) : Math.min(n, (q | 0) + (q % 1 > bay(x + x0, y + y0) ? 1 : 0)); d[k] = c[i][0]; d[k + 1] = c[i][1]; d[k + 2] = c[i][2]; d[k + 3] = 255; } k2.putImageData(im, 0, 0); g.drawImage(t, x0, y0); }
+  const vulto = (c, cor) => { const [s, g] = tela(c.width, c.height); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = cor; g.fillRect(0, 0, s.width, s.height); return s; };
+  const mapa = (linhas, pal) => { const [c, g] = tela(Math.max(...linhas.map(l => l.length)), linhas.length); linhas.forEach((l, y) => [...l].forEach((q, x) => pal[q] && R(g, x, y, 1, 1, pal[q]))); return c; };
   // o Bob: transforma o desenho do bob.js em figura
   const bobs = {};
   function bob(cara) { if (bobs[cara]) return bobs[cara]; const [c, g] = tela(32, 32); for (const [, x, y, w, f] of window.Bob.svg(cara).matchAll(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="1" fill="(#\w+)"/g)) { g.fillStyle = f; g.fillRect(+x, +y, +w, 1); } return bobs[cara] = c; }
-  return { mix, bay, tela, R, sorte, acaso, liso, entre, degrade, clarao, luz, linha, marca, escreve, bob };
+  return { mix, bay, tela, R, sorte, acaso, liso, entre, degrade, clarao, luz, linha, marca, escreve, tons, vulto, mapa, bob };
 })();

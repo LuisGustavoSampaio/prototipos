@@ -19,10 +19,6 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
 #barra{position:fixed;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;z-index:3}
 #barra a,#som{min-height:44px;display:flex;align-items:center;padding:0 10px;background:rgba(10,14,16,.72);border:3px solid #05080a;text-decoration:none}
-#estilo{display:flex;border:3px solid #05080a;background:#05080a;gap:3px}
-#estilo button{min-width:52px;min-height:44px;border:0;background:#20282b;color:#c9d2d3}
-#estilo button[aria-pressed=true]{background:#ffc53d;color:#241a00}
-#estilo button:disabled{opacity:.4;cursor:default}
 #titulo{position:fixed;left:16px;right:16px;top:clamp(74px,12vh,120px);margin:0;text-align:center;font-weight:400;font-size:clamp(54px,min(15vw,11vh),104px);line-height:.92;text-shadow:3px 0 #05080a,-3px 0 #05080a,0 3px #05080a,0 -3px #05080a,3px 3px #05080a,-3px 3px #05080a,3px -3px #05080a,-3px -3px #05080a,6px 6px #05080a;opacity:0;transition:opacity .45s steps(5);pointer-events:none;z-index:2}
 #titulo.on{opacity:1}
 #andar{position:fixed;right:16px;top:74px;margin:0;text-align:right;line-height:.86;text-shadow:2px 0 #05080a,-2px 0 #05080a,0 2px #05080a,0 -2px #05080a,2px 2px #05080a,-2px 2px #05080a,2px -2px #05080a,-2px -2px #05080a,4px 4px #05080a;opacity:0;transition:opacity .4s steps(4);z-index:2;pointer-events:none}
@@ -47,26 +43,24 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .bt{min-height:54px;display:flex;align-items:center;justify-content:center;padding:6px 10px;font-size:25px;line-height:1.05;text-align:center;text-decoration:none;border:3px solid #05080a;background:#ffc53d;color:#241a00;box-shadow:inset 3px 3px 0 rgba(255,255,255,.4),inset -3px -3px 0 rgba(0,0,0,.22)}
 .bt.s{background:#26343a;color:#f4f0e6;box-shadow:inset 3px 3px 0 rgba(255,255,255,.12),inset -3px -3px 0 rgba(0,0,0,.25)}
 .bt:disabled{opacity:.45;cursor:default}
-#inicio{position:fixed;left:50%;bottom:clamp(18px,5vh,54px);transform:translateX(-50%);width:min(calc(100% - 32px),440px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px;background:#20282b;border:3px solid #05080a;z-index:3}
-#inicio p{grid-column:1/-1;margin:0;color:#c9d2d3}
+#inicio{position:fixed;left:50%;bottom:clamp(18px,5vh,54px);transform:translateX(-50%);width:min(calc(100% - 32px),340px);display:grid;gap:12px;padding:16px;background:#20282b;border:3px solid #05080a;z-index:3}
+#inicio p{margin:0;color:#c9d2d3;text-align:center}
 #pular{position:fixed;right:14px;bottom:clamp(14px,3vh,30px);min-height:44px;padding:0 14px;background:rgba(10,14,16,.72);border:3px solid #05080a;z-index:2}
 #fala:not([hidden])~#pular{bottom:calc(clamp(14px,3vh,30px) + var(--fala,98px) + 8px)}
-@media(max-height:480px){#fala,#inicio{left:16px;transform:none;width:min(39vw,400px)}#fala{width:max(172px,min(calc(50vw - 160px),400px))}#falaV{font-size:22px}#acoes,#inicio{grid-template-columns:minmax(0,1fr)}.bt{min-height:46px}#titulo{top:64px;left:42vw}#fala:not([hidden])~#pular{bottom:14px}}
+@media(max-height:480px){#fala,#inicio{left:16px;transform:none;width:min(39vw,400px)}#fala{width:max(172px,min(calc(50vw - 160px),400px))}#falaV{font-size:22px}#acoes{grid-template-columns:minmax(0,1fr)}.bt{min-height:46px}#titulo{top:64px;left:42vw}#fala:not([hidden])~#pular{bottom:14px}}
 </style>
 </head>
 <body>
-<canvas id="gl" aria-hidden="true"></canvas>
 <canvas id="cena" role="img" aria-label="Abertura: o Bob é contratado por uma empresa; a câmera desce um prédio espelhado de 200 andares até ele, trabalhando no segundo andar."></canvas>
 <div id="barra">
   <a href="../index.html">Protótipos</a>
-  <div id="estilo" role="group" aria-label="Estilo do prédio"><button type="button" data-m="2d" aria-pressed="true">2D</button><button type="button" data-m="3d" aria-pressed="false">3D</button></div>
   <button id="som" type="button" aria-pressed="true">Som</button>
 </div>
 <h1 id="titulo" class="on">Apenas Empilhe</h1>
 <p id="andar">Andar<b id="num">200</b></p>
 <div id="inicio">
-  <p>A mesma abertura, com o prédio em dois estilos. Dá pra trocar no meio.</p>
-  <button class="bt" type="button" data-m="2d">Ver em 2D</button><button class="bt s" type="button" data-m="3d">Ver em 3D</button>
+  <p>Fica melhor com som.</p>
+  <button class="bt" id="ver" type="button">Ver a abertura</button>
 </div>
 <div id="fala" class="memo" hidden>
   <p id="falaT" class="so" aria-live="polite"></p>
@@ -74,12 +68,11 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div id="acoes" hidden><button class="bt" id="denovo" type="button">Ver de novo</button><a class="bt s" href="telas.html">Telas da história</a></div>
 </div>
 <button id="pular" type="button" hidden>Pular</button>
-<script src="abertura/bob.js?v=12"></script>
-<script src="abertura/px.js?v=12"></script>
-<script src="abertura/sala.js?v=12"></script>
-<script src="abertura/predio2d.js?v=12"></script>
-<script src="abertura/predio3d.js?v=12"></script>
-<script src="abertura/cenas.js?v=12"></script>
-<script src="abertura/abertura.js?v=12"></script>
+<script src="abertura/bob.js?v=13"></script>
+<script src="abertura/px.js?v=13"></script>
+<script src="abertura/sala.js?v=13"></script>
+<script src="abertura/predio2d.js?v=13"></script>
+<script src="abertura/cenas.js?v=13"></script>
+<script src="abertura/abertura.js?v=13"></script>
 </body>
 </html>
