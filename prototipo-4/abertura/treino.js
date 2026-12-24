@@ -15,7 +15,7 @@ const Treino = (() => {
 
   // o jogo carrega escondido enquanto a pessoa ainda está na tela inicial. Se a internet falhar, tenta de novo
   function carrega(el) {
-    let vezes = 0; const pede = () => { el.src = 'jogo/index.html?v=21' + (vezes ? '&r=' + vezes : ''); }; quadro = el;
+    let vezes = 0; const pede = () => { el.src = 'jogo/index.html?v=22' + (vezes ? '&r=' + vezes : ''); }; quadro = el;
     el.addEventListener('load', () => { J = null; try { J = el.contentWindow.Jogo || null; } catch (e) {} if (!J) { if (vezes++ < 6) setTimeout(pede, 1200 * vezes); return; } J.som(som); if (ativo && !fim) abre(passo); if (esperando) { const f = esperando; esperando = null; f(J); } }); pede();
   }
   // chama f assim que o jogo estiver carregado
