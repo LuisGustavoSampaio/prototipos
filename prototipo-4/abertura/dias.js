@@ -62,9 +62,9 @@ const Dias = (() => {
   // ---- passou na avaliação: o Fred aprova, vem o crachá novo e o elevador sobe 40 andares
   function promove(r) {
     soma(r); ficha.recorde = Math.max(ficha.recorde, ACIMA.andar); guarda(); M.monitor(false);
-    vai({ dura: 4.3, depois: cracha, falas: [[1.0, 4.2, 'Aprovado. Agora você é ' + ACIMA.nome + '.', 'Fred']], pinta(g, u, vida) { const k = liso(1.0, 1.25, u); Fred.visita(g, vida, { zoom: recua(u), cara: u > 1.6 ? 'feliz' : undefined, olha: -1, tela: 'marca', fred: { boca: u > 1.0 && u < 2.15 && Math.floor(u * 9) % 2 ? 1 : 0, olha: 1, pisca: (u + .6) % 2.9 < .13, mao: [54, Math.round(entre(52, 30, k))], dedo: k > .6 ? 'joinha' : undefined } }); } });
+    vai({ dura: 4.3, depois: cracha, falas: [[1.0, 4.2, 'Aprovado. Agora você é ' + ACIMA.nome + '.', 'Fred']], pinta(g, u, vida) { if (u > 2.4) Sala40.aquece(); const k = liso(1.0, 1.25, u); Fred.visita(g, vida, { zoom: recua(u), cara: u > 1.6 ? 'feliz' : undefined, olha: -1, tela: 'marca', fred: { boca: u > 1.0 && u < 2.15 && Math.floor(u * 9) % 2 ? 1 : 0, olha: 1, pisca: (u + .6) % 2.9 < .13, mao: [54, Math.round(entre(52, 30, k))], dedo: k > .6 ? 'joinha' : undefined } }); } });
   }
-  function cracha() { vai({ dura: 2.9, depois: () => elevador(AQUI.andar, ACIMA.andar, { titulo: ACIMA.nome }, termina), sons: [[.33, M.Som.prende], [1.05, M.Som.brilho], [2.6, M.Som.porta]], pinta(g, u) { Contrato.cracha(g, calmo ? 2 : u, ACIMA.nome.toUpperCase(), String(ACIMA.andar)); Elevador.portas(g, 1 - liso(2.6, 2.88, u)); } }); }
+  function cracha() { vai({ toque: true, dura: 2.9, depois: () => elevador(AQUI.andar, ACIMA.andar, { titulo: ACIMA.nome }, termina), sons: [[.33, M.Som.prende], [1.05, M.Som.brilho], [2.6, M.Som.porta]], pinta(g, u) { Contrato.cracha(g, calmo ? 2 : u, ACIMA.nome.toUpperCase(), String(ACIMA.andar)); if (u > 1.7) Sala40.aquece(); Elevador.portas(g, 1 - liso(2.6, 2.88, u)); } }); }
 
   // ---- não bateu: o Fred já está do lado da mesa quando a câmera sai do monitor
   function demite() {
@@ -81,9 +81,13 @@ const Dias = (() => {
     vai({ papel: true, pinta: (g, u, vida) => sala(g, u, vida, 'normal', false) }); M.papel(ficha, op, id => { ficha.linhas.push(id); guarda(); }, contrata);
   }
   function contrata() { vai({ dura: 1.35, depois: semana, sons: [[1.05, M.Som.porta]], falas: [[.1, 1.2, 'Serve.', 'Agente']], pinta(g, u, vida) { sala(g, u, vida, 'normal', u > .1 && u < .5); Elevador.portas(g, 1 - liso(1.05, 1.33, u)); } }); }
-  // ---- a porta abre no 40, e a mesa é a mesma. Por enquanto a história para aqui
+  // ---- a porta abre no 40: a câmera começa na cidade, desce pelo telão e acha o Bob na mesa nova. Por enquanto a história para aqui
   function termina() {
-    let aberto = false; vai({ falas: [[.9, 3.5, 'Andar ' + ACIMA.andar + '. A mesa é a mesma.', '']], pinta(g, u, vida) { Fred.visita(g, vida, { cara: u > 1.1 ? undefined : 'feliz', tela: 'marca' }); Elevador.portas(g, liso(0, .32, u)); if (u > 3.6 && !aberto) { aberto = true; M.resultado({ titulo: 'Semana completa!', dia: DIAS.length - 1, linhas: [['Pontos na semana', total.pontos], ['Maior jogada', total.melhor], ['Maior combo', '×' + total.combo], ['Demissões', ficha.demissoes]], fim: true }); } } });
+    const { Som } = M, desce = calmo ? 0 : 1.0, chega = calmo ? .3 : 3.0, fala = chega + .15, mostra = fala + (calmo ? 1.6 : 2.9); let aberto = -1;
+    vai({ toque: true, pula() { if (u < chega) u = chega; else if (u > chega + .7) u = mostra; }, pulaAte: mostra, ar: () => [.02, .01], sons: calmo ? [] : [[.30, Som.sala40], [chega - .35, () => Som.late()]], falas: [[fala, mostra - .15, 'Andar ' + ACIMA.andar + '. Agora tem janela.', '']], pinta(g, u, vida) {
+      if (u >= mostra && aberto < 0) { aberto = u; M.resultado({ titulo: 'Semana completa!', dia: DIAS.length - 1, linhas: [['Pontos na semana', total.pontos], ['Maior jogada', total.melhor], ['Maior combo', '×' + total.combo], ['Demissões', ficha.demissoes]], fim: true }); }
+      const sobra = g.canvas.height / 2 + 34 - (g.canvas.height - M.alturaDoCartao()), q = aberto < 0 ? 0 : liso(0, .4, u - aberto); Sala40.visita(g, vida, { relogio: calmo ? 9 : u, olhar: (1 - liso(desce, chega, u)) * 118, sobe: Math.max(0, sobra) * q, cara: u > chega - .4 && u < chega + 1.5 ? 'feliz' : undefined, olha: u > chega + 1.7 && u < chega + 2.6 ? -1 : 0, tela: 'marca' }); Elevador.portas(g, liso(0, .45, u));
+    } });
   }
 
   const semana = () => { total = { pontos: 0, melhor: 0, combo: 0 }; elevador(0, AQUI.andar, { titulo: DIAS[0].nome }, () => mesa()); };
@@ -92,7 +96,7 @@ const Dias = (() => {
   // a fala de agora, com o instante em que ela começou
   function fala() { const f = cena && cena.falas && cena.falas.find(([a, b]) => u >= a && u < b); if (!f) return null; return f.o || (f.o = { texto: f[2], quem: f[3], em: agora - (u - f[0]) }); }
   return {
-    liga(m) { M = m; }, comeca, quadro, para() { ativo = false; cena = null; }, pula() { if (!cena) return; if (cena.pula) cena.pula(); else if (cena.depois) cena.depois(); }, treinou() { if (!ficha.treino) { ficha.treino = true; guarda(); } }, zera() { ficha = { treino: true, linhas: [], demissoes: 0, recorde: 0, noites: 0, manhas: 0 }; guarda(); },
+    liga(m) { M = m; }, comeca, promocao() { ativo = true; n = DIAS.length - 1; M.monitor(false); promove({ pontos: 0, melhor: 0, combo: 0 }); }, quadro, para() { ativo = false; cena = null; }, pula() { if (!cena) return; if (cena.pula) cena.pula(); else if (cena.depois) cena.depois(); }, treinou() { if (!ficha.treino) { ficha.treino = true; guarda(); } }, zera() { ficha = { treino: true, linhas: [], demissoes: 0, recorde: 0, noites: 0, manhas: 0 }; guarda(); },
     get ativo() { return ativo; }, get fala() { return fala(); }, get agora() { return agora; }, get titulo() { return cena && titulo && u > (cena.de || .25) && u < (cena.ate || cena.dura - .42) ? titulo : ''; }, get onde() { return (cena && cena.onde) || ''; }, get toquePula() { return !!cena && !!cena.toque && u > .5 && pode(); }, get noMonitor() { return !!(cena && cena.monitor); }, get daPraPular() { return !!cena && pode(); }, get dia() { return DIAS[n].nome; }, get cargo() { return AQUI.nome; }, get ficha() { return ficha; },
   };
 })();

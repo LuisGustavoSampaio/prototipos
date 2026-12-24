@@ -61,5 +61,5 @@ const Sala = (() => {
     const em = (y, f) => { cg.save(); cg.beginPath(); cg.rect(0, y, 252, 60); cg.clip(); cg.translate(0, y); f(); cg.restore(); };
     em(60, () => { divisoria(cg); colegas(cg, j.bate < .17 ? 1 : 0, e.vazio); }); em(120, () => { cg.translate(-8, 0); eleMesmo(cg, 0, t, bate, e.olha, e.cara, e.vazio); }); em(180, () => { computador(cg, 0, j, e.tela); mesa(cg, 0); caneca(cg, p, t); if (p) { R(cg, 81, 40, 11, 5, '#f4efe0'); R(cg, 82, 39, 10, 1, '#fffaf0'); R(cg, 81, 43, 11, 1, '#c2bba8'); R(cg, 129, 26, 1, 2, '#8a5a38'); R(cg, 132, 27, 1, 1, '#8a5a38'); } }); return cam;
   }
-  return { camadas, tabuleiro, deGravata, virado };
+  return { camadas, tabuleiro, deGravata, virado, caneca };
 })();
