@@ -289,6 +289,13 @@
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
+  // Cada fase e cada loja sorteiam de um ponto próprio, que só depende da semente. Quem joga a mesma semente
+  // recebe as mesmas peças em todas as fases, não importa quantas usou antes nem o que fez na loja.
+  function sorteio(S, qual) {
+    let h = S.seed >>> 0;
+    for (const x of [S.level + 1, S.phase + 1, qual]) { h = Math.imul(h ^ Math.imul(x, 0x9E3779B1), 0x85EBCA77); h ^= h >>> 15; }
+    S.rng = h >>> 0;
+  }
   function pick(S, arr) { return arr[Math.floor(rand(S) * arr.length)]; }
   function shuffle(S, arr) {
     for (let i = arr.length - 1; i > 0; i--) {
@@ -343,6 +350,7 @@
 
   function startPhase(S) {
     S.status = 'play';
+    sorteio(S, 1);
     deal(S);
   }
 
@@ -633,6 +641,7 @@
   }
 
   function openShop(S) {
+    sorteio(S, 2);
     S.shop = { items: shopItems(S), ups: upItems(S), rerolls: 0 };
     S.status = 'shop';
   }
