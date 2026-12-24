@@ -126,16 +126,17 @@ const Fred = (() => {
     if (u < .9) { if (!fora) fora = Predio2D.porFora(vida); const k = 1 + 1.9 * Math.pow(Math.max(0, u) / .9, 2.1); g.globalAlpha = 1 - liso(.42, .88, u); g.drawImage(fora, Math.round(W / 2 - W / 2 * k), Math.round(H / 2 - H / 2 * k), Math.round(W * k), Math.round(H * k)); g.globalAlpha = 1; }
     if (c.z > .92) R(g, 0, 0, W, H, '#071014', liso(.92, 1, c.z)); Predio2D.vinheta(g);
   }
-  // luz apagada: sobra o brilho do monitor e os olhos dele
-  function noite(g, c, q, vida) {
-    const lugar = (d, ax, ay) => { const e = tam(c, d, 2), h = px(c, d); return [Math.round(W / 2 + (ax - 126) * e - c.X * h), Math.round(H / 2 + (ay - 30) * e + (c.Y - 1.5) * h), e]; }, [x0, y0, e] = lugar(.42, 139, 10), x1 = x0 + Math.round(19 * e), y1 = y0 + Math.round(20 * e), a = .85 * q.escuro, K = '#04080c';
-    R(g, 0, 0, W, Math.max(0, y0), K, a); R(g, 0, y1, W, Math.max(0, H - y1), K, a); R(g, 0, y0, Math.max(0, x0), y1 - y0, K, a); R(g, x1, y0, Math.max(0, W - x1), y1 - y0, K, a); luz(g, (x0 + x1) >> 1, (y0 + y1) >> 1, Math.round(34 * e), '#5fd8bf', .34 * q.escuro);
-    if (vida % 1.9 < .14) return; for (const k of [102, 110]) { const [x, y, z] = lugar(.66, k, 24); R(g, x, y + z, z * 4, z * 3, '#0b1014'); R(g, x, y + z, z * 2, z * 2, '#e9f6f2'); R(g, x + z * 3, y + z * 3, z, z, '#7fd6c4'); }
+  // luz apagada. 'monitor': só a tela ilumina o Bob e a mesa. 'breu': não se vê nada
+  let manto = null, mantoK = ''; function noite(g, qual, lugar) {
+    if (qual === 'breu') return R(g, 0, 0, W, H, '#03060a', .972); const [x0, y0, e] = lugar(.42, 139, 10), [mx, my] = lugar(.42, 124, 30), x1 = x0 + 19 * e, y1 = y0 + 20 * e, k = [W, H, x0, y0, e].join();
+    if (k !== mantoK) { mantoK = k; let m;[manto, m] = tela(W, H); const im = m.createImageData(W, H), d = im.data; for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) { if (x >= x0 && x < x1 && y >= y0 && y < y1) continue; const r = Math.hypot((x - mx) / (40 * e), (y - my) / (34 * e)), a = Math.min(.93, .34 + Math.pow(r, 1.7) * .55); d[i] = 5; d[i + 1] = 12; d[i + 2] = 21; d[i + 3] = Math.floor(a * 12 + Px.bay(x >> 1, y >> 1)) / 12 * 255; } m.putImageData(im, 0, 0); }
+    g.drawImage(manto, 0, 0); luz(g, Math.round((x0 + x1) / 2), Math.round((y0 + y1) / 2), Math.round(38 * e), '#4fd0b8', .30);
   }
-  // ---- a mesma sala nos dias de trabalho. q: zoom (0 de longe, 1 dentro do monitor), fred (a pose dele, ou nada), cara, olha, tela e escuro (0 a 1)
+  // ---- a mesma sala nos dias de trabalho. q: zoom (0 de longe, 1 dentro do monitor), fred (a pose dele, ou nada), cara, olha, tela,
+  // escuro ('monitor' ou 'breu'), desce, rapido, e o que cada noite desenha por cima: frente e brilho
   function visita(g, vida, q) {
-    const c = camera(q.zoom > 0 ? ZOOM + Math.min(1, q.zoom) * (DUR - ZOOM) : 5, q.fred ? 0 : 130), e = { luz: .09, olha: q.olha || 0, treme: 0, parado: true, tela: q.tela, cara: q.cara }; ultimo = ''; const art = salao(g, c, vida, e), img = ampliada(art, ['v', Math.floor(vida * 12), e.olha, e.tela, e.cara].join()); folha(g, c, img, 0, .66); folha(g, c, img, 1, .42);
-    if (q.fred) { fig = retratada(q.fred); figK = ''; poeFred(g, c, alvo()[1]); } if (q.escuro) noite(g, c, q, vida); deperto(g, c, vida); if (c.z > .92) R(g, 0, 0, W, H, '#071014', liso(.92, 1, c.z)); Predio2D.vinheta(g);
+    const c = camera(q.zoom > 0 ? ZOOM + Math.min(1, q.zoom) * (DUR - ZOOM) : 5, q.fred ? 0 : 130), e = { luz: .09, olha: q.olha || 0, treme: 0, parado: true, tela: q.tela, cara: q.cara, desce: q.desce || 0, vazio: !!q.escuro, rapido: !!q.rapido }, lugar = (d, ax, ay) => { const z = tam(c, d, 2), h = px(c, d); return [Math.round(W / 2 + (ax - 126) * z - c.X * h), Math.round(H / 2 + (ay - 30) * z + (c.Y - 1.5) * h), z]; }; ultimo = ''; const art = salao(g, c, vida, e), img = ampliada(art, ['v', Math.floor(vida * 12), e.olha, e.tela, e.cara, e.desce, e.vazio, e.rapido].join()); folha(g, c, img, 0, .66); folha(g, c, img, 1, .42);
+    if (q.fred) { fig = retratada(q.fred); figK = ''; poeFred(g, c, alvo()[1]); } g.imageSmoothingEnabled = false; if (q.frente) q.frente(g, lugar); if (q.escuro) noite(g, q.escuro, lugar); if (q.brilho) q.brilho(g, lugar); deperto(g, c, vida); if (c.z > .92) R(g, 0, 0, W, H, '#071014', liso(.92, 1, c.z)); Predio2D.vinheta(g);
   }
   // o retrato da caixa de fala: dois quadros, boca fechada e boca aberta
   function retrato() {

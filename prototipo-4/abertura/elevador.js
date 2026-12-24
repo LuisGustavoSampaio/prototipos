@@ -1,4 +1,4 @@
-// ---------- O elevador: 200 botões na parede e o Bob embaixo deles. É o mapa do jogo: cada meta batida acende mais um ----------
+// ---------- O elevador: 200 botões na parede e o Bob embaixo deles. É o mapa do jogo: só acende o botão do andar pra onde ele vai ----------
 const Elevador = (() => {
   const { mix, bay, tela, R, liso, entre, luz, marca, linha, tons, escreve } = Px;
   const ACO = ['#2b363d', '#3d4b53', '#566870', '#73878d', '#94a8ab', '#b9cac9', '#dbe6e1'], TOPO = 200;
@@ -7,7 +7,7 @@ const Elevador = (() => {
   function prepara(a, b) { W = a; H = b; w = Math.ceil(a / 2); h = Math.ceil(b / 2); [tl, tg] = tela(w, h); fundo = porta = null; }
 
   function fazFundo() {
-    const [c, g] = tela(w, h), m = w >> 1; P = h >= 150 ? 4 : 3; chao = h - 13; const y0 = h >= 150 ? 29 : 27, sobra = chao - 30 - y0 - P * 20, lado = sobra < 0; px = lado ? m + 4 : m - 5 * P; xb = lado ? m - 35 : m - 16; py = lado ? Math.max(26, chao - P * 20 - 12) : Math.round(y0 + sobra * .42);
+    const [c, g] = tela(w, h), m = w >> 1; P = h >= 150 ? 4 : 3; chao = h - 13; const y0 = h >= 150 ? 29 : 27, sobra = chao - 30 - y0 - P * 20, lado = sobra < 0; px = lado ? w - 10 * P - 6 : m - 5 * P; xb = lado ? Math.max(0, px - 38) : m - 16; py = lado ? Math.max(26, chao - P * 20 - 12) : Math.round(y0 + sobra * .42);
     // aço escovado, mais claro embaixo da luz
     tons(g, 0, 0, w, chao, ACO, (x, y) => { const v = 4.4 - y / chao * 2.6 - Math.abs(x - m) / m * 1.1 + (x % 9 === 4 ? -.22 : 0); return v; });
     for (const x of [m - Math.round(w * .34), m + Math.round(w * .34)]) { R(g, x, 6, 1, chao - 6, ACO[0]); R(g, x + 1, 6, 1, chao - 6, ACO[5], .5); }
@@ -40,12 +40,11 @@ const Elevador = (() => {
     R(g, x - 1, y - 1, 28, 15, '#1d1a1c'); R(g, x, y, 26, 13, '#b98452'); R(g, x, y, 26, 2, '#d9a872'); R(g, x, y + 2, 26, 1, '#8a5c37'); R(g, x + 11, y, 4, 13, '#e6c18f'); R(g, x + 11, y, 1, 13, '#cfa270'); R(g, x + 22, y + 3, 4, 10, '#a06f42'); R(g, x + 3, y + 6, 6, 1, '#8a5c37'); marca(g, x + 18, y + 6, 5, '#7a4f2e');
   }
 
-  // q: { andar (com fração), subindo (1, -1 ou 0), recorde, cara, caixa, pulo }
+  // q: { andar (com fração), destino, subindo (1, -1 ou 0), cara, caixa, pulo }
   function pinta(g, q) {
     fundo = fundo || fazFundo(); const k = tg, m = w >> 1, f = Math.round(q.andar), v = q.vida || 0; k.drawImage(fundo, 0, 0);
-    // botões: o recorde fica aceso fraquinho, o andar de agora brilha
-    for (let i = 1; i <= Math.min(TOPO, q.recorde || 0); i++) { const [x, y] = lugar(i); R(k, x, y, P - 1, P - 1, '#a8782a'); R(k, x, y, P - 1, 1, '#d6a445'); }
-    const l = lugar(f); if (l) { luz(k, l[0] + 1, l[1] + 1, 9, '#ffb02e', .8); R(k, l[0], l[1], P - 1, P - 1, '#ffd35c'); R(k, l[0], l[1], P - 1, 1, '#fff3c4'); }
+    // só o botão do destino fica aceso
+    const l = lugar(q.destino); if (l) { luz(k, l[0] + 1, l[1] + 1, 11, '#ffb02e', .85); R(k, l[0], l[1], P - 1, P - 1, '#ffd35c'); R(k, l[0], l[1], P - 1, 1, '#fff3c4'); }
     // o visor: a seta e o número
     const n = f < 1 ? 'T' : String(f); escreve(k, n, m + (n.length > 1 ? 5 : 2), 11, '#ffb02e', true, 1, .5); if (q.subindo && Math.floor(v * 5) % 2 === 0) { const s = q.subindo > 0; for (let i = 0; i < 4; i++) R(k, m - 11 + (s ? 3 - i : i), 12 + i, 1 + (s ? i : 3 - i) * 2, 1, '#ffb02e'); }
     // a luz de cada andar passa pela fresta

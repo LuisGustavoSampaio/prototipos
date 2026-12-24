@@ -17,8 +17,8 @@ const Sala = (() => {
     R(k, 0, 38, 252, 22, '#7b8869'); R(k, 0, 38, 252, 1, '#a5b18b'); R(k, 0, 39, 252, 1, '#5d684f'); for (let x = 2; x < 252; x += 31) R(k, x, 38, 1, 22, '#626e54');
   }
   // os colegas: todos iguais, todos no mesmo ritmo que o Bob
-  function colegas(g, bate) {
-    for (const x of [22, 58, 194, 230]) { const y = 27 + bate; R(g, x - 9, y + 2, 9, 9, '#2b332c'); R(g, x - 8, y + 3, 7, 6, '#8fd0ea'); R(g, x - 7, y + 6, 5, 2, '#3f6f86'); R(g, x + 1, y, 7, 7, '#39453b'); R(g, x + 2, y - 1, 5, 1, '#39453b'); R(g, x - 2, y + 8, 13, 5, '#39453b'); }
+  function colegas(g, bate, vazio) {
+    if (!vazio) for (const x of [22, 58, 194, 230]) { const y = 27 + bate; R(g, x - 9, y + 2, 9, 9, '#2b332c'); R(g, x - 8, y + 3, 7, 6, '#8fd0ea'); R(g, x - 7, y + 6, 5, 2, '#3f6f86'); R(g, x + 1, y, 7, 7, '#39453b'); R(g, x + 2, y - 1, 5, 1, '#39453b'); R(g, x - 2, y + 8, 13, 5, '#39453b'); }
     for (const x of [22, 58, 194, 230]) { R(g, x - 11, 38, 24, 22, '#7b8869'); R(g, x - 11, 38, 24, 1, '#a5b18b'); R(g, x - 11, 39, 24, 1, '#5d684f'); }
   }
   // o Bob olhando de lado: olhos, focinho e boca andam um ponto
@@ -44,21 +44,23 @@ const Sala = (() => {
     R(g, 78, f + 45, 94, 15, '#6e4a30'); R(g, 78, f + 45, 94, 1, '#b07c50'); R(g, 78, f + 46, 94, 1, '#8a5f3e'); R(g, 78, f + 49, 94, 1, '#4a3222'); for (const x of [94, 125, 156]) R(g, x, f + 50, 1, 10, '#523726'); for (const x of [78, 156]) { R(g, x + 5, f + 53, 6, 1, '#c9a24a'); R(g, x + 5, f + 54, 6, 1, '#3c281b'); } R(g, 78, f + 59, 94, 1, '#2f1f15'); R(g, 81, f + 41, 11, 4, '#ebe5d6'); R(g, 81, f + 43, 11, 1, '#c2bba8'); R(g, 82, f + 40, 10, 1, '#fffaf0');
   }
   // a caneca preta da firma, com o quadrado da empresa: fica entre o Bob e o computador, com a alça virada pra ele
-  function caneca(g, f, t) {
+  let solta = null; function canecaSo() { if (solta) return solta; const [c, g] = tela(14, 15); g.translate(-122, -30); caneca(g, 0, 0, true); return solta = c; }
+  function caneca(g, f, t, fria) {
     const x = 125, y = f + 30, P = '#101317', C = '#39434c', M = '#5d6974', B = '#8d9aa5', L = '#c9d4dc';
     R(g, x - 3, y + 5, 3, 1, B); R(g, x - 3, y + 6, 3, 1, P); R(g, x - 3, y + 6, 1, 6, P); R(g, x - 3, y + 7, 1, 3, M); R(g, x - 3, y + 11, 3, 1, P); R(g, x - 2, y + 12, 2, 1, C);
     R(g, x, y + 1, 11, 14, P); R(g, x + 1, y, 9, 1, B); R(g, x, y + 1, 1, 2, B); R(g, x + 10, y + 1, 1, 2, B); R(g, x + 1, y + 1, 9, 1, '#3b2013'); R(g, x + 2, y + 1, 4, 1, '#8a5a38'); R(g, x + 1, y + 2, 9, 1, B); R(g, x + 2, y + 2, 3, 1, L);
     // luz da sala no esmalte preto
     R(g, x, y + 3, 1, 11, M); R(g, x + 10, y + 3, 1, 11, C); R(g, x + 1, y + 14, 9, 1, C); marca(g, x + 3, y + 6, 5, '#ece6d7');
     // fumacinha: dois fios que ondulam pra cima, contra a parede
-    for (let k = 0; k < 2; k++) for (let i = 0; i < 11; i++) R(g, x + 3 + k * 4 + Math.round(Math.sin(i * .62 - t * 3.4 + k * 2.2) * 1.3), y - 2 - i, 1, 1, '#ffffff', Math.ceil((1 - i / 11) * 4) * .17);
+    if (!fria) for (let k = 0; k < 2; k++) for (let i = 0; i < 11; i++) R(g, x + 3 + k * 4 + Math.round(Math.sin(i * .62 - t * 3.4 + k * 2.2) * 1.3), y - 2 - i, 1, 1, '#ffffff', Math.ceil((1 - i / 11) * 4) * .17);
   }
   // as folhas, uma embaixo da outra: parede, colegas, Bob, mesa
-  // e: o que muda na cena do Fred. olha (-1, 0, 1), treme (0 ou 1), parado e o que o monitor mostra
+  // e: o que muda na cena do Fred. olha (-1, 0, 1), treme (0 ou 1), parado e o que o monitor mostra.
+  // De noite: desce (quantos pontos o Bob abaixa), vazio (os colegas foram embora) e rapido (o trabalho acelerado)
   let cam, cg, ultC = ''; function camadas(t, e = {}) {
-    if (!cam) [cam, cg] = tela(252, 240); const n = Math.floor(t * 12), k = [n, e.olha, e.treme, e.parado, e.tela, e.cara].join(); if (k === ultC) return cam; ultC = k; t = n / 12; const j = tabuleiro(t), bate = !e.parado && j.bate < .17 ? 1 : 0, p = e.treme ? -1 : 0; cg.clearRect(0, 0, 252, 240); parede(cg);
+    if (!cam) [cam, cg] = tela(252, 240); const n = Math.floor(t * 12), k = [n, e.olha, e.treme, e.parado, e.tela, e.cara, e.desce, e.vazio, e.rapido].join(); if (k === ultC) return cam; ultC = k; t = n / 12; const j = tabuleiro(e.rapido ? t * 3.4 : t), bate = (!e.parado && j.bate < .17 ? 1 : 0) + (e.desce || 0), p = e.treme ? -1 : 0; cg.clearRect(0, 0, 252, 240); parede(cg);
     const em = (y, f) => { cg.save(); cg.beginPath(); cg.rect(0, y, 252, 60); cg.clip(); cg.translate(0, y); f(); cg.restore(); };
-    em(60, () => { divisoria(cg); colegas(cg, j.bate < .17 ? 1 : 0); }); em(120, () => { cg.translate(-8, 0); eleMesmo(cg, 0, t, bate, e.olha, e.cara); }); em(180, () => { computador(cg, 0, j, e.tela); mesa(cg, 0); caneca(cg, p, t); if (p) { R(cg, 81, 40, 11, 5, '#f4efe0'); R(cg, 82, 39, 10, 1, '#fffaf0'); R(cg, 81, 43, 11, 1, '#c2bba8'); R(cg, 129, 26, 1, 2, '#8a5a38'); R(cg, 132, 27, 1, 1, '#8a5a38'); } }); return cam;
+    em(60, () => { divisoria(cg); colegas(cg, j.bate < .17 ? 1 : 0, e.vazio); }); em(120, () => { cg.translate(-8, 0); eleMesmo(cg, 0, t, bate, e.olha, e.cara); }); em(180, () => { computador(cg, 0, j, e.tela); mesa(cg, 0); caneca(cg, p, t); if (p) { R(cg, 81, 40, 11, 5, '#f4efe0'); R(cg, 82, 39, 10, 1, '#fffaf0'); R(cg, 81, 43, 11, 1, '#c2bba8'); R(cg, 129, 26, 1, 2, '#8a5a38'); R(cg, 132, 27, 1, 1, '#8a5a38'); } }); return cam;
   }
-  return { camadas, tabuleiro, deGravata };
+  return { camadas, tabuleiro, deGravata, canecaSo };
 })();
