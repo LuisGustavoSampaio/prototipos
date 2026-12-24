@@ -1,8 +1,8 @@
 // ---------- O Fred, supervisor: uns 45 anos, gordo, calvo e baixo. Chega na mesa do Bob, se apresenta e a câmera entra no monitor ----------
 const Fred = (() => {
   const { mix, tela, R, liso, entre, luz, marca, linha } = Px;
-  // a folha do Fred: 84×68, com os pés em (36, 64)
-  const LW = 84, LH = 68, PE = 64, MEIO = 36;
+  // a folha do Fred: 84×80, com os pés em (36, 64). Sentado, as pernas descem mais um pouco
+  const LW = 84, LH = 80, PE = 64, MEIO = 36;
   const PELE = ['#8d553c', '#c68763', '#e3a880', '#f6c6a2', '#ffe3ca'], CAMISA = ['#76849a', '#aebac9', '#d2dae3', '#eef2f6', '#ffffff'], CALCA = ['#211a1b', '#372c2c', '#4b3d3b', '#5f4e49', '#74605a'], SAPATO = ['#0f0b0b', '#1d1514', '#33241f', '#57402f', '#8a6a4c'], CABELO = ['#3b2f2b', '#5a4a43', '#7a675d', '#9a877b', '#b9a89c'], CONTORNO = '#1d1a1c';
 
   // ---- massa de modelar: cada parte é uma bola ou um tubo, com luz de cima e da esquerda, em tons chapados
@@ -21,12 +21,18 @@ const Fred = (() => {
   // ombro e mão mandam: o cotovelo se ajeita sozinho
   const cotovelo = (sx, sy, hx, hy, l, lado) => { const dx = hx - sx, dy = hy - sy, q = Math.hypot(dx, dy) || 1, h = Math.sqrt(Math.max(0, l * l - q * q / 4)); return [(sx + hx) / 2 - dy / q * h * lado, (sy + hy) / 2 + dx / q * h * lado]; };
 
-  // p: passo (fase do andar), anda (0 a 1), mao (x, y da mão livre), dedo ('aponta', 'cima', 'polegar', 'joinha' ou nada), olha (-1, 0, 1), boca (0 ou 1), pisca, testa (sobrancelha)
+  // contorno escuro por fora, como o do Bob
+  function contorna(d) { const [c, g] = tela(LW, LH); for (let j = 0; j < LH; j++) for (let i = 0; i < LW; i++) { const v = d[j * LW + i]; if (v) R(g, i, j, 1, 1, v); else if ((i && d[j * LW + i - 1]) || (i < LW - 1 && d[j * LW + i + 1]) || (j && d[(j - 1) * LW + i]) || (j < LH - 1 && d[(j + 1) * LW + i])) R(g, i, j, 1, 1, CONTORNO); } return c; }
+
+  // p: passo (fase do andar), anda (0 a 1), mao (x, y da mão livre), dedo ('aponta', 'cima', 'polegar', 'joinha' ou nada), olha (-1, 0, 1), boca (0 ou 1), pisca, testa (sobrancelha),
+  // senta (de joelhos dobrados, no banco do fretado) e nota (o notebook da firma na mão livre)
   function figura(p) {
     const d = new Array(LW * LH).fill(null), f = p.passo || 0, a = p.anda || 0, sobe = Math.round(Math.abs(Math.sin(f)) * 1.4 * a), gira = Math.sin(f) * 1.2 * a, x = MEIO + gira, y = -sobe - (p.respira || 0), pe = [Math.sin(f) * 5 * a, -Math.sin(f) * 5 * a], alto = [Math.max(0, Math.cos(f)) * 3 * a, Math.max(0, -Math.cos(f)) * 3 * a];
     // pernas curtas e sapatos
-    [[29, 0], [44, 1]].forEach(([q, i]) => { const px = q + pe[i], py = -alto[i]; parte(d, tubo(q + gira, 56, px, 60 + py, 5.6, 4.8), CALCA); parte(d, bola(px + 1.4, 62.4 + py, 6.2, 2.6), SAPATO); });
+    if (p.senta) for (const q of [28, 46]) { parte(d, tubo(q, 60, q, 69, 4.8, 4), CALCA); parte(d, bola(q + (q < 36 ? -.6 : .6), 72, 5.6, 2.6), SAPATO); }
+    else [[29, 0], [44, 1]].forEach(([q, i]) => { const px = q + pe[i], py = -alto[i]; parte(d, tubo(q + gira, 56, px, 60 + py, 5.6, 4.8), CALCA); parte(d, bola(px + 1.4, 62.4 + py, 6.2, 2.6), SAPATO); });
     parte(d, bola(x + .5, 55.5 + y, 16, 6.8), CALCA); P(d, x - 14, 52 + y, 30, 2, '#2a1a12'); P(d, x + 2, 52 + y, 5, 3, '#d9a93f'); P(d, x + 3, 53 + y, 3, 1, '#7a5518');
+    if (p.senta) for (const q of [27, 47]) parte(d, bola(q, 57.6 + y, 7.8, 6.2), CALCA, .5);
     // tronco: peito e barriga numa peça só, camisa esticada
     const tronco = junta(bola(x, 41 + y, 14.4, 9), bola(x + 1.6, 46.4 + y, 17.6, 10.6)); parte(d, tronco, CAMISA, .25);
     for (const [i, j, n] of [[-12, 44, 3], [-14, 47, 3], [11, 52, 4], [-9, 53, 4]]) P(d, x + i, j + y, n, 1, CAMISA[1]); for (let j = 0; j < 4; j++) P(d, x + 4, 50 + j * 2 + y - 1, 1, 1, '#93a1b3'); P(d, x + 2, 52 + y, 2, 1, CAMISA[1]); P(d, x + 6, 50 + y, 2, 1, CAMISA[1]);
@@ -53,8 +59,9 @@ const Fred = (() => {
     // braço livre: o que acena, mostra e aponta
     const sd = [x + 14, 39.5 + y], mao = p.mao || [x + 18, 52 + y], md = [mao[0] + (p.mao ? gira : -Math.sin(f) * 4 * a), mao[1] + (p.mao ? y : 0)], cd = cotovelo(...sd, ...md, 7.8, -1); parte(d, tubo(...sd, ...cd, 5, 4.5), CAMISA); parte(d, tubo(...cd, ...md, 3.6, 2.8), PELE); parte(d, bola(...md, 3.1, 2.9), PELE, .2);
     if (p.dedo === 'aponta') { P(d, md[0] + 2, md[1] - 2, 5, 2, PELE[3]); P(d, md[0] + 2, md[1], 5, 1, PELE[1]); P(d, md[0] - 1, md[1] - 3, 2, 1, PELE[3]); } else if (p.dedo === 'cima') { P(d, md[0] - 1, md[1] - 7, 2, 5, PELE[3]); P(d, md[0] + 1, md[1] - 7, 1, 5, PELE[1]); } else if (p.dedo === 'aberta') { for (const [i, j, h] of [[-3, -5, 3], [-1, -6, 4], [1, -6, 4], [3, -4, 3]]) { P(d, md[0] + i, md[1] + j, 1, h, PELE[3]); P(d, md[0] + i + 1, md[1] + j, 1, h, PELE[1]); } } else if (p.dedo === 'polegar') { P(d, md[0] - 5, md[1] - 1, 4, 2, PELE[3]); P(d, md[0] - 5, md[1] + 1, 4, 1, PELE[1]); } else if (p.dedo === 'joinha') { P(d, md[0] - 3, md[1] - 7, 3, 6, PELE[3]); P(d, md[0] - 3, md[1] - 7, 1, 4, PELE[4]); P(d, md[0], md[1] - 6, 1, 4, PELE[1]); for (const j of [-2, 0, 2]) { P(d, md[0], md[1] + j, 4, 1, PELE[2]); P(d, md[0] + 1, md[1] + j + 1, 3, 1, PELE[1]); } }
-    // contorno escuro por fora, como o do Bob
-    const [c, g] = tela(LW, LH); for (let j = 0; j < LH; j++) for (let i = 0; i < LW; i++) { const v = d[j * LW + i]; if (v) R(g, i, j, 1, 1, v); else if ((i && d[j * LW + i - 1]) || (i < LW - 1 && d[j * LW + i + 1]) || (j && d[(j - 1) * LW + i]) || (j < LH - 1 && d[(j + 1) * LW + i])) R(g, i, j, 1, 1, CONTORNO); } c.cabeca = [Math.round(hx), Math.round(hy)]; return c;
+    // o notebook da firma, fechado, com o quadrado na tampa
+    if (p.nota) { const nx = Math.round(md[0]) - 3, ny = Math.round(md[1]) - 9; P(d, nx, ny, 24, 15, '#7d878c'); P(d, nx, ny, 23, 14, '#aab4b8'); P(d, nx, ny, 23, 1, '#e3eaec'); P(d, nx + 9, ny + 4, 6, 6, '#5b676c'); P(d, nx + 11, ny + 6, 2, 2, '#aab4b8'); parte(d, bola(md[0], md[1] + 1, 3, 2.7), PELE, .2); }
+    const c = contorna(d); c.cabeca = [Math.round(hx), Math.round(hy)]; return c;
   }
 
   // ================= a cena =================
@@ -77,8 +84,8 @@ const Fred = (() => {
 
   // ---- a sala por dentro: teto com placas de luz e piso encerado, que reflete as placas
   function salao(g, c, t, e) {
-    const k = [c.D.toFixed(4), c.X.toFixed(4), c.Y.toFixed(4)].join(); if (k !== chave) {
-      chave = k; const im = fk.createImageData(W, H), d = im.data; for (let y = 0; y < H; y++) { const s = (H / 2 - y - .5) / f, alto = s > 0, dist = ((alto ? 1.97 : 1.03) - c.Y) / (s || 1e-6), p = dist - c.D; if (!(dist > 0) || p > (alto ? 4 : 2.5)) continue; const m = p / .95 + .15, perto = Math.abs(m - Math.round(m)) < .17, claro = Math.max(.45, Math.min(1.1, 1 - p * .16)); for (let x = 0; x < W; x++) { const q = c.X + (x + .5 - W / 2) / f * dist, a = q / 1.05, placa = perto && Math.abs(a - Math.round(a)) < .32, i = (y * W + x) * 4; let r, v, b; if (alto) { if (placa) { r = 250; v = 255; b = 232; } else { const forro = p < .1 && (Math.abs(Math.abs(a - Math.round(a)) - .5) < .012 || Math.abs(m - Math.round(m)) > .49) ? .9 : 1; r = 104 * claro * forro; v = 119 * claro * forro; b = 92 * claro * forro; } } else { const o = (Math.floor(q / .7) + Math.floor(p / .7)) & 1; r = (o ? 84 : 72) * claro; v = (o ? 97 : 84) * claro; b = (o ? 80 : 70) * claro; if (placa) { r += 24; v += 27; b += 21; } } d[i] = r; d[i + 1] = v; d[i + 2] = b; d[i + 3] = 255; } } fk.putImageData(im, 0, 0);
+    const L = e.acesas === undefined ? 9 : e.acesas, k = [c.D.toFixed(4), c.X.toFixed(4), c.Y.toFixed(4), L].join(); if (k !== chave) {
+      chave = k; const im = fk.createImageData(W, H), d = im.data; for (let y = 0; y < H; y++) { const s = (H / 2 - y - .5) / f, alto = s > 0, dist = ((alto ? 1.97 : 1.03) - c.Y) / (s || 1e-6), p = dist - c.D; if (!(dist > 0) || p > (alto ? 4 : 2.5)) continue; const m = p / .95 + .15, perto = Math.abs(m - Math.round(m)) < .17, breu = m > L - .35, claro = Math.max(.45, Math.min(1.1, 1 - p * .16)) * (breu ? .36 : 1); for (let x = 0; x < W; x++) { const q = c.X + (x + .5 - W / 2) / f * dist, a = q / 1.05, placa = perto && Math.abs(a - Math.round(a)) < .32, i = (y * W + x) * 4; let r, v, b; if (alto) { if (placa) { if (breu) { r = 48; v = 58; b = 54; } else { r = 250; v = 255; b = 232; } } else { const forro = p < .1 && (Math.abs(Math.abs(a - Math.round(a)) - .5) < .012 || Math.abs(m - Math.round(m)) > .49) ? .9 : 1; r = 104 * claro * forro; v = 119 * claro * forro; b = 92 * claro * forro; } } else { const o = (Math.floor(q / .7) + Math.floor(p / .7)) & 1; r = (o ? 84 : 72) * claro; v = (o ? 97 : 84) * claro; b = (o ? 80 : 70) * claro; if (placa && !breu) { r += 24; v += 27; b += 21; } } if (breu) { r *= .82; b *= 1.22; } d[i] = r; d[i + 1] = v; d[i + 2] = b; d[i + 3] = 255; } } fk.putImageData(im, 0, 0);
     }
     g.drawImage(fc, 0, 0); const art = Sala.camadas(t, e), camada = (l, d, r) => { const q = tam(c, d, 1), h = px(c, d), x0 = W / 2 - c.X * h, w = 252 * q, y = Math.round(H / 2 + (c.Y - 1.5) * h - r * q), a = Math.round(60 * q); for (let i = Math.floor(-x0 / w - .5); i * w - w / 2 + x0 < W; i++) { const k0 = Math.round(x0 + i * w - w / 2), k1 = Math.round(x0 + (i + 1) * w - w / 2); g.save(); if (i & 1) { g.translate(k0 + k1, 0); g.scale(-1, 1); } g.drawImage(art, 0, l * 60, 252, 60, k0, y, k1 - k0, a); g.restore(); } return y + a; };
     g.imageSmoothingEnabled = c.S !== 2; camada(0, 2.4, 30); const pe = camada(1, 1.45, 21.4); R(g, 0, pe, W, Math.max(1, Math.round(c.S)), '#1a241c', .55); R(g, 0, 0, W, H, '#10231c', e.luz); g.imageSmoothingEnabled = false; return art;
@@ -113,8 +120,8 @@ const Fred = (() => {
     R(g, 11, 11, 162, 170, '#8d8671'); R(g, 13, 13, 158, 166, '#5b5647'); R(g, 11, 180, 162, 2, '#f1ebd8'); R(g, 172, 12, 2, 169, '#e6dfca'); Px.tons(g, 16, 16, 152, 160, ['#02060a', '#050c10', '#071014', '#0a161b', '#0d1c22'], (x, y) => { const a = (x - 76) / 76, b = (y - 80) / 80, r = Math.pow(Math.abs(a), 5) + Math.pow(Math.abs(b), 5); return r > 1 ? 0 : 3.1 - r * 2.2 - (y % 3 === 0 ? .7 : 0); });
     for (let i = 0; i < 34; i++) R(g, 26 + i, 60 - i, 5, 1, '#cfeee6', .05); marca(g, 14, 186, 8, '#6f6959'); R(g, 160, 188, 8, 3, '#34d399'); R(g, 160, 188, 8, 1, '#a7f3d0'); return c;
   }
-  function deperto(g, c, t) {
-    const v = liso(4, 6.4, c.S); if (v <= 0) return; monitor = monitor || fazMonitor(); const e = tam(c, .42, 2) / 8, h = px(c, .42), x = W / 2 + (137 - 126) * e * 8 - c.X * h, y = H / 2 + (8 - 30) * e * 8 + (c.Y - 1.5) * h; g.globalAlpha = v; g.imageSmoothingEnabled = true; g.drawImage(monitor, Math.round(x), Math.round(y), Math.round(184 * e), Math.round(200 * e)); g.imageSmoothingEnabled = false; const l = 72 * e, o = v * (1 - liso(.8, 1, c.z)); if (o > 0) { g.globalAlpha = o; marca(g, Math.round(x + 92 * e - l / 2), Math.round(y + 96 * e - l / 2), Math.round(l), '#8fd8c4'); } g.globalAlpha = 1;
+  let relogio = null; function deperto(g, c, t, hora) {
+    const v = liso(4, 6.4, c.S); if (v <= 0) return; monitor = monitor || fazMonitor(); const e = tam(c, .42, 2) / 8, h = px(c, .42), x = W / 2 + (137 - 126) * e * 8 - c.X * h, y = H / 2 + (8 - 30) * e * 8 + (c.Y - 1.5) * h; g.globalAlpha = v; g.imageSmoothingEnabled = true; g.drawImage(monitor, Math.round(x), Math.round(y), Math.round(184 * e), Math.round(200 * e)); g.imageSmoothingEnabled = false; const l = 72 * e, o = v * (1 - liso(.8, 1, c.z)); if (o > 0 && hora) { if (!relogio) { let q;[relogio, q] = tela(17, 5); Px.escreve(q, '18:00', 0, 0, '#8fd8c4'); } g.globalAlpha = o; g.drawImage(relogio, Math.round(x + 24 * e), Math.round(y + 80 * e), Math.round(136 * e), Math.round(40 * e)); } else if (o > 0) { g.globalAlpha = o; marca(g, Math.round(x + 92 * e - l / 2), Math.round(y + 96 * e - l / 2), Math.round(l), '#8fd8c4'); } g.globalAlpha = 1;
   }
 
   function pinta(g, u, vida) {
@@ -132,14 +139,15 @@ const Fred = (() => {
     if (k !== mantoK) { mantoK = k; let m;[manto, m] = tela(W, H); const im = m.createImageData(W, H), d = im.data; for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) { if (x >= x0 && x < x1 && y >= y0 && y < y1) continue; const r = Math.hypot((x - mx) / (40 * e), (y - my) / (34 * e)), a = Math.min(.93, .34 + Math.pow(r, 1.7) * .55); d[i] = 5; d[i + 1] = 12; d[i + 2] = 21; d[i + 3] = Math.floor(a * 12 + Px.bay(x >> 1, y >> 1)) / 12 * 255; } m.putImageData(im, 0, 0); }
     g.drawImage(manto, 0, 0); luz(g, Math.round((x0 + x1) / 2), Math.round((y0 + y1) / 2), Math.round(38 * e), '#4fd0b8', .30);
   }
-  // ---- a mesma sala nos dias de trabalho. q: zoom (0 de longe, 1 dentro do monitor), fred (a pose dele, ou nada), cara, olha, tela e escuro (todo mundo já foi embora)
+  // ---- a mesma sala nos dias de trabalho. q: zoom (0 de longe, 1 dentro do monitor), aberta (enquadra o corredor, mesmo sem o Fred), fred (a pose dele, ou nada),
+  // cara, olha, tela, escuro (todo mundo já foi embora) e, na hora de ir embora, hora, saem, foge e acesas (ver sala.js)
   function visita(g, vida, q) {
-    const c = camera(q.zoom > 0 ? ZOOM + Math.min(1, q.zoom) * (DUR - ZOOM) : 5, q.fred ? 0 : 130), e = { luz: .09, olha: q.olha || 0, treme: 0, parado: true, tela: q.tela, cara: q.cara, vazio: !!q.escuro }, lugar = (d, ax, ay) => { const z = tam(c, d, 2), h = px(c, d); return [Math.round(W / 2 + (ax - 126) * z - c.X * h), Math.round(H / 2 + (ay - 30) * z + (c.Y - 1.5) * h), z]; }; ultimo = ''; const art = salao(g, c, vida, e), img = ampliada(art, ['v', Math.floor(vida * 12), e.olha, e.tela, e.cara, e.vazio].join()); folha(g, c, img, 0, .66); folha(g, c, img, 1, .42);
-    if (q.fred) { fig = retratada(q.fred); figK = ''; poeFred(g, c, alvo()[1]); } g.imageSmoothingEnabled = false; if (q.escuro) noite(g, lugar); deperto(g, c, vida); if (c.z > .92) R(g, 0, 0, W, H, '#071014', liso(.92, 1, c.z)); Predio2D.vinheta(g);
+    const c = camera(q.zoom > 0 ? ZOOM + Math.min(1, q.zoom) * (DUR - ZOOM) : 5, q.fred || q.aberta ? 0 : 130), e = { luz: .09, olha: q.olha || 0, treme: 0, parado: true, tela: q.tela, cara: q.cara, vazio: !!q.escuro, hora: q.hora ? 1 : 0, saem: q.saem, foge: q.foge, acesas: q.acesas, nota: q.nota ? 1 : 0 }, lugar = (d, ax, ay) => { const z = tam(c, d, 2), h = px(c, d); return [Math.round(W / 2 + (ax - 126) * z - c.X * h), Math.round(H / 2 + (ay - 30) * z + (c.Y - 1.5) * h), z]; }; ultimo = ''; const art = salao(g, c, vida, e), img = ampliada(art, ['v', Math.floor(vida * 12), e.olha, e.tela, e.cara, e.vazio, e.hora, e.saem, e.foge, e.acesas, e.nota].join()); folha(g, c, img, 0, .66); folha(g, c, img, 1, .42);
+    if (q.fred) { fig = retratada(q.fred); figK = ''; poeFred(g, c, alvo()[1]); } g.imageSmoothingEnabled = false; if (q.escuro) noite(g, lugar); deperto(g, c, vida, q.tela === 'hora'); if (c.z > .92) R(g, 0, 0, W, H, '#071014', liso(.92, 1, c.z)); Predio2D.vinheta(g);
   }
   // o retrato da caixa de fala: dois quadros, boca fechada e boca aberta
   function retrato() {
     const [c, g] = tela(42, 21); for (const b of [0, 1]) { g.save(); g.beginPath(); g.rect(b * 21, 0, 21, 21); g.clip(); Px.degrade(g, b * 21, 0, 21, 21, ['#cdd7a8', '#a3b085', '#6f7d5f'], 5); R(g, b * 21, 0, 21, 2, '#5c6753'); R(g, b * 21 + 3, 0, 9, 1, '#fdffe9'); const v = figura({ boca: b, olha: 0 }), [x, y] = v.cabeca; g.drawImage(v, b * 21 + 10 - x, 11 - y); g.restore(); } return c.toDataURL();
   }
-  return { prepara, pinta, visita, aquece, figura, retrato, FALAS, PISADAS, DUR, ZOOM };
+  return { prepara, pinta, visita, aquece, figura, retrato, massa: { LW, LH, PE, MEIO, bola, tubo, junta, parte, ponto: P, contorna }, FALAS, PISADAS, DUR, ZOOM };
 })();

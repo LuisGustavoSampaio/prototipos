@@ -5,12 +5,13 @@ const Dias = (() => {
   const FRED = ['Agora é sem ajuda.', 'A meta sobe todo dia.', 'Metade da semana. Continue.', 'Amanhã é a sua avaliação.', 'Hoje eu fico olhando.'], DE_VOLTA = 'De volta. A meta não mudou.';
 
   // ---- o que fica guardado no aparelho
-  let ficha = { treino: false, linhas: [], demissoes: 0, recorde: 0, noites: 0, manhas: 0 };
-  try { const v = JSON.parse(localStorage.getItem(CHAVE)); if (v) ficha = { treino: !!v.treino, linhas: (v.linhas || []).filter((x, i, a) => LINHAS[x] && a.indexOf(x) === i), demissoes: v.demissoes | 0, recorde: v.recorde >= ACIMA.andar ? v.recorde | 0 : 0, noites: Math.min(4, v.noites | 0), manhas: Math.min(4, v.manhas | 0) }; } catch (e) {}
+  // voltas: quantas noites ele já viu com o caminho inteiro (quem jogou antes de o caminho existir vê uma vez)
+  let ficha = { treino: false, linhas: [], demissoes: 0, recorde: 0, voltas: 0, manhas: 0 };
+  try { const v = JSON.parse(localStorage.getItem(CHAVE)); if (v) ficha = { treino: !!v.treino, linhas: (v.linhas || []).filter((x, i, a) => LINHAS[x] && a.indexOf(x) === i), demissoes: v.demissoes | 0, recorde: v.recorde >= ACIMA.andar ? v.recorde | 0 : 0, voltas: Math.min(4, v.voltas | 0), manhas: Math.min(4, v.manhas | 0) }; } catch (e) {}
   const guarda = () => { try { localStorage.setItem(CHAVE, JSON.stringify(ficha)); } catch (e) {} };
 
-  // ---- uma cena de cada vez: { dura, depois, pinta(g, u, vida), falas, sons, ar }
-  let M = null, cena = null, u = 0, agora = 0, ativo = false, n = 0, titulo = '';
+  // ---- uma cena de cada vez: { dura, depois, pinta(g, u, vida), falas, sons, ar, pula, passa }
+  let M = null, cena = null, u = 0, agora = 0, ativo = false, n = 0, titulo = '', passou = -1;
   const vai = c => { cena = c; u = 0; titulo = c.titulo || ''; if (c.entra) c.entra(); }, cortina = (g, u, dura) => Elevador.portas(g, Math.min(liso(0, .32, u), 1 - liso(dura - .30, dura - .02, u)));
   function quadro(g, dt, vida) { agora += dt; const a = u, c = cena; u += dt; if (c.sons) for (const [s, f] of c.sons) if (a < s && u >= s) f(); M.Som.ar(...(c.ar ? c.ar(u) : [0, .05])); c.pinta(g, u, vida); if (c.dura && u >= c.dura && c === cena) c.depois(); }
 
@@ -31,16 +32,17 @@ const Dias = (() => {
     Treino.quando(J => { if (cena !== esta) return; J.ouve({ acertou: d.avaliacao ? promove : descanso, perdeu: demite }); J.dia({ n, nome: d.nome, meta: d.meta, pecas: d.pecas, avaliacao: !!d.avaliacao, linhas: ficha.linhas, fala: n === 0 && ficha.demissoes ? DE_VOLTA : FRED[n], rosto: M.rosto }); M.foca(); });
   }
   const recua = (u, t = .85) => calmo ? 0 : 1 - liso(0, t, u) * .999;   // a câmera sai de dentro do monitor
-  // ---- fim do expediente: a luz do escritório apaga, ele volta pra casa, cada noite tem a sua cena,
-  // e os resultados do dia sobem no final com a cena ainda viva por trás: quem quer aprecia, quem tem pressa segue
-  // noite que ele já viu passa mais rápido: direto em casa, e o cartão sobe antes
+  // ---- fim do expediente: a volta pra casa inteira (volta.js) e a noite, que é diferente a cada dia. Os resultados do dia sobem no final
+  // com a cena ainda viva por trás: quem quer aprecia, quem tem pressa segue. Um toque passa pro próximo plano e o botão vai direto pros resultados
+  // noite que ele já viu passa mais rápido: a luz apaga, ele já está em casa e o cartão sobe antes
   const MOSTRA = [2.9, 2.9, 2.65, 3.0]; let total = { pontos: 0, melhor: 0, combo: 0 };
   const soma = r => { total = { pontos: total.pontos + r.pontos, melhor: Math.max(total.melhor, r.melhor), combo: Math.max(total.combo, r.combo) }; };
   function descanso(r) {
-    const noite = n, d = DIAS[n], { Som } = M, viu = ficha.noites > noite, sai = calmo ? .1 : 1.0, casa = sai + (viu ? 0 : calmo ? 1.2 : Rua.VOLTA(noite)), mostra = casa + (calmo ? .5 : MOSTRA[noite] - (viu ? .9 : 0)); let aberto = -1; soma(r); if (!viu) { ficha.noites = noite + 1; guarda(); } M.monitor(false);
-    vai({ toque: true, pula() { u = mostra; }, pulaAte: mostra, ar: u => [0, u < sai ? .05 : u < casa ? .02 : .01], sons: calmo ? [] : [[.72, Som.chave], ...(viu ? [] : Rua.sonsDaVolta(noite, Som).map(([t, f]) => [sai + t, f])), ...Casa.sons(noite, Som).map(([t, f]) => [casa + t, f])], pinta(g, u, vida) {
-      if (u < sai) { if (u > .76 && !viu) Rua.aquece(false); return Fred.visita(g, vida, { zoom: recua(u, .50), cara: u > .30 ? 'feliz' : undefined, tela: 'marca', escuro: u > .72 }); } if (u < casa) return Rua.volta(g, noite, calmo ? Rua.parada(noite) : u - sai, vida);
-      if (u >= mostra && aberto < 0) { aberto = u; M.resultado({ titulo: d.nome + ' completa!', dia: noite, pontos: r.pontos, linhas: [['Pontos', r.pontos, ' / ' + r.meta], ['Maior jogada', r.melhor], ['Maior combo', '×' + r.combo], ['Peças que sobraram', r.sobra]], botao: 'Ir trabalhar' }, () => amanhece(noite, cenaK(), viu)); }
+    const noite = n, d = DIAS[n], { Som } = M, viu = ficha.voltas > noite, V = viu ? null : Volta.planos(noite, Som), casa = viu ? (calmo ? .1 : 1.0) : V.dura, mostra = casa + (calmo ? .5 : MOSTRA[noite] - (viu ? .9 : 0)); let aberto = -1; soma(r); if (!viu) { ficha.voltas = noite + 1; guarda(); } M.monitor(false);
+    const cartao = () => M.resultado({ titulo: d.nome + ' completa!', dia: noite, pontos: r.pontos, linhas: [['Pontos', r.pontos, ' / ' + r.meta], ['Maior jogada', r.melhor], ['Maior combo', '×' + r.combo], ['Peças que sobraram', r.sobra]], botao: 'Ir trabalhar' }, () => amanhece(noite, cenaK(), viu));
+    vai({ toque: true, pula() { u = mostra; }, passa() { u = u < casa ? (V ? V.em(u).ate : casa) : mostra; }, pulaAte: mostra, falas: V && V.falas, ar: u => u >= casa ? [0, .01] : V ? V.em(u).ar : [0, .05], sons: [...(V ? V.sons : calmo ? [] : [[.72, Som.chave]]), ...(calmo ? [] : Casa.sons(noite, Som).map(([t, f]) => [casa + t, f]))], pinta(g, u, vida) {
+      if (u < casa) { if (V) { const p = V.em(u); p.pinta(g, noite, u - p.de, vida); if (u > 1) Volta.aquece(noite); } else Fred.visita(g, vida, { zoom: recua(u, .50), hora: 1, cara: u > .30 ? 'feliz' : undefined, tela: 'hora', escuro: u > .72 }); return; }
+      if (u >= mostra && aberto < 0) { aberto = u; cartao(); }
       if (aberto >= 0 && u > aberto + .5) Rua.aquece(true); Casa.noite(g, noite, calmo ? 2.6 : u - casa, vida, { cartao: { q: aberto < 0 ? 0 : liso(0, .38, u - aberto), px: M.alturaDoCartao() } });
     } }); const minha = cena, cenaK = () => (cena === minha ? u - casa : 3);
   }
@@ -90,6 +92,11 @@ const Dias = (() => {
     } });
   }
 
+  // só pra assistir, sem jogar: as quatro voltas pra casa, uma depois da outra. Não mexe no que está guardado
+  function mostraVoltas() {
+    const { Som } = M, noite = i => { n = i; const V = Volta.planos(i, Som), dura = V.dura + (calmo ? 1.4 : MOSTRA[i] + .6), segue = () => (i < 3 ? noite(i + 1) : M.inicio()); vai({ toque: true, pula: segue, passa() { if (u < V.dura) u = V.em(u).ate; else segue(); }, depois: segue, dura, titulo: DIAS[i].nome, onde: 'teto', de: .9, ate: 2.3, falas: V.falas, ar: u => u < V.dura ? V.em(u).ar : [0, .01], sons: [...V.sons, ...(calmo ? [] : Casa.sons(i, Som).map(([t, f]) => [V.dura + t, f]))], pinta(g, u, vida) { if (u < V.dura) { const p = V.em(u); p.pinta(g, i, u - p.de, vida); if (u > 1) Volta.aquece(i); } else Casa.noite(g, i, calmo ? 2.6 : u - V.dura, vida); } }); };
+    ativo = true; M.monitor(false); noite(0);
+  }
   // só pra assistir, sem jogar: a volta à noite e as quatro manhãs, uma depois da outra. Não mexe no que está guardado
   function mostraFretado() {
     const { Som } = M, ida = i => { n = i + 1; const dura = calmo ? 2 : Rua.MANHA[i], segue = () => (i < 3 ? ida(i + 1) : M.inicio()); vai({ toque: true, pula: segue, depois: segue, dura, titulo: DIAS[n].nome, onde: 'teto', de: .12, ate: dura - .38, ar: () => [.03, 0], sons: calmo ? [] : Rua.sonsDaManha(i, Som), pinta: (g, u, vida) => Rua.manha(g, i, calmo ? Rua.FIXA[i] : u, vida) }); };
@@ -102,7 +109,9 @@ const Dias = (() => {
   // a fala de agora, com o instante em que ela começou
   function fala() { const f = cena && cena.falas && cena.falas.find(([a, b]) => u >= a && u < b); if (!f) return null; return f.o || (f.o = { texto: f[2], quem: f[3], em: agora - (u - f[0]) }); }
   return {
-    liga(m) { M = m; }, comeca, fretado: mostraFretado, promocao() { ativo = true; n = DIAS.length - 1; M.monitor(false); promove({ pontos: 0, melhor: 0, combo: 0 }); }, quadro, para() { ativo = false; cena = null; }, pula() { if (!cena) return; if (cena.pula) cena.pula(); else if (cena.depois) cena.depois(); }, treinou() { if (!ficha.treino) { ficha.treino = true; guarda(); } }, zera() { ficha = { treino: true, linhas: [], demissoes: 0, recorde: 0, noites: 0, manhas: 0 }; guarda(); },
+    liga(m) { M = m; }, comeca, fretado: mostraFretado, promocao() { ativo = true; n = DIAS.length - 1; M.monitor(false); promove({ pontos: 0, melhor: 0, combo: 0 }); }, volta: mostraVoltas, quadro, para() { ativo = false; cena = null; }, pula() { if (!cena) return; M.Som.vira(); if (cena.pula) cena.pula(); else if (cena.depois) cena.depois(); },
+    // o toque na cena: passa um plano de cada vez onde a cena tem vários
+    passa() { if (!cena || agora - passou < .3) return; passou = agora; if (!cena.passa) return this.pula(); M.Som.vira(); cena.passa(); }, treinou() { if (!ficha.treino) { ficha.treino = true; guarda(); } }, zera() { ficha = { treino: true, linhas: [], demissoes: 0, recorde: 0, voltas: 0, manhas: 0 }; guarda(); },
     get ativo() { return ativo; }, get fala() { return fala(); }, get agora() { return agora; }, get titulo() { return cena && titulo && u > (cena.de || .25) && u < (cena.ate || cena.dura - .42) ? titulo : ''; }, get onde() { return (cena && cena.onde) || ''; }, get toquePula() { return !!cena && !!cena.toque && u > .5 && pode(); }, get noMonitor() { return !!(cena && cena.monitor); }, get daPraPular() { return !!cena && pode(); }, get dia() { return DIAS[n].nome; }, get cargo() { return AQUI.nome; }, get ficha() { return ficha; },
   };
 })();
