@@ -1,6 +1,6 @@
 // ---------- Cena 3: a fábrica de verdade. O cartaz abaixa, a câmera sobe até o letreiro e o letreiro mente ----------
 const Fachada = (() => {
-  const { mix, tela, R, sorte, acaso, seg, liso, entre, arranca, mola, degrade, tons, luz, linha, disco, escreve, larg, poe, zebra, mapa } = Px;
+  const { mix, tela, R, sorte, acaso, seg, liso, entre, arranca, mola, degrade, tons, luz, linha, disco, escreve, larg, poe, zebra } = Px;
   const NOME = 'RECIBLOCO';
   let W = 0, H = 0, cx = 0, HB = 0, y0 = 0, y1 = 0, yc = 0, k = 3, ceu, fabrica, frente, madrugada;
 
@@ -89,9 +89,8 @@ const Fachada = (() => {
     const c = Porta.cartaz(), x = cx - 60 + Math.round(Math.sin(vida * 1.6)), Y = Math.round(y); R(g, x + 4, Y + 5, 120, 168, '#0b0710', .35); poe(g, c, x, Y); if (noite > 0) R(g, x, Y, 120, 168, '#0a1030', .52 * noite); else R(g, x, Y, 120, 168, '#ffb060', .06);
     for (const l of [-1, 1]) pata(g, l < 0 ? x - 7 : x + 107, Y + 136, l, noite);
   }
-  const PATINHA = ['.....kkkkkkk......', '...kkwwwwwwwkk....', '..kwwwwwwwwwwwk...', '.kwwwwwwwwwwwwwk..', '.kwwwwwwwwwwwwwsk.', 'kwwwwwwwwwwwwwwsk.', 'kwwkwwwwkwwwwkwssk', 'kwwkwwwwkwwwwkwssk', 'kwwkwwwwkwwwwkwssk', '.kkwwwwwkwwwwwsssk', '..kkkkkkwwwwwwsssk', '......kwwwwwwwsssk']; let patas;
-  function pata(g, x, y, l, noite) {
-    if (!patas) { const [c, q] = tela(44, 170), P = { k: '#1d1a1c', w: '#f4f0e6', s: '#d3cbbd' }; for (let j = 10; j < 170; j++) { const a = 23 - Math.round((j - 10) * .13) - (j % 13 === 6 ? 1 : 0), w = 13 + Math.round((j - 10) * .05); R(q, a - 1, j, w + 2, 1, P.k); R(q, a, j, w, 1, P.w); R(q, a + w - 4, j, 4, 1, P.s); if (j % 13 === 9) R(q, a + 2, j, 1, 3, P.s); if (j > 26 && j < 42) R(q, a + 1 + (j % 3), j, w - 5, 1, '#a9adb3'); if (j > 29 && j < 39) R(q, a + 3, j, w - 8, 1, '#7d828b'); } q.drawImage(mapa(PATINHA, P), 17, 0); patas = c; }
+  let patas; function pata(g, x, y, l, noite) {
+    patas = patas || Elenco.pata(170);
     g.save(); if (l > 0) { g.translate(Math.round(x) * 2 + 20, 0); g.scale(-1, 1); } const X = Math.round(x) - 19; g.drawImage(patas, X, y); if (noite > 0) { g.globalAlpha = .5 * noite; g.drawImage(patasNoite(), X, y); g.globalAlpha = 1; } g.restore();
   }
   let pn; const patasNoite = () => pn = pn || Px.vulto(patas, '#0a1030');

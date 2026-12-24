@@ -1,0 +1,179 @@
+/* ---------- O treino: o pátio com a prensa em volta ----------
+   O desenho da máquina é um canvas só (cenario.js); aqui ficam os números, os blocos e os efeitos por cima dele.
+   --px é um ponto do desenho na tela, --cell o lado de uma casa e --t0 a --t3 as texturas dos materiais. */
+#treino{position:fixed;inset:0;margin:0 auto;overflow:hidden;background:#0d181b;color:#f6f1e4;font:22px/1.1 'Jersey 10',ui-monospace,monospace;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:none}
+@media(min-aspect-ratio:3/4){#treino{width:calc(100vh*9/16)}}
+@media(orientation:landscape) and (max-height:540px){#treino{width:auto}}
+#treino[hidden]{display:none}
+/* enquanto o treino está aberto, a página de trás some */
+html.treinando,html.treinando body{background:#05070b;overflow:hidden}
+html.treinando #topo,html.treinando #hud,html.treinando main{visibility:hidden}
+#treino>canvas{position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none}
+#hap{position:fixed;left:-99px;top:0;opacity:0;pointer-events:none}
+
+/* o balão do Seu Osmar. As caixas de fala são as mesmas da abertura */
+.tr-fala{position:absolute;margin:0;display:flex;align-items:center;padding:6px 12px 8px;background:#f6f1e4;color:#16262a;border:3px solid #0d181b;box-shadow:0 4px 0 #0d181b;font-size:clamp(23px,6.4vw,26px);line-height:1;min-height:44px;z-index:4}
+.tr-fala::before{content:'';position:absolute;left:-15px;top:20px;width:15px;height:15px;background:linear-gradient(#0d181b,#0d181b) 0 3px/15px 3px no-repeat,linear-gradient(#0d181b,#0d181b) 3px 6px/12px 3px no-repeat,linear-gradient(#0d181b,#0d181b) 6px 9px/9px 3px no-repeat,linear-gradient(#0d181b,#0d181b) 9px 12px/6px 3px no-repeat,linear-gradient(#0d181b,#0d181b) 0 0/15px 3px no-repeat}
+.tr-fala::after{content:'';position:absolute;left:-9px;top:23px;width:12px;height:6px;background:linear-gradient(#f6f1e4,#f6f1e4) 0 0/12px 3px no-repeat,linear-gradient(#f6f1e4,#f6f1e4) 3px 3px/9px 3px no-repeat}
+.tr-fala.chega{animation:tr-chega .22s cubic-bezier(.25,1.6,.5,1)}
+.tr-resto{visibility:hidden}
+@keyframes tr-chega{from{transform:translateX(-10px) scale(.94)}}
+.tr-lido{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- Painel: a barra da meta e os três mostradores ---------- */
+#painel{position:absolute;box-sizing:border-box;display:grid;grid-template-rows:minmax(0,4fr) minmax(0,5fr);gap:calc(var(--px)*2);padding:calc(var(--px)*3) calc(var(--px)*4) calc(var(--px)*4);z-index:3}
+#bar{position:relative;background:#0d181b;border:var(--px) solid #0d181b;overflow:hidden}
+#ghost,#fill{position:absolute;left:0;top:0;bottom:0;width:0}
+#ghost{background:#fff;transition:width .12s steps(2)}
+#fill{background:#5fd39a;box-shadow:inset 0 var(--px) 0 rgba(255,255,255,.4),inset 0 calc(var(--px)*-1) 0 rgba(0,0,0,.28);transition:width .5s cubic-bezier(.3,0,.2,1) .16s,background-color .2s}
+#bar .seg{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - var(--px)),rgba(13,24,27,.6) calc(5% - var(--px)) 5%);pointer-events:none}
+#bar.near #fill{animation:pisca .5s steps(2) infinite}
+#bar.done #fill{background:#ffcb3d}
+#bar.dead #fill{background:#ff8b76}
+#bar.full #fill{background:#ffcb3d repeating-linear-gradient(135deg,transparent 0 10px,rgba(29,26,28,.22) 10px 20px);animation:pisca .3s steps(2) 6}
+/* o pedaço listrado mostra até onde o caixa vai se a peça cair ali */
+#pv{position:absolute;top:0;bottom:0;left:0;width:0;background:repeating-linear-gradient(-45deg,#8ad9b5 0 6px,#3a8f6a 6px 12px) 0 0/17px 100%;animation:pvslide .6s linear infinite}
+#pv.win{background-image:repeating-linear-gradient(-45deg,#ffcb3d 0 6px,#c98a1c 6px 12px)}
+#pv[hidden]{display:none}
+#score,#miss{position:absolute;top:50%;translate:0 -50%;z-index:2;font-weight:400;line-height:1;white-space:nowrap;text-shadow:2px 0 #0d181b,-2px 0 #0d181b,0 2px #0d181b,0 -2px #0d181b,2px 2px #0d181b,-2px 2px #0d181b,2px -2px #0d181b,-2px -2px #0d181b}
+#score{left:7px;font-size:calc(27px*var(--letra));color:#fff}
+#miss{right:8px;font-size:calc(22px*var(--letra));color:#ffe08a}
+#miss.ok{color:#9dffd0}#miss.bad{color:#ffb3a3}
+#calc{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) auto minmax(0,1fr) auto minmax(0,1.15fr);gap:calc(var(--px)*2)}
+.box{position:relative;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 7px;border:var(--px) solid #0d181b;box-shadow:inset var(--px) var(--px) 0 rgba(255,255,255,.42),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 rgba(0,0,0,.24)}
+.box small{position:relative;z-index:3;flex:none;font-size:max(15px,calc(18px*var(--letra)));line-height:1}
+.box b{position:relative;z-index:3;flex:1 1 auto;min-width:0;font-weight:400;font-size:calc(30px*var(--letra));line-height:1.05;text-align:right;overflow:hidden;white-space:nowrap}
+.box.long small{display:none}
+.x{position:relative;z-index:3;align-self:center;font-size:27px;line-height:1;text-shadow:2px 2px 0 #0d181b}
+#chipsBox{background:#ffcb3d;color:#2a1d00}
+#multBox{background:#ff8b76;color:#2d0904}
+#totBox{background:#f6f1e4;color:#16262a;transition:background-color .2s}
+#calc.old .box{filter:brightness(.62) saturate(.8)}
+#calc.old .box.burn,#calc.pv .box{filter:none}
+#calc.pv #totBox{background:#cdf5e0}
+#totBox.hot1{background:#ffe9a8}#totBox.hot2{background:#ffc070}#totBox.hot3{background:#ff8a5c}
+#totBox.rainbow{animation:arco .5s steps(6) infinite}
+#calc .cad{position:absolute;right:6px;bottom:-15px;z-index:6;background:#5fd39a;color:#0b2018;border:2px solid #0d181b;font-weight:400;font-size:18px;line-height:1;padding:2px 7px 4px;white-space:nowrap}
+.box.punch{animation:soco .26s cubic-bezier(.25,1.8,.5,1)}
+#totBox.slam{animation:carimba .38s cubic-bezier(.2,1.6,.4,1)}
+canvas.fire{position:absolute;pointer-events:none;z-index:2;image-rendering:pixelated}
+@keyframes pvslide{to{background-position:17px 0}}
+@keyframes pisca{50%{filter:brightness(1.45)}}
+@keyframes soco{from{transform:scale(1.18)}}
+@keyframes carimba{0%{transform:scale(1.6);filter:brightness(1.6)}}
+@keyframes arco{0%{border-color:#ff8b76}17%{border-color:#ffcb3d}33%{border-color:#5fd39a}50%{border-color:#6fb2f0}67%{border-color:#b69af0}83%{border-color:#ff9bd2}}
+
+/* ---------- O pátio ---------- */
+#wrap{position:absolute;z-index:1;transition:filter .5s ease-out}
+/* as peças da lição caem por trás do painel */
+#wrap.caindo{clip-path:inset(0 -40px -40px)}
+#wrap.gray{filter:grayscale(.85) brightness(.75)}
+#board{display:grid;grid-template-columns:repeat(8,var(--cell));grid-auto-rows:var(--cell);gap:var(--gap);padding:calc(var(--px)*4)}
+#board.lose{animation:treme .4s steps(5)}
+.casa,.b{background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated}
+.casa{position:relative}
+.casa.k0{background-image:var(--t0)}.casa.k1{background-image:var(--t1)}.casa.k2{background-image:var(--t2)}.casa.k3{background-image:var(--t3)}
+.casa.g{background-image:var(--t);opacity:.62;animation:fantasma .12s ease-out}
+.casa.hot{outline:var(--px) solid #fff;outline-offset:calc(var(--px)*-1);animation:acende .42s ease-in-out infinite alternate}
+.casa.charge{filter:brightness(1.7)}
+.casa.pop{animation:some .36s steps(4) forwards}
+.casa.alvo::after{content:'';position:absolute;inset:0;background:var(--alvo);opacity:.3;box-shadow:inset 0 0 0 var(--px) #fff;animation:alvo .8s steps(3) infinite alternate}
+.casa.alvo.g::after{display:none}
+.casa.mira{outline:var(--px) dashed #fff;outline-offset:calc(var(--px)*-1);z-index:1}
+/* a peça cai um tiquinho, achata ao bater (--sq maior = peça mais pesada) e volta */
+.casa.land{animation:pousa var(--ld,.22s) cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d,0s);z-index:1;transform-origin:50% 100%}
+.casa.land::before{content:'';position:absolute;inset:0;background:#fff;opacity:0;animation:clarao .2s ease-out;animation-delay:var(--d,0s);z-index:2}
+.casa.thump{animation:amassa .24s ease-out;transform-origin:50% 100%}
+#board.thud{animation:tranco .28s steps(4)}
+/* a prensa: placa zebrada que arma, bate e abre */
+.chapa{position:absolute;z-index:4;background-size:100% 100%;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 var(--px) 0 rgba(0,0,0,.45))}
+.chapa.pronta{animation:arma .16s steps(2) infinite}
+/* selo do combo no canto do pátio: ×N e as peças que ainda dá pra jogar sem perder */
+.cbadge{position:absolute;z-index:5;display:grid;justify-items:center;background:#0d181b;border:3px solid var(--tc);padding:2px 7px 4px;box-shadow:0 4px 0 #0d181b;transform:rotate(5deg);pointer-events:none}
+.cbadge b{font-weight:400;font-size:28px;line-height:1;color:var(--tc)}
+.cbadge span{display:flex;gap:3px;margin-top:2px}
+.cbadge em{display:block;width:8px;height:8px;background:var(--tc)}
+.cbadge em.off{background:#2c484e}
+.cbadge.pop{animation:selo .35s cubic-bezier(.25,1.8,.5,1)}
+.cbadge.warn{animation:balanca .3s steps(2) infinite}
+.cbanner{position:absolute;left:50%;transform:translate(-50%,-50%);line-height:1;white-space:nowrap;text-align:center;pointer-events:none;z-index:7;text-shadow:4px 4px 0 #0d181b,-4px 4px 0 #0d181b,4px -3px 0 #0d181b,-4px -3px 0 #0d181b,0 7px 0 #0d181b;animation:faixa 1s cubic-bezier(.2,.8,.3,1) forwards}
+.cbanner small{display:block;font-size:.5em;color:#fff;margin-top:4px}
+.cbanner.win{color:#ffe08a;animation-duration:1.45s}
+.cbanner.lost{color:#8fa3a1;animation:perdeu 1.1s ease-in forwards}
+@keyframes fantasma{from{opacity:0;transform:scale(.8)}}
+@keyframes acende{to{filter:brightness(1.4)}}
+@keyframes some{35%{transform:scale(1.15);filter:brightness(2)}100%{transform:scale(.1);opacity:0}}
+@keyframes alvo{to{opacity:.62}}
+@keyframes pousa{0%{transform:translateY(calc(var(--cell)*-.35)) scale(1.06)}40%{transform:translateY(0) scale(calc(1 + var(--sq,.08)*.6),calc(1 - var(--sq,.08)))}100%{transform:none}}
+@keyframes clarao{from{opacity:.75}to{opacity:0}}
+@keyframes amassa{0%{transform:scale(1.12,.78)}55%{transform:scale(.96,1.06)}100%{transform:none}}
+@keyframes tranco{25%{transform:translateY(var(--sh,3px))}50%{transform:translateY(calc(var(--sh,3px)*-.5))}75%{transform:translateY(calc(var(--sh,3px)*.3))}}
+@keyframes treme{25%{transform:translate(-6px,3px)}50%{transform:translate(6px,-3px)}75%{transform:translate(-3px,3px)}}
+@keyframes arma{50%{translate:0 var(--px)}}
+@keyframes selo{from{transform:rotate(5deg) scale(1.7)}}
+@keyframes balanca{50%{transform:rotate(-4deg) scale(1.05)}}
+@keyframes faixa{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}14%{opacity:1;transform:translate(-50%,-50%) scale(.88)}24%{transform:translate(-50%,-50%) scale(1.08)}34%{transform:translate(-50%,-50%)}80%{opacity:1;transform:translate(-50%,-60%)}100%{opacity:0;transform:translate(-50%,-110%)}}
+@keyframes perdeu{0%{opacity:0;transform:translate(-50%,-80%)}20%{opacity:1;transform:translate(-50%,-50%)}70%{opacity:1;transform:translate(-50%,-50%) rotate(-4deg)}100%{opacity:0;transform:translate(-50%,40%) rotate(-10deg)}}
+
+/* ---------- A mão: três peças na esteira ---------- */
+#hand{position:absolute;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));z-index:2}
+.slot{position:relative;display:grid;place-items:center;touch-action:none;cursor:grab}
+.peca{display:grid;gap:var(--gap)}
+.peca i{width:var(--m);height:var(--m)}
+.peca .b{background-image:var(--t);box-shadow:0 0 0 1px #0d181b}
+.peca .e{visibility:hidden}
+.mini{animation:flutua 3.2s step-end infinite}
+.mini .b{box-shadow:0 0 0 1px #0d181b,0 calc(var(--px)*2) 0 rgba(0,0,0,.5)}
+.slot:nth-child(2) .mini{animation-delay:-1.1s}.slot:nth-child(3) .mini{animation-delay:-2.2s}
+.slot.no .mini{opacity:.35;filter:grayscale(1);animation:none}
+.slot.up .mini{visibility:hidden}
+.slot.new .mini{animation:vemdaesteira .62s cubic-bezier(.2,.75,.35,1) both}
+.slot.new:nth-child(2) .mini{animation-delay:.05s}.slot.new:nth-child(3) .mini{animation-delay:.1s}
+.slot.back .mini{animation:volta .3s cubic-bezier(.25,1.8,.5,1)}
+#hand.quiet .mini{animation-play-state:paused}
+.slot .x{position:absolute;font-size:34px;color:#ff8b76;text-shadow:2px 2px 0 #0d181b,-2px -2px 0 #0d181b;pointer-events:none}
+#drag{position:fixed;left:0;top:0;pointer-events:none;z-index:10;transform-origin:0 0;will-change:transform}
+#drag[hidden]{display:none}
+#drag .b{transition:box-shadow .12s ease-out;box-shadow:0 0 0 1px #0d181b,0 calc(var(--px)*2) 0 rgba(0,0,0,.4)}
+#drag.lift .b{box-shadow:0 0 0 1px #0d181b,0 calc(var(--px)*6) 0 rgba(0,0,0,.28)}
+@keyframes flutua{0%{transform:translateY(0)}18%{transform:translateY(calc(var(--px)*-1))}36%{transform:translateY(calc(var(--px)*-2))}64%{transform:translateY(calc(var(--px)*-1))}82%,100%{transform:translateY(0)}}
+@keyframes vemdaesteira{from{transform:translateX(110vw)}}
+@keyframes volta{from{transform:scale(.7)}}
+
+/* ---------- O dinheiro que sai da prensa ----------
+   --u é um ponto da letra: sempre em cima do ponto da tela, então nunca sai borrado */
+.ganho{position:fixed;left:0;top:0;z-index:13;pointer-events:none;font-family:'Jersey 10',ui-monospace,monospace;font-weight:400;will-change:transform;--u:3px;--a:#fff;--b:#fff;--c:#cfe2de}
+.ganho .gnum{position:relative;white-space:nowrap;font-size:calc(var(--u)*56/3);line-height:calc(var(--u)*12);height:calc(var(--u)*12)}
+.ganho .gnum span{display:block}
+.ganho .gnum i{display:inline-block;font-style:normal}
+.ganho .gcont{color:#0d181b;text-shadow:var(--u) 0 #0d181b,calc(var(--u)*-1) 0 #0d181b,0 var(--u) #0d181b,0 calc(var(--u)*-1) #0d181b,var(--u) var(--u) #0d181b,calc(var(--u)*-1) var(--u) #0d181b,var(--u) calc(var(--u)*-1) #0d181b,calc(var(--u)*-1) calc(var(--u)*-1) #0d181b,0 calc(var(--u)*2) #0d181b,var(--u) calc(var(--u)*2) #0d181b,calc(var(--u)*-1) calc(var(--u)*2) #0d181b}
+.ganho .gface{position:absolute;left:0;top:0}
+.ganho .gface i{color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(var(--a) 0 calc(var(--u)*3),var(--b) 0 calc(var(--u)*7),var(--c) 0)}
+.ganho.h0{--a:#fff;--b:#d8ffe9;--c:#8fe5b9}
+.ganho.h1{--a:#fffbe0;--b:#ffe067;--c:#ffb52e}
+.ganho.h2{--a:#fff0b0;--b:#ffb03a;--c:#f7762a}
+.ganho.h3{--a:#ffe9b0;--b:#ff9160;--c:#ff4b4b}
+.ganho.h4{--a:#fff;--b:#ffe04a;--c:#ff9a1f}
+.ganho.gclaro{--a:#fff;--b:#fff;--c:#fff}
+.ganho.h4 .gface i{background-image:linear-gradient(100deg,transparent 42%,#fff 42% 58%,transparent 58%),linear-gradient(var(--a) 0 calc(var(--u)*3),var(--b) 0 calc(var(--u)*7),var(--c) 0);background-size:300% 100%,100% 100%;background-position:120% 0,0 0;background-repeat:no-repeat;animation:gbrilho .9s linear infinite;animation-delay:calc(var(--j,0)*45ms)}
+.ganho .gconta{position:absolute;display:flex;align-items:center;gap:.2em;white-space:nowrap;background:#0d181b;font-size:calc(var(--v)*56/3);line-height:calc(var(--v)*12);height:calc(var(--v)*16);padding:0 calc(var(--v)*5)}
+.ganho .gconta[hidden]{display:none}
+.ganho .gconta b{color:#ffcb3d;font-weight:400}
+.ganho .gconta s{color:#b4cbcb;text-decoration:none}
+.ganho .gconta em{color:#ff9f8c;font-style:normal}
+.ganho .gplaca{position:absolute;background:#0d181b}
+@keyframes gbrilho{0%{background-position:120% 0,0 0}55%,100%{background-position:-20% 0,0 0}}
+.fly{position:fixed;left:0;top:0;z-index:30;pointer-events:none;font:400 24px/1 'Jersey 10',ui-monospace,monospace;white-space:nowrap;padding:2px 7px 4px;border:3px solid #0d181b;box-shadow:0 3px 0 #0d181b;background:#ff8b76;color:#2d0904;transition:transform var(--t,.22s) cubic-bezier(.5,0,.75,.4)}
+#fxc{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:12}
+#flash{position:fixed;inset:0;background:#fff;pointer-events:none;opacity:0;z-index:25}
+#flash.go{animation:relampago .22s ease-out}
+@keyframes relampago{from{opacity:.35}to{opacity:0}}
+
+/* a pata do Bob mostra o gesto enquanto ninguém joga */
+#pata{position:fixed;left:0;top:0;width:0;height:0;z-index:11;pointer-events:none}
+#pata .peca{opacity:.85}
+#pata canvas{position:absolute;image-rendering:pixelated;transform-origin:30% 0}
+
+/* computador: o palco é um celular grande no meio da janela */
+@media(min-aspect-ratio:3/4) and (min-height:541px){.tr-fala{font-size:clamp(23px,3.1vh,34px)}}
+@media(prefers-reduced-motion:reduce){#treino *,.ganho *,.chapa{animation:none!important;transition:none!important}}

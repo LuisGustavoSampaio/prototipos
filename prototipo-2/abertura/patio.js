@@ -1,4 +1,5 @@
-// ---------- Cena 7: no pátio. O capacete, o salário, o banco batendo no portão e o destino da única chave ----------
+// ---------- Cena 7: no pátio. Primeiro ele avisa que vai ensinar (daqui a história corta pro treino); na volta vêm o capacete,
+// o salário, o banco batendo no portão e o destino da única chave ----------
 const Patio = (() => {
   const { tela, R, acaso, seg, liso, entre, freia, arranca, arco, mola, tons, veu, luz, linha, poli, disco, poe, tremor } = Px;
   // os tempos: falas (F), capacete, pancadas no portão, chave no ar, gole
@@ -19,7 +20,7 @@ const Patio = (() => {
   const capO = () => [cx + OX, yf - 89], capB = () => [cx + BX, yb - 25];
 
   function osmar(u) {
-    const p = {}; if (fala(u, F1, 21) || fala(u, F3, 23) || fala(u, F5, 17) || fala(u, F7, 16) || fala(u, F8, 12)) p.boca = boca(u); p.olha = -1; const bate = BATE.some(t => u > t && u < t + .2), aflito = u > BATE[0] && u < F8 - .3;
+    const p = {}; if (fala(u, F1, 33) || fala(u, F3, 23) || fala(u, F5, 17) || fala(u, F7, 16) || fala(u, F8, 12)) p.boca = boca(u); p.olha = -1; const bate = BATE.some(t => u > t && u < t + .2), aflito = u > BATE[0] && u < F8 - .3;
     p.pisca = [.7, 3.7, 5.9, 8.5, 10.4, 17.3, 17.55].some(t => u > t && u < t + .12) ? 1 : 0; if (u > TIRA) p.careca = 1;
     if (u < TIRA) { const t = seg(TIRA - .4, TIRA, u); if (t > 0) { p.mE = [Math.round(entre(31, 36, t)), Math.round(entre(76, 22, freia(t)))]; p.mD = [Math.round(entre(65, 60, t)), Math.round(entre(76, 22, freia(t)))]; } }
     else if (u < POE + .35) { const t = liso(TIRA, POE, u), v = freia(seg(POE + .1, POE + .35, u)); p.mE = [Math.round(entre(entre(36, 72 - OX + BX, t), 31, v)), Math.round(entre(entre(22, 48, t) - arco(t) * 8, 76, v))]; p.mD = [Math.round(entre(entre(60, 89 - OX + BX, t), 65, v)), Math.round(entre(entre(22, 52, t) - arco(t) * 8, 76, v))]; }
@@ -48,17 +49,31 @@ const Patio = (() => {
   // o fardo onde o Bob fica em cima
   function fardo(g) { const T = 16, l = T * NB, x = cx + BX - l / 2; R(g, x - 1, yf - 1, l + 3, 3, '#120c0c', .5); for (let j = 0; j < 2; j++) for (let i = 0; i < NB; i++) g.drawImage(Cinema.bloco([0, 3, 1, 2, 0, 3][i + j * 3]), 0, 0, 12, 12, x + i * T, yf - (j + 1) * T + 1, T, T); R(g, x, yf - 2 * T + 1, l, 1, '#ffffff', .3); for (const p of em ? [15] : [12, 34]) { R(g, x + p, yf - 2 * T + 1, 2, 2 * T, '#2b2320'); R(g, x + p, yf - 2 * T + 1, 1, 2 * T, '#6b5a50'); } }
 
+  // ================= antes do treino: o aviso =================
+  // E1 e E2: as falas. Ele ainda está de capacete, e o Bob ainda não tem a vaga
+  const E1 = .4, E2 = 2.45, FIM0 = 4.6;
+  function ensina(g, t, vida) {
+    const o = { olha: -1, semChave: 0 }, b = { vx: 1, vy: 0 }; let dy = 0; if (fala(t, E1, 24) || fala(t, E2, 23)) o.boca = boca(t); o.pisca = [.9, 3.6].some(q => t > q && t < q + .12) ? 1 : 0;
+    // o dedo de professor sobe, dá duas balançadas, e na segunda fala aponta pro Bob
+    const s = Cinema.calmo ? 1 : freia(seg(E1 - .15, E1 + .2, t)); if (t < E2) { o.mE = [Math.round(entre(31, 32, s)), Math.round(entre(76, 46, s)) + (t > E1 + .3 && t < E1 + 1.1 && Math.floor(t * 7) % 2 ? 2 : 0)]; if (s > .5) o.dE = 'cima'; o.testa = 1; }
+    else { const q = freia(seg(E2, E2 + .22, t)); o.mE = [Math.round(entre(32, 24, q)), Math.round(entre(46, 56, q))]; o.dE = q > .4 ? 'apontaE' : 'cima'; o.testa = t > E2 + .9 ? 1 : -1; }
+    // o Bob presta atenção; quando ouve "vaga", o olho brilha e o rabo não para
+    if ([.7, 2.1].some(q => t > q && t < q + .11)) b.olho = 'fecha'; if (t > E2 + .55) { b.olho = 'brilha'; dy = Math.abs(Math.sin((t - E2 - .55) * 9)) * 3; } if (fala(t, E1, 8)) b.vy = -1;
+    const cena = () => mundo(g, 0, vida, { o: { p: o, pulo: 0 }, b: { o: b, dy } }); if (t < E2 || t > E2 + 1.25) Cinema.perto(g, 2, cx, yf - (em ? Math.round(h * .42) : h), 0, w, h, cena); else Cinema.perto(g, 3, cx + OX, yf - 80, .44, w, h, cena); Cinema.vinheta(g);
+  }
+
   // ================= a cena =================
   // os closes: a conversa do salário, o gole e a cara do Seu Osmar. Quando as dívidas viram "nossas", os dois voltam a dividir a tela
   const CLOSE = [[F2 - .05, F3 - .05, 'bob'], [F3 - .05, LEVANTA - .05, 'osmar'], [LEVANTA - .05, F5 - .05, 'bob'], [PEGA, CORTE, 'bob'], [CORTE, VOLTA, 'osmar']];
   function pinta(g, u, vida) {
     const c = CLOSE.find(([de, ate]) => u >= de && u < ate), cena = () => mundo(g, u, vida); if (!c) Cinema.perto(g, 2, cx, yf - (em ? Math.round(h * .42) : h), 0, w, h, cena); else if (c[2] === 'bob') Cinema.perto(g, 3, cx + BX, yf - 51, .47, w, h, cena); else Cinema.perto(g, 3, cx + OX, yf - 80, .44, w, h, cena); Cinema.vinheta(g);
   }
-  function mundo(g, u, vida) {
+  // eles: as poses prontas dos dois. Sem isso, valem as da cena do capacete em diante
+  function mundo(g, u, vida, eles) {
     const ult = BATE.reduce((s, t) => u >= t ? t : s, -9), [tx, ty] = Cinema.calmo ? [0, 0] : tremor(u - ult, 2.4, .26); g.save(); g.translate(tx, ty); poe(g, fundo, 0, 0); const v = fundo.vista; g.save(); g.beginPath(); g.rect(0, 0, w, yf - 40); g.clip(); g.globalAlpha = .62; Galpao.esteira(g, v.cam, v.luzes, vida, u < BATE[0] || u > GOLE ? 1 : 0); g.restore(); Cinema.poeira(g, vida, 0, 0, w, yf - 6, Math.round(w / 6), '#ffe2a8', .55, 5);
     // banho de luz de cima
     poli(g, [[cx - 16, -2], [cx + 18, -2], [cx + 84, yf + 4], [cx - 80, yf + 4]], '#ffd48a', .055); poli(g, [[cx - 9, -2], [cx + 11, -2], [cx + 58, yf + 4], [cx - 54, yf + 4]], '#ffd48a', .06);
-    const { p, pulo } = osmar(u), b = bob(u), O = cx + OX; disco(g, O, yf, 21, 2.6, '#120c0c', .5); Elenco.poeOsmar(g, O, yf - pulo, p); fardo(g); disco(g, cx + BX, yb, 15, 1.6, '#120c0c', .35); Elenco.poeBob(g, cx + BX, yb + 1 - b.dy, b.o); capaceteNoAr(g, u); chaveNoAr(g, u);
+    const { p, pulo } = eles ? eles.o : osmar(u), b = eles ? eles.b : bob(u), O = cx + OX; disco(g, O, yf, 21, 2.6, '#120c0c', .5); Elenco.poeOsmar(g, O, yf - pulo, p); fardo(g); disco(g, cx + BX, yb, 15, 1.6, '#120c0c', .35); Elenco.poeBob(g, cx + BX, yb + 1 - b.dy, b.o); capaceteNoAr(g, u); chaveNoAr(g, u);
     // tonc, no capacete
     { const d = u - POE; if (d >= 0 && d < .26) { const [x, y] = capB(); for (const a of [-2.5, -1.9, -1.24, -.64]) linha(g, x + Math.cos(a) * (17 + d * 34), y + Math.sin(a) * (15 + d * 30), x + Math.cos(a) * (22 + d * 40), y + Math.sin(a) * (20 + d * 36), '#fff6d0', 1 - d / .26); } }
     // o gole: a chave descendo pela garganta
@@ -68,5 +83,5 @@ const Patio = (() => {
     const frio = liso(BATE[0], BATE[0] + .3, u) * (1 - liso(FIM - .2, FIM, u)); if (frio > 0) { const pisca = .75 + .25 * Math.sin(vida * 9); poli(g, [[-2, yf - 84], [-2, yf - 40], [cx + 62, yf + 4], [cx - 30, yf + 4]], '#cfe4ff', .16 * frio * pisca); R(g, 0, 0, w, h, '#1b2c55', .14 * frio); }
     g.restore();
   }
-  return { prepara, pinta, F1, TIRA, POE, F2, F3, LEVANTA, F4, F5, BATE, F6, F7, JOGA, PEGA, GOLE, CORTE, F8, FIM };
+  return { prepara, ensina, pinta, E1, E2, FIM0, F1, TIRA, POE, F2, F3, LEVANTA, F4, F5, BATE, F6, F7, JOGA, PEGA, GOLE, CORTE, F8, FIM };
 })();

@@ -9,6 +9,13 @@ html.ab-aberta,html.ab-aberta body{overflow:hidden}
 @media(orientation:landscape) and (max-height:540px){.ab-palco{width:auto}}
 #ab.ab-toca{cursor:pointer}
 #ab.ab-vaza{background:none;pointer-events:none}
+/* no treino a história sai da frente e só os botões ficam */
+#ab.ab-fora{background:none;pointer-events:none;cursor:default}
+.ab-fora .ab-palco>canvas{visibility:hidden}
+html:not(.treinando) .ab-fora .ab-topo{visibility:hidden}
+.ab-fora .ab-topo{pointer-events:auto;right:var(--fora,12px)}
+@media(max-height:699px){.ab-fora .ab-topo{top:5px}.ab-fora .ab-topo button{position:relative;min-height:36px;font-size:20px}.ab-fora .ab-topo button::after{content:"";position:absolute;inset:-8px -3px}}
+#ab .ab-prensa{z-index:3}
 #ab canvas{position:absolute;left:0;top:0;display:block;image-rendering:pixelated}
 #ab p{margin:0}
 .ab-titulo{position:absolute;left:12px;right:12px;top:clamp(70px,calc(var(--a)*.15),150px);text-align:center;font-weight:400;font-size:clamp(56px,min(calc(var(--l)*.2),calc(var(--a)*.24)),150px);line-height:.9;color:#ffe08a;text-shadow:4px 0 #0d181b,-4px 0 #0d181b,0 4px #0d181b,0 -4px #0d181b,4px 4px #0d181b,-4px 4px #0d181b,4px -4px #0d181b,-4px -4px #0d181b,7px 8px #0d181b;pointer-events:none;transition:opacity .45s steps(5),transform .45s steps(5)}
