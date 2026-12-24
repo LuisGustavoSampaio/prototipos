@@ -1,4 +1,4 @@
-// ---------- A casa do Bob: uma casinha antiga espremida entre os arranha-céus. Por fora, a sala e o quarto ----------
+// ---------- A casa do Bob por dentro: a sala e o quarto. A rua fica em rua.js ----------
 // Luz quente e madeira, o contrário do escritório. Tudo na metade do tamanho, ampliado 2×, como as outras salas
 const Casa = (() => {
   const { mix, bay, tela, R, sorte, acaso, liso, entre, luz, linha, tons, mapa, marca, escreve, bob } = Px;
@@ -7,65 +7,6 @@ const Casa = (() => {
   const guarda = (k, f) => pronto[k] || (pronto[k] = f());
   // sombra pontilhada: f devolve quanto escurece cada ponto, de 0 a 1
   function sombra(a, b, cor, f, passos = 12) { const [c, k] = tela(a, b), im = k.createImageData(a, b), d = im.data, q = [1, 3, 5].map(i => parseInt(cor.slice(i, i + 2), 16)); for (let y = 0, i = 0; y < b; y++) for (let x = 0; x < a; x++, i += 4) { const v = Math.max(0, Math.min(1, f(x, y))); d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = Math.floor(v * passos + bay(x, y)) / passos * 255; } k.putImageData(im, 0, 0); return c; }
-
-  // ================= a rua =================
-  const LADO = [
-    ['.............kkkk...', '............kwwwwk..', '...........kwttwwwk.', '...........kGGwewwkk', '...........kGDGwwwnn', '.kk........kGDGwwwwk', 'kwwk......kkGDGkkkk.', 'kgwk..kkkkwwkGGkb...', '.kwwkkwwwwwwwkkbb...', '..kwwwwwwwwwwwwkb...', '...kwwwwwwwwwwwk....', '...kswwwwwwwwwwk....', '...kwwkkkkkkwwwk....', '...kwk......kwwk....', '...kkk......kkkk....'],
-    ['.............kkkk...', '............kwwwwk..', '...........kwttwwwk.', '...........kGGwewwkk', '...........kGDGwwwnn', '.kk........kGDGwwwwk', 'kwwk......kkGDGkkkk.', 'kgwk..kkkkwwkGGkb...', '.kwwkkwwwwwwwkkbb...', '..kwwwwwwwwwwwwkb...', '...kwwwwwwwwwwwk....', '...kswwwwwwwwwwk....', '..kwwkkkkkkkkwwwk...', '..kwk.........kwk...', '..kk...........kk...']];
-  const PELO = { k: '#1d1a1c', w: '#f4f0e6', s: '#d3cbbd', g: '#a9adb3', G: '#5d626b', D: '#3c4048', t: '#d6a77c', e: '#121016', n: '#24202a', b: '#2b6cc4' };
-  const FUNDO = 60;   // a pintura da rua é mais alta que a tela: a câmera começa olhando pras torres e desce até a casa
-  function fazRua(dia) {
-    const T = dia ? { ceu: ['#6fa5db', '#9cc5e6', '#cfe0e4', '#ffe0b8', '#ffc08e'], torre: ['#8fbbe6', '#6f9fd2', '#5b88bd', '#4d76a8'], junta: '#3a5f8e', acesa: ['#fff6df', '#ffe3b0', '#ffffff'], vidro: ['#e4f3ff', '#b4d6f4', '#86b2de', '#6a98ca'], quina: ['#ffffff', '#a9cdec'], base: '#46658c', calcada: ['#a9a8a6', '#d9d5cb', '#8d8c8c'], meio: '#77777a', rua: '#565c68', risco: ['#6d7480', '#7b828d'] } : { ceu: ['#070d24', '#0d1a42', '#1b3269', '#35508f', '#6a6da0'], torre: ['#1a3f86', '#16346f', '#122a5c', '#0e2149'], junta: '#08132c', acesa: ['#ffe7ae', '#f0b95c', '#fff3cf'], vidro: ['#7fb6ee', '#3f79c4', '#2352a0', '#1a3f80'], quina: ['#9cc7f5', '#3b6bb0'], base: '#0a1530', calcada: ['#454b5e', '#7d86a0', '#353a4b'], meio: '#262b3a', rua: '#151a28', risco: ['#c9954e', '#26345a'] };
-    const A = h + FUNDO, [c, k] = tela(w, A), q = sorte(12), yg = A - 24; Px.degrade(k, 0, 0, w, A, T.ceu, 6); if (!dia) for (let i = 0; i < 26; i++) R(k, q() * w, q() * A * .6, 1, 1, q() < .3 ? '#ffffff' : '#8fa6d8');
-if (dia) { luz(k, m - 4, A - 66, 30, '#ffc46b', .42); tons(k, m - 12, A - 75, 17, 17, ['#ffd98a', '#ffe9b0', '#fff6d8'], (x, y) => Math.hypot(x - 8, y - 8) > 8 ? null : 2.5 - Math.hypot(x - 5, y - 5) * .22); } else { luz(k, m + 3, A - 104, 26, '#9fc0ff', .4); tons(k, m - 4, A - 111, 14, 14, ['#a9b9d2', '#cfd9e4', '#f3f1e4', '#fffdf2'], (x, y) => { const d = Math.hypot(x - 6.5, y - 6.5); return d > 6.4 ? null : 3.4 - Math.hypot(x - 4.5, y - 4.5) * .34; }); }
-    // duas torres espelhadas, grandes demais pra caber na tela
-    const torre = (x0, x1, lado) => { const l = x1 - x0; k.save(); k.beginPath(); k.rect(x0, 0, l, yg); k.clip(); Px.degrade(k, x0, 0, l, yg, T.torre, 6); for (let y = 0; y < yg; y += 7) { for (let x = 0; x < l; x += 6) { const X = lado > 0 ? x0 + l - 6 - x : x0 + x, r = acaso(x, y, lado + 5), refl = ((x + y * .55 + lado * 9) % 46) / 46; if (r < .09) { R(k, X + 1, y + 1, 5, 5, r < .03 ? T.acesa[0] : T.acesa[1]); R(k, X + 1, y + 1, 5, 1, T.acesa[2]); } else { R(k, X + 1, y + 1, 5, 5, T.vidro[refl < .12 ? 0 : refl < .24 ? 1 : refl < .5 ? 2 : 3]); if (refl < .24) R(k, X + 1, y + 1, 1, 5, '#a9d3ff', .5); } } R(k, x0, y, l, 1, T.junta); } R(k, lado > 0 ? x0 : x1 - 1, 0, 1, yg, T.quina[0]); R(k, lado > 0 ? x0 + 1 : x1 - 2, 0, 1, yg, T.quina[1]); k.restore(); };
-    torre(0, m - 18, -1); torre(m + 19, w, 1); R(k, 0, yg - 6, m - 18, 6, T.base); R(k, m + 19, yg - 6, w - m - 19, 6, T.base);
-    // a calçada, o meio-fio e a rua molhada
-    R(k, 0, yg, w, 9, T.calcada[0]); R(k, 0, yg, w, 1, T.calcada[1]); for (let x = 3; x < w; x += 11) R(k, x, yg + 1, 1, 7, T.calcada[2]); R(k, 0, yg + 8, w, 2, T.meio); R(k, 0, yg + 10, w, A - yg - 10, T.rua); for (let i = 0; i < 22; i++) { const x = q() * w; R(k, x, yg + 11 + q() * 12, 3 + q() * 8, 1, q() < .3 ? T.risco[0] : T.risco[1], .55); }
-    // a casinha
-    const x0 = m - 15, x1 = m + 16, y0 = yg - 25; R(k, x0, y0, 31, 25, '#c9ae88'); R(k, x0, y0, 31, 2, '#8f7558'); R(k, x0, y0, 1, 25, '#e6d1aa'); R(k, x1 - 6, y0, 6, 25, '#a88d6b'); for (let y = y0 + 6; y < yg; y += 5) for (let x = x0 + (y % 2 ? 2 : 6); x < x1 - 2; x += 9) R(k, x, y, 4, 1, '#b79c77'); R(k, x0, yg - 3, 31, 3, '#7d6650');
-    R(k, m + 6, y0 - 21, 6, 14, '#8c4a3c'); R(k, m + 6, y0 - 21, 1, 14, '#b3685a'); for (let y = y0 - 18; y < y0 - 8; y += 3) R(k, m + 6, y, 6, 1, '#6c3429'); R(k, m + 5, y0 - 22, 8, 2, '#5b2d25');
-    for (let i = 0; i < 17; i++) { const l = 1 + i, y = y0 - 16 + i; R(k, m + .5 - l * 1.12, y, l * 2.24, 1, i % 4 === 3 ? '#7a332b' : i % 4 === 0 ? '#c06a55' : '#a14b3e'); R(k, m + .5 + l * .55, y, l * .57, 1, '#7a332b', .55); } R(k, x0 - 4, y0, 39, 2, '#5b2620'); R(k, x0 - 4, y0, 39, 1, '#d2836c');
-    // porta, capacho, janela apagada, caixa de correio e um arbusto
-    R(k, m + 3, yg - 17, 10, 17, '#4a2a20'); R(k, m + 4, yg - 16, 8, 16, '#8a4a34'); R(k, m + 4, yg - 16, 8, 1, '#b3684c'); R(k, m + 6, yg - 13, 4, 4, '#5f3022'); R(k, m + 10, yg - 7, 1, 2, '#ffd35c'); R(k, m + 2, yg - 1, 12, 1, '#5a4a3a'); R(k, m - 12, yg - 18, 11, 10, '#6d5238'); R(k, m - 11, yg - 17, 9, 8, dia ? '#7fb2d0' : '#1b2744'); if (dia) for (let i = 0; i < 4; i++) R(k, m - 10 + i, yg - 11 - i, 2, 1, '#d9eef8'); R(k, m - 7, yg - 17, 1, 8, '#6d5238'); R(k, m - 11, yg - 13, 9, 1, '#6d5238'); R(k, m - 13, yg - 8, 13, 1, '#e6d1aa');
-    for (const [a, b, r] of [[-13, -2, 3], [-9, -3, 4], [-5, -2, 3]]) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r) R(k, m + a + i, yg + b + j, 1, 1, i + j < -2 ? '#4f8a4c' : '#2c5a3c');
-    // o poste
-    R(k, m - 24, yg - 42, 2, 42, '#1b2233'); R(k, m - 24, yg - 42, 1, 42, '#56617d'); R(k, m - 24, yg - 43, 9, 2, '#1b2233'); R(k, m - 18, yg - 42, 5, 3, dia ? '#c9cdd2' : '#fff0c0'); R(k, m - 25, yg - 2, 4, 2, '#1b2233');
-    // o ponto do fretado, com o quadrado da empresa
-    R(k, m + 27, yg - 30, 2, 30, '#39434c'); R(k, m + 27, yg - 30, 1, 30, '#8d9aa5'); R(k, m + 22, yg - 41, 12, 12, '#1d1a1c'); R(k, m + 23, yg - 40, 10, 10, '#2f5f73'); marca(k, m + 25, yg - 38, 6, '#f4eee0'); return c;
-  }
-  // k: segundos. Ele chega andando, entra, e a janela acende
-  function rua(G, k, vida) {
-    const c = guarda('rua', () => fazRua(false)), A = c.height, yg = A - 24, d = Math.round((1 - liso(0, 1.0, k)) * (FUNDO - 8)), oy = h - A + d, X = Math.min(m + 1, entre(-22, m + 1, k / 1.12)), dentro = k > 1.12, acesa = k > 1.42; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, 0, oy); g.setTransform(1, 0, 0, 1, 0, oy);
-    luz(g, m - 16, yg - 36, 12, '#ffdf9a', .6); for (let y = yg - 38; y < yg + 5; y++) { const l = 2 + (y - yg + 38) * .42; R(g, m - 16 - l, y, l * 2, 1, '#ffd68a', .10 * (1 - (y - yg + 38) / 70)); }
-    if (k > .98 && k < 1.36) { R(g, m + 4, yg - 16, 8, 16, '#2a1712'); R(g, m + 4, yg - 16, 3, 16, '#6f3a29'); }
-    if (acesa) { R(g, m - 11, yg - 17, 9, 8, '#ffd98a'); R(g, m - 11, yg - 17, 9, 2, '#fff1bf'); R(g, m - 7, yg - 17, 1, 8, '#a9743c'); R(g, m - 11, yg - 13, 9, 1, '#a9743c'); luz(g, m - 7, yg - 13, 17, '#ffb552', .7); for (let i = 0; i < 4; i++) { const t = (vida * .5 + i * .25) % 1; R(g, m + 8 + Math.sin(t * 5 + i) * 2, yg - 48 - t * 17, 2 + t * 3, 2 + t * 2, '#c3cbe0', .5 * (1 - t)); } }
-    if (!dentro) { const s = guarda('lado', () => LADO.map(l => mapa(l, PELO))), f = Math.floor(k * 9) % 2; g.save(); g.beginPath(); g.rect(0, 0, m + 12, A); g.clip(); R(g, X + 2, yg - 1 + 5, 15, 1, '#10131d', .5); g.drawImage(s[f], Math.round(X), yg - 14 + 4 - f); g.restore(); }
-    g.setTransform(1, 0, 0, 1, 0, 0); G.imageSmoothingEnabled = false; G.drawImage(tl, 0, 0, w * 2, h * 2); Predio2D.vinheta(G);
-  }
-
-  // ================= a manhã: o fretado da firma =================
-  const MINI = { k: '#1d1a1c', w: '#f4f0e6', G: '#5d626b', D: '#3c4048', t: '#d6a77c', e: '#121016', n: '#24202a', b: '#2b6cc4', P: '#e3a880', H: '#5a4a43', o: '#cf7c62', M: '#5a4a43', W: '#eef2f6', r: '#b4494a', z: '#ffffff' };
-  const ROSTO = { acordado: ['..kkkkkkk..', '.kwwtttwwk.', 'kGwtttttwGk', 'kDtetttetDk', 'kDtetttetDk', 'kGwwnnnwwGk', 'kGwwwkwwwGk', '.kwwwwwwwk.', '..kkbbbkk..'], dormindo: ['..kkkkkkk..', '.kwwtttwwk.', 'kGwtttttwGk', 'kDtttttttDk', 'kDeettteeDk', 'kGwwnnnwwGk', 'kGwwwkwwwGk', '.kwwwwwwwk.', '..kkbbbkk..'], susto: ['..kkkkkkk..', '.kwwtttwwk.', 'kGzzztzzzGk', 'kDzeztzezDk', 'kDzzztzzzDk', 'kGwwnnnwwGk', 'kGwwwkwwwGk', '.kwwwwwwwk.', '..kkbbbkk..'], fred: ['...kkkkk...', '..kPPPPPk..', '.kPPPPPPPk.', 'kHPkkPkkPHk', 'kHPzePzePHk', 'kPPPPoPPPPk', 'kPMMMMMMMPk', '.kPPPPPPPk.', '..kWWrWWk..'] };
-  const rosto = q => guarda('rosto' + q, () => mapa(ROSTO[q], MINI)), COMP = 94, LUGARES = [0, 1, 2, 3, 4, 5].map(i => 24 + i * 11);
-  function fazOnibus() {
-    const [c, k] = tela(COMP + 4, 44), L = COMP, F = ['#1b2630', '#27363f', '#384b56', '#516873']; R(k, 34, 1, 24, 3, F[1]); R(k, 34, 1, 24, 1, F[3]);
-    R(k, 4, 4, L - 5, 32, '#12181d'); R(k, 3, 6, L - 2, 28, '#12181d'); R(k, 5, 5, L - 7, 30, F[2]); R(k, 4, 7, L - 4, 26, F[2]); R(k, 5, 5, L - 7, 1, '#8ba2ad'); R(k, 4, 20, L - 4, 13, F[1]); R(k, 4, 20, L - 4, 1, '#0f151a'); R(k, 4, 21, L - 4, 2, '#e6e0d0'); R(k, 4, 23, L - 4, 1, '#a59f8f'); R(k, 5, 33, L - 7, 2, F[0]);
-    // para-brisa, janela do motorista e as seis janelas dos passageiros
-    R(k, 4, 8, 6, 12, '#12181d'); R(k, 4, 9, 5, 10, '#a9d3e8'); R(k, 4, 9, 2, 10, '#dff3fb'); R(k, 11, 8, 12, 12, '#12181d'); R(k, 12, 9, 10, 10, '#7fb0c8'); for (const x of LUGARES) { R(k, x - .5, 8, 11, 12, '#12181d'); R(k, x + .5, 9, 9, 10, '#6d9db6'); R(k, x + .5, 9, 9, 2, '#a4cbdd'); }
-    R(k, 6, 6, 14, 2, '#120d07'); marca(k, 11, 5, 3, '#ffb02e'); marca(k, 42, 25, 8, '#f4eee0'); R(k, 3, 25, 2, 4, '#fff1bf'); R(k, L, 24, 1, 5, '#e0473a'); R(k, 1, 10, 2, 5, '#12181d'); R(k, 60, 27, 20, 1, F[0]); R(k, 60, 29, 20, 1, F[0]);
-    for (const x of [17, 73]) for (let j = -7; j <= 0; j++) { const e = Math.sqrt(49 - j * j); R(k, x - e, 35 + j, e * 2, 1, '#0c1115'); } return c;
-  }
-  // x: a frente dele (à esquerda). chao: onde ficam as rodas. q: { quem vai no lugar do Bob, motorista, roda, dy }
-  function fretado(x, chao, q) {
-    const y = chao - 41 + (q.dy || 0), X = Math.round(x); R(g, X + 4, chao - 1, COMP - 6, 2, '#1a1e28', .55); g.drawImage(guarda('onibus', fazOnibus), X, y);
-    // todos iguais, balançando juntos
-    const b = q.andando ? Math.floor(q.vida * 6) % 2 : 0; LUGARES.forEach((l, i) => { if (i === 4) return; R(g, X + l + 3, y + 11 + b, 5, 5, '#26323a'); R(g, X + l + 2, y + 16 + b, 7, 3 - b, '#26323a'); R(g, X + l + 5, y + 16 + b, 1, 3 - b, '#5f7a88'); R(g, X + l + 3, y + 11 + b, 1, 4, '#3a4a55'); });
-    if (q.motorista) { g.save(); g.beginPath(); g.rect(X + 12, y + 9, 10, 10); g.clip(); g.drawImage(rosto('fred'), X + 11, y + 10 + b); g.restore(); } else { R(g, X + 15, y + 11 + b, 5, 5, '#26323a'); R(g, X + 14, y + 16 + b, 7, 3 - b, '#26323a'); }
-    if (q.quem) { g.save(); g.beginPath(); g.rect(X + LUGARES[4], y + 9, 10, 10); g.clip(); g.drawImage(rosto(q.quem), X + LUGARES[4] - 1, Math.round(y + 10 + (q.sobe || 0) + b)); g.restore(); }
-    for (const l of [17, 73]) { for (let j = -5; j <= 5; j++) { const e = Math.sqrt(30 - j * j); R(g, X + l - e, y + 36 + j - (q.dy || 0), e * 2, 1, '#14181c'); } for (let j = -2; j <= 2; j++) { const e = Math.sqrt(6 - j * j); R(g, X + l - e, y + 36 + j - (q.dy || 0), e * 2, 1, '#8d9aa5'); } const a = (q.roda || 0); for (let i = 0; i < 4; i++) R(g, X + l - .5 + Math.cos(a + i * 1.57) * 3.6, y + 35.5 - (q.dy || 0) + Math.sin(a + i * 1.57) * 3.6, 1, 1, '#5f6b73'); }
-  }
 
   // ================= por dentro =================
   // a pintura tem 236 de altura e o rodapé fica sempre em Y0: subir a câmera é só mudar onde ela é colada
@@ -193,32 +134,8 @@ if (dia) { luz(k, m - 4, A - 66, 30, '#ffc46b', .42); tons(k, m - 12, A - 75, 17
 
   const NOITES = [dorme, bola, extra, insonia];
   function noite(G, n, k, vida, o = {}) { comeca(o.cartao || { q: 0, px: 0 }, n % 3 === 0); NOITES[n](k, vida, o.manha === undefined ? -1 : o.manha); acaba(G); }
-  // o que toca em cada noite, contado a partir da entrada em casa; e na rua, a partir do primeiro passo
+  // o que toca em cada noite, contado a partir da entrada em casa
   const SONS = [S => [[.80, S.clique], [1.3, () => S.ronco(0)], [2.2, () => S.ronco(1)], [3.1, () => S.ronco(0)]], S => [[.25, () => S.quica(.8)], [.83, () => S.quica(.8)], [1.41, () => S.quica(1)], [1.75, S.lampada], [2.17, () => S.quica(.7)], [2.75, () => S.quica(.6)]], S => [...Array.from({ length: 21 }, (_, i) => [.06 + i * .11, () => S.tecla(i)]), ...PILHA.map((t, i) => [t + .07, () => S.empilha(.9 + i * .12)])], S => [[.16, () => S.tique(0)], [.56, () => S.tique(1)], [.96, () => S.tique(0)], [1.38, S.olhos], [2.18, S.pano]]];
-  const RUA = S => [...Array.from({ length: 9 }, (_, i) => [.08 + i * .115, S.patinha]), [1.02, S.portinha], [1.34, S.portinha], [1.42, S.clique], [.35, S.grilo], [1.5, S.grilo]];
-  // ================= as quatro manhãs =================
-  // Cada uma nasce da noite anterior. O fretado vem da direita: é o sentido contrário ao da volta pra casa
-  const PARADO = () => m - 52, CHEIRA = [[.45, 1.25, 1.72], null, [.60, 1.40, 1.92], [.50, 1.30, 1.86]], MANHA = [2.65, 2.5, 2.85, 2.8], ATALHO = [1.30, 1.0, 1.50, 1.40];
-  function manha(G, n, k, vida) {
-    const c = guarda('dia', () => fazRua(true)), A = c.height, yg = A - 24, oy = h - A, chao = yg + 19, s = guarda('lado', () => LADO.map(l => mapa(l, PELO))); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, 0, oy); g.setTransform(1, 0, 0, 1, 0, oy);
-    const cao = (x, y, f, volta) => { x = Math.round(x); y = Math.round(y); if (volta) { g.save(); g.translate(x + 20, y); g.scale(-1, 1); g.drawImage(s[f], 0, 0); g.restore(); } else g.drawImage(s[f], x, y); }, porta = () => { R(g, m + 4, yg - 16, 8, 16, '#2a1712'); R(g, m + 4, yg - 16, 3, 16, '#6f3a29'); };
-    const fumaca = (x, k0) => { for (let i = 0; i < 5; i++) { const t = (k - k0 - i * .09) / .5; if (t > 0 && t < 1) R(g, x + t * 13 + i, chao - 7 - t * 7 - i, 3 + t * 4, 3 + t * 3, '#d9dbe0', .6 * (1 - t)); } };
-    if (n === 1) {   // quarta: perdeu a hora jogando bola. O fretado já vai saindo, e ele pula na traseira
-      const t = Math.max(0, k - .40), tras = m - 1 - 5 * t - 10.5 * t * t, x = tras - COMP, corre = k - .92, salto = k - 1.52, X0 = m - 3 - 58 * Math.max(0, Math.min(corre, .60)), agarrado = salto >= .26, bx = m + 6 + 26 * Math.max(0, k - .42), q = Math.abs(Math.sin(Math.max(0, k - .42) * 7)) * 11 * Math.exp(-(k - .42) * 1.3); if (k > .30 && k < 1.05) porta();
-      const bicho = () => { if (k < .40) return; if (salto < 0) { const f = corre > 0 ? Math.floor(k * 16) % 2 : 0; cao(corre > 0 ? X0 : m - 3, yg - 10 - (corre > 0 ? f : k < .55 ? Math.sin((k - .40) / .15 * Math.PI) * 5 : 0), f, corre > 0 || k > .60); } else if (!agarrado) { const f = salto / .26; cao(entre(X0, tras - 7, f), yg - 10 - 13 * f - 15 * f * (1 - f), 1, true); } else cao(tras - 7, yg - 23 + Math.sin(k * 30) * .7, 1, true); };
-      if (salto < 0) bicho(); fretado(x, chao, { vida, andando: t > 0, roda: -(tras) / 5 }); if (salto >= 0) bicho(); fumaca(tras, .36); if (k > .58 && k < .94) { R(g, m, yg - 24, 4, 10, '#fff8e6'); R(g, m + 1, yg - 23, 2, 5, '#d8392c'); R(g, m + 1, yg - 17, 2, 2, '#d8392c'); } if (k > .42) { R(g, bx + 1, yg + 4, 7, 1, '#6d7480', .6); g.drawImage(BOLA(), Math.round(bx), Math.round(yg - 5 - q)); }
-    } else {
-      const [entra, para, sai] = CHEIRA[n], P = PARADO(), t = Math.max(0, k - sai), x = k < para ? P + (w + 8 - P) * Math.pow(1 - liso(entra - .35, para, k), 1.25) : P - 26 * t - 92 * t * t, anda = Math.min(1, Math.max(0, (k - .14) / .42)), X = entre(m - 4, m + 5, anda), embarca = k > para + .18, visivel = k > entra - .2, f = anda > 0 && anda < 1 ? Math.floor(k * 10) % 2 : 0, pulo = n === 3 && k > entra + .22 && k < entra + .42 ? Math.sin((k - entra - .22) / .20 * Math.PI) * 5 : 0;
-      if (k > .02 && k < .46) porta(); if (!embarca && k > .12) cao(X, yg - 10 - f - pulo, f, false);
-      // quinta: a pilha da hora extra vai junto, equilibrada na cabeça, e sobra pra fora do teto
-      const pilha = (cx, base, k0) => { let y = base; for (let i = 0; i < 6; i++) { const b = Math.round(Math.sin(k * 5.2 + i * .5) * i * .22); y -= coisa(i, Math.round(cx) + b, Math.round(y)); } };
-      if (n === 2 && !embarca && k > .12) pilha(X + 15, yg - 9 - f, 0); const dy = embarca && k < para + .32 ? 1 : k > para && k < para + .1 ? -1 : 0;
-      if (n === 2 && embarca) { g.save(); g.beginPath(); g.rect(0, 0, w, chao - 37); g.clip(); pilha(x + LUGARES[4] + 5, chao - 22 - 4 * liso(para + .18, para + .34, k), 1); g.restore(); }
-      if (visivel) fretado(x, chao, { vida, andando: k < para || t > 0, roda: -x / 5, dy, motorista: n === 3, quem: embarca ? (n === 2 ? 'dormindo' : n === 3 ? 'susto' : 'acordado') : null, sobe: embarca ? Math.round(9 * (1 - liso(para + .18, para + .34, k))) : 0 }); fumaca(x + COMP, sai);
-      if (n === 2 && k > para + .55) for (let i = 0; i < 2; i++) { const z = ((k - para - .55 + i * .45) % .9) / .9, a = 3 + i, X1 = Math.round(x + LUGARES[4] + 12 + z * 5), Y1 = Math.round(chao - 34 - z * 14); R(g, X1, Y1, a, 1, '#ffffff', 1 - z); R(g, X1, Y1 + a - 1, a, 1, '#ffffff', 1 - z); for (let j = 1; j < a - 1; j++) R(g, X1 + a - 1 - j, Y1 + j, 1, 1, '#ffffff', 1 - z); }
-    }
-    g.setTransform(1, 0, 0, 1, 0, 0); G.imageSmoothingEnabled = false; G.drawImage(tl, 0, 0, w * 2, h * 2); Predio2D.vinheta(G);
-  }
-  const SONS_MANHA = [S => [[.06, S.portinha], [.16, S.patinha], [.27, S.patinha], [.38, S.patinha], [.30, () => S.motorzao(.95, 0)], [1.18, S.freio], [1.72, () => S.motorzao(1, 1)]], S => [[.05, () => S.motorzao(.4, 2)], [.32, S.portinha], [.40, () => S.motorzao(1.9, 1)], [.44, () => S.quica(.5)], [.58, S.susto], ...[.94, 1.03, 1.12, 1.21, 1.30, 1.39, 1.48].map(t => [t, S.patinha]), [1.78, S.agarra]], S => [[.06, S.portinha], [.18, S.patinha], [.32, S.patinha], [.46, S.patinha], [.45, () => S.motorzao(.95, 0)], [1.33, S.freio], [1.92, () => S.motorzao(1, 1)]], S => [[.06, S.portinha], [.16, S.patinha], [.28, S.patinha], [.40, S.patinha], [.32, () => S.motorzao(.98, 0)], [.66, S.buzina], [1.23, S.freio], [1.86, () => S.motorzao(1, 1)]]];
-  return { prepara, rua, manha, noite, sons: (n, S) => SONS[n](S), sonsDaRua: RUA, MANHA, ATALHO, sonsDaManha: (n, S) => SONS_MANHA[n](S) };
+  const pecas = () => [0, 1, 2, 3, 4, 5].map(i => { const antes = g, [c, k] = tela(26, 14); g = k; const alto = coisa(i, 13, 14); g = antes; return { c, alto }; });
+  return { prepara, pecas, bola: BOLA, noite, sons: (n, S) => SONS[n](S) };
 })();

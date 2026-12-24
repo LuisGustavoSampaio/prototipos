@@ -37,11 +37,11 @@ const Dias = (() => {
   const MOSTRA = [2.9, 2.9, 2.65, 3.0]; let total = { pontos: 0, melhor: 0, combo: 0 };
   const soma = r => { total = { pontos: total.pontos + r.pontos, melhor: Math.max(total.melhor, r.melhor), combo: Math.max(total.combo, r.combo) }; };
   function descanso(r) {
-    const noite = n, d = DIAS[n], { Som } = M, viu = ficha.noites > noite, sai = calmo ? .1 : 1.0, casa = sai + (viu ? 0 : calmo ? 1 : 1.95), mostra = casa + (calmo ? .5 : MOSTRA[noite] - (viu ? .9 : 0)); let aberto = -1; soma(r); if (!viu) { ficha.noites = noite + 1; guarda(); } M.monitor(false);
-    vai({ toque: true, pula() { u = mostra; }, pulaAte: mostra, ar: u => [0, u < sai ? .05 : u < casa ? .02 : .01], sons: calmo ? [] : [[.72, Som.chave], ...(viu ? [] : Casa.sonsDaRua(Som).map(([t, f]) => [sai + t, f])), ...Casa.sons(noite, Som).map(([t, f]) => [casa + t, f])], pinta(g, u, vida) {
-      if (u < sai) return Fred.visita(g, vida, { zoom: recua(u, .50), cara: u > .30 ? 'feliz' : undefined, tela: 'marca', escuro: u > .72 }); if (u < casa) return Casa.rua(g, calmo ? 1.8 : u - sai, vida);
+    const noite = n, d = DIAS[n], { Som } = M, viu = ficha.noites > noite, sai = calmo ? .1 : 1.0, casa = sai + (viu ? 0 : calmo ? 1.2 : Rua.VOLTA(noite)), mostra = casa + (calmo ? .5 : MOSTRA[noite] - (viu ? .9 : 0)); let aberto = -1; soma(r); if (!viu) { ficha.noites = noite + 1; guarda(); } M.monitor(false);
+    vai({ toque: true, pula() { u = mostra; }, pulaAte: mostra, ar: u => [0, u < sai ? .05 : u < casa ? .02 : .01], sons: calmo ? [] : [[.72, Som.chave], ...(viu ? [] : Rua.sonsDaVolta(noite, Som).map(([t, f]) => [sai + t, f])), ...Casa.sons(noite, Som).map(([t, f]) => [casa + t, f])], pinta(g, u, vida) {
+      if (u < sai) { if (u > .76 && !viu) Rua.aquece(false); return Fred.visita(g, vida, { zoom: recua(u, .50), cara: u > .30 ? 'feliz' : undefined, tela: 'marca', escuro: u > .72 }); } if (u < casa) return Rua.volta(g, noite, calmo ? Rua.parada(noite) : u - sai, vida);
       if (u >= mostra && aberto < 0) { aberto = u; M.resultado({ titulo: d.nome + ' completa!', dia: noite, pontos: r.pontos, linhas: [['Pontos', r.pontos, ' / ' + r.meta], ['Maior jogada', r.melhor], ['Maior combo', '×' + r.combo], ['Peças que sobraram', r.sobra]], botao: 'Ir trabalhar' }, () => amanhece(noite, cenaK(), viu)); }
-      Casa.noite(g, noite, calmo ? 2.6 : u - casa, vida, { cartao: { q: aberto < 0 ? 0 : liso(0, .38, u - aberto), px: M.alturaDoCartao() } });
+      if (aberto >= 0 && u > aberto + .5) Rua.aquece(true); Casa.noite(g, noite, calmo ? 2.6 : u - casa, vida, { cartao: { q: aberto < 0 ? 0 : liso(0, .38, u - aberto), px: M.alturaDoCartao() } });
     } }); const minha = cena, cenaK = () => (cena === minha ? u - casa : 3);
   }
   // ---- a manhã: acorda, pega o fretado da firma e chega. Cada manhã nasce da noite anterior. Um toque vai direto pro jogo
@@ -50,8 +50,8 @@ const Dias = (() => {
     vai({ toque: true, pula: joga, dura, depois: () => fretado(noite), sons: [[.05, noite % 3 === 0 ? Som.alarme : Som.passarinho]], ar: () => [0, .01], pinta(g, u, vida) { Casa.noite(g, noite, k0 + u, vida, { manha: u, cartao: { q: calmo ? 0 : 1 - liso(0, .32, u), px: M.alturaDoCartao() } }); } });
   }
   function fretado(noite) {
-    const { Som } = M, viu = ficha.manhas > noite; if (!viu) { ficha.manhas = noite + 1; guarda(); } const ini = calmo || viu ? Casa.ATALHO[noite] : 0, dura = Casa.MANHA[noite] - ini;
-    vai({ toque: true, pula: joga, titulo: DIAS[n].nome, onde: 'teto', de: .12, ate: dura - .38, dura, depois: chega, ar: () => [.03, 0], sons: calmo ? [] : [...Casa.sonsDaManha(noite, Som).filter(([t]) => t >= ini).map(([t, f]) => [t - ini + .01, f]), [dura - .30, Som.porta]], pinta(g, u, vida) { Casa.manha(g, noite, calmo ? ini + .25 : ini + u, vida); Elevador.portas(g, 1 - liso(dura - .28, dura - .02, u)); } });
+    const { Som } = M, viu = ficha.manhas > noite; if (!viu) { ficha.manhas = noite + 1; guarda(); } const ini = calmo || viu ? Rua.ATALHO[noite] : 0, dura = Rua.MANHA[noite] - ini;
+    vai({ toque: true, pula: joga, titulo: DIAS[n].nome, onde: 'teto', de: .12, ate: dura - .38, dura, depois: chega, ar: () => [.03, 0], sons: calmo ? [] : [...Rua.sonsDaManha(noite, Som).filter(([t]) => t >= ini).map(([t, f]) => [t - ini + .01, f]), [dura - .30, Som.porta]], pinta(g, u, vida) { Rua.manha(g, noite, calmo ? Rua.FIXA[noite] : ini + u, vida); Elevador.portas(g, 1 - liso(dura - .28, dura - .02, u)); } });
   }
   // a porta do elevador abre no andar dele. Na sexta o Fred já está do lado da mesa
   function chega() {
@@ -90,13 +90,19 @@ const Dias = (() => {
     } });
   }
 
+  // só pra assistir, sem jogar: a volta à noite e as quatro manhãs, uma depois da outra. Não mexe no que está guardado
+  function mostraFretado() {
+    const { Som } = M, ida = i => { n = i + 1; const dura = calmo ? 2 : Rua.MANHA[i], segue = () => (i < 3 ? ida(i + 1) : M.inicio()); vai({ toque: true, pula: segue, depois: segue, dura, titulo: DIAS[n].nome, onde: 'teto', de: .12, ate: dura - .38, ar: () => [.03, 0], sons: calmo ? [] : Rua.sonsDaManha(i, Som), pinta: (g, u, vida) => Rua.manha(g, i, calmo ? Rua.FIXA[i] : u, vida) }); };
+    ativo = true; n = 0; M.monitor(false); vai({ toque: true, pula: () => ida(0), depois: () => ida(0), dura: calmo ? 2 : Rua.VOLTA(0) + .4, ar: () => [0, .02], sons: calmo ? [] : Rua.sonsDaVolta(0, Som), pinta: (g, u, vida) => Rua.volta(g, 0, calmo ? Rua.parada(0) : u, vida) });
+  }
+
   const semana = () => { total = { pontos: 0, melhor: 0, combo: 0 }; elevador(0, AQUI.andar, { titulo: DIAS[0].nome }, () => mesa()); };
   function comeca() { ativo = true; n = 0; M.monitor(false); semana(); }
   const pode = () => cena.pula ? u < (cena.pulaAte || 1e9) : !!cena.depois;
   // a fala de agora, com o instante em que ela começou
   function fala() { const f = cena && cena.falas && cena.falas.find(([a, b]) => u >= a && u < b); if (!f) return null; return f.o || (f.o = { texto: f[2], quem: f[3], em: agora - (u - f[0]) }); }
   return {
-    liga(m) { M = m; }, comeca, promocao() { ativo = true; n = DIAS.length - 1; M.monitor(false); promove({ pontos: 0, melhor: 0, combo: 0 }); }, quadro, para() { ativo = false; cena = null; }, pula() { if (!cena) return; if (cena.pula) cena.pula(); else if (cena.depois) cena.depois(); }, treinou() { if (!ficha.treino) { ficha.treino = true; guarda(); } }, zera() { ficha = { treino: true, linhas: [], demissoes: 0, recorde: 0, noites: 0, manhas: 0 }; guarda(); },
+    liga(m) { M = m; }, comeca, fretado: mostraFretado, promocao() { ativo = true; n = DIAS.length - 1; M.monitor(false); promove({ pontos: 0, melhor: 0, combo: 0 }); }, quadro, para() { ativo = false; cena = null; }, pula() { if (!cena) return; if (cena.pula) cena.pula(); else if (cena.depois) cena.depois(); }, treinou() { if (!ficha.treino) { ficha.treino = true; guarda(); } }, zera() { ficha = { treino: true, linhas: [], demissoes: 0, recorde: 0, noites: 0, manhas: 0 }; guarda(); },
     get ativo() { return ativo; }, get fala() { return fala(); }, get agora() { return agora; }, get titulo() { return cena && titulo && u > (cena.de || .25) && u < (cena.ate || cena.dura - .42) ? titulo : ''; }, get onde() { return (cena && cena.onde) || ''; }, get toquePula() { return !!cena && !!cena.toque && u > .5 && pode(); }, get noMonitor() { return !!(cena && cena.monitor); }, get daPraPular() { return !!cena && pode(); }, get dia() { return DIAS[n].nome; }, get cargo() { return AQUI.nome; }, get ficha() { return ficha; },
   };
 })();
