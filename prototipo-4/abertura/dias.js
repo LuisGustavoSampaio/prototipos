@@ -5,12 +5,12 @@ const Dias = (() => {
   const FRED = ['Agora é sem ajuda.', 'A meta sobe todo dia.', 'Metade da semana. Continue.', 'Amanhã é a sua avaliação.', 'Hoje eu fico olhando.'], DE_VOLTA = 'De volta. A meta não mudou.';
 
   // ---- o que fica guardado no aparelho
-  let ficha = { treino: false, linhas: [], demissoes: 0, recorde: 0 };
-  try { const v = JSON.parse(localStorage.getItem(CHAVE)); if (v) ficha = { treino: !!v.treino, linhas: (v.linhas || []).filter((x, i, a) => LINHAS[x] && a.indexOf(x) === i), demissoes: v.demissoes | 0, recorde: v.recorde >= ACIMA.andar ? v.recorde | 0 : 0 }; } catch (e) {}
+  let ficha = { treino: false, linhas: [], demissoes: 0, recorde: 0, noites: 0 };
+  try { const v = JSON.parse(localStorage.getItem(CHAVE)); if (v) ficha = { treino: !!v.treino, linhas: (v.linhas || []).filter((x, i, a) => LINHAS[x] && a.indexOf(x) === i), demissoes: v.demissoes | 0, recorde: v.recorde >= ACIMA.andar ? v.recorde | 0 : 0, noites: Math.min(4, v.noites | 0) }; } catch (e) {}
   const guarda = () => { try { localStorage.setItem(CHAVE, JSON.stringify(ficha)); } catch (e) {} };
 
   // ---- uma cena de cada vez: { dura, depois, pinta(g, u, vida), falas, sons, ar }
-  let M = null, cena = null, u = 0, agora = 0, ativo = false, n = 0, titulo = '', fim = false;
+  let M = null, cena = null, u = 0, agora = 0, ativo = false, n = 0, titulo = '';
   const vai = c => { cena = c; u = 0; titulo = c.titulo || ''; if (c.entra) c.entra(); }, cortina = (g, u, dura) => Elevador.portas(g, Math.min(liso(0, .32, u), 1 - liso(dura - .30, dura - .02, u)));
   function quadro(g, dt, vida) { agora += dt; const a = u, c = cena; u += dt; if (c.sons) for (const [s, f] of c.sons) if (a < s && u >= s) f(); M.Som.ar(...(c.ar ? c.ar(u) : [0, .05])); c.pinta(g, u, vida); if (c.dura && u >= c.dura && c === cena) c.depois(); }
 
@@ -23,28 +23,41 @@ const Dias = (() => {
     } });
   }
   // a porta abre no andar dele e a câmera entra no monitor
-  function mesa() { vai({ dura: calmo ? .7 : 1.75, depois: joga, sons: calmo ? [] : [[.55, M.Som.sobe]], pinta(g, u, vida) { Fred.visita(g, vida, { zoom: calmo ? 0 : Math.max(0, (u - .50) / 1.22), tela: 'marca' }); Elevador.portas(g, liso(0, .32, u)); } }); }
+  function mesa(nome) { vai({ toque: true, titulo: nome, onde: 'teto', de: .2, ate: 1.15, dura: calmo ? .7 : 1.75, depois: joga, sons: calmo ? [] : [[.55, M.Som.sobe]], pinta(g, u, vida) { Fred.visita(g, vida, { zoom: calmo ? 0 : Math.max(0, (u - .50) / 1.22), tela: 'marca' }); Elevador.portas(g, liso(0, .32, u)); } }); }
 
   // ---- o dia em si, no monitor
   function joga() {
     let feito = ''; const d = DIAS[n], esta = { monitor: true, ar: () => [0, .025], pinta(g) { const k = g.canvas.width + 'x' + g.canvas.height; if (feito !== k) { feito = k; Treino.fundo(g); } } }; vai(esta); M.monitor(true);
-    Treino.quando(J => { if (cena !== esta) return; J.ouve({ acertou: d.avaliacao ? promove : outroDia, perdeu: demite }); J.dia({ n, nome: d.nome, meta: d.meta, pecas: d.pecas, avaliacao: !!d.avaliacao, linhas: ficha.linhas, fala: n === 0 && ficha.demissoes ? DE_VOLTA : FRED[n], rosto: M.rosto, segue: d.avaliacao ? 'Ver a avaliação' : 'Próximo dia' }); M.foca(); });
+    Treino.quando(J => { if (cena !== esta) return; J.ouve({ acertou: d.avaliacao ? promove : descanso, perdeu: demite }); J.dia({ n, nome: d.nome, meta: d.meta, pecas: d.pecas, avaliacao: !!d.avaliacao, linhas: ficha.linhas, fala: n === 0 && ficha.demissoes ? DE_VOLTA : FRED[n], rosto: M.rosto }); M.foca(); });
   }
   const recua = (u, t = .85) => calmo ? 0 : 1 - liso(0, t, u) * .999;   // a câmera sai de dentro do monitor
-  // ---- de um dia pro outro ele nem sai da mesa: a luz apaga, cada noite tem a sua cena curta, e a luz acende. Na sexta o Fred já está do lado
-  function outroDia() {
-    const noite = n, { Som } = M; M.monitor(false); n++; const d = DIAS[n], sexta = !!d.avaliacao, apaga = calmo ? .1 : .7, acende = apaga + (calmo ? 1.1 : Noites.dura(noite)), entra = acende + (sexta ? 1.9 : .62), dura = entra + (calmo ? .2 : .92);
-    vai({ dura, depois: joga, titulo: d.nome, toque: true, onde: noite === 2 ? 'chao' : 'teto', de: acende + .02, ate: acende + (sexta ? 1.4 : .98), ar: u => [0, u > apaga && u < acende ? .015 : .05], falas: sexta ? [[acende + .35, entra + .15, 'Hoje é a sua avaliação.', 'Fred']] : null,
-      sons: calmo ? [] : [[apaga, Som.chave], [acende, Som.chave], [entra + .03, Som.sobe], ...Noites.sons(noite, Som).map(([t, f]) => [apaga + t, f])], pinta(g, u, vida) {
-        if (u < apaga) return Fred.visita(g, vida, { zoom: recua(u, .52), cara: u > .32 ? 'feliz' : undefined, tela: 'marca' }); if (u < acende) return Fred.visita(g, vida, Noites.quadro(noite, calmo ? 1.62 : u - apaga, -1));
-        const zoom = calmo ? 0 : Math.max(0, (u - entra) / .90), k = u - acende - .35; if (!sexta) return Fred.visita(g, vida, Object.assign(Noites.quadro(noite, u - apaga, u - acende), { zoom }));
-        Fred.visita(g, vida, { zoom, olha: u < entra ? -1 : 0, tela: 'marca', fred: { boca: k > 0 && k < .8 && Math.floor(u * 9) % 2 ? 1 : 0, olha: 1, testa: k > 0 ? 1 : 0, pisca: u % 2.7 < .13 } });
-      } });
+  // ---- fim do expediente: a luz do escritório apaga, ele volta pra casa, cada noite tem a sua cena,
+  // e os resultados do dia sobem no final com a cena ainda viva por trás: quem quer aprecia, quem tem pressa segue
+  // noite que ele já viu passa mais rápido: direto em casa, e o cartão sobe antes
+  const MOSTRA = [2.9, 2.9, 2.65, 3.0]; let total = { pontos: 0, melhor: 0, combo: 0 };
+  const soma = r => { total = { pontos: total.pontos + r.pontos, melhor: Math.max(total.melhor, r.melhor), combo: Math.max(total.combo, r.combo) }; };
+  function descanso(r) {
+    const noite = n, d = DIAS[n], { Som } = M, viu = ficha.noites > noite, sai = calmo ? .1 : 1.0, casa = sai + (viu ? 0 : calmo ? 1 : 1.95), mostra = casa + (calmo ? .5 : MOSTRA[noite] - (viu ? .9 : 0)); let aberto = -1; soma(r); if (!viu) { ficha.noites = noite + 1; guarda(); } M.monitor(false);
+    vai({ toque: true, pula() { u = mostra; }, ate: mostra, ar: u => [0, u < sai ? .05 : u < casa ? .02 : .01], sons: calmo ? [] : [[.72, Som.chave], ...(viu ? [] : Casa.sonsDaRua(Som).map(([t, f]) => [sai + t, f])), ...Casa.sons(noite, Som).map(([t, f]) => [casa + t, f])], pinta(g, u, vida) {
+      if (u < sai) return Fred.visita(g, vida, { zoom: recua(u, .50), cara: u > .30 ? 'feliz' : undefined, tela: 'marca', escuro: u > .72 }); if (u < casa) return Casa.rua(g, calmo ? 1.8 : u - sai, vida);
+      if (u >= mostra && aberto < 0) { aberto = u; M.resultado({ titulo: d.nome + ' completa!', dia: noite, pontos: r.pontos, linhas: [['Pontos', r.pontos, ' / ' + r.meta], ['Maior jogada', r.melhor], ['Maior combo', '×' + r.combo], ['Peças que sobraram', r.sobra]], botao: 'Ir trabalhar' }, () => amanhece(noite, cenaK())); }
+      Casa.noite(g, noite, calmo ? 2.6 : u - casa, vida, { cartao: { q: aberto < 0 ? 0 : liso(0, .38, u - aberto), px: M.alturaDoCartao() } });
+    } }); const minha = cena, cenaK = () => (cena === minha ? u - casa : 3);
+  }
+  // o despertador toca (ou o sol entra na sala), e a porta do elevador já é a do trabalho
+  function amanhece(noite, k0) {
+    const { Som } = M, dura = calmo ? .5 : 1.3; n = noite + 1;
+    vai({ toque: true, dura, depois: chega, sons: [[.06, noite % 3 === 0 ? Som.alarme : Som.passarinho], [dura - .32, Som.porta]], ar: () => [0, .01], pinta(g, u, vida) { Casa.noite(g, noite, k0 + u, vida, { manha: u, cartao: { q: calmo ? 0 : 1 - liso(0, .32, u), px: M.alturaDoCartao() } }); Elevador.portas(g, 1 - liso(dura - .30, dura - .02, u)); } });
+  }
+  // na sexta o Fred já está do lado da mesa
+  function chega() {
+    const d = DIAS[n], entra = 2.2; if (!d.avaliacao) return mesa(d.nome);
+    vai({ dura: entra + (calmo ? .2 : .95), depois: joga, titulo: d.nome, onde: 'teto', de: .2, ate: 1.7, sons: calmo ? [] : [[entra + .03, M.Som.sobe]], falas: [[.55, entra + .15, 'Hoje é a sua avaliação.', 'Fred']], pinta(g, u, vida) { const k = u - .55; Fred.visita(g, vida, { zoom: calmo ? 0 : Math.max(0, (u - entra) / .92), olha: u < entra ? -1 : 0, tela: 'marca', fred: { boca: k > 0 && k < .8 && Math.floor(u * 9) % 2 ? 1 : 0, olha: 1, testa: k > 0 ? 1 : 0, pisca: u % 2.7 < .13 } }); Elevador.portas(g, liso(0, .32, u)); } });
   }
 
   // ---- passou na avaliação: o Fred aprova, vem o crachá novo e o elevador sobe 40 andares
-  function promove() {
-    ficha.recorde = Math.max(ficha.recorde, ACIMA.andar); guarda(); M.monitor(false);
+  function promove(r) {
+    soma(r); ficha.recorde = Math.max(ficha.recorde, ACIMA.andar); guarda(); M.monitor(false);
     vai({ dura: 4.3, depois: cracha, falas: [[1.0, 4.2, 'Aprovado. Agora você é ' + ACIMA.nome + '.', 'Fred']], pinta(g, u, vida) { const k = liso(1.0, 1.25, u); Fred.visita(g, vida, { zoom: recua(u), cara: u > 1.6 ? 'feliz' : undefined, olha: -1, tela: 'marca', fred: { boca: u > 1.0 && u < 2.15 && Math.floor(u * 9) % 2 ? 1 : 0, olha: 1, pisca: (u + .6) % 2.9 < .13, mao: [54, Math.round(entre(52, 30, k))], dedo: k > .6 ? 'joinha' : undefined } }); } });
   }
   function cracha() { vai({ dura: 2.9, depois: () => elevador(AQUI.andar, ACIMA.andar, { titulo: ACIMA.nome }, termina), sons: [[.33, M.Som.prende], [1.05, M.Som.brilho], [2.6, M.Som.porta]], pinta(g, u) { Contrato.cracha(g, calmo ? 2 : u, ACIMA.nome.toUpperCase(), String(ACIMA.andar)); Elevador.portas(g, 1 - liso(2.6, 2.88, u)); } }); }
@@ -65,14 +78,17 @@ const Dias = (() => {
   }
   function contrata() { vai({ dura: 1.35, depois: semana, sons: [[1.05, M.Som.porta]], falas: [[.1, 1.2, 'Serve.', 'Agente']], pinta(g, u, vida) { sala(g, u, vida, 'normal', u > .1 && u < .5); Elevador.portas(g, 1 - liso(1.05, 1.33, u)); } }); }
   // ---- a porta abre no 40, e a mesa é a mesma. Por enquanto a história para aqui
-  function termina() { vai({ falas: [[.9, 1e9, 'Andar ' + ACIMA.andar + '. A mesa é a mesma.', 'Fim da primeira semana']], pinta(g, u, vida) { fim = u > .9; Fred.visita(g, vida, { cara: u > 1.1 ? undefined : 'feliz', tela: 'marca' }); Elevador.portas(g, liso(0, .32, u)); } }); }
+  function termina() {
+    let aberto = false; vai({ falas: [[.9, 3.5, 'Andar ' + ACIMA.andar + '. A mesa é a mesma.', '']], pinta(g, u, vida) { Fred.visita(g, vida, { cara: u > 1.1 ? undefined : 'feliz', tela: 'marca' }); Elevador.portas(g, liso(0, .32, u)); if (u > 3.6 && !aberto) { aberto = true; M.resultado({ titulo: 'Semana completa!', dia: DIAS.length - 1, linhas: [['Pontos na semana', total.pontos], ['Maior jogada', total.melhor], ['Maior combo', '×' + total.combo], ['Demissões', ficha.demissoes]], fim: true }); } } });
+  }
 
-  const semana = () => elevador(0, AQUI.andar, { titulo: DIAS[0].nome }, mesa);
-  function comeca() { ativo = true; fim = false; n = 0; M.monitor(false); semana(); }
+  const semana = () => { total = { pontos: 0, melhor: 0, combo: 0 }; elevador(0, AQUI.andar, { titulo: DIAS[0].nome }, () => mesa()); };
+  function comeca() { ativo = true; n = 0; M.monitor(false); semana(); }
+  const pode = () => cena.pula ? u < cena.ate : !!cena.depois;
   // a fala de agora, com o instante em que ela começou
   function fala() { const f = cena && cena.falas && cena.falas.find(([a, b]) => u >= a && u < b); if (!f) return null; return f.o || (f.o = { texto: f[2], quem: f[3], em: agora - (u - f[0]) }); }
   return {
-    liga(m) { M = m; }, comeca, quadro, para() { ativo = fim = false; cena = null; }, pula() { if (cena && cena.depois) cena.depois(); }, treinou() { if (!ficha.treino) { ficha.treino = true; guarda(); } }, zera() { ficha = { treino: true, linhas: [], demissoes: 0, recorde: 0 }; guarda(); },
-    get ativo() { return ativo; }, get fala() { return fala(); }, get agora() { return agora; }, get fim() { return fim; }, get titulo() { return cena && titulo && u > (cena.de || .25) && u < (cena.ate || cena.dura - .42) ? titulo : ''; }, get onde() { return (cena && cena.onde) || ''; }, get toquePula() { return !!(cena && cena.toque && cena.depois && u > .5); }, get noMonitor() { return !!(cena && cena.monitor); }, get daPraPular() { return !!(cena && cena.depois); }, get dia() { return DIAS[n].nome; }, get cargo() { return AQUI.nome; }, get ficha() { return ficha; },
+    liga(m) { M = m; }, comeca, quadro, para() { ativo = false; cena = null; }, pula() { if (!cena) return; if (cena.pula) cena.pula(); else if (cena.depois) cena.depois(); }, treinou() { if (!ficha.treino) { ficha.treino = true; guarda(); } }, zera() { ficha = { treino: true, linhas: [], demissoes: 0, recorde: 0, noites: 0 }; guarda(); },
+    get ativo() { return ativo; }, get fala() { return fala(); }, get agora() { return agora; }, get titulo() { return cena && titulo && u > (cena.de || .25) && u < (cena.ate || cena.dura - .42) ? titulo : ''; }, get onde() { return (cena && cena.onde) || ''; }, get toquePula() { return !!cena && !!cena.toque && u > .5 && pode(); }, get noMonitor() { return !!(cena && cena.monitor); }, get daPraPular() { return !!cena && pode(); }, get dia() { return DIAS[n].nome; }, get cargo() { return AQUI.nome; }, get ficha() { return ficha; },
   };
 })();

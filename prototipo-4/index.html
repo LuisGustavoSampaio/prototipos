@@ -96,7 +96,6 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #dia.on{opacity:1;animation:dia .22s steps(4)}
 @keyframes dia{0%{opacity:0;transform:scale(1.35)}100%{opacity:1;transform:none}}
 .dia #dia:not(.on){transition:opacity .25s steps(3)}
-#acoes[data-de=treino] .d,#acoes[data-de=dias] .t{display:none}
 #acoes .bt.larga{flex:1 1 100%}
 #zera{background:none;border:0;padding:8px 4px 2px;min-height:40px;font-size:19px;color:#aebabc;text-decoration:underline;text-underline-offset:3px}
 #cv{position:fixed;left:50%;bottom:clamp(12px,calc(var(--a)*.03),30px);transform:translateX(-50%);width:min(calc(100% - 20px),480px);max-height:calc(100% - 76px);overflow:auto;padding:14px 14px 16px;background:#e6e0d0;color:#1d2426;border:3px solid #0a0d0e;box-shadow:0 0 0 100vmax rgba(5,8,10,.45);z-index:3;animation:papel .3s steps(7)}
@@ -129,8 +128,27 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #cvC.on{visibility:visible;animation:bate .16s steps(3)}
 @keyframes bate{0%{transform:translate(-50%,0) rotate(-9deg) scale(2.1);opacity:.4}100%{transform:translate(-50%,0) rotate(-9deg) scale(1);opacity:1}}
 @media(max-height:600px){.jogando.dia #barra{justify-content:space-between}.jogando.dia #barra a{display:flex}.jogando.dia #som{min-height:34px}#cvO .bt{min-height:50px;padding:3px 12px 5px}#cv h3{margin:8px 0 4px}}
+/* os resultados do dia, no mesmo desenho do placar do protótipo 1 */
+#res{position:fixed;left:50%;bottom:clamp(10px,calc(var(--a)*.022),24px);transform:translateX(-50%);width:min(calc(100% - 20px),440px);padding:12px 12px 13px;background:#163236;border:4px solid #061113;box-shadow:inset 4px 4px 0 rgba(255,255,255,.08);z-index:3;animation:papel .3s steps(7)}
+#res.sai{animation:papelsai .22s steps(6) forwards}
+#res h2{margin:0 0 9px;font-weight:400;font-size:32px;line-height:1;text-align:center;color:#34d399;text-shadow:0 3px #061113}
+.semana{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 10px}
+.semana span{display:grid;justify-items:center;gap:3px;font-size:17px;line-height:1;color:#a3bcba}
+.semana i{display:grid;place-items:center;width:100%;height:22px;background:#0f2427;border:3px solid #061113}
+.semana .f i{background:#34d399}
+.semana .novo i{animation:novo .3s steps(4) .35s both}
+@keyframes novo{0%{transform:scale(1.7);opacity:0}100%{transform:none;opacity:1}}
+#resL{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 11px}
+#resL div{padding:5px 10px 6px;background:#0f2427;border:2px solid #061113}
+#resL .espera{visibility:hidden}
+#resL dt{font-size:17px;line-height:1;color:#a3bcba}
+#resL dd{margin:2px 0 0;font-size:25px;line-height:1;color:#ffc53d}
+#resL div:first-child dd{color:#a3bcba}#resL div:first-child span{color:#f4f0e6}
+#res .bt{width:100%;min-height:52px}
+#resF{display:grid;grid-template-columns:1fr 1fr;gap:10px}#resF .bt:first-child{grid-column:1/-1}
+@media(max-height:600px){#res{padding:9px 10px 10px}#res h2{font-size:28px;margin-bottom:6px}.semana{margin-bottom:7px}#resL{margin-bottom:8px}#resL div{padding:3px 9px 4px}#res .bt{min-height:46px}}
 @media(max-width:345px){#cv header{gap:10px}#cvF{width:52px;height:52px;background-size:46px 46px}#cv h2{font-size:29px}#cvD{font-size:18px!important}#hoje{font-size:16px}#hoje b{font-size:18px}.jogando #barra{gap:6px;padding-inline:6px}}
-@media(prefers-reduced-motion:reduce){#jogo.apaga,#dia.on,#cv,#cv.sai,#cvL .nova,#cvC.on{animation:none}}
+@media(prefers-reduced-motion:reduce){#jogo.apaga,#dia.on,#cv,#cv.sai,#res,#res.sai,.semana .novo i,#cvL .nova,#cvC.on{animation:none}}
 </style>
 </head>
 <body>
@@ -155,9 +173,16 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="fala" class="memo" hidden>
   <p id="falaT" class="so" aria-live="polite"></p>
   <p id="falaV" aria-hidden="true"><b id="quem"></b><span><span id="dita"></span><span id="resto"></span></span></p>
-  <div id="acoes" hidden><button class="bt larga t" id="primeiro" type="button">Começar a semana</button><button class="bt s t" id="refaz" type="button">Refazer o treino</button><button class="bt s t" id="denovo" type="button">Ver de novo</button><button class="bt larga d" id="outra" type="button">Trabalhar de novo</button><button class="bt s d" id="denovo2" type="button">Ver a abertura</button><a class="bt s d" href="telas.html">Telas da história</a></div>
+  <div id="acoes" hidden><button class="bt larga" id="primeiro" type="button">Começar a semana</button><button class="bt s" id="refaz" type="button">Refazer o treino</button><button class="bt s" id="denovo" type="button">Ver de novo</button></div>
 </div>
 <button id="pular" type="button" hidden>Pular</button>
+<section id="res" role="dialog" aria-labelledby="resT" hidden>
+  <h2 id="resT"></h2>
+  <div id="resS" class="semana"></div>
+  <dl id="resL"></dl>
+  <button class="bt" id="resV" type="button"></button>
+  <div id="resF" hidden><button class="bt" id="outra" type="button">Trabalhar de novo</button><button class="bt s" id="denovo2" type="button">Ver a abertura</button><a class="bt s" href="telas.html">Telas da história</a></div>
+</section>
 <section id="cv" role="dialog" aria-labelledby="cvT" hidden>
   <header><span id="cvF" aria-hidden="true"></span><div><h2 id="cvT">Currículo</h2><p>Bob</p></div><p id="cvD"></p></header>
   <h3>Experiência</h3>
@@ -168,17 +193,18 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </section>
 </div>
 <div id="gire" role="status" hidden><i aria-hidden="true"></i><p>Vire o celular em pé.</p></div>
-<script src="abertura/bob.js?v=20"></script>
-<script src="abertura/px.js?v=20"></script>
-<script src="abertura/sala.js?v=20"></script>
-<script src="abertura/predio2d.js?v=20"></script>
-<script src="abertura/cenas.js?v=20"></script>
-<script src="abertura/fred.js?v=20"></script>
-<script src="abertura/elevador.js?v=20"></script>
-<script src="jogo/curriculo.js?v=20"></script>
-<script src="abertura/treino.js?v=20"></script>
-<script src="abertura/noites.js?v=20"></script>
-<script src="abertura/dias.js?v=20"></script>
-<script src="abertura/abertura.js?v=20"></script>
+<script src="abertura/bob.js?v=21"></script>
+<script src="abertura/px.js?v=21"></script>
+<script src="abertura/sala.js?v=21"></script>
+<script src="abertura/predio2d.js?v=21"></script>
+<script src="abertura/cenas.js?v=21"></script>
+<script src="abertura/fred.js?v=21"></script>
+<script src="abertura/ritmo.js?v=21"></script>
+<script src="abertura/elevador.js?v=21"></script>
+<script src="jogo/curriculo.js?v=21"></script>
+<script src="abertura/treino.js?v=21"></script>
+<script src="abertura/casa.js?v=21"></script>
+<script src="abertura/dias.js?v=21"></script>
+<script src="abertura/abertura.js?v=21"></script>
 </body>
 </html>

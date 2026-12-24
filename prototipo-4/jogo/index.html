@@ -886,7 +886,6 @@ body.dia #sumv{background:rgba(5,16,18,.8)}
 .semana .f i{background:var(--go)}
 .semana .h{color:var(--chips)}
 .semana .h i{background:var(--chips)}
-.semana .novo i{animation:cpop .35s cubic-bezier(.25,1.8,.5,1) .25s both}
 .promo{margin:-6px 0 0;color:var(--chips)}
 .smc .semana{margin:2px 0 8px}
 .smbtn{margin-top:12px}
@@ -4339,16 +4338,16 @@ body.dia #sumv{background:rgba(5,16,18,.8)}
     // a jogada terminou: ainda tem peça, bateu a meta ou acabou sem bater
     function depois() {
       if (!S || !ouve) return false; if (S.status === 'play') { livre = true; avisa('livre'); mostraJa(6500); return true; } busy = true;
-      if (S.status === 'lost') loseMoment().then(() => avisa('perdeu')); else vence().then(() => avisa('acertou', S.score)); return true;
+      if (S.status === 'lost') loseMoment().then(() => avisa('perdeu')); else vence().then(() => avisa('acertou', { pontos: S.score, meta: S.target, melhor: S.stats.best, combo: S.stats.maxCombo, sobra: C.remaining(S) })); return true;
     }
     // a comemoração do protótipo 1, sem as moedas
     async function vence() {
       $('bar').classList.add('full'); if (!ultimo) { Sfx.play('near'); return espera(500); }
       const b = document.createElement('div'); b.className = 'cbanner win'; b.style.top = E.board.offsetTop + E.board.offsetHeight * .3 + 'px'; b.style.fontSize = Math.min(60, innerWidth * .15) + 'px'; b.textContent = 'META BATIDA!'; E.wrap.appendChild(b); setTimeout(() => b.remove(), 1050);
-      if (!reduce) { sAnim($('flash'), 'go'); const r = $('bar').getBoundingClientRect(); for (const x of [.25, .75]) COLORS.concat('#ffffff').forEach(c => burst(r.left + r.width * x, r.top, c, 6, 1.6)); } Sfx.play('won'); vibe([30, 40, 30, 40, 60]); await espera(1100); if (hoje) await placar();
+      if (!reduce) { sAnim($('flash'), 'go'); const r = $('bar').getBoundingClientRect(); for (const x of [.25, .75]) COLORS.concat('#ffffff').forEach(c => burst(r.left + r.width * x, r.top, c, 6, 1.6)); } Sfx.play('won'); vibe([30, 40, 30, 40, 60]); await espera(1100);
     }
     // a semana em cinco quadradinhos: feito, hoje e o que falta. A estrela é a avaliação
-    const ESTRELA = ['...X...', '..XXX..', 'XXXXXXX', '.XXXXX.', '.XX.XX.', '.X...X.'], tira = (n, feito) => '<div class="semana">' + ['Seg', 'Ter', 'Qua', 'Qui', 'Sex'].map((x, i) => { const f = i < n || (feito && i === n), h = i === n && !feito; return '<span class="' + (f ? 'f' : h ? 'h' : '') + (feito && i === n ? ' novo' : '') + '"><i>' + (f ? pxIcon(CHECK, '#0b1416') : i === 4 ? pxIcon(ESTRELA, h ? '#241a00' : '#ffc53d') : '') + '</i>' + x + '</span>'; }).join('') + '</div>';
+    const ESTRELA = ['...X...', '..XXX..', 'XXXXXXX', '.XXXXX.', '.XX.XX.', '.X...X.'], tira = n => '<div class="semana">' + ['Seg', 'Ter', 'Qua', 'Qui', 'Sex'].map((x, i) => { const f = i < n, h = i === n; return '<span class="' + (f ? 'f' : h ? 'h' : '') + '"><i>' + (f ? pxIcon(CHECK, '#0b1416') : i === 4 ? pxIcon(ESTRELA, h ? '#241a00' : '#ffc53d') : '') + '</i>' + x + '</span>'; }).join('') + '</div>';
     // ---- os dias de trabalho: o jogo do protótipo 1 inteiro, com a meta do dia e o currículo no lugar das relíquias
     let hoje = null; Object.assign(ICONS, { extra: ['................', '.....kkkkkk.....', '...kkyyyyyykk...', '..kkyywSSwyykk..', '..kywwwkwwwwYk..', '.kyywwwkwwwwYYk.', '.kywwwwkwwwwwYk.', '.kySwwwkwwwwSYk.', '.kySwwwrrrrwSYk.', '.kywwwwwwwwwwYk.', '.kyywwwwwwwwYYk.', '..kyssssssssYk..', '..kkYYsSSsYYkk..', '...kkYYYYYYkk...', '.....kkkkkk.....', '................'], foco: ['................', '.....kkkkkk.....', '...kkrrrrrrkk...', '..krrrrwwrrrrk..', '..krrwwwwwwrrk..', '.krrwwrrrrwwRRk.', '.krrwrrrrrrwRRk.', '.krwwrrllrrwwRk.', '.krwwrrllrrwwRk.', '.krrwrrrrrrwRRk.', '.krrwwrrrrwwRRk.', '..krrwwwwwwRRk..', '..krrRRwwRRRRk..', '...kkRRRRRRkk...', '.....kkkkkk.....', '................'], equipe: ['................', '................', '.kkkkkk..kkkkkk.', 'kuuuuuBkkhhhhhGk', 'kubbbbBkkhggggGk', 'kubkbkBkkhgkgkGk', 'kubbbbBkkhggggGk', 'kubbbbBkkhggggGk', 'kubkkbBkkhgkkgGk', 'kubbbbbwwgggggGk', 'kubbbbbwwgggggGk', 'kBBBBBBkkGGGGGGk', '.kkkkkk..kkkkkk.', '..kk.kk..kk.kk..', '................', '................'], pressao: ['................', '................', '.....kkkkkk.....', '...kksssssskk...', '..kkssyyyysSkk..', '..ksggyyyyrkSk..', '.kssggwwwwkrSSk.', '.ksggwwwwkwrrSk.', '.ksggwwkkwwrrSk.', '.ksrrwwkkwwrrSk.', '.kswwwwwwwwwwSk.', '.ksswwwwwwwwSSk.', '..kSwSSSSSSwSk..', '..kkSSwwwwSSkk..', '...kkSSSSSSkk...', '.....kkkkkk.....'], resiste: ['................', '................', '................', '.kkkkkkkkkkkkk..', '.kwwwwwwwwwwsk..', '.kwkkkkkkkkksk..', '.kwkhkhkhkhkskk.', '.kwkgkgkgkgkssk.', '.kwkgkgkgkgkssk.', '.kwkGkGkGkGkskk.', '.kwkkkkkkkkksk..', '.kssssssssssSk..', '.kkkkkkkkkkkkk..', '................', '................', '................'], organiza: ['.kkkkkkkkkkkkkk.', '.kuuuuuuuuuuuBk.', '.kubbbbbbbbbbBk.', '.kubbbkllkbbbBk.', '.kBBBBBBBBBBBBk.', '.kkkkkkkkkkkkkk.', '.kuuuuuuuuuuuBk.', '.kubbbbbbbbbbBk.', '.kubbbkllkbbbBk.', '.kBBBBBBBBBBBBk.', '.kkkkkkkkkkkkkk.', '.kuuuuuuuuuuuBk.', '.kubbbkllkbbbBk.', '.kBBBBBBBBBBBBk.', '.kkkkkkkkkkkkkk.', '..kk........kk..'], proativo: ['.......yy.......', '.......yy.......', '................', '..y..........y..', '...y........y...', '.....kkkkkk.....', '....kyyyyyyk....', '...kyyyyyyyyk...', '...kyyllllyyk...', 'yy.kyyllllyyk.yy', '...kyyllllyyk...', 'kkkkkkkkkkkkkkkk', 'hhhhhhhhhhhhhhhh', 'gggggggggggggggg', 'kkkkkkkkkkkkkkkk', '................'] });
     async function dia(d) {
@@ -4357,13 +4356,6 @@ body.dia #sumv{background:rgba(5,16,18,.8)}
       modal('<h2>' + d.nome + '</h2>' + tira(d.n) + '<div class="bobrow"><span class="rosto" style="background-image:url(' + d.rosto + ')"></span><div class="say">' + d.fala + '</div></div>' + phaseText(S) + (d.avaliacao ? '<p class="promo">Quem passa é promovido.</p>' : '') + '<div class="row"><button class="main" data-a="start" type="button">Começar</button></div>');
     }
     E.modal.addEventListener('click', e => { if (hoje && e.target.closest('[data-a=start]')) setTimeout(() => { livre = true; avisa('comecou'); }); });
-    // o placar do dia, igual ao da fase, sem as moedas
-    async function placar() {
-      const sobra = C.remaining(S), v = document.createElement('div'), linhas = [['pts', 'Pontos', num(S.score) + ' / ' + num(S.target)], ['', 'Maior jogada', num(S.stats.best)], ['', 'Maior combo', '×' + S.stats.maxCombo]]; if (sobra) linhas.push(['', sobra > 1 ? 'Sobraram' : 'Sobrou', sobra + (sobra > 1 ? ' peças' : ' peça')]);
-      v.id = 'sumv'; v.innerHTML = '<div class="smc"><div class="smtop">' + bobHTML('feliz', true) + '<h2>' + (hoje.avaliacao ? 'Semana completa!' : hoje.nome + ' completa!') + '</h2></div>' + tira(hoje.n, true) + '<div class="smrows"></div><div class="smbtn"></div></div>'; document.body.appendChild(v); Fogo.out(true); Sfx.play('bark'); await espera(reduce ? 0 : 300); const l = v.querySelector('.smrows');
-      for (let i = 0; i < linhas.length; i++) { l.insertAdjacentHTML('beforeend', '<div class="smrw ' + linhas[i][0] + '"><span>' + linhas[i][1] + '</span><span>' + linhas[i][2] + '</span></div>'); Sfx.play('row', { i }); vibe(8); await espera(reduce ? 0 : 220); }
-      v.querySelector('.smbtn').innerHTML = '<button type="button" class="main">' + hoje.segue + '</button>'; const b = v.querySelector('.smbtn button'); b.focus({ preventScroll: true }); await new Promise(r => b.addEventListener('click', r, { once: true })); Sfx.init(); Sfx.play('pick');
-    }
     // o cartão do fim, o mesmo do placar da fase
     async function fecha() {
       livre = false; document.body.classList.add('fim'); document.querySelectorAll('#sumv').forEach(o => o.remove()); const v = document.createElement('div'); v.id = 'sumv'; v.innerHTML = '<div class="smc"><div class="smtop">' + bobHTML('feliz', true) + '<h2>Treino completo!</h2></div><div class="smrows"></div></div>'; document.body.appendChild(v); Fogo.out(true); Sfx.play('bark'); await espera(300);
@@ -4387,7 +4379,7 @@ body.dia #sumv{background:rgba(5,16,18,.8)}
       if (!S || S.status !== 'play' || busy || drag || !livre) return; const D = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key], pega = i => { const p = S.hand[i]; if (!p) return; paraPata(); Sfx.init(); Sfx.play('pick'); const d = C.DIMS[p.s]; tk = { i, r: Math.max(0, 5 - d.h), c: (8 - d.w) >> 1 }; };
       if (/^[1-3]$/.test(e.key)) pega(+e.key - 1); else if (D) { if (!tk) pega(S.hand.findIndex(Boolean)); else { const d = C.DIMS[S.hand[tk.i].s]; tk.r = Math.max(0, Math.min(8 - d.h, tk.r + D[0])); tk.c = Math.max(0, Math.min(8 - d.w, tk.c + D[1])); Sfx.play('tick'); } } else if ((e.key === 'Enter' || e.key === ' ') && tk) { if (!tk.pv) { Sfx.play('miss'); if (alvo) avisa('errou'); e.preventDefault(); return; } const q = tk; tk = null; clearMarks(); hideForecast(q.pv.cleared.length > 0); doPlace(q.i, q.r, q.c, q.pv); e.preventDefault(); return; } else if (e.key === 'Escape' && tk) tk = null; else return; e.preventDefault(); desenhaTk();
     });
-    window.Jogo = { ouve(o) { ouve = o; }, monta, limpa, fecha, dia, icone: iconSVG, som(v) { settings.sound = !!v; }, acorda() { Sfx.init(); }, get livre() { return livre; }, get ocupado() { return busy; }, get pontos() { return S ? S.score : 0; }, get S() { return S; } };
+    window.Jogo = { ouve(o) { ouve = o; }, monta, limpa, fecha, dia, icone: iconSVG, toca(n, a) { Sfx.play(n, a); }, som(v) { settings.sound = !!v; }, acorda() { Sfx.init(); }, get livre() { return livre; }, get ocupado() { return busy; }, get pontos() { return S ? S.score : 0; }, get S() { return S; } };
     return { pronto: () => chegou(), marca, mira, fora, jogou, depois };
   })();
 
