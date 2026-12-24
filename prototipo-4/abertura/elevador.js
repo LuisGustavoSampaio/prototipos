@@ -60,7 +60,7 @@ const Elevador = (() => {
     // quem desce junto fica atrás do Bob: os colegas nos cantos ou o Fred do lado, todos com o reflexo no piso
     const pe = chao + 2 + (q.pulo || 0), poe = (c, x, y, base) => { k.globalAlpha = .16; k.save(); k.translate(0, base * 2 - 1); k.scale(1, -1); k.drawImage(c, x, y); k.restore(); k.globalAlpha = 1; k.drawImage(c, x, y); }, sombra = (x, l) => R(k, x - (l >> 1), chao + 1, l, 2, '#070a0c', .55);
     if (q.fred) { const c = Fred.figura(q.fred), x = w - 23; sombra(x + 1, 38); poe(c, x - 36, pe - 65, chao + 1); }
-    if (q.colegas) for (const [x, vira] of lado ? [[w - 5, 1]] : [[6, 1], [w - 6, 0]]) { const c = Colegas.figura({ olha: q.olham, vira }), y = pe - 65 - (q.colegas === 'juntos' && Math.floor(v * 1.5) % 2 ? 1 : 0); sombra(x, 26); poe(c, x - 36, y, chao + 1); }
+    const beira = Math.max(1, Math.min(6, (w - 66) >> 1)); if (q.colegas) for (const [x, vira] of lado ? [[w - 5, 1]] : [[beira, 1], [w - beira, 0]]) { const c = Colegas.figura({ olha: q.olham, vira }), y = pe - 65 - (q.colegas === 'juntos' && Math.floor(v * 1.5) % 2 ? 1 : 0); sombra(x, 26); poe(c, x - 36, y, chao + 1); }
     // o Bob
     const b = q.olha ? Sala.engravata(q.cara || 'normal', q.olha) : Sala.deGravata(q.cara || 'normal'), bx = q.fred && !lado ? Math.max(1, m - 41) : xb, by = pe - 30 - (q.salta || 0); sombra(bx + 16, 24); poe(b, bx, by, chao + 3); if (q.caixa) caixa(k, bx + 3, by + 20); if (q.nota) notebook(k, bx + 4, by + 17);
     g.imageSmoothingEnabled = false; g.drawImage(tl, 0, 0, w * 2, h * 2); Predio2D.vinheta(g);
