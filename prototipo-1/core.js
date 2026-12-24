@@ -63,8 +63,8 @@
   };
   // type: o tipo do bônus (a loja mostra o valor, em FACE no index.html). fx (abaixo): o que a relíquia soma numa jogada que limpa linha.
   const RELICS = {
-    prumo: { name: 'Prumo', desc: '+4 Mult a cada limpeza.', price: 5, type: 'Mult', rarity: 'comum' },
-    pedreiro: { name: 'Pedreiro', desc: '+50 Fichas a cada limpeza.', price: 4, type: 'Fichas', rarity: 'comum' },
+    prumo: { name: 'Prumo', desc: '+4 Mult sempre que você fecha linha.', price: 5, type: 'Mult', rarity: 'comum' },
+    pedreiro: { name: 'Pedreiro', desc: '+50 Fichas sempre que você fecha linha.', price: 4, type: 'Fichas', rarity: 'comum' },
     juros: { name: 'Juros altos', desc: 'Juros dobram: +2 moedas a cada 5 guardadas (até 10).', price: 4, type: 'Moedas', rarity: 'comum' },
     colecionador: { name: 'Colecionador', desc: '+2 Mult por relíquia que você tem.', price: 6, type: 'Mult', rarity: 'rara' },
     avarento: { name: 'Avarento', desc: '+2 Mult a cada 5 moedas guardadas.', price: 6, type: 'Moedas', rarity: 'rara' },

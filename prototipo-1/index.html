@@ -400,6 +400,9 @@ body.dg-b .slot.new:nth-child(3) .mini,body.dg-c .slot.new:nth-child(3) .mini{an
 #card .small{font-size:17px;color:var(--mute)}
 #card .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 #card .row button{flex:1 1 auto}
+/* rodapé que não sai da vista quando o cartão é comprido */
+#card .pe{position:sticky;bottom:-22px;z-index:1;display:grid;margin:16px -22px -22px;padding:12px 22px 18px;background:var(--panel);border-top:3px solid var(--line)}
+#card button.perigo{background:var(--mult);color:#2d0904}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
 .stats div{background:var(--bg);border:3px solid var(--line);padding:6px 10px}
 .stats small{display:block;font-size:17px;color:var(--mute)}
@@ -507,19 +510,16 @@ input[type=file]{font:18px var(--font);color:var(--mute);max-width:100%}
 #shopv[hidden]{display:none}
 .sv{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:max(12px,env(safe-area-inset-top)) 12px 18px}
 .sv>*{max-width:560px;margin-left:auto;margin-right:auto}
-.scene{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;column-gap:10px;padding:12px 12px 0;background:#1b3539 repeating-linear-gradient(0deg,transparent 0 38px,rgba(0,0,0,.18) 38px 41px);border:4px solid var(--line);box-shadow:0 6px 0 var(--line);overflow:hidden}
-.sign{grid-column:1/-1;justify-self:center;position:relative;margin-bottom:8px;font:700 26px/1 var(--font);color:#ffe7b0;background:#7a4a2a;border:4px solid #3b2213;padding:6px 22px;box-shadow:inset 0 3px 0 rgba(255,255,255,.2),inset 0 -4px 0 rgba(0,0,0,.25),0 4px 0 var(--line);text-shadow:0 3px 0 #3b2213;white-space:nowrap}
+.scene{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;column-gap:10px;padding:12px 12px 0;background:#1b3539 repeating-linear-gradient(0deg,transparent 0 38px,rgba(0,0,0,.18) 38px 41px);border:4px solid var(--line);box-shadow:0 6px 0 var(--line);overflow:hidden}
+/* a placa fica pregada no balcão: não gasta uma linha só pra ela */
+.sign{position:absolute;right:14px;bottom:3px;z-index:3;font:700 20px/1 var(--font);color:#ffe7b0;background:#7a4a2a;border:3px solid #3b2213;padding:3px 20px 4px;box-shadow:inset 0 3px 0 rgba(255,255,255,.2),inset 0 -4px 0 rgba(0,0,0,.25),0 4px 0 var(--line);text-shadow:0 3px 0 #3b2213;white-space:nowrap}
 .sign::before,.sign::after{content:'';position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;background:#3b2213}
 .sign::before{left:8px}.sign::after{right:8px}
 .scene .keeper{width:88px;height:88px;position:relative;z-index:3;margin-bottom:-12px}
 .scene .say{margin-bottom:30px;font-size:18px;line-height:1.25}
-.counter{grid-column:1/-1;position:relative;z-index:2;height:26px;margin:0 -12px;background:#8a5a33 repeating-linear-gradient(90deg,transparent 0 46px,rgba(0,0,0,.25) 46px 49px);border-top:4px solid #3b2213;box-shadow:inset 0 4px 0 rgba(255,255,255,.15)}
-/* Sua bolsa: moedas (com os juros) e as relíquias que você já tem, logo abaixo do Bob */
-.bag{margin-top:14px;display:grid;gap:10px;background:var(--panel);border:3px solid var(--line);box-shadow:inset 3px 3px 0 rgba(255,255,255,.06),0 4px 0 var(--line);padding:10px 12px 12px}
-.bag .wal{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px;background:none;border:0;box-shadow:none;padding:0;justify-items:start}
-.bag .wal small{display:none}
-.bag .wal .coin{font-size:34px}
-.bag .wint{text-align:left;max-width:none;font-size:17px}
+.counter{grid-column:1/-1;position:relative;z-index:2;height:36px;margin:0 -12px;background:#8a5a33 repeating-linear-gradient(90deg,transparent 0 46px,rgba(0,0,0,.25) 46px 49px);border-top:4px solid #3b2213;box-shadow:inset 0 4px 0 rgba(255,255,255,.15)}
+/* O que já é seu: os itens da mochila e as relíquias, embaixo das ofertas */
+.bag{margin-top:20px;display:grid;gap:10px;background:var(--panel);border:3px solid var(--line);box-shadow:inset 3px 3px 0 rgba(255,255,255,.06),0 4px 0 var(--line);padding:10px 12px 12px}
 .bag .mine{border-top:2px dashed var(--slot);padding-top:9px}
 .bagh{font-size:19px;margin-bottom:7px;line-height:1.1}
 .bagh b{color:var(--chips);font-weight:400}
@@ -529,13 +529,10 @@ input[type=file]{font:18px var(--font);color:var(--mute);max-width:100%}
 .receipt b{display:block;font-size:18px}
 .receipt .ln{display:flex;justify-content:space-between;gap:10px}
 .receipt .tot{border-top:2px dashed #8a7f6c;margin-top:4px;padding-top:3px;font-weight:700}
-.wal{display:grid;align-content:center;justify-items:center;gap:2px;background:var(--panel);border:3px solid var(--line);padding:8px 16px;box-shadow:0 4px 0 var(--line)}
-.wal small{color:var(--mute);font-size:16px}
-.wal .coin{font-size:36px}
-.shelf{margin-top:20px}
-.shelf h3{font:700 23px/1.2 var(--font);margin:0 0 24px;text-shadow:0 2px 0 var(--line)}
-.shelf h3 small{display:block;color:var(--mute);font-size:16px;font-weight:400;text-shadow:none}
-.shelf.own h3{margin-bottom:10px}
+/* Suas moedas, em cima das ofertas: com uma carta escolhida, o antes → depois; embaixo, os juros */
+.wal{display:grid;align-content:center;justify-items:start;gap:3px}
+.wal .coin{font-size:34px;line-height:1}
+.shelf{margin-top:16px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .card{position:relative;display:grid;justify-items:center;align-content:start;gap:6px;min-height:156px;padding:22px 6px 10px;background:var(--panel);border:4px solid var(--rc);box-shadow:inset 3px 3px 0 rgba(255,255,255,.08),inset -3px -3px 0 rgba(0,0,0,.25),0 5px 0 var(--line);color:var(--ink);font:inherit;text-align:center;cursor:pointer;transition:transform .14s ease-out,box-shadow .14s ease-out}
@@ -558,15 +555,14 @@ input[type=file]{font:18px var(--font);color:var(--mute);max-width:100%}
 .wnow .arr{color:var(--mute);font-size:26px}
 .wnow .coin.after2{color:#7df0c2}
 .wnow .coin.after2::before{background:#7df0c2}
-.wint{font-size:16px;color:var(--mute);text-align:center;max-width:150px;line-height:1.1}
+.wint{font-size:16px;color:var(--mute);line-height:1}
 .wint b{color:#7df0c2;font-weight:400}
 .card.poor .price::before{background:var(--mute);box-shadow:none}
 .card.empty{display:grid;place-items:center;border:4px dashed var(--slot);background:none;box-shadow:none;color:var(--mute);cursor:default}
 /* a loja abre (ou troca as ofertas): o Bob distribui. Cada carta sai do balcão (--fx/--fy), gira no ar,
    pousa no lugar com um quiquezinho e depois o preço pula. Liso, quadro a quadro. */
-/* Ofertas: relíquias e melhorias juntas; o sino do lado do título atualiza as duas */
-.rrhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin:0 0 24px}
-.rrhead h3{margin:0}
+/* Ofertas: relíquias e melhorias juntas; o sino do lado das moedas atualiza as duas */
+.rrhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 26px}
 button.rr{flex:none;min-height:42px;padding:0 8px;font-size:18px;display:inline-flex;align-items:center;gap:6px;background:#2f9e78;color:#04241a}
 button.rr svg{width:26px;height:26px;flex:none;transform-origin:50% 8%}
 button.rr.did svg{animation:ring .6s steps(6)}
@@ -761,7 +757,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 .pote.molha svg{animation:molha .26s cubic-bezier(.3,1.6,.5,1)}
 @keyframes molha{0%{transform:scale(1.18,.74)}45%{transform:scale(.9,1.14)}}
 /* Loja: a prateleira da mochila */
-.itrow{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,clamp(52px,16vw,64px));gap:7px;align-items:center;margin-top:9px;padding-top:9px;border-top:2px dashed var(--slot)}
+.itrow{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,clamp(52px,16vw,64px));gap:7px;align-items:center}
 .itrow p{margin:0;font-size:19px;line-height:1.05}
 .itrow small{display:block;color:var(--mute);font-size:16px}
 .toolBuy{min-height:48px;padding:3px 0 11px;margin-bottom:3px}
@@ -785,6 +781,18 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 .bag .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .bag .slots .eslot,.bag .slots .rel{height:auto;width:100%;max-width:48px;min-height:0;aspect-ratio:1}
 .bag .slots .rel svg{max-width:84%;height:auto}
+/* loja: o balcão e a mochila mais apertados, pra caber tudo sem rolar na maioria dos celulares */
+@media(max-height:860px){
+ .sv{padding-top:max(8px,env(safe-area-inset-top))}
+ .sv .scene{padding-top:6px}
+ .sv .scene .say{font-size:17px;line-height:1.08;margin-bottom:8px;padding:6px 8px}
+ .sv .scene .keeper{height:62px;width:62px}
+ .sv .scene .counter{height:28px}
+ .sv .sign{font-size:17px;padding:2px 18px 3px;bottom:2px}
+ .sv .bag{margin-top:14px;padding:6px 8px 7px;gap:5px}
+ .sv .bag .mine{padding-top:4px}
+ .sv .bag .bagh{margin-bottom:4px;font-size:17px}
+}
 /* telas baixas: aperta o topo pra devolver ao tabuleiro o que a mochila pegou */
 @media(max-height:730px){
  #app{padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}
@@ -806,15 +814,21 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
  #relics{padding-bottom:0}
  #relics .rel{height:34px;width:34px}
  #relics .rel svg{width:23px;height:23px}
- .sv .scene{padding-top:6px}
- .sv .scene .say{font-size:17px;line-height:1.08;margin-bottom:10px;padding:6px 8px}
- .sv .scene .keeper{height:62px;width:62px}
- .sv .scene .counter{height:16px}
- .sv .sign{font-size:21px;padding-block:2px;margin-bottom:4px}
- .sv .bag{margin-top:9px;padding:6px 8px 7px;gap:5px}
- .sv .bag .wal .coin{font-size:26px}
- .sv .bag .mine{padding-top:4px}
- .sv .bag .bagh{margin-bottom:4px;font-size:17px}
+ .sv .shelf{margin-top:11px}
+ .sv .rrhead{margin-bottom:21px}
+ .sv .wal .coin{font-size:28px}
+ .sv .cards{gap:8px}
+ .sv .cards.ups{margin-top:25px}
+ .sv .card:not(.up){min-height:0;padding:18px 5px 6px;gap:4px}
+ .sv .card:not(.up) .art{width:46px;height:46px}
+ .sv .card:not(.up) .art svg{width:38px;height:38px}
+ .sv .card.up{padding:20px 8px 6px}
+ .sv .card.up .art{width:40px;height:40px}
+ .sv .card.up .art svg{width:32px;height:32px}
+ .sv .card .price{font-size:22px;top:-16px}
+ .sbar{padding-top:7px}
+ .sbar .in{gap:7px}
+ .sbar .next{line-height:1.2}
 }
 @media(max-width:365px) and (max-height:730px){
  #eqn .box small{font-size:14px}
@@ -830,7 +844,6 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
  .tool{font-size:15px;gap:1px;padding:1px 0 3px}
  .tool.chosen{font-size:14px}
  #app{gap:4px}
- .itrow{margin-top:6px;padding-top:7px}
 }
 @media(max-width:385px){#calc.helpItem:not(.pv) #itemMsg{font-size:20px}}
 @media(max-width:370px){#calc.helpItem:not(.pv) #itemMsg{font-size:18px}.itrow{gap:5px}.toolBuy svg{width:27px;height:27px}.toolBuy .usos i{width:4px}}
@@ -841,6 +854,51 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 #bagMenu .tool svg{width:clamp(38px,6.2vh,62px);height:clamp(38px,6.2vh,62px)}
 #bagMenu .usos i{width:14px;height:8px}
 #pockets .pack svg{width:clamp(34px,5.4vh,46px);height:clamp(34px,5.4vh,46px)}
+/* ---------- Tutorial ----------
+   No lugar do topo ficam os passos e o Bob com a fala dele. O que ainda não foi explicado sai da tela. */
+#aula{display:grid;gap:7px}
+#aula[hidden],#calc[hidden],#pcs[hidden],#aulaOk[hidden]{display:none}
+body.aula #app>header,body.aula #pockets,body.aula #ph{display:none}
+body.aula #tray{grid-template-columns:minmax(0,1fr)}
+body.aula #wrap{align-items:center}
+.aulaT{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.aulaT span{display:flex;gap:4px}
+.aulaT i{width:22px;height:13px;background:var(--slot);border:2px solid var(--line)}
+.aulaT .f{background:var(--go)}
+.aulaT .h{background:var(--chips)}
+.aulaT button{min-height:40px;padding:0 10px;font-size:17px}
+#aula .bobrow{margin:0;gap:13px}
+#aulaB{flex:none}
+#aula .bob{width:76px;height:76px}
+/* a altura já conta com três linhas: o tabuleiro não muda de tamanho quando a fala muda */
+#aula .say{margin:0 0 4px;min-height:84px;display:grid;align-content:center;padding:5px 11px;font-size:20px;line-height:1.15}
+#aulaOk{position:absolute;inset:0;margin:auto 0;height:66px;font-size:27px;z-index:6;animation:okIn .22s cubic-bezier(.25,1.8,.5,1)}
+#tray.fim #hand{visibility:hidden}
+.c.alvo::after{content:'';position:absolute;inset:0;background:var(--alvo);opacity:.3;box-shadow:inset 0 0 0 var(--px) #fff;animation:alvo .8s steps(3) infinite alternate}
+@keyframes alvo{to{opacity:.66}}
+#patinha{position:fixed;left:0;top:0;z-index:11;pointer-events:none}
+#patinha .pp{display:grid;gap:var(--gap);opacity:.8}
+#patinha .pp i{width:var(--cell);height:var(--cell);--u:var(--px)}
+#patinha .pp i.e{visibility:hidden}
+#patinha .pata{position:absolute;left:50%;top:50%;width:calc(var(--px)*19);height:calc(var(--px)*18);margin-left:calc(var(--px)*-9)}
+/* a loja do tutorial: só as relíquias, as moedas e o que você comprou */
+.sv .aulaT{margin-bottom:8px}
+body.aula .rr,body.aula .wint,body.aula .cards.ups,body.aula .itrow{display:none}
+body.aula .bag .mine{border:0;padding:0}
+body.aula .sbar .acts button{position:relative}
+.toque{position:absolute;right:-9px;top:74%;z-index:5;width:47px;height:45px;pointer-events:none;animation:toque 1.1s steps(8) infinite}
+.sbar .toque{right:-9px;top:20px}
+.toque svg{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 0 rgba(6,17,19,.5))}
+@keyframes toque{0%,100%{transform:translateY(9px)}45%,60%{transform:translateY(-3px) scale(.92)}}
+@media(max-height:730px){
+ #aula{gap:4px}
+ .aulaT button{min-height:34px}
+ #aula .bob{width:66px;height:66px}
+ #aula .say{min-height:80px;font-size:18px}
+ #aulaOk{height:60px}
+}
+@media(max-width:345px){#aula .say{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.toque{transform:translateY(0)}}
 /* ---------- Trocar: com a mochila cheia, escolhe qual item sai ---------- */
 .troca{display:grid;gap:6px}
 .troca p{margin:0;font-size:18px;line-height:1}
@@ -861,6 +919,10 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 </head>
 <body>
 <main id="app">
+  <section id="aula" hidden>
+    <div id="aulaP"></div>
+    <div class="bobrow"><span id="aulaB"></span><div class="say"><span id="aulaF" role="status"></span></div></div>
+  </section>
   <header>
     <div id="lvlbox"><b id="lvl">Nível 1</b><small id="lvlof">de 4</small></div>
     <div class="steps" id="steps"></div>
@@ -890,6 +952,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
     <div id="bagMenu" role="group" aria-label="Itens da mochila" hidden></div>
     <div id="potes" role="group" aria-label="Cores" hidden></div>
     <div id="apuro" aria-hidden="true"></div>
+    <button id="aulaOk" type="button" class="main" hidden></button>
     <div id="pockets"><button id="okBtn" type="button" class="tool okay" hidden></button><button id="bagBtn" type="button" class="tool pack" aria-expanded="false"></button></div>
   </div>
 </main>
@@ -1205,7 +1268,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
     const wake = () => { if (!raf) { lastT = 0; raf = requestAnimationFrame(loop); } };
     // run = placar antes da jogada + Fichas × Mult de agora; which = caixa que acabou de receber bônus
     function check(run, which) {
-      if (reduce || !S.target || run < S.target) return;
+      if (reduce || !S.target || run < S.target || E.calc.hidden) return;
       make();
       const r = run / S.target, lv = 0.5 + 0.5 * Math.min(1, (r - 1) / 2), hot = r >= 3;
       if (!lit) {
@@ -1264,10 +1327,67 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
   }
   addEventListener('resize', fxSize);
 
+  // ---------- Trilha do jogo ----------
+  // Gerada em código, como os sons: baixo, dedilhado, caixinha de música e um chocalho bem de leve. Uma volta tem
+  // 40 compassos, e a melodia descansa em dois trechos pra não cansar. Mexa em OIT pra mudar a velocidade.
+  const Trilha = (() => {
+    const OIT = 60 / 92 / 2;   // uma colcheia, em segundos
+    const NOTAS = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
+    const hz = n => 440 * Math.pow(2, (n - 69) / 12), midi = s => 12 * (+s[1] + 1) + NOTAS[s[0]];
+    // cada acorde: a nota do baixo e as quatro do dedilhado
+    const ACORDES = { C: 'c3 c4 e4 g4 a4', Am: 'a2 a3 c4 e4 g4', Dm: 'd3 d4 f4 a4 c5', G: 'g2 b3 d4 f4 g4', F: 'f2 a3 c4 f4 a4', Em: 'e3 b3 d4 e4 g4' };
+    for (const k in ACORDES) ACORDES[k] = ACORDES[k].split(' ').map(midi);
+    // dois acordes por compasso e oito colcheias de melodia (ponto = nada novo)
+    const A = [['C C', 'e5 . g5 . a5 . g5 e5'], ['Am Am', '. . c5 . e5 . d5 .'], ['Dm Dm', 'd5 . f5 . a5 . f5 d5'], ['G G', '. . b4 . d5 . . .'], ['C C', 'e5 . g5 . a5 . c6 a5'], ['Am Am', 'g5 . e5 . c5 . . .'], ['F G', 'a4 . c5 . d5 . b4 .'], ['C C', 'c5 . . . . . . .']];
+    const B = [['F F', 'a5 . . g5 . . f5 .'], ['Em Em', 'g5 . . e5 . . . .'], ['Dm Dm', 'f5 . . e5 . . d5 .'], ['C C', 'e5 . . c5 . . . .'], ['F F', 'a5 . . g5 . . f5 .'], ['Em Em', 'g5 . . b5 . . . .'], ['Dm Dm', 'a5 . . f5 . . d5 .'], ['G G', 'g5 . . . . . . .']];
+    // a ordem dos trechos e quem toca em cada um
+    const VOLTA = [[A, { baixo: 1 }], [A, { baixo: 1, canto: 1, chocalho: 1 }], [B, { baixo: 1, canto: 1, chocalho: 1 }], [A, { baixo: 1, canto: 1, chocalho: 1 }], [B, {}]];
+    const DEDOS = [1, 2, 3, 4, 3, 2, 3, 2], FORCA = [1, 0.6, 0.8, 0.6, 0.9, 0.6, 0.8, 0.5];
+    let c = null, saida = null, entrada = null, chiado = null, relogio = 0, passo = 0, quando = 0, ligada = false, vol = 0;
+
+    function monta() {
+      if (saida) return true;
+      Sfx.init(); c = Sfx.ctx(); if (!c) return false;
+      saida = c.createGain(); saida.gain.value = 0; saida.connect(c.destination);
+      // um eco baixinho dá o espaço da sala
+      const brilho = c.createBiquadFilter(), eco = c.createDelay(1), volta = c.createGain(), quanto = c.createGain();
+      entrada = c.createGain(); entrada.gain.value = 1.7; brilho.type = 'lowpass'; brilho.frequency.value = 5200; eco.delayTime.value = OIT * 1.5; volta.gain.value = 0.26; quanto.gain.value = 0.2;
+      entrada.connect(brilho); brilho.connect(saida); brilho.connect(eco); eco.connect(volta); volta.connect(eco); eco.connect(quanto); quanto.connect(saida);
+      chiado = c.createBuffer(1, Math.floor(c.sampleRate * 0.05), c.sampleRate); const d = chiado.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+      return true;
+    }
+    function tom(f, t, dur, v, tipo, sobe) {
+      const o = c.createOscillator(), g = c.createGain(); o.type = tipo; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + sobe); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(entrada); o.start(t); o.stop(t + dur + 0.03);
+    }
+    function chocalho(t, v) { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = chiado; f.type = 'highpass'; f.frequency.value = 5200; g.gain.value = v; s.connect(f); f.connect(g); g.connect(entrada); s.start(t); }
+    // tudo o que toca na colcheia k
+    function toca(k, t) {
+      const [trecho, quem] = VOLTA[Math.floor(k / 64) % VOLTA.length], [acs, canto] = trecho[Math.floor(k / 8) % 8], q = k % 8, ac = ACORDES[acs.split(' ')[q < 4 ? 0 : 1]], n = canto.split(' ')[q];
+      if (q % 2) t += OIT * 0.14;   // o contratempo atrasa um tiquinho: dá balanço
+      if (quem.baixo && q === 0) { tom(hz(ac[0]), t, OIT * 3.4, 0.27, 'triangle', 0.012); tom(hz(ac[0] - 12), t, OIT * 2.4, 0.1, 'sine', 0.012); }
+      if (quem.baixo && q === 4) tom(hz(ac[0] + (acs[0] === acs.split(' ')[1][0] ? 7 : 0)), t, OIT * 2.4, 0.18, 'triangle', 0.012);
+      if (quem.baixo || !(q % 2)) { const f = hz(ac[DEDOS[q]]), v = 0.115 * FORCA[q]; tom(f, t, OIT * 2.6, v, 'triangle', 0.005); tom(f * 2, t, OIT, v * 0.25, 'sine', 0.004); }
+      if (quem.canto && n !== '.') { const f = hz(midi(n)); tom(f, t, 1.25, 0.19, 'sine', 0.005); tom(f * 2, t, 0.6, 0.035, 'triangle', 0.004); tom(f * 3.01, t, 0.32, 0.028, 'sine', 0.003); }
+      if (quem.chocalho && q % 2) chocalho(t, q % 4 === 1 ? 0.05 : 0.035);
+    }
+    // agenda um pouco na frente: o relógio do navegador falha, o do áudio não
+    function anda() { if (!c || c.state !== 'running') return; if (quando < c.currentTime) quando = c.currentTime + 0.06; while (quando < c.currentTime + 0.4) { toca(passo++, quando); quando += OIT; } }
+    function sobe(v, s) { if (!saida) return; const g = saida.gain, t = c.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(v, t + s); }
+    function liga(v) { vol = v; if (ligada || !monta()) return; ligada = true; passo -= passo % 8; quando = 0; sobe(vol, 1.5); anda(); relogio = setInterval(anda, 120); }
+    function para() { clearInterval(relogio); relogio = 0; sobe(0, 0.4); }
+    return {
+      liga, desliga() { if (!ligada) return; ligada = false; para(); },
+      volume(v) { vol = v; if (ligada) sobe(v, 0.15); },
+      pausa() { if (ligada) para(); }, segue() { if (ligada && !relogio) { passo -= passo % 8; sobe(vol, 0.8); anda(); relogio = setInterval(anda, 120); } },
+      get ligada() { return ligada; },
+    };
+  })();
+
   // ---------- Música de fundo ----------
-  // Toca as trilhas uma depois da outra (ordem embaralhada), com uma troca suave no fim de cada uma.
-  // As trilhas vêm da pasta musica/ do jogo ou das músicas que o jogador escolhe no aparelho
-  // (essas ficam guardadas só no navegador dele).
+  // Toca as músicas uma depois da outra (ordem embaralhada), com uma troca suave no fim de cada uma. Elas vêm de ARQUIVOS
+  // ou das que o jogador escolhe no aparelho (essas ficam guardadas só no navegador dele). Sem nenhuma, toca a trilha do jogo.
   const MusicDB = (() => {
     function open() {
       return new Promise((res, rej) => {
@@ -1307,7 +1427,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
   })();
 
   const Music = (() => {
-    const BUILTIN = ['musica/trilha-1.mp3', 'musica/trilha-2.mp3', 'musica/trilha-3.mp3'];
+    const ARQUIVOS = [];   // pra usar músicas em arquivo, ponha numa pasta e escreva aqui: { name: 'Trilha 1', url: 'musica/trilha-1.mp3' }
     const FADE = 2.5;
     let tracks = [], order = [], pos = 0, cur = null, started = false, fading = false, urls = [];
     const level = () => settings.music ? settings.musicVol * 0.45 : 0;
@@ -1340,7 +1460,9 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
     }
     function retire(v) { ramp(v, 0, FADE); setTimeout(() => { v.a.pause(); v.a.removeAttribute('src'); v.a.load(); }, FADE * 1000 + 200); }
     function playNext() {
-      if (!tracks.length || !settings.music) return;
+      if (!settings.music) return;
+      if (!tracks.length) { Trilha.liga(level()); changed(); return; }
+      Trilha.desliga();
       if (pos >= order.length) shuffle();
       const t = tracks[order[pos++]], v = voice(t), old = cur;
       cur = v; fading = false;
@@ -1353,7 +1475,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
         if (v !== cur) return;
         tracks = tracks.filter(x => x !== t);
         cur = null; shuffle();
-        if (tracks.length) playNext();
+        playNext();
         changed();
       });
       const p = v.a.play();
@@ -1365,10 +1487,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
     let onChange = () => {};
     function changed() { onChange(); }
     async function load() {
-      const list = [];
-      for (let i = 0; i < BUILTIN.length; i++) {
-        try { const r = await fetch(BUILTIN[i], { method: 'HEAD' }); if (r.ok) list.push({ name: 'Trilha ' + (i + 1), url: BUILTIN[i] }); } catch (e) {}
-      }
+      const list = ARQUIVOS.slice();
       urls.forEach(u => URL.revokeObjectURL(u));
       urls = [];
       for (const m of await MusicDB.all()) {
@@ -1387,16 +1506,17 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
       // A primeira música só pode começar depois de um toque do jogador (regra dos navegadores)
       start() { if (started) return; started = true; Sfx.init(); if (!cur) playNext(); },
       next() { Sfx.init(); started = true; playNext(); },
-      setVolume() { if (cur) ramp(cur, level(), 0.15); },
+      setVolume() { if (cur) ramp(cur, level(), 0.15); Trilha.volume(level()); },
       toggle() {
-        if (!settings.music) { if (cur) { const v = cur; cur = null; retire(v); } changed(); return; }
+        if (!settings.music) { Trilha.desliga(); if (cur) { const v = cur; cur = null; retire(v); } changed(); return; }
         started = true; Sfx.init(); playNext();
       },
-      pause() { if (cur) cur.a.pause(); },
-      resume() { if (cur && settings.music) { const p = cur.a.play(); if (p) p.catch(() => {}); } },
+      pause() { Trilha.pausa(); if (cur) cur.a.pause(); },
+      resume() { Trilha.segue(); if (cur && settings.music) { const p = cur.a.play(); if (p) p.catch(() => {}); } },
       count: () => tracks.length,
       mine: () => tracks.filter(t => t.mine).length,
-      now: () => cur ? cur.t.name : '',
+      now: () => cur ? cur.t.name : Trilha.ligada ? 'trilha do jogo' : '',
+      texto: () => settings.music && Music.now() ? 'Tocando: ' + Music.now() : tracks.length ? tracks.length + (tracks.length > 1 ? ' músicas suas' : ' música sua') : 'A trilha do jogo, ou as suas músicas.',
       status: () => ({ tracks: tracks.map(t => t.name), now: cur ? cur.t.name : null, time: cur ? +cur.a.currentTime.toFixed(1) : 0, duration: cur ? +(cur.a.duration || 0).toFixed(1) : 0, paused: cur ? cur.a.paused : true }),
       set onChange(f) { onChange = f; },
     };
@@ -1405,7 +1525,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
   document.addEventListener('touchstart', () => {}, { passive: true });   // iPhone: faz o :active (botão afundar) funcionar
   document.addEventListener('visibilitychange', () => { if (document.hidden) Music.pause(); else Music.resume(); });
   window.gameDebug = { music: () => Music.status() };
-  Music.onChange = () => { const el = $('musicNow'); if (el) el.textContent = Music.count() ? (settings.music && Music.now() ? 'Tocando: ' + Music.now() : Music.count() + ' música(s) pronta(s). Vale na hora.') : 'Nenhuma música carregada ainda. Escolha as suas logo abaixo.'; };
+  Music.onChange = () => { const el = $('musicNow'); if (el) el.textContent = Music.texto(); };
   Music.load();
 
   // ---------- Tamanho ----------
@@ -1518,11 +1638,11 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
       }
     }
     lastMask = mask;
-    const last = S.status === 'play' && S.left === 0 && rest > 0 && S.score < S.target;
+    const last = !Aula.ativa && S.status === 'play' && S.left === 0 && rest > 0 && S.score < S.target;
     if (last && lastRest != null && !lastLast && !fresh) { Sfx.play('low'); vibe([20, 40, 20]); }
     lastLast = last;
     $('pcs').classList.toggle('last', last);
-    $('pcsLab').textContent = last ? 'ÚLTIMA MÃO' : '';
+    $('pcsLab').textContent = Aula.ativa ? 'SUAS PEÇAS' : last ? 'ÚLTIMA MÃO' : '';
     lastRest = rest;
     $('pieces').textContent = rest;
     const left = C.comboLeft(S);
@@ -1607,9 +1727,9 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
     const j = +el.dataset.j, R = S && S.relics[j];
     if (!R) return hideTip();
     const D = C.RELICS[R.id], now = relicNow(R);
-    const canSell = C.canSell(S) && !busy && !drag;
+    const canSell = C.canSell(S) && !busy && !drag && !Aula.ativa;
     let html = '<div class="th"><span class="ico" style="--rc:' + RARC[D.rarity] + '">' + iconSVG(R.id) + '</span><b class="tn">' + D.name + '</b></div><div class="tr">' + rarityBadge(R.id) + '</div><p>' + colorize(D.desc) + '</p>' + (now ? '<p class="now">' + colorize(now) + '</p>' : '');
-    if (pinned) html += canSell ? '<button type="button" data-sell="' + j + '">Vender por ' + C.sellPrice(R.id) + ' moedas</button>' : '<p class="hintx">Dá pra vender durante a fase ou na loja.</p>';
+    if (pinned) html += Aula.ativa ? '' : canSell ? '<button type="button" data-sell="' + j + '">Vender por ' + C.sellPrice(R.id) + ' moedas</button>' : '<p class="hintx">Dá pra vender durante a fase ou na loja.</p>';
     else html += '<p class="hintx">Clique pra vender.</p>';
     E.tip.innerHTML = html;
     E.tip.hidden = false;
@@ -1694,6 +1814,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
   }
 
   function resetCalc() {
+    dicaPendente = null;
     Pontos.zera();
     if (typeof eqCool === 'function') eqCool();
     Fogo.reset();
@@ -2109,6 +2230,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
         if (best) [r, c, pv] = best;
       }
     }
+    if (Aula.ativa) [r, c, pv] = Aula.mira(fr, fc, r, c, pv);
     if (r === drag.r && c === drag.c && !!pv === !!drag.pv) return;
     const changed = pv && (r !== drag.r || c !== drag.c);
     drag.r = r; drag.c = c; drag.pv = pv;
@@ -2221,6 +2343,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
     const { pv, i, r, c, mode } = drag;
     Sfx.init();
     if (mode === 'a') {
+      if (!pv) Aula.fora(e);
       endDrag();
       if (pv) doPlace(i, r, c);
       else {
@@ -2230,7 +2353,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
       return;
     }
     if (pv) { buzz(DROP_VIB[pieceWeight(pv.cells.length)]); release('drop'); }
-    else { Sfx.play('back'); release('back'); }
+    else { Sfx.play('back'); release('back'); Aula.fora(e); }
   });
   const cancelDrag = e => {
     if (itemUp(e)) return;
@@ -2252,9 +2375,9 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
   let seen = {};
   try { seen = JSON.parse(localStorage.getItem(TIPS_KEY)) || {}; } catch (e) {}
   function markSeen(id) { seen[id] = 1; try { localStorage.setItem(TIPS_KEY, JSON.stringify(seen)); } catch (e) {} }
-  let coachOn = null;
+  let coachOn = null, dicaPendente = null;
   function coach(id, face, html, target, where) {
-    if (!settings.tips || seen[id] || coachOn) return false;
+    if (!settings.tips || seen[id] || coachOn || Aula.ativa) return false;
     markSeen(id);
     const lit = target ? document.querySelector(target) : null;
     if (lit) lit.classList.add('lit');
@@ -2263,7 +2386,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
     E.coach.hidden = false;
     void E.cbox.offsetWidth;
     E.cbox.classList.add('pop');
-    coachOn = { lit };
+    coachOn = { lit, desde: performance.now(), solta: id === 'drag' };
     Sfx.play('bark');
     return true;
   }
@@ -2274,7 +2397,8 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
     E.coach.hidden = true;
   }
   // Qualquer toque fecha a dica. Na dica de arrastar, dá pra pegar a peça direto (a mão fica acesa por cima)
-  document.addEventListener('pointerdown', () => { if (coachOn) closeCoach(); }, true);
+  // As outras esperam um instante antes de aceitar o toque: quem joga rápido não fecha sem ler
+  document.addEventListener('pointerdown', () => { if (coachOn && (coachOn.solta || performance.now() - coachOn.desde > 450)) closeCoach(); }, true);
   function coachFirst() {
     if (S.level === 0 && S.phase === 0 && S.stats.placed === 0) coach('drag', 'normal', 'Arraste uma peça lá de baixo até o tabuleiro.', '#hand', 'top');
   }
@@ -2289,10 +2413,11 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
       if (ev.fired.length && nova('relic')) return ['relic', 'lambendo', 'Suas relíquias entram na conta sozinhas. Toque numa pra ver o que ela faz.', '#relics', 'bottom'];
       if (ev.parts.some(p => p.k === 'lvl') && nova('lvl')) return ['lvl', 'feliz', 'Sua melhoria de jogada entrou na conta: mais Fichas e mais Mult.', '#calc', 'bottom'];
     }
+    if (nova('pecas') && S.level === 0 && S.phase === 0 && S.stats.placed >= C.CONFIG.handSize) return ['pecas', 'normal', 'Aqui estão as peças que você ainda tem. Se elas acabarem antes da meta, a partida termina.', '#pcs', 'bottom'];
     if (nova('nofit') && S.hand.some(p => p && !C.fits(S, p.s))) return ['nofit', 'triste', 'Peça apagada não cabe em lugar nenhum agora. Limpe linhas pra abrir espaço.', '#hand', 'top'];
     return null;
   }
-  function coachAfter(ev) { const d = dicaDe(ev); if (d) coach(...d); }
+  function coachAfter(ev) { const d = dicaPendente || dicaDe(ev); dicaPendente = null; if (d && S.status === 'play') coach(...d); }
 
   // ---------- Jogada ----------
   // 1 bloco = 0, 2 = 1, 3 = 2, 4 ou 5 = 3, 6 ou mais (3×3) = 4
@@ -2304,6 +2429,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
     if (!ev) return;
     Pontos.despacha();
     jogou();
+    Aula.jogou();
     // com limpeza, desenha primeiro o tabuleiro com as linhas cheias; a queda vem depois do estouro
     if (ev.steps.length) renderBoard(ev.steps[0].before);
     else renderBoard();
@@ -2481,10 +2607,10 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
   function poePlacar(v) { banco = v; fixa($('score'), v); setBar(v); }
   function deposita(v) {
     if (v <= banco) return;   // uma jogada mais nova já acertou o placar
-    const de = banco; banco = v; countTo($('score'), de, v, 240); setBar(v);
+    const de = banco, meta = S.target; banco = v; countTo($('score'), de, v, 240); setBar(v);
     for (let i = 0; i < 4; i++) setTimeout(() => Sfx.play('coin', { i }), i * 50);
-    if (de / S.target < 0.8 && v / S.target >= 0.8 && v < S.target) setTimeout(() => Sfx.play('near'), 420);
-    if (!reduce) setTimeout(() => { const r = $('bar').getBoundingClientRect(), x = r.left + r.width * Math.min(1, v / S.target); ['#ffffff', '#34d399', '#ffc53d'].forEach(c => burst(x, r.top + r.height / 2, c, 5, 0.8)); }, 300);
+    if (de / meta < 0.8 && v / meta >= 0.8 && v < meta) setTimeout(() => Sfx.play('near'), 420);
+    if (!reduce) setTimeout(() => { const r = $('bar').getBoundingClientRect(), x = r.left + r.width * Math.min(1, v / meta); ['#ffffff', '#34d399', '#ffc53d'].forEach(c => burst(x, r.top + r.height / 2, c, 5, 0.8)); }, 300);
   }
   // Um resultado de cada vez: a previsão da próxima jogada espera o número da anterior entrar no placar
   let prevEspera = null;
@@ -2514,7 +2640,6 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
   }
   // Cada bônus sai da relíquia e entra na conta embaixo do número; o número cresce no mesmo instante da nota.
   // O passo dá tempo de ler e vai acelerando de leve. Um ×Mult tem fôlego antes e explosão depois.
-  let pulada = false;   // a pessoa cortou a conta desta jogada (pegou peça ou tocou na tela)
   async function scoreSeq(ev, prevScore) {
     scoring = true; skipScore = !!drag; eqV = 0;
     eqCool();
@@ -2563,7 +2688,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
       countEq(ev.points, 90, eqV); sAnim($('totBox'), 'slam');
       Sfx.play('slam', { big }); vibe(big ? [30, 20, 40] : 20);
       if (ev.combo >= 3) { Sfx.play('boom'); shakeApp(Math.min(3, (ev.combo - 2) * 0.8)); }
-      const r = $('totBox').getBoundingClientRect(), q = Math.min(14, 4 + Math.round(ev.points / S.target * 12)); ['#f4f0e6', '#ffc53d', '#ffffff'].forEach(c => burst(r.left + r.width / 2, r.top + r.height / 2, c, q, big ? 1.5 : 1));
+      const r = $('totBox').getBoundingClientRect(), q = Math.min(14, 4 + Math.round(ev.points / S.target * 12)); if (r.width) ['#f4f0e6', '#ffc53d', '#ffffff'].forEach(c => burst(r.left + r.width / 2, r.top + r.height / 2, c, q, big ? 1.5 : 1));
       if (big && !muls.length) sAnim($('flash'), 'go');
       Pontos.carimba(ev, muls.length > 0);
       Fogo.check(prevScore + ev.points, null); Fogo.slam();
@@ -2572,7 +2697,6 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
     }
     let chegou;
     if (skipScore) {
-      pulada = true;
       fixa($('chips'), ev.chips); fixa($('mult'), ev.mult); countEq(ev.points, 0, eqV);
       Fogo.check(prevScore + ev.points, null);
       if (passa) { $('totBox').classList.add('rainbow'); setTimeout(() => $('totBox').classList.remove('rainbow'), 2600); }
@@ -2583,7 +2707,6 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
     else if (!skipScore) {
       if (!ev.ultima) await sWait(150);                            // cadeia: a próxima explosão vem com este número ainda voando
       else await new Promise(r => { acorda = r; Promise.resolve(chegou).then(r); });   // só pra dica do Bob não vir antes; pegar uma peça solta na hora
-      if (skipScore) pulada = true;
     }
     acorda = null; scoring = false; skipScore = false;
   }
@@ -2619,15 +2742,18 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
   // Toca a jogada na tela sem prender ninguém: a próxima peça sai da mão na hora do toque (e a conta vai pro total).
   // Enquanto a linha estoura ela só segue o dedo; quando os blocos começam a cair o tabuleiro já é o final, então a sombra
   // de encaixe aparece, e quem soltar ali encaixa assim que eles pousam. Só segura até o fim quando a fase acabou.
+  let tocando = 0;   // jogadas que ainda estão na tela
   let vezJogada = 0, vaiLiberar = false, assenta = false;   // assenta: os blocos estão caindo e já dá pra mirar
   function toca(ev, antes) {
     const minha = ++vezJogada, cedo = S.status === 'play';
-    pulada = false; assenta = false; busy = true; vaiLiberar = cedo; E.hand.classList.add('quiet');
+    assenta = false; busy = true; vaiLiberar = cedo; E.hand.classList.add('quiet');
     const libera = () => { if (minha !== vezJogada || !busy) return; busy = false; vaiLiberar = false; assenta = false; if (drag && drag.phase === 'hold') updatePreview(); else if (!drag) E.hand.classList.remove('quiet'); if (prevEspera && !Pontos.ocupado()) livrou(); };
-    runSteps(ev, antes, cedo ? libera : null).then(() => {
+    tocando++;
+    runSteps(ev, antes, cedo ? libera : null).finally(() => { tocando--; }).then(() => {
       if (minha !== vezJogada) return;
       if (!Pontos.ocupado() && banco !== S.score) poePlacar(S.score);
-      libera(); after(); if (!pulada && !drag) coachAfter(ev);   // quem cortou a conta vê a dica na próxima
+      libera(); after();
+      if (!drag) coachAfter(ev); else dicaPendente = dicaPendente || dicaDe(ev);   // já pegou outra peça: a dica espera ela soltar
     });
   }
 
@@ -2681,6 +2807,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
   }
 
   function after() {
+    if (Aula.depois()) return;
     if (S.status === 'play') { dica(); return; }
     busy = true;
     // meta batida (vai pra loja): comemora e mostra o placar da fase antes
@@ -2802,19 +2929,19 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
       : R.isNew ? '<div class="rec new' + H + '" id="vrec">PRIMEIRO RECORDE!<small>' + num(R.pts) + ' pontos no ' + diffName(S.diff) + '</small></div>'
       : '<div class="rec' + H + '" id="vrec">Seu recorde: <b>' + num(R.prev) + '</b> · faltaram ' + num(R.prev - R.pts) + '</div>';
     const acts = up
-      ? '<button class="main up" data-v="up" type="button">Subir pro ' + D[up].name + '<small>' + D[up].desc + '</small></button><div class="row2"><button data-v="same" type="button">Nova run no ' + diffName(S.diff) + '</button><button data-v="opts" type="button">Opções</button></div>'
+      ? '<button class="main up" data-v="up" type="button">Subir pro ' + D[up].name + '<small>' + D[up].desc + '</small></button><div class="row2"><button data-v="same" type="button">Nova partida no ' + diffName(S.diff) + '</button><button data-v="opts" type="button">Opções</button></div>'
       : '<button class="main up" data-v="same" type="button">Mais uma no ' + diffName(S.diff) + '<small>você venceu no mais difícil!</small></button><div class="row2 one"><button data-v="opts" type="button">Opções</button></div>';
     const v = document.createElement('div');
-    v.id = 'vicv'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Você venceu a run');
+    v.id = 'vicv'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Você venceu a partida');
     v.innerHTML = '<canvas id="vconf" aria-hidden="true"></canvas><div class="vc">' +
       '<div class="pod"><div class="ped' + H + '" id="vped">' + bobHTML('feliz', true) + '<span class="stand">CAMPEÃO</span></div><div class="tt"><div class="vt' + H + '" id="vt">VOCÊ VENCEU!</div><div class="vs' + H + '" id="vs">' + C.CONFIG.levels * 3 + ' fases no <b>' + diffName(S.diff) + '</b></div></div></div>' +
-      '<div class="build' + H + '" id="vbuild"><h3>A BUILD CAMPEÃ</h3><div class="rels">' +
+      '<div class="build' + H + '" id="vbuild"><h3>COMO VOCÊ VENCEU</h3><div class="rels">' +
       (S.relics.length ? S.relics.map((x, i) => '<div class="rcard' + H + '" id="vr' + i + '"><i>' + iconSVG(x.id) + '</i><small>' + esc(C.RELICS[x.id].name) + '</small></div>').join('') : '<p>Nenhuma relíquia: venceu no braço!</p>') + '</div>' +
       (ups.length ? '<div class="ups">' + ups.map(([nm, lv], i) => '<span class="' + H + '" id="vu' + i + '">' + esc(nm) + ' <b>nv' + lv + '</b></span>').join('') + '</div>' : '') + '</div>' +
       '<div class="score">' + rows.map(([k, val, pre], i) => '<div class="srow' + H + '" id="vs' + i + '"><small>' + k + '</small><i></i><b id="vv' + i + '">' + (animate ? '0' : pre + num(val)) + '</b></div>').join('') +
-      '<div class="srow total' + H + '" id="vtot"><small>Pontos na run</small><i></i><b id="vpts">' + (animate ? '0' : num(st.points)) + '</b></div></div>' +
+      '<div class="srow total' + H + '" id="vtot"><small>Pontos na partida</small><i></i><b id="vpts">' + (animate ? '0' : num(st.points)) + '</b></div></div>' +
       rec + '<div class="vacts' + H + '" id="vacts">' + acts + '</div>' +
-      '<details class="' + H + '" id="vdet"><summary>Detalhes da run</summary>' + statsHTML() + '</details></div>';
+      '<details class="' + H + '" id="vdet"><summary>Detalhes da partida</summary>' + statsHTML() + '</details></div>';
     document.body.appendChild(v);
     v.addEventListener('pointerdown', e => { if (!e.target.closest('button,summary,details')) vicSkip = true; });
     v.addEventListener('click', e => {
@@ -2902,15 +3029,15 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
   // Tela de derrota: quanto faltou (barra parando pertinho da meta), o recorde e "Mais uma" bem grande
   function lostHTML() {
     const falta = S.target - S.score, pct = Math.min(1, S.score / S.target);
-    const title = pct >= 0.9 ? 'Tão perto!' : pct >= 0.7 ? 'Quase!' : 'Fim da run';
+    const title = pct >= 0.9 ? 'Tão perto!' : pct >= 0.7 ? 'Quase!' : 'Fim da partida';
     const why = S.lostReason === 'espaco' ? 'Nenhuma peça cabia mais.' : 'As peças acabaram.';
     return '<div class="qa">' + bobHTML('triste', false) + '<h2' + (pct < 0.7 ? ' class="red"' : '') + '>' + title + '</h2>' +
       '<div class="sub">' + why + ' Faltaram <b>' + num(falta) + '</b> pontos.</div>' +
       '<div class="qbar"><i class="fill" id="qfill"></i><i class="gap" style="width:' + ((1 - pct) * 100) + '%"></i><i class="seg"></i><span class="now">' + num(S.score) + '</span><span class="flag">' + num(S.target) + '</span></div>' +
-      '<div class="sub" style="font-size:17px">Nível ' + (S.level + 1) + ' · ' + C.CONFIG.phaseNames[S.phase] + ' · ' + num(S.stats.points) + ' pontos na run</div>' +
+      '<div class="sub" style="font-size:17px">Nível ' + (S.level + 1) + ' · ' + C.CONFIG.phaseNames[S.phase] + ' · ' + num(S.stats.points) + ' pontos na partida</div>' +
       recordHTML() + '</div>' +
-      '<div class="acts"><button class="main" data-a="new" type="button">Mais uma</button><div class="row2"><button data-a="same" type="button">Mesma run</button><button data-a="opts" type="button">Opções</button></div></div>' +
-      '<details><summary>Detalhes da run e dificuldade</summary>' + statsHTML() + diffPicker() + '</details>';
+      '<div class="acts"><button class="main" data-a="new" type="button">Mais uma</button><div class="row2"><button data-a="same" type="button">Repetir partida</button><button data-a="opts" type="button">Opções</button></div></div>' +
+      '<details><summary>Detalhes da partida e dificuldade</summary>' + statsHTML() + diffPicker() + '</details>';
   }
 
   function statsHTML() {
@@ -2922,7 +3049,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
       ['Maior combo', '×' + st.maxCombo],
     ];
     if (S.colorsOn) items.push(['Linhas de uma cor', st.mono]);
-    items.push(['Pontos na run', num(st.points)]);
+    items.push(['Pontos na partida', num(st.points)]);
     items.push(['Moedas ganhas', st.coins]);
     items.push(['Melhorias', st.ups || 0]);
     items.push(['Relíquias', S.relics.length ? S.relics.map(R => C.RELICS[R.id].name).join(', ') : 'Nenhuma']);
@@ -2934,7 +3061,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
   function diffName(d) { return (C.CONFIG.difficulties[d] || C.CONFIG.difficulties.normal).name; }
   function diffPicker() {
     const D = C.CONFIG.difficulties, cur = D[settings.diff] ? settings.diff : 'normal';
-    return '<div class="diffs" role="radiogroup" aria-label="Dificuldade da próxima run">' +
+    return '<div class="diffs" role="radiogroup" aria-label="Dificuldade da próxima partida">' +
       Object.keys(D).map(k => '<button type="button" role="radio" aria-checked="' + (k === cur) + '" data-d="' + k + '"' + (k === cur ? ' class="on"' : '') + '>' + D[k].name + '</button>').join('') +
       '</div><p class="small">' + D[cur].desc + '</p>';
   }
@@ -2943,6 +3070,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
     hideTip();
     closeCoach();
     E.shopv.hidden = true;
+    E.card.dataset.tela = '';
     E.card.innerHTML = html;
     E.modal.hidden = false;
     const b = E.card.querySelector('button.main');
@@ -2952,12 +3080,13 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 
   function showState() {
     if (!S) {
+      // primeira vez: só o convite pra aprender jogando
+      if (!seen.aula) return modal('<h2>Protótipo</h2>' + bobRow('feliz', 'Oi, eu sou o Bob! Quer aprender a jogar? É rapidinho.') +
+        '<div class="acts"><button class="main" data-a="aula" type="button">Aprender jogando</button><button data-a="jasei" type="button">Já sei jogar</button></div>');
       return modal('<h2>Protótipo</h2>' +
-        bobRow('feliz', 'Arraste as peças até o tabuleiro. Linha ou coluna completa some e pontua: <b>Fichas × Mult</b>.') +
-        '<p>Bata a meta de cada fase pra seguir. São ' + C.CONFIG.levels + ' níveis com 3 fases cada, e a última fase de cada nível tem um chefe.</p>' +
-        '<p>Entre as fases tem a Loja do BOB: use as moedas em relíquias e melhorias de jogada, que fazem os pontos crescerem, e em itens pra sua mochila. As metas sobem rápido, então a build importa.</p>' +
+        bobRow('feliz', Aula.acabou ? 'Pronto, agora é pra valer! O resto eu explico quando aparecer.' : 'Complete linhas e bata a meta antes que as peças acabem.') +
         '<h3>Dificuldade</h3>' + diffPicker() +
-        '<div class="row"><button class="main" data-a="go" type="button">Começar run</button><button data-a="opts" type="button">Opções</button></div>');
+        '<div class="acts"><button class="main" data-a="go" type="button">Começar partida</button><div class="row2"><button data-a="aula" type="button">Como jogar</button><button data-a="opts" type="button">Opções</button></div></div>');
     }
     if (S.status === 'play') { E.shopv.hidden = true; return closeModal(); }
     if (S.status === 'intro') {
@@ -2979,8 +3108,8 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
   // Cada valor aparece na cor da caixa do placar onde ele cai: Fichas amarelo, Mult coral, ×Mult rosa,
   // moedas verde. Na carta, embaixo do valor, em branco: quando ele vale.
   const FACE = {
-    prumo: ['+4 Mult', 'm', 'a cada limpeza'],
-    pedreiro: ['+50 Fichas', 'f', 'a cada limpeza'],
+    prumo: ['+4 Mult', 'm', 'ao fechar linha'],
+    pedreiro: ['+50 Fichas', 'f', 'ao fechar linha'],
     juros: ['×2 juros', 'c', 'até 10 por fase'],
     colecionador: ['+2 Mult', 'm', 'por relíquia'],
     avarento: ['+2 Mult', 'm', 'a cada 5 moedas'],
@@ -3070,6 +3199,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
   let shopMsg = null, shopTipKey = -1, shopSel = null, shopDeal = false, shopKey = -1;
 
   function shopLine(T) {
+    if (Aula.naLoja) return Aula.falaLoja();
     const key = S.level * 3 + S.phase;
     if (shopMsg) { const m = shopMsg; shopMsg = null; return m; }
     if (shopTipKey !== key && settings.tips && !seen.shop) { markSeen('shop'); shopTipKey = key; }
@@ -3079,6 +3209,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
   }
   // O que o Bobinho fala de cada carta
   function itemLine(sel) {
+    if (Aula.naLoja) return Aula.falaLoja();
     if (sel.kind === 'g') return itemFala(sel.k);
     if (sel.kind === 'r') {
       const id = S.shop.items[sel.k];
@@ -3130,10 +3261,10 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
     const top = '<span class="coin" id="shopCoins">' + num(S.coins) + '</span>' + (after == null ? '' : '<span class="arr">→</span><span class="coin after2">' + num(after) + '</span>');
     // as moedas já aparecem do lado: a frase diz só os juros (e avisa quando chegou no máximo)
     const max = high ? C.CONFIG.interestCap * 2 : C.CONFIG.interestCap;
-    const jt = !j ? (v > 0 ? faltam(5 - v) + ' pra ganhar <b>+' + (high ? 2 : 1) + ' de juros</b>!' : 'Guarde 5 pra ganhar <b>+' + (high ? 2 : 1) + ' de juros</b>')   // objetivo perto: conta quanto falta
+    const jt = !j ? (v > 0 ? 'Com mais ' + (5 - v) : 'Guarde 5') + ': <b>+' + (high ? 2 : 1) + ' de juros</b>'   // objetivo perto: conta quanto falta
       : j >= max ? '<b>+' + j + ' de juros</b> (máximo)'
       : '<b>+' + j + ' de juros</b> na próxima fase';
-    return '<small>Suas moedas</small><div class="wnow">' + top + '</div><div class="wint">' + jt + '</div>';
+    return '<div class="wnow">' + top + '</div><div class="wint">' + jt + '</div>';
   }
 
   function relicCard(id, k) {
@@ -3160,7 +3291,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
     const slots = [];
     for (let j = 0; j < C.CONFIG.maxRelics; j++) slots.push(S.relics[j] ? relicChip(S.relics[j], j) : '<span class="eslot" aria-hidden="true"></span>');
     const lv = Object.keys(C.PLAYS).filter(id => S.levels[id] > 1).map(id => '<span class="lvchip">' + C.PLAYS[id].name + ' <b>nv' + S.levels[id] + '</b></span>').join('');
-    return '<div class="slots">' + slots.join('') + '</div>' + itemShop() + (lv ? '<div class="lvls">' + lv + '</div>' : '');
+    return '<div class="slots">' + slots.join('') + '</div>' + (lv ? '<div class="lvls">' + lv + '</div>' : '');
   }
   // Barra de baixo: com uma carta escolhida, mostra os detalhes e o botão de comprar; sem nada, a próxima fase
   function barHTML(T) {
@@ -3178,6 +3309,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
         '<p class="dsc">Nível ' + L + ' → ' + (L + 1) + ': <b class="kf">+' + P.chips + ' Fichas</b> e <b class="km">+' + P.mult + ' Mult</b> em ' + P.desc + '.</p></div></div>' + exemploHTML('u', id) +
         '<div class="acts"><button type="button" data-s="back">Voltar</button><button type="button" data-s="buy"' + (ok ? ' class="main"' : ' disabled') + '>' + buyL(label, ok, C.CONFIG.upPrice) + '</button></div>';
     }
+    if (Aula.naLoja) return Aula.barraLoja();
     const nb = T.boss && C.BOSSES[T.boss];
     return '<div class="next"><small>Próxima: ' + phaseTitle(T) + '</small><b>' + num(T.target) + ' pontos com ' + T.piecesTotal + ' peças</b>' + (nb ? '<span class="boss">Chefe: ' + nb.name + '. ' + nb.desc + '</span>' : '') + '</div>' +
       '<div class="acts"><button type="button" class="main" data-s="next">Próxima fase</button></div>';
@@ -3207,10 +3339,12 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
     if (sel) { const c = E.shopv.querySelector('.card.sel'); if (c) requestAnimationFrame(() => c.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })); }
     const m = sel ? itemLine(sel) : shopLine(T);
     if (m) keeperSay(m[0], m[1]);
+    Aula.apontaLoja();
   }
 
   function showShop(opts) {
     opts = opts || {};
+    guarda();
     const key = S.level * 3 + S.phase, sig = key + ':' + S.coins;
     // já montada enquanto o Placar estava aberto: só aparece, com as cartas sendo distribuídas
     if (!opts.prep && E.shopv.classList.contains('prep') && !E.shopv.hidden && E.shopv.dataset.ready === sig) {
@@ -3232,13 +3366,12 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
     OfferReveal.stop();
     const old = E.shopv.querySelector('.sv'), keep = old ? old.scrollTop : 0;
     E.shopv.innerHTML =
-      '<div class="sv">' +
+      '<div class="sv">' + (Aula.naLoja ? Aula.passos() : '') +
         '<div class="scene"><div class="sign">Loja do BOB</div>' + bobHTML(face, true, 'keeper') + '<div class="say">' + line + '</div><div class="counter"></div></div>' +
-        '<div class="bag"><div class="wal">' + walletHTML() + '</div>' +
-          '<div class="mine"><div class="bagh">Suas relíquias <b>' + S.relics.length + ' de ' + C.CONFIG.maxRelics + '</b>' + (S.relics.length ? '<small>toque pra ver ou vender</small>' : '') + '</div>' + ownedHTML() + '</div></div>' +
-        '<section class="shelf"><div class="rrhead"><h3>Ofertas<small>Relíquias e melhorias</small></h3>' + rerollBtn() + '</div>' +
+        '<section class="shelf" aria-label="Ofertas"><div class="rrhead"><div class="wal">' + walletHTML() + '</div>' + rerollBtn() + '</div>' +
           '<div class="cards">' + S.shop.items.map(relicCard).join('') + '</div><div class="cards two ups">' + S.shop.ups.map(upCard).join('') + '</div></section>' +
-
+        '<div class="bag">' + itemShop() +
+          '<div class="mine"><div class="bagh">Suas relíquias <b>' + S.relics.length + ' de ' + C.CONFIG.maxRelics + '</b>' + (S.relics.length ? '<small>toque pra ver ou vender</small>' : '') + '</div>' + ownedHTML() + '</div></div>' +
       '</div>' +
       '<div class="sbar' + (opts.pick ? ' pick' : '') + '"><div class="in">' + barHTML(T) + '</div></div>';
     E.shopv.classList.toggle('prep', !!opts.prep);
@@ -3255,6 +3388,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
     shopDeal = false; rrFx = '';
     $('coins').textContent = num(S.coins);
     lockBar(opts.from !== undefined ? 420 : 500);
+    Aula.apontaLoja();
   }
   // A barra de baixo ignora toques por um instante depois de trocar de botões (abriu a loja, escolheu, voltou, comprou)
   let lockT = 0;
@@ -3579,8 +3713,9 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
       showShop({ from });
     }
     else if (a === 'next') {
+      if (Aula.ativa) return Aula.fim();
       OfferReveal.stop();
-      C.nextPhase(S); C.startPhase(S);
+      C.nextPhase(S); C.startPhase(S); guarda();
       E.shopv.hidden = true;
       hideTip();
       zeraItens(); resetCalc(); renderAll(true); dica();
@@ -3598,8 +3733,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
   });
 
   function musicHTML() {
-    const n = Music.count(), now = Music.now();
-    const sub = !n ? 'Nenhuma música carregada ainda. Escolha as suas logo abaixo.' : settings.music && now ? 'Tocando: ' + esc(now) : n + (n > 1 ? ' músicas prontas' : ' música pronta') + '. Vale na hora.';
+    const n = Music.count(), sub = esc(Music.texto());
     return '<label class="tog"><input type="checkbox" id="optMusic"' + (settings.music ? ' checked' : '') + '><span>Música<small id="musicNow">' + sub + '</small></span></label>' +
       '<div class="field"><label for="optMusicVol">Volume da música</label><input type="range" id="optMusicVol" min="0" max="100" step="5" value="' + Math.round(settings.musicVol * 100) + '"></div>' +
       (n ? '<div class="row tight" style="margin-bottom:14px"><button type="button" data-a="nextsong">Próxima música</button></div>' : '') +
@@ -3615,20 +3749,21 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
   };
   function showOptions() {
     modal('<h2>Opções</h2>' +
-      '<label class="tog"><input type="checkbox" id="optSound"' + (settings.sound ? ' checked' : '') + '><span>Som<small>Vale na hora, sem precisar de nova run.</small></span></label>' +
+      '<label class="tog"><input type="checkbox" id="optSound"' + (settings.sound ? ' checked' : '') + '><span>Som<small>Os barulhinhos das peças e da loja.</small></span></label>' +
       musicHTML() +
       '<div class="field"><label>Jeito de arrastar</label><div class="diffs drags">' + [['a', 'Seco'], ['b', 'Suave'], ['c', 'Ímã']].map(([k, n]) => '<button type="button" data-g="' + k + '"' + ((settings.drag || 'c') === k ? ' class="on"' : '') + '>' + n + '</button>').join('') + '</div>' +
       '<p class="small" id="dragTxt" style="margin:0">' + DRAG_TXT[settings.drag || 'c'] + '</p></div>' +
       '<label class="tog"><input type="checkbox" id="optVib"' + (settings.vib ? ' checked' : '') + '><span>Vibrar<small>Um toquinho ao pegar e encaixar peças (Suave e Ímã). Nem todo celular vibra.</small></span></label>' +
       '<label class="tog"><input type="checkbox" id="optFloat"' + (settings.float !== false ? ' checked' : '') + '><span>Peças flutuando<small>As peças da mão sobem e descem devagar. Desligue se preferir tudo parado.</small></span></label>' +
-      '<label class="tog"><input type="checkbox" id="optTips"' + (settings.tips ? ' checked' : '') + '><span>Dicas do Bobinho<small>Cada dica aparece uma vez só neste aparelho.</small></span></label>' +
-      '<div class="row" style="margin:-6px 0 16px"><button type="button" data-a="resettips">Mostrar as dicas de novo</button></div>' +
+      '<label class="tog"><input type="checkbox" id="optTips"' + (settings.tips ? ' checked' : '') + '><span>Dicas do Bob<small>Cada dica aparece uma vez só neste aparelho.</small></span></label>' +
+      '<div class="row" style="margin:-6px 0 16px"><button type="button" data-a="aula">Como jogar</button><button type="button" data-a="resettips">Mostrar as dicas de novo</button></div>' +
+      '<h3>Próxima partida</h3>' +
       '<label class="tog"><input type="checkbox" id="optColors"' + (settings.colorsOn ? ' checked' : '') + '><span>Cores dão bônus<small>+' + C.CONFIG.monoMult + ' Mult por linha de uma cor só. Desligado, as cores são só visuais.</small></span></label>' +
       '<div class="field"><label for="optDiff">Dificuldade</label><select id="optDiff">' + Object.keys(C.CONFIG.difficulties).map(k => '<option value="' + k + '"' + (k === settings.diff ? ' selected' : '') + '>' + diffName(k) + ' (metas ×' + C.CONFIG.difficulties[k].mul + ')</option>').join('') + '</select></div>' +
       '<div class="field"><label for="optNum">Quantidade de cores</label><select id="optNum">' + [3, 4, 5].map(v => '<option' + (v === settings.numColors ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></div>' +
       '<div class="field"><label for="optSeed">Semente</label><input type="text" id="optSeed" inputmode="numeric" placeholder="Aleatória"></div>' +
-      (S ? '<p class="small">Run atual: ' + diffName(S.diff) + ', semente ' + S.seed + ', cores ' + (S.colorsOn ? 'ligadas' : 'desligadas') + ' (' + S.numColors + ').</p>' : '') +
-      '<p class="small">As opções valem a partir da próxima run. A mesma semente sorteia as mesmas peças, então dá pra dois amigos jogarem a mesma run.</p>' +
+      '<p class="small">A mesma semente dá as mesmas peças em todas as fases: dá pra dois amigos jogarem a mesma partida e comparar.' + (S ? ' A partida de agora: ' + diffName(S.diff) + ', semente ' + S.seed + ', cores ' + (S.colorsOn ? 'ligadas' : 'desligadas') + ' (' + S.numColors + ').' : '') + '</p>' +
+      '<div class="row tight" style="margin-bottom:14px"><button data-a="apply" type="button">Começar nova partida</button></div>' +
       '<details><summary>Como pontua</summary><ul>' +
       '<li><b>Fichas</b>: ' + C.CONFIG.chipsPerBlock + ' por bloco limpo.</li>' +
       '<li><b>Mult</b>: começa em 1. +1 por linha extra limpa de uma vez. +1 por combo seguido (combo ×2 dá +1, ×3 dá +2).' + ' +' + C.CONFIG.monoMult + ' por linha de uma cor só (se as cores derem bônus).</li>' +
@@ -3640,7 +3775,8 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
       '<li><b>Melhorias de jogada</b>: cada nível soma Fichas e Mult no seu tipo de jogada (linha deitada, linha em pé, dupla, tripla+, cruz ou linha de cor).</li>' +
       '<li><b>Mochila</b>: cabem ' + C.CONFIG.bagSize + ' itens, comprados na loja, e cada um funciona ' + C.CONFIG.itemUses + ' vezes. O Giro deixa girar a mão toda, o Molde completa uma linha em que faltam até ' + C.CONFIG.moldMax + ' blocos e o Balde pinta uma linha ou coluna inteira.</li>' +
       '<li><b>Moedas</b>: ' + C.CONFIG.rewards.join('/') + ' por meta batida (pequena/grande/chefe), +1 por peça que sobrou (até ' + C.CONFIG.leftoverCap + ') e juros de +1 a cada 5 guardadas (até ' + C.CONFIG.interestCap + ').</li></ul></details>' +
-      '<div class="row"><button class="main" data-a="apply" type="button">Começar nova run</button><button data-a="back" type="button">Voltar</button></div>');
+      '<div class="pe"><button class="main" data-a="back" type="button">' + (emAndamento(S) ? 'Voltar pro jogo' : 'Voltar') + '</button></div>');
+    E.card.dataset.tela = 'opcoes';
   }
 
   function startRun(seed) {
@@ -3649,6 +3785,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
     zeraItens();
     shopKey = -1;
     S = C.newRun({ seed, colorsOn: settings.colorsOn, numColors: settings.numColors, diff: settings.diff });
+    guarda();
     resetCalc();
     renderAll();
     showState();
@@ -3679,26 +3816,27 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
     Music.start();
     if (a === 'go' || a === 'new') startRun();
     else if (a === 'same') startRun(S.seed);
-    else if (a === 'start') { C.startPhase(S); resetCalc(); renderAll(true); closeModal(); coachFirst(); }
+    else if (a === 'start') { C.startPhase(S); guarda(); resetCalc(); renderAll(true); closeModal(); coachFirst(); }
     else if (a === 'nextsong') { Music.next(); }
     else if (a === 'clearsongs') { MusicDB.clear().then(() => Music.load()).then(() => { if (!E.modal.hidden && $('optMusic')) showOptions(); }); }
     else if (a === 'resettips') {
-      seen = {};
-      try { localStorage.removeItem(TIPS_KEY); } catch (err) {}
+      seen = { aula: 1 };   // o tutorial tem o próprio botão
+      try { localStorage.setItem(TIPS_KEY, JSON.stringify(seen)); } catch (err) {}
       b.textContent = 'Pronto! As dicas vão aparecer de novo.';
       b.disabled = true;
     }
     else if (a === 'opts') showOptions();
+    else if (a === 'aula') Aula.comeca();
+    else if (a === 'jasei') { markSeen('aula'); showState(); }
     else if (a === 'back') showState();
     else if (a === 'apply') {
-      settings.colorsOn = $('optColors').checked;
-      settings.numColors = +$('optNum').value;
-      settings.diff = $('optDiff').value;
-      try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (err) {}
+      // já tem partida em andamento: o primeiro toque só pergunta
+      if (emAndamento(S) && !b.dataset.certeza) { b.dataset.certeza = 1; b.classList.add('perigo'); b.textContent = 'Apagar a atual? Toque de novo'; Sfx.play('miss'); return; }
       const seed = parseInt($('optSeed').value.replace(/\D/g, ''), 10);
       startRun(seed > 0 ? seed : undefined);
     }
   });
+  E.modal.addEventListener('click', e => { if (e.target === E.modal && E.card.dataset.tela === 'opcoes') showState(); });   // tocar fora das Opções volta
   $('optBtn').addEventListener('click', () => { Sfx.init(); Music.start(); if (!busy) showOptions(); });
   // Volume muda enquanto arrasta; salva quando solta
   E.card.addEventListener('input', e => {
@@ -3732,6 +3870,14 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
       buzz(15);
       return;
     }
+    // valem na próxima partida, mas já ficam guardadas: voltar pro jogo não desfaz a escolha
+    if (e.target.id === 'optColors' || e.target.id === 'optNum' || e.target.id === 'optDiff') {
+      settings.colorsOn = $('optColors').checked;
+      settings.numColors = +$('optNum').value;
+      settings.diff = $('optDiff').value;
+      try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (err) {}
+      return;
+    }
     if (e.target.id === 'optTips') {
       settings.tips = e.target.checked;
       try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (err) {}
@@ -3748,14 +3894,14 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
     if (e.key !== 'Escape') return;
     if (coachOn) closeCoach();
     else if (!E.tip.hidden) hideTip();
-    else if (!E.modal.hidden && S && S.status === 'play') closeModal();
+    else if (!E.modal.hidden && E.card.dataset.tela === 'opcoes') showState();
   });
   addEventListener('resize', hideTip);
   E.card.addEventListener('scroll', () => { if (!E.tip.hidden) hideTip(); });
 
   // Se a tela mudar de tamanho no meio de uma animação (arrastando, estourando, caindo), espera ela acabar
   let roT = 0;
-  function reflow() { clearTimeout(roT); if (drag || busy) { roT = setTimeout(reflow, 150); return; } size(); if (S) { renderBoard(); renderHand(); placeBadge(); } else renderBoard(); }
+  function reflow() { clearTimeout(roT); if (drag || busy) { roT = setTimeout(reflow, 150); return; } size(); if (S) { renderBoard(); renderHand(); placeBadge(); } else renderBoard(); Aula.marca(); }
   const ro = new ResizeObserver(reflow);
 
   // O Bobinho pisca de vez em quando, onde estiver com a cara normal
@@ -3959,7 +4105,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
   function jogou() {
     const era = apuro;
     uso = null; sel = null; cor = -1; pega = null; toque = null; recado = ''; apuro = false;
-    checaSaida(); clearTimeout(avisoT); diz('');   // libera as caixas pra conta; o aviso volta no fim dela
+    checaSaida(); guarda(); clearTimeout(avisoT); diz('');   // libera as caixas pra conta; o aviso volta no fim dela
     if (era && !saida && S.status !== 'lost' && !reduce) {
       const b = document.createElement('div');
       b.className = 'escapou'; b.textContent = 'ESCAPOU!'; b.style.top = E.board.offsetTop + E.board.offsetHeight * .5 + 'px';
@@ -4265,20 +4411,200 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 
   okBtn.innerHTML = ARTE.ok + '<span>Pronto</span>'; 
 
+  // ==================== Tutorial ====================
+  // Seis lições jogadas no tabuleiro de verdade. O Bob diz uma frase, a pessoa faz, vê o resultado e toca em Continuar.
+  // Se tiver uma partida em andamento, ela espera em `antes` e volta no fim.
+  const Aula = (() => {
+    // Cada lição é um tabuleiro já montado. pecas: [forma, cor, linha, coluna]. mao: [forma, cor]. Formas do core.js, cores de COLORS.
+    // alvo: onde a peça tem que entrar. Sem alvo, joga livre até a meta, e mostra é a dica da patinha: [peça, [linha, coluna]].
+    // conta: as caixas de Fichas e Mult só aparecem na lição que explica as duas. luz: o que fica com a borda acesa.
+    // O alvo fica longe da mão: no celular a peça sobe acima do dedo, e perto dela bastaria segurar, sem arrastar.
+    const LINHA = { pecas: [['d2h', 1, 7, 3], ['i3h', 0, 7, 5]], mao: [['i3h', 3]], alvo: [7, 0] };
+    const LICOES = [
+      { n: 1, meta: 80, ...LINHA, fala: 'Arraste a peça até o espaço vazio.', feito: 'Linha cheia some e vira ponto!' },
+      { n: 2, meta: 80, pecas: [['i3v', 2, 5, 4], ['i3v', 3, 2, 4], ['d2h', 1, 7, 5], ['o2', 0, 6, 2]], mao: [['d2v', 1]], alvo: [0, 4],
+        fala: 'Coluna também vale. Complete esta!', feito: 'Isso! Vale deitada ou em pé.' },
+      { n: 3, meta: 320, pecas: [['i3h', 2, 7, 0], ['d2h', 3, 7, 3], ['d2v', 0, 6, 7], ['d2h', 1, 6, 0], ['i3h', 0, 6, 2], ['l4e', 1, 4, 0], ['l3b', 3, 4, 3]], mao: [['o2', 2]], alvo: [6, 5],
+        fala: 'Agora complete duas linhas de uma vez.', feito: 'Duas juntas valem o dobro!' },
+      { n: 4, meta: 200, pecas: [['i3h', 0, 7, 0], ['i3h', 2, 7, 5], ['d2h', 1, 6, 0], ['m1', 3, 6, 2], ['d2h', 3, 6, 5], ['d2v', 2, 4, 1], ['d2h', 0, 5, 5]], mao: [['d2h', 3], ['o2', 1], ['d2v', 0]], mostra: [1, [6, 3]], luz: '#pcs',
+        fala: 'Agora tem meta: faça 200 pontos antes que as 3 peças acabem.', feito: 'Meta batida! Se as peças acabam antes, a partida termina.', perdeu: 'As peças acabaram antes da meta. Na partida de verdade, seria o fim.' },
+      { n: 5, meta: 80, ...LINHA, conta: true, luz: '#calc', fala: 'Olhe a conta: cada bloco dá 10 Fichas, e o Mult multiplica.', feito: '80 Fichas × 1 Mult = 80 pontos.' },
+      { n: 5, meta: 400, ...LINHA, conta: true, relics: ['prumo'], luz: '#relics .rel', fala: 'Esta relíquia é o Prumo: +4 Mult sempre que você fecha linha. Repita a jogada!', feito: '80 × 5 = 400! É assim que os pontos crescem.' },
+    ], TOTAL = 6;   // a sexta é a loja
+    const LOJA = {
+      escolhe: ['lambendo', 'Aquele Prumo era meu. O seu você compra aqui: toque nele!'],
+      compra: ['lambendo', 'Relíquia vale em todas as fases. Pode comprar!'],
+      pronto: ['feliz', 'É sua até o fim da partida! A cada meta batida você volta aqui com mais moedas.'],
+    };
+    const PATA = pixelArt(['.....kkk...kkk.....', '....kwwwk.kwwwk....', '..kkkwwwk.kwwwkkk..', '.kwwkwwwwkwwwwkwwk.', 'kwwwkwwwwkwwwwkwwwk', 'kwwwkwwwwkwwwwkwwwk', 'kwwwkwwwwkwwwwkwwwk', 'kwwwwwwwwwwwwwwwwwk', 'kswwwwwwwwwwwwwwwsk', 'kswwwwwwwwwwwwwwwsk', '.kswwwwwwwwwwwwwsk.', '.kkswwwwwwwwwwwskk.', '..kkswwwwwwwwwskk..', '...kswwwwwwwwwsk...', '...kswwwwwwwwwsk...', '...ksgwwwwwwwgsk...', '...kssgwwwwwgssk...', '...kgsggwwwggsgk...'],
+      { k: '#1d1a1c', w: '#f4f0e6', s: '#d3cbbd', g: '#a9adb3' }, 'pata');
+    const okB = $('aulaOk'), casas = (s, r, c) => C.CELLS[s].map(([a, b]) => (r + a) * 8 + c + b), espera = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+    let ativa = false, antes = null, i = 0, n = 1, vez = 0, livre = false, alvo = null, guia = null, relogio = 0, erros = 0, segue = null, naLoja = false, acabou = false;
+
+    // ---- a tela: os passos, a fala do Bob e o botão no lugar da mão
+    const passos = () => '<div class="aulaT"><span role="img" aria-label="Lição ' + n + ' de ' + TOTAL + '">' + Array.from({ length: TOTAL }, (_, k) => '<i' + (k < n - 1 ? ' class="f"' : k === n - 1 ? ' class="h"' : '') + '></i>').join('') + '</span><button type="button" data-aula="pula">Pular tutorial</button></div>';
+    function diz(face, t) {
+      $('aulaP').innerHTML = passos(); $('aulaB').innerHTML = bobHTML(face, true);
+      const f = $('aulaF'); f.textContent = t; if (!reduce) f.parentElement.animate([{ transform: 'scale(.96)' }, { transform: 'none' }], { duration: 140, easing: 'ease-out' });
+    }
+    function botao(t, f) { segue = f; okB.textContent = t; okB.hidden = false; $('tray').classList.add('fim'); okB.focus({ preventScroll: true }); }
+    function apaga() {
+      clearTimeout(relogio); tiraPata(); segue = null; okB.hidden = true; $('tray').classList.remove('fim');
+      document.querySelectorAll('.lit').forEach(el => el.classList.remove('lit'));
+    }
+    function limpaTela() { $('app').classList.remove('gray'); E.board.classList.remove('lose'); $('bar').classList.remove('full'); E.wrap.querySelectorAll('.cbanner,.cbadge').forEach(el => el.remove()); Pontos.zera(); Fogo.reset(); }
+
+    // ---- uma lição: as peças caem no lugar com a queda do próprio jogo
+    async function licao(k) {
+      const minha = ++vez, L = LICOES[k]; i = k; n = L.n; livre = false; alvo = guia = null;
+      apaga(); limpaTela();
+      S = C.newRun({ seed: 7, colorsOn: true, numColors: 4 });
+      Object.assign(S, { status: 'play', target: L.meta, left: 0, piecesTotal: L.mao.length, nextPid: 0, relics: (L.relics || []).map(id => ({ id, x: 0 })) });
+      const cai = L.pecas.map(([s, c, r, col]) => { const ks = casas(s, r, col); S.nextPid++; for (const q of ks) { S.board[q] = c; S.pid[q] = S.nextPid; } return ks; }).sort((a, b) => Math.max(...b) - Math.max(...a));
+      const mao = L.mao.map(([s, c]) => ({ s, c }));
+      E.calc.hidden = !L.conta; $('pcs').hidden = !!L.alvo;
+      busy = true; hudKey = ''; resetCalc(); if (L.conta) E.calc.classList.remove('old');
+      S.hand = [null, null, null]; diz('normal', L.fala); renderAll(); poePlacar(0);
+      S.hand = mao.length === 1 ? [null, mao[0], null] : mao;
+      if (!reduce) {
+        const cls = {}; for (const q of cai.flat()) { cls[q] = E.board.children[q].className; E.board.children[q].className = 'c'; }
+        for (const ks of cai) { if (minha !== vez) return; for (const q of ks) E.board.children[q].className = cls[q]; animateFall(ks.map(q => ({ to: q, d: (Math.min(...ks) >> 3) + 1 }))); await espera(85); }
+        await espera(330);
+      }
+      if (minha !== vez) return;
+      renderHand(true); renderHUD(); Sfx.play('deal'); busy = false; livre = true;
+      alvo = L.alvo || null; marca(); guia = alvo ? [1, alvo] : L.mostra;
+      if (L.luz) document.querySelectorAll(L.luz).forEach(el => el.classList.add('lit'));
+      mostraJa(k === 0 ? 600 : alvo ? 3500 : erros ? 1200 : 7000);
+    }
+    // o tabuleiro despeja o que sobrou, e vem a próxima lição (depois da última, a loja)
+    async function proxima() {
+      const minha = ++vez; apaga(); Pontos.zera(); Fogo.out(true); erros = 0;
+      if (!reduce) { [...E.board.children].forEach((el, q) => { if (el.classList.contains('b')) el.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(' + cell * 5 + 'px)', opacity: 0 }], { duration: 300, delay: (q % 8) * 18, easing: 'cubic-bezier(.5,0,1,.6)', fill: 'forwards' }); }); await espera(430); }
+      if (minha !== vez) return;
+      if (i + 1 < LICOES.length) licao(i + 1); else loja();
+    }
+    okB.addEventListener('click', () => { const f = segue; if (!f) return; Sfx.init(); Sfx.play('pick'); f(); });
+
+    // ---- o que o jogo avisa
+    // acende as casas onde a peça tem que entrar
+    function marca() { const p = alvo && S.hand.find(Boolean); if (p) for (const q of casas(p.s, ...alvo)) { const el = E.board.children[q]; el.classList.add('alvo'); el.style.setProperty('--alvo', COLORS[p.c]); } }
+    // com alvo, a peça só encaixa nele. Um toque rápido não joga: vale depois de arrastar um pouco ou de segurar a peça
+    function mira(fr, fc, r, c, pv) {
+      if (!alvo) return [r, c, pv];
+      if (drag.x0 === undefined) { const d = drag; d.x0 = d.fx; d.y0 = d.fy; setTimeout(() => { if (drag === d && d.phase === 'hold') { d.andou = true; updatePreview(); } }, 200); }
+      if (Math.hypot(drag.fx - drag.x0, drag.fy - drag.y0) > 10) drag.andou = true;
+      return drag.andou && Math.hypot(fr - alvo[0], fc - alvo[1]) < 1.5 ? [...alvo, C.preview(S, drag.p.s, ...alvo)] : [r, c, null];
+    }
+    // soltou no tabuleiro, mas fora do lugar
+    function fora(e) {
+      if (!ativa) return; const b = E.board.getBoundingClientRect(), y = e.clientY - (drag ? drag.lift : 0);
+      if (alvo && drag && drag.andou && e.clientX > b.left && e.clientX < b.right && y > b.top && y < b.bottom) diz('normal', 'Quase! Solte no espaço que está piscando.');
+      mostraJa(alvo ? 1400 : 6000);
+    }
+    function jogou() { if (!ativa) return; const L = LICOES[i]; livre = false; clearTimeout(relogio); tiraPata(); if (alvo) diz('feliz', L.feito); alvo = null; }
+    // a jogada terminou. Devolve true quando quem cuida do resto é o tutorial
+    function depois() {
+      if (!ativa) return false;
+      if (S.status === 'play') { livre = true; mostraJa(erros ? 2500 : 7000); return true; }
+      busy = true; const minha = vez, L = LICOES[i];
+      (S.status === 'lost' ? perde() : vence(L)).then(() => {
+        if (minha !== vez) return;
+        if (S.status === 'lost') { erros++; diz('triste', L.perdeu); botao('Tentar de novo', () => licao(i)); }
+        else { if (!L.alvo) diz('feliz', L.feito); botao('Continuar', proxima); }
+      });
+      return true;
+    }
+    async function perde() { renderHUD(); E.board.classList.remove('lose'); void E.board.offsetWidth; E.board.classList.add('lose'); Sfx.play('lost'); vibe([40, 60, 40]); await espera(500); }
+    async function vence(L) {
+      Fogo.out(true); $('bar').classList.add('full');
+      if (L.alvo) { Sfx.play('near'); return espera(350); }
+      const b = document.createElement('div'); b.className = 'cbanner win'; b.textContent = 'META BATIDA!'; b.style.top = E.board.offsetTop + E.board.offsetHeight * 0.3 + 'px'; b.style.fontSize = Math.min(60, innerWidth * 0.15) + 'px'; E.wrap.appendChild(b); setTimeout(() => b.remove(), 1050);
+      const r = $('bar').getBoundingClientRect(); for (const x of [0.25, 0.75]) COLORS.concat('#ffffff').forEach(c => burst(r.left + r.width * x, r.top, c, 6, 1.6));
+      if (!reduce) sAnim($('flash'), 'go'); Sfx.play('won'); vibe([30, 40, 30, 40, 60]); await espera(900);
+    }
+
+    // ---- a patinha do Bob mostra o caminho enquanto ninguém joga
+    function tiraPata() { const p = $('patinha'); if (p) p.remove(); }
+    function mostraJa(ms) { clearTimeout(relogio); relogio = setTimeout(mostra, ms); }
+    function mostra() {
+      tiraPata(); if (!ativa || !livre || busy || !guia) return; if (drag) return mostraJa(1000);
+      const [j, [r, c]] = guia, p = S.hand[j], mini = E.hand.children[j].querySelector('.mini'); if (!p || !mini || !C.canPlace(S, p.s, r, c)) return;
+      const d = C.DIMS[p.s], st = stepPx(), w = d.w * st - gap, h = d.h * st - gap, a = mini.getBoundingClientRect(), b = E.board.children[r * 8 + c].getBoundingClientRect(), ph = pieceHTML(p), el = document.createElement('div');
+      el.id = 'patinha'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = '<div class="pp" style="grid-template-columns:repeat(' + ph.cols + ',var(--cell))">' + ph.html + '</div>' + PATA; document.body.appendChild(el);
+      const x0 = a.left + a.width / 2 - w / 2, y0 = a.top + a.height / 2 - h / 2, T = (x, y, s) => 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')', la = T(b.left, b.top, 1);
+      const an = el.animate(reduce ? [{ transform: la, opacity: .8 }, { transform: la, opacity: .8 }] : [{ transform: T(x0, y0, .6), opacity: 0 }, { transform: T(x0, y0, .6), opacity: 1, offset: .1 }, { transform: T(x0, y0 - 6, 1), opacity: 1, offset: .22 }, { transform: la, opacity: 1, offset: .62 }, { transform: la, opacity: 1, offset: .8 }, { transform: la, opacity: 0, offset: .92 }, { transform: la, opacity: 0 }], { duration: 2500, easing: 'ease-in-out' });
+      an.onfinish = () => { if ($('patinha') === el) { tiraPata(); mostraJa(reduce ? 1500 : 250); } };
+    }
+    E.hand.addEventListener('pointerdown', () => { if (ativa) { clearTimeout(relogio); tiraPata(); } }, true);
+
+    // ---- a última lição: a loja de verdade, só com o que interessa agora
+    function loja() {
+      n = TOTAL; naLoja = true; apaga(); limpaTela();
+      S = C.newRun({ seed: 7, colorsOn: true, numColors: 4 });
+      Object.assign(S, { status: 'shop', coins: 6, lastReward: { base: 3, leftover: 3, interest: 0, total: 6 }, shop: { items: ['pedreiro', 'prumo', 'domino'], ups: [], rerolls: 0 } });
+      busy = false; shopKey = -1; shopSel = null; showShop();
+    }
+    const falaLoja = () => LOJA[S.relics.length ? 'pronto' : shopSel ? 'compra' : 'escolhe'];
+    const barraLoja = () => S.relics.length ? '<div class="acts"><button type="button" class="main" data-s="next">Terminar o tutorial</button></div>' : '<div class="next"><b>Toque numa carta pra ver o que ela faz.</b></div>';
+    // a patinha toca no que vem agora: a carta do Prumo ou o botão de comprar
+    function apontaLoja() {
+      if (!naLoja) return; E.shopv.querySelectorAll('.toque').forEach(el => el.remove()); if (S.relics.length) return;
+      const el = E.shopv.querySelector(shopSel ? '.sbar [data-s="buy"]' : '.card[data-k="1"]'); if (el) el.insertAdjacentHTML('beforeend', '<span class="toque" aria-hidden="true">' + PATA + '</span>');
+    }
+
+    // ---- entrar e sair. A conta de uma jogada pode estar correndo: ela termina antes de o tabuleiro mudar de dono
+    let mudando = false;
+    async function quieto() { if (drag) endDrag(); while (tocando) { pula(); await new Promise(r => setTimeout(r, 50)); } }
+    async function comeca() {
+      if (ativa || mudando) return; mudando = true; await quieto(); mudando = false;
+      antes = S; ativa = true; naLoja = false; erros = 0; hideTip(); closeCoach(); zeraItens(); closeModal(); E.shopv.hidden = true;
+      document.body.classList.add('aula'); $('aula').hidden = false; licao(0);
+    }
+    async function sai(completou) {
+      if (!ativa || mudando) return; mudando = true; await quieto(); mudando = false;
+      vez++; apaga(); ativa = naLoja = livre = false; alvo = guia = null; busy = false; acabou = completou;
+      document.body.classList.remove('aula'); $('aula').hidden = true; E.calc.hidden = $('pcs').hidden = false; E.shopv.hidden = true; OfferReveal.stop(); hideTip(); limpaTela();
+      markSeen('aula'); if (completou) ['drag', 'clear', 'pecas', 'shop'].forEach(markSeen);   // o que a pessoa já fez o Bob não explica de novo
+      const T = antes; antes = null; shopKey = -1; hudKey = '';
+      S = T || C.newRun({ colorsOn: settings.colorsOn, numColors: settings.numColors, diff: settings.diff });   // sem partida, o fundo da tela inicial é a primeira fase
+      if (T) checaSaida(); resetCalc(); renderAll(); S = T;
+      if (completou) Sfx.play('won'); showState(); dica();
+    }
+    document.addEventListener('click', e => { if (e.target.closest('[data-aula="pula"]')) { Sfx.init(); Sfx.play('back'); sai(false); } });
+    return { comeca, fim: () => sai(true), marca, mira, fora, jogou, depois, passos, falaLoja, barraLoja, apontaLoja, get ativa() { return ativa; }, get naLoja() { return naLoja; }, get antes() { return antes; }, get acabou() { return acabou; } };
+  })();
+
+  // ---------- Partida guardada ----------
+  // Fica só neste aparelho. Se a página recarregar (ou o celular fechar a aba), a partida volta de onde parou.
+  const SAVE_KEY = 'proto-puzzle-partida';
+  const emAndamento = T => !!T && T.status !== 'lost' && T.status !== 'victory';
+  function guarda() {
+    if (Aula.ativa) return;   // a partida de verdade já está guardada
+    try { if (emAndamento(S)) localStorage.setItem(SAVE_KEY, JSON.stringify(S)); else localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+  function guardada() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return null; } }
+  addEventListener('pagehide', guarda);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) guarda(); });
+
   // ---------- Início (e volta ao ponto certo se a página recarregar) ----------
   const hot = window.claude && window.claude.hot;
-  if (hot && hot.snapshot) hot.snapshot(() => { if (!drag && !busy) { larga(); if (S) renderHand(); } return { S, settings }; });
+  if (hot && hot.snapshot) hot.snapshot(() => { if (!drag && !busy) { larga(); if (S) renderHand(); } return { S: Aula.ativa ? Aula.antes : S, settings }; });
   function boot(d) {
-    if (d && d.S && d.S.v === 3) {
+    d = d || {};
+    if (!d.S) d = { S: guardada(), settings: d.settings };
+    if (d.S && d.S.v === 3) {
       S = d.S; S.items = (S.items || []).map(id => ({ martelo: 'molde', tinta: 'balde' })[id] || id);
       // partida aberta de quando cabiam 3: o que sobra volta em moedas
       while (S.items.length > C.CONFIG.bagSize) S.coins += C.ITEMS[S.items.pop()].price;
       if (S.uses) S.uses = S.uses.slice(0, S.items.length);
+      checaSaida();   // voltou bem na hora em que nenhuma peça cabia: a mochila ainda pode salvar
     }
-    if (d && d.settings) settings = Object.assign(settings, d.settings);
+    if (d.settings) settings = Object.assign(settings, d.settings);
     applyDragMode();
     renderAll();
     showState();
+    dica();
   }
   if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data ? hot.data : {});
 }
