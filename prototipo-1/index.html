@@ -828,7 +828,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 .minhas .vazia{grid-column:1/-1;display:grid;place-items:center;height:var(--nh);background:#0c1d20;box-shadow:inset 3px 3px 0 rgba(0,0,0,.45);font-size:17px;color:#6f8f8d}
 .kit,.faixa,.nomes{--ni:32px;--u:calc(var(--ni)/16);--kh:calc(var(--u)*16 + 12px)}
 .kit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0 9px}
-@supports (width:round(down,1px,1px)){.kit,.faixa,.nomes,.sai{--u:max(round(down,var(--ni)/16,var(--fp)),var(--pm))}}
+@supports (width:round(down,1px,1px)){.kit,.faixa,.nomes,.bloco,.oferta,.sai{--u:max(round(down,var(--ni)/16,var(--fp)),var(--pm))}}
 .mala,.venda{display:grid;gap:2px;background:var(--line);border:3px solid var(--line);box-shadow:0 3px 0 var(--line)}
 /* a sua: a mochila da partida na primeira casa, e o que tem dentro na mesma moldura das relíquias. Os usos que sobram são a
    própria linha da base, em três pedaços: nada encosta no desenho */
@@ -858,7 +858,16 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 .bloco{padding:7px 9px 10px;gap:0;background:var(--panel);border:3px solid var(--line);box-shadow:inset 3px 3px 0 rgba(255,255,255,.08),inset -3px -3px 0 rgba(0,0,0,.18),0 4px 0 var(--line)}
 .bloco>*+*{margin-top:8px;padding-top:8px;border-top:2px solid rgba(255,255,255,.09)}
 .sv .bloco .rrhead{margin-bottom:0}
-.sv .bloco+.shelf{margin-top:32px}
+/* ===== Teste 4: o bloco só com o que é seu. A mochila ocupa a largura toda, e os itens à venda descem ===== */
+.bloco,.oferta{--ni:32px;--u:calc(var(--ni)/16);--kh:calc(var(--u)*16 + 12px)}
+.larga .bolso{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.6vw,12px)}
+.larga .bolso em{display:block;font-size:18px}
+.bloco~.shelf{margin-top:32px}
+/* ===== Teste 5: a mesma ideia, mais baixa ===== */
+.par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:end;gap:14px}
+.sv .par .wal{grid-auto-flow:row;gap:4px;align-content:end;padding-bottom:3px}
+.oferta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;margin-top:12px}
+.oferta .rr{align-self:stretch;min-height:0}
 /* ===== Teste 3: uma faixa só com o que é seu. Tudo que está à venda fica junto, embaixo ===== */
 .faixa,.nomes{--ni:35px}
 .faixa{--kh:calc(var(--u)*16 + 25px);grid-template-columns:minmax(0,1fr) auto;gap:0}
@@ -899,11 +908,12 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
  .cap{font-size:15px;margin-bottom:3px}
  .bloco{gap:0;padding:4px 7px 7px}
  .bloco>*+*{margin-top:6px;padding-top:5px}
- .sv .bloco+.shelf{margin-top:24px}
+ .sv .bloco~.shelf{margin-top:24px}
+ .oferta{margin-top:9px}
  .faixa{gap:0}
  .nomes{margin-top:8px}
  .minhas .band{--nh:37px;--ni:30px}
- .kit,.faixa,.nomes{--ni:29px}
+ .kit,.faixa,.nomes,.bloco,.oferta{--ni:29px}
 }
 @media(max-height:800px) and (max-width:599px){
  .nomes .toolBuy{display:flex;gap:5px}
@@ -913,13 +923,27 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 /* computador: as casas são largas, então os desenhos crescem junto */
 @media(min-width:600px) and (min-height:700px){
  .minhas .band{--nh:43px;--ni:38px;--uc:2.5px}
- .kit,.faixa,.nomes{--ni:39px}
+ .kit,.faixa,.nomes,.bloco,.oferta{--ni:39px}
 }
-@media(min-width:600px){.bloco .wal{grid-auto-flow:column;align-items:center;gap:14px}}
+@media(min-width:600px){
+ .bloco .wal{grid-auto-flow:column;align-items:center;gap:14px}
+ .oferta .toolBuy em{display:block;font-size:18px}
+}
+/* nos blocos novos o computador aperta as folgas e os itens à venda, pra sobrar altura pras melhorias */
+@media(min-width:600px) and (max-height:800px){
+ .larga,.curta{padding:3px 7px 6px}
+ .larga>*+*,.curta>*+*{margin-top:5px;padding-top:3px}
+ .larga .minhas .band,.curta .minhas .band{--nh:41px}
+ .larga .rr{min-height:38px}
+ .larga~.nomes,.oferta{--ni:27px;margin-top:7px}
+ .larga~.nomes .toolBuy{display:flex;gap:9px}
+ .larga~.nomes .toolBuy em,.larga~.nomes .toolBuy .pr{align-self:center}
+ .sv .larga~.shelf,.sv .oferta~.shelf{margin-top:22px}
+}
 /* telas baixas: aperta o topo pra devolver ao tabuleiro o que a mochila pegou */
 @media(max-height:730px) and (max-width:599px){
  .minhas .band{--nh:35px}
- .kit,.faixa,.nomes{--ni:27px}
+ .kit,.faixa,.nomes,.bloco,.oferta{--ni:27px}
 }
 @media(max-height:730px){
  #app{padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}
@@ -974,7 +998,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
  .bloco,.faixa{gap:0}
  .faixa{--kh:calc(var(--u)*16 + 24px)}
  .minhas .band{--nh:30px;--ni:27px}
- .kit,.faixa,.nomes{--ni:26px;--kh:calc(var(--u)*16 + 9px)}
+ .kit,.faixa,.nomes,.bloco,.oferta{--ni:26px;--kh:calc(var(--u)*16 + 9px)}
  .minhas .band,.mala,.venda{border-width:2px;box-shadow:0 2px 0 var(--line)}
  .minhas .rel,.toolBuy{padding-bottom:2px}
  .bolso{padding:2px 2px 7px}
@@ -3580,13 +3604,17 @@ body.aula .sbar .acts button{position:relative}
       '<div class="acts"><button type="button" class="main" data-s="next">Próxima fase</button></div>';
   }
 
-  // Três jeitos de arrumar a loja, pra comparar jogando. Quando um for escolhido, os outros saem.
+  // Cinco jeitos de arrumar a loja, pra comparar jogando. Quando um for escolhido, os outros saem.
   // 1 = relíquias e mochila separadas · 2 = um bloco só, com as moedas · 3 = uma faixa só com o que é seu, e tudo que está à venda embaixo
+  // 4 = o bloco só com o que é seu, e os itens à venda embaixo dele · 5 = a 4 mais baixa: moedas ao lado da mochila, e o sino fora do bloco
   let LOJA = 1;
   function arrumaLoja() {
     const caixa = '<div class="rrhead"><div class="wal">' + walletHTML() + '</div>' + rerollBtn() + '</div>', shelf = x => '<section class="shelf" aria-label="Ofertas">' + x + '</section>';
     const cartas = '<div class="cards">' + S.shop.items.map(relicCard).join('') + '</div>', ups = '<div class="cards two ups">' + S.shop.ups.map(upCard).join('') + '</div>';
     if (LOJA === 2) return '<div class="meus bloco">' + caixa + ownedHTML() + itemShop() + '</div>' + shelf(cartas + ups);
+    const minha = '<div class="malas">' + malaCap() + '<div class="mala">' + malaHTML() + '</div></div>', carteira = '<div class="wal">' + walletHTML() + '</div>';
+    if (LOJA === 4) return '<div class="meus bloco larga">' + caixa + ownedHTML() + minha + '</div>' + vendaHTML(' nomes') + shelf(cartas + ups);
+    if (LOJA === 5) return '<div class="meus bloco curta">' + ownedHTML() + '<div class="par">' + minha + carteira + '</div></div><div class="oferta">' + vendaHTML() + rerollBtn() + '</div>' + shelf(cartas + ups);
     if (LOJA === 3) return '<div class="meus faixa">' + ownedHTML() + '<div class="malas">' + malaCap() + '<div class="mala">' + malaHTML() + '</div></div></div>' + shelf(caixa + cartas + vendaHTML(' nomes') + ups);
     return '<div class="meus">' + ownedHTML() + itemShop() + '</div>' + shelf(caixa + cartas + ups);
   }
