@@ -5,7 +5,7 @@ const Treino = (() => {
   const { tela } = Px, Som = SomAbertura, calmo = Cinema.calmo, VEL = 30, $ = id => document.getElementById(id);   // VEL: letras por segundo
   // Cada lição é um pátio já montado. pecas: [forma, material, linha, coluna]. mao: [forma, material]. meta em reais.
   // alvo: onde a peça tem que entrar. Sem alvo, joga livre até a meta, e mostra é a dica pra quem ficar parado: [peça, [linha, coluna]].
-  // As formas são as do protótipo 1 (core.js). Materiais: 0 plástico, 1 metal, 2 vidro, 3 papel
+  // As formas são as do protótipo 0 (core.js). Materiais: 0 plástico, 1 metal, 2 vidro, 3 papel
   const LICOES = [
     { meta: 80, pecas: [['i3h', 0, 7, 0], ['d2h', 2, 7, 6]], mao: [['i3h', 3]], alvo: [7, 3], fala: 'Arrasta a peça pro buraco.', feito: 'Encheu, esmagou, virou dinheiro.' },
     { meta: 80, pecas: [['i3v', 2, 5, 4], ['i3v', 3, 2, 4], ['d2h', 3, 7, 5], ['o2', 0, 6, 2]], mao: [['d2v', 1]], alvo: [0, 4], fala: 'Em pé também vale.', feito: 'Isso aí.' },

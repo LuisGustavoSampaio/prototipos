@@ -1,0 +1,231 @@
+// Tudo que se mexe no vale: o jogador, o Bob, as fases, o chefe, a ponte, a névoa e as luzes.
+// Não sabe de regras nem de toques: recebe o que mostrar (V, montado em tela.js) e pinta. A paisagem parada é de vale.js.
+// O jogador, a barraca, os emblemas, as bases e a bandeira vieram da prévia; o Bob e os chefes são os do jogo.
+(function (root) {
+  'use strict';
+  const T = root.Tinta, { LINHA, AMARELO, VERDE, CORES, R, entre, entra, vai, mix, claro, escuro, escala, numero, papel, folha, xy, ponto, oval, chanfro, estrela, ladrilho, letras, bloco, carimbo, halo, dado } = T;
+  const { MEIO, ALTO } = root.Vale, sen = Math.sin, abs = Math.abs;
+  let g = null;   // o papel da vez, pros carimbos prontos
+
+  // ==================== Peças ====================
+  const AZUL = ['#15355c', '#2259b3', '#37acff', '#a8faff'], VERMELHO = ['#702241', '#c33644', '#fd684b', '#ffdb92'], MENTA = ['#085164', '#009882', '#22d8ac', '#adffcd'], OURO = ['#75371b', '#e27526', '#ffc337', '#fff99c'], APAGADO = ['#263248', '#43556a', '#708091', '#aeb89e'];
+  function base(x, y, p) {
+    oval(x + 1, y + 4, 23, 9, '#132c3e4d'); oval(x, y + 2, 21, 9, '#192637'); xy(x - 21, y - 1, 43, 5, '#192637'); oval(x, y + 2, 19, 7, '#405467'); xy(x - 19, y - 2, 39, 5, '#53627a');
+    for (let i = -16; i < 18; i += 6) { const j = R(Math.sqrt(1 - (i / 21) ** 2) * 8); xy(x + i, y + j - 4, 1, 5, '#202239'); xy(x + i + 1, y + j - 3, 1, 4, '#748c9a'); }
+    oval(x, y - 1, 20, 8, '#0d2435'); oval(x, y - 2, 19, 7, p[2]); oval(x, y - 3, 17, 6, p[3]); oval(x, y - 2, 15, 5, p[1]); oval(x, y - 3, 13, 4, p[0]);
+  }
+  const FORMA = { fase: [[-1, -1], [-1, 0], [0, 0], [1, 0]], elite: [[-1, -1], [1, -1], [0, 0], [-1, 0], [1, 0]] };
+  function pecaDoLugar(x, y, elite, p, morto) {
+    const F = FORMA[elite ? 'elite' : 'fase']; for (const [i, j] of F) xy(x + i * 9 - 5, y + 9 * j - 12, 12, 13, '#1b223b'); for (const [i, j] of F) ladrilho(x + i * 9 - 4, y + j * 9 - 11, 10, p);
+    if (elite) for (const k of [-1, 1]) { const a = x + 9 * k, b = y - 20; xy(a - 2, b - 3, 6, 4, '#351731'); xy(a - 1, b - 2, 4, 3, morto ? p[3] : '#ffca55'); }
+    if (morto) for (let i = 0; i < 3; i++) xy(x - 10 + 7 * i, y - 11, 7, 4, '#291f34');
+  }
+  function emblema(x, y, elite, t, foco, morto) {
+    const p = morto ? APAGADO : elite ? VERMELHO : AZUL; base(x, y, p); y -= 6 + R(sen(t * .003 + x) * 1.6);
+    if (!morto) { halo(x, y - 12, foco ? 29 : 19, foco ? '#fff0ae9a' : '#fef7c555'); if (t % 2200 < 1280) estrela(x + (elite ? -15 : 15), y - 20 - R(t % 2200 / 230), '#fff6bf', t % 2200 < 680 ? 1 : 2); }
+    pecaDoLugar(x, y, elite, p, morto);
+  }
+  // o prêmio a mais do elite fica à vista, até alguém ganhar
+  const moedas = (x, y, t) => { oval(x + 4, y + 1, 9, 2, '#17233b66'); letras(x - 1, y - 9, ['..kkkk...', '.klyyYk..', '.kyyYYk..', 'kkkkkkk..', 'klyyYkkkk', 'kyyYYklyk', 'kkkkkkyYk', 'klyyYklyk', 'kyyYYkyYk', 'kkkkkkkkk'], { k: '#3a1f2c', l: '#fff6c2', y: AMARELO, Y: '#c9781c' }); if (t % 2300 < 220) estrela(x + 2, y - 7, '#ffffff', t % 2300 < 110 ? 1 : 2); };
+  const visto = (x, y) => { for (const [u, v] of [[-4, 0], [-3, 1], [-2, 2], [-1, 1], [0, 0], [1, -1], [2, -2], [3, -3]]) xy(x + u - 1, y + v - 1, 3, 3, '#fff9c6'); };
+  // sobe: de 0 a 1, enquanto a bandeira é hasteada
+  function bandeira(x, y, t, sobe = 1) {
+    oval(x, y + 1, 7, 2, '#15333f4f'); const m = R(25 * entre(sobe * 2)); xy(x - 2, y + 1 - m, 4, m, '#35243a'); xy(x - 1, y + 1 - m, 2, m - 1, '#d18229'); if (sobe < .5) return;
+    chanfro(x - 3, y - 27, 6, 6, 1, '#4e3330'); xy(x - 2, y - 26, 4, 4, '#fbae2c'); xy(x - 2, y - 26, 3, 2, '#fffc8c');
+    const h = R(sen(t / 330)), n = R(18 * entre(sobe * 2 - 1)); for (let i = 0; i < n; i++) { const v = y - 22 + R(i / 15 * h), d = i > 13; xy(x + i + 1, v, 1, 15, '#122e38'); xy(x + i + 1, v + 1, 1, 13, '#157069'); xy(x + i + 1, v + 2, 1, 10, d ? '#0f9569' : '#14b580'); }
+    if (n > 17) { xy(x + 19, y - 21 + h, 1, 14, '#132c39'); visto(x + 10, y - 15); }
+  }
+  function seta(x, y, c = '#fffdf0') { for (const d of [1, 0]) for (let i = -6; i <= 6; i++) xy(x + i - d, y - abs(i) - d, 1 + 2 * d, 3 + 3 * d, d ? '#452a3c' : c); }
+
+  // ==================== Bob ====================
+  const bobs = {};   // o mesmo desenho do bob.js, passado pra pixels
+  function bobDe(cara) {
+    if (bobs[cara]) return bobs[cara]; const F = folha(32, 32), re = /x="(\d+)" y="(\d+)" width="(\d+)" height="1" fill="([^"]+)"/g; let m;
+    if (root.Bob) { const s = root.Bob.svg(cara); while ((m = re.exec(s))) { F.g.fillStyle = m[4]; F.g.fillRect(+m[1], +m[2], +m[3], 1); } } return (bobs[cara] = F);
+  }
+  // x, y = o pé do balcão. o: { cara (sem cara, a barraca está fechada), pula }
+  function barraca(x, y, t, o) {
+    const aberta = !!o.cara; oval(x, y + 1, 32, 8, '#17294049'); oval(x, y, 27, 6, '#21374270'); chanfro(x - 25, y - 30, 50, 33, 2, '#2c2130'); xy(x - 22, y - 25, 44, 20, '#613137'); for (let i = 0; i < 8; i++) xy(x - 20 + i * 5, y - 26, 4, 20, '#402832');
+    for (const k of [-1, 1]) { const a = x + k * 22; xy(a - 3, y - 28, 6, 28, '#342533'); xy(a - 2, y - 25, 4, 23, '#925035'); xy(a - 2, y - 21, 1, 17, '#e59d4b'); }
+    if (aberta) { const pula = R(o.pula || 0), j = R(y + sen(t / 391) * .42) - 26 - pula; g.drawImage(bobDe(o.cara).c, 0, 2, 32, 21 + Math.min(5, pula), R(x) - 16, j, 32, 21 + Math.min(5, pula)); }
+    else { for (let i = 0; i < 4; i++) { xy(x - 19, y - 24 + i * 5, 38, 4, '#8c4d38'); xy(x - 19, y - 24 + i * 5, 38, 1, '#bb7b43'); } chanfro(x - 5, y - 20, 11, 11, 3, '#5a3031'); chanfro(x - 4, y - 19, 9, 9, 2, '#cd691b'); chanfro(x - 4, y - 19, 8, 7, 2, '#ffdc39'); xy(x - 2, y - 19, 4, 1, '#fff9ad'); xy(x - 1, y - 17, 2, 4, '#eb8b18'); }
+    xy(x - 25, y - 8, 50, 11, '#372331'); xy(x - 24, y - 7, 48, 8, '#995536'); for (let i = 0; i < 8; i++) { xy(x - 23 + 6 * i, y - 5, 5, 5, '#b97239'); ponto(x - 22 + 6 * i, y - 4, '#6b4030'); }
+    xy(x - 27, y - 9, 54, 5, '#36202f'); xy(x - 26, y - 8, 52, 3, '#de8541'); xy(x - 26, y - 8, 52, 1, '#ffe69c');
+    if (aberta) for (const i of [-1, 1]) { const a = x + i * 9; chanfro(a - 3, y - 10, 7, 5, 1, '#4d3035'); xy(a - 2, y - 10, 5, 4, '#ddd3bd'); xy(a - 2, y - 10, 5, 3, '#fff6e3'); ponto(a, y - 7, '#a58d7b'); }
+    const toldo = aberta ? ['#bf2945', '#fb5144', '#ffac73'] : ['#0b676b', '#15a69c', '#7ae0ae'], creme = ['#e6a870', '#ffe9b9', '#fffcea'];
+    for (let j = 0; j < 11; j++) { const w = 22 + Math.floor(j * .6); if (!j) xy(x - w - 2, y - 42, w * 2 + 4, 2, '#331e33'); xy(x - w - 2, y - 40 + j, w * 2 + 4, 1, '#331e33'); for (let i = 0; i < 7; i++) { const a = R(i * 2 * w / 7) - w, b = R((i + 1) * 2 * w / 7) - w; xy(x + a, y - 40 + j, b - a, 1, (i % 2 ? creme : toldo)[j === 0 ? 2 : j >= 9 ? 0 : 1]); if (j === 1 && !(i % 2)) xy(x + a + 1, y - 40 + j, b - a - 2, 1, toldo[2]); } }
+    for (let i = 0; i < 7; i++) { const a = x - 28 + i * 8, c = i % 2 ? ['#d59c67', '#ffe8b3', '#fffae9'] : toldo; chanfro(a - 1, y - 31, 10, 8, 2, '#352135'); chanfro(a, y - 31, 8, 6, 1, c[0]); xy(a, y - 31, 8, 3, c[1]); xy(a, y - 31, 8, 1, c[2]); }
+    for (const k of [-1, 1]) { const a = x + k * 27; xy(a - 1, y - 25, 2, 7, '#4f3634'); chanfro(a - 3, y - 19, 6, 8, 1, '#4a262e'); xy(a - 2, y - 18, 4, 5, '#f59422'); xy(a - 1, y - 18, 2, 4, '#fff489'); }
+  }
+
+  // ==================== Chefe ====================
+  // A caveira que o jogo já usa pro chefe, montada com blocos de verdade. Cada chefe se mexe do jeito da regra dele
+  const CRANIO = ['.XXXXX.', 'XXXXXXX', 'X..X..X', 'XXXXXXX', '.XX.XX.', '.X.X.X.'], CS = 9;
+  const CHEFES = { encolhe: { cor: '#b48cff', olho: '#aef4ff' }, pressa: { cor: '#ff6b57', olho: '#fff1b8' }, semcor: { cor: '#8ea3a4', olho: '#ffffff' }, ninguem: { cor: '#b48cff', olho: '#ffc53d' } };
+  function cranio(x, y, quem, t, o) {   // x = meio, y = chão. o: { olha: [x, y] de quem ele segue, acordado, treme, parado }
+    const Q = CHEFES[quem] || CHEFES.ninguem, vivo = !o.parado, sobe = vivo ? R(sen(t / 900) * 1.4) : 0, bate = quem === 'pressa' && vivo ? (Math.floor(t / 110) % 6 < 4 ? Math.floor(t / 110) & 1 : 0) : 0;
+    // Encolhe: aperta e solta. Os blocos se espremem pro meio
+    const c = (t % 2800) / 2800, k = quem === 'encolhe' && vivo ? 1 - .15 * (c < .12 ? c / .12 : c < .5 ? 1 : c < .62 ? 1 - (c - .5) / .12 : 0) : 1;
+    const px = i => R(x + (i - 3) * CS * k - CS / 2), py = j => R(y - 3 - (6 - j) * CS * k) - sobe + (j >= 4 ? bate : 0) + (o.treme ? R((Math.random() * 2 - 1) * o.treme) : 0);
+    oval(x, y, 27, 5, '#1d143a88'); xy(px(1) - 1, py(1), px(5) + CS - px(1) + 2, py(4) + CS - py(1), '#0b0716');
+    CRANIO.forEach((l, j) => [...l].forEach((ch, i) => {
+      if (ch !== 'X') return; let cor = j >= 4 ? escuro(Q.cor, .14) : Q.cor;
+      if (quem === 'semcor') { const h = (i * 7 + j * 13) % 11, f = Math.floor(t / 700 + h * .6) % 11; cor = f === 0 && vivo ? mix(CORES[(i + j) % 4], Q.cor, R(((t / 700 + h * .6) % 1) * 9) / 10) : h % 3 ? cor : claro(cor, .16); }
+      carimbo(px(i), py(j), mix(cor, '#5a3a86', .16), CS);
+    }));
+    // os olhos seguem o jogador; de vez em quando piscam
+    const fecha = !o.acordado || (vivo && t % 4300 < 110);
+    for (const i of [1, 4]) {
+      const X = px(i), Y = py(2), w = px(i + 1) + CS - X; xy(X, Y, w, CS, '#0b0716'); if (fecha) { xy(X + 3, Y + 5, w - 6, 1, mix(Q.olho, '#0b0716', .55)); continue; }
+      const [ax, ay] = o.olha || [x, y + 60], d = quem === 'pressa' && vivo ? (Math.floor(t / 260) % 2 ? 1 : -1) * 3 : 0, m = R(X + w / 2 + entre(R((ax - X - w / 2) / 14) + d, -4, 4)), n = Y + 2 + entre(R((ay - Y) / 60), -1, 1);
+      xy(m - 4, n + 1, 8, 5, Q.olho); xy(m - 3, n, 6, 7, Q.olho); xy(m - 1, n + 2, 3, 4, '#0b0716');
+      for (let q = 0; q < w; q++) { const f = i === 1 ? q / w : 1 - q / w; xy(X + q, Y, 1, 1 + R(f * 4.4), '#0b0716'); if (q > 1 && q < w - 1) xy(X + q, Y + R(f * 4.4), 1, 1, escuro(Q.cor, .35)); }   // a pálpebra desce na direção do nariz
+    }
+  }
+  const planalto = (x, y) => { oval(x, y, 35, 10, '#3d2852'); oval(x, y - 2, 34, 9, '#97749a'); oval(x, y - 4, 32, 8, '#4b3d68'); };
+
+  // ==================== O jogador ====================
+  // x = meio, y = chão. p: { anda, salto, lado (-1, 0 ou 1), cara, estica (cresce ou amassa) }
+  function jogador(x, y, t, p) {
+    x = R(x); y = R(y); const anda = p.anda, b = anda ? abs(sen(t / 58)) * 4 : Math.max(0, sen(t / 298)) * .9, e = R(p.estica || 0), l = -R((p.estica || 0) / 2), dir = p.lado || 0, k = p.salto || 0;
+    oval(x, y, Math.max(6, 12 - R(k / 6)), 3, '#15283766'); y -= R(b + k);
+    for (const i of [-1, 1]) { const u = anda ? R(1.8 * sen(t / 62) * i) : 0; chanfro(x + 5 * i - 4, y - 5 + u, 8, 6, 1, '#302032'); xy(x + 5 * i - 3, y - 4 + u, 5, 3, '#ae5227'); xy(x + 5 * i - 3, y - 4 + u, 5, 1, '#f38b2f'); }
+    const s = dir < 0 ? 1 : -1, voa = anda ? 2 : 1; for (let j = 0; j < 13; j++) { const a = x + s * (6 + j), y0 = y - 9 - (anda ? R(j * .25) : 0) + R(1.4 * voa * sen(j * .34 - t / (anda ? 90 : 210))); xy(a, y0, 1, 6, '#521c35'); xy(a, y0 + 1, 1, 3, '#ee4239'); ponto(a, y0 + 1, '#ff9460'); }
+    chanfro(x - 10, y - 10, 21, 8, 2, '#342136'); xy(x - 9, y - 8, 19, 4, '#c8213b'); xy(x - 8, y - 7, 16, 2, '#ff4f32');
+    // um bloco do tabuleiro, com luz no canto de cima
+    chanfro(x - 12 - l, y - 27 - e, 25 + l * 2, 22 + e, 3, '#322137'); chanfro(x - 10 - l, y - 25 - e, 21 + l * 2, 19 + e, 1, '#ce5b14'); chanfro(x - 10 - l, y - 25 - e, 21 + l * 2, 17 + e, 1, '#ffae19'); chanfro(x - 9 - l, y - 24 - e, 18 + l * 2, 15 + e, 1, '#ffdb36');
+    xy(x - 9 - l, y - 25 - e, 18 + l * 2, 2, '#fffb9e'); xy(x - 10 - l, y - 24 - e, 2, 14 + e, '#ffe485'); xy(x - 8 - l, y - 22 - e, 4, 2, '#fffadd'); xy(x - 8 - l, y - 20 - e, 2, 2, '#fffcd9'); xy(x + 10 + l, y - 23 - e, 1, 12 + e, '#fa8c17');
+    const pisca = p.cara === 'pisca' || (!p.cara && !p.parado && t % 3640 > 3500);
+    for (const q of [-1, 1]) { const a = x + q * 5 + dir * 2, c = y - 18 - R(e * .6);
+      if (p.cara === 'feliz') { xy(a - 2, c + 2, 4, 2, '#361c32'); xy(a - 1, c + 1, 2, 1, '#361c32'); } else { xy(a - 1, pisca ? c + 5 : c, 3, pisca ? 1 : p.cara === 'susto' ? 7 : 6, '#342031'); if (!pisca) ponto(a - 1, c, '#fffdeb'); }
+      xy(x + 7 * q - 1, y - 12, 3, 2, '#ff8f29'); }
+  }
+
+  // ==================== A ponte ====================
+  // Cada linha que a última jogada limpou é uma faixa, da margem do jogador até a outra. Mais linhas, ponte mais larga
+  const LARGURA = [22, 24, 28, 32, 36];
+  function tabuas(c, faixas) {   // onde cai cada bloco: [{ i: tábua, f: faixa, x, y, w, h, cor }]
+    const n = faixas[0].length, L = LARGURA[Math.min(4, faixas.length)], w = L / faixas.length, out = [];
+    for (let i = 0; i < n; i++) { const k = (i + .5) / n, X = vai(c.de[0], c.ate[0], k), Y = vai(c.de[1] - 1, c.ate[1] + 3, k); faixas.forEach((l, f) => { const a = R(X - L / 2 + f * w), b = R(X - L / 2 + (f + 1) * w); out.push({ i, f, x: a, y: R(Y) - 2, w: b - a - 1, h: 5, cor: CORES[l[i]] || AMARELO }); }); }
+    return out;
+  }
+  // P: { c: o cruzamento, l: tabuas(), prontas: quantas já caíram, afunda: [quanto cada uma cede], brilho: 0 a 1 }
+  function ponte(P) {
+    const { c, l } = P, n = l[l.length - 1].i + 1, L = l[l.length - 1].x + l[l.length - 1].w - l.find(q => q.i === l[l.length - 1].i).x, m = L / 2 + 1, feita = P.prontas >= n;
+    if (P.prontas > 0) for (const q of l) if (q.i < P.prontas) xy(q.x - 1, q.y + 5, q.w + 3, 4, '#0f3f5e8c');   // a sombra na água
+    for (let i = Math.min(n, P.prontas) - 1; i >= 0; i--) for (const q of l) if (q.i === i) { const y = q.y + R((P.afunda && P.afunda[i]) || 0); bloco(q.x, y, q.w, q.h, q.cor); xy(q.x + 2, y + 1, Math.min(3, q.w - 3), 1, claro(q.cor, .85)); }
+    if (feita) for (const s of [-1, 1]) for (let i = 0; i <= 44; i++) { const f = i / 44, x = vai(c.de[0], c.ate[0], f) + s * (m + 2), y = vai(c.de[1], c.ate[1], f) - 6 + R(3 * sen(f * Math.PI)); ponto(x, y + 1, '#4a2a33'); ponto(x, y, '#ffe9a8'); if (i % 11 === 5) { xy(x - 1, y, 2, 5, '#5e3428'); ponto(x - 1, y, '#fff3c0'); } }
+    if (P.clarao > 0) { g.globalAlpha = P.clarao * .75; for (const q of l) xy(q.x, q.y, q.w, q.h, '#ffffff'); g.globalAlpha = 1; }   // com movimento reduzido ela acende inteira, sem nada correndo
+    if (P.brilho > 0) { const v = P.brilho; for (const q of l) { const f = 1 - abs(q.i / n - (1.3 - v * 1.6)) * 5; if (f > 0) { g.globalAlpha = Math.min(.85, f); xy(q.x, q.y, q.w, q.h, '#ffffff'); g.globalAlpha = 1; } } }
+  }
+
+  // ==================== Caminhos ====================
+  // por onde o jogador já passou: blocos verdes encaixados na estrada
+  function pegadas(pts, c, ate = 1) { for (let i = 11; i < pts.length * ate - 9; i += 11) { const [x, y] = pts[i]; if (c && i / pts.length > c.ini - .03 && i / pts.length < c.fim + .03) continue; carimbo(x - 2, y - 2, VERDE, 5); } }
+  // o caminho que está escolhido agora: pedras claras, com uma estrela andando na frente
+  function aceso(pts, c, t, parado) {
+    const naPonte = f => c && f > c.ini - .03 && f < c.fim + .03; for (let i = 5; i < pts.length - 4; i += 5) if (!naPonte(i / pts.length)) oval(...pts[i], 3, 2, '#ffffa154');
+    for (let i = 12; i < pts.length - 8; i += 12) if (!naPonte(i / pts.length)) { const [x, y] = pts[i]; oval(x, y, 3, 3, '#a85328'); oval(x, y - 1, 2, 2, '#fffce4'); }
+    if (!parado) { const [a, b] = pts[Math.min(pts.length - 1, Math.floor(t % 1500 / 1500 * pts.length))]; halo(a, b, 13, '#fff995bd'); estrela(a, b - 2, '#ffff98', 2); }
+  }
+
+  // ==================== Névoa ====================
+  // Uma textura de montinhos que se repete, passada duas vezes em velocidades diferentes. Quanto mais longe da frente, mais fechada:
+  // as formas e as luzes continuam aparecendo, só as cores é que somem
+  const NT = 256, NIVEIS = 6, FORCA = [0, .3, .5, .64, .74, .81];
+  let tex = null; function nuvens() {
+    if (tex) return tex; const d = dado(9), z = new Float32Array(NT * NT), tom = new Uint8Array(NT * NT);
+    for (let i = 0; i < 330; i++) { const r = 6 + d() * d() * 27, ry = r * .6, cx = d() * NT, cy = d() * NT, h = .3 + d() * .7; for (let y = -Math.ceil(ry); y <= ry; y++) for (let x = -Math.ceil(r); x <= r; x++) { const q = x * x / (r * r) + y * y / (ry * ry); if (q >= 1) continue; const v = h * Math.sqrt(1 - q), k = ((R(cy + y) & 255) << 8) | (R(cx + x) & 255); if (v > z[k]) { z[k] = v; tom[k] = q > .42 && y + x * .25 < -ry * .3 ? 2 : y > ry * .42 ? 0 : 1; } } }
+    return (tex = { alt: Uint8Array.from(z, v => entre(v) * 255), tom });
+  }
+  const NEVOA = [[0, '#2f2658'], [110, '#3b3068'], [210, '#443f74'], [290, '#3b4f78'], [420, '#3c6283'], [530, '#4f7f98'], [ALTO, '#5f97a4']];
+  function criaNevoa() {
+    const cores = new Uint32Array(ALTO * 3 * NIVEIS); for (let y = 0; y < ALTO; y++) { const c = escala(y, NEVOA); [mix(c, '#0e1a36', .26), c, mix(c, '#dff3f2', .3)].forEach((k, j) => { const n = numero(k) & 0xffffff; for (let i = 0; i < NIVEIS; i++) cores[y * 3 * NIVEIS + j * NIVEIS + i] = (n | R(FORCA[i] * 255) << 24) >>> 0; }); }
+    const N = { frente: 0, rampa: 135, sopro: 0, F: null, y0: 0, feito: -1e9,
+      em: y => entre((N.frente - y) / N.rampa),   // o quanto está fechada numa altura
+      pinta(W, H, cam, cx, t, ja) {
+        const h = H + 48; if (!N.F || N.F.w !== W || N.F.h !== h) { N.F = folha(W, h); N.im = N.F.g.createImageData(W, h); N.px = new Uint32Array(N.im.data.buffer); ja = true; }
+        if (!ja && t - N.feito < 75 && abs(cam - 24 - N.y0) < 22) return; N.feito = t; N.y0 = cam - 24;
+        const { alt, tom } = nuvens(), px = N.px, a1 = t * .0052, a2 = -t * .0034, b1 = sen(t / 5200) * 5, meio = cx, S = N.sopro; px.fill(0);
+        for (let j = 0; j < h; j++) {
+          const y = N.y0 + j; if (y < 0 || y >= ALTO) continue; const v = (N.frente - y) / N.rampa; if (v < -.32) break;   // daqui pra baixo o céu está limpo
+          const l1 = ((R(y + b1) & 255) << 8), l2 = ((R(y * 1.15 + 97) & 255) << 8), T0 = y * 3 * NIVEIS, o = j * W;
+          for (let x = 0; x < W; x++) {
+            const u = x - meio, ab = S ? (u < 0 ? -S : S) : 0, k1 = l1 | (R(u - ab + a1) & 255), k2 = l2 | (R(u * .85 - ab * .6 + a2 + 60) & 255), h1 = alt[k1], h2 = alt[k2], topo = h1 > h2 ? h1 : h2;
+            const q = v * 1.5 + (topo / 255 - .62) * .62; if (q <= 0) continue; const n = q >= 1 ? NIVEIS - 1 : 1 + ((q * (NIVEIS - 1)) | 0); px[o + x] = cores[T0 + tom[h1 > h2 ? k1 : k2] * NIVEIS + (n > NIVEIS - 1 ? NIVEIS - 1 : n)];
+          }
+        }
+        N.F.g.putImageData(N.im, 0, 0);
+      } };
+    return N;
+  }
+
+  // ==================== Lugares ====================
+  // Um por tipo de encontro. alto e largo: o tamanho, pra seta e pro toque. pe: onde o jogador fica, contado do chão do lugar.
+  // desenha: o lugar. brilha: o que atravessa a névoa. Um tipo novo sem desenho próprio aparece como uma fase comum
+  // n: { id, modo ('vivo', 'feito', 'perdido'), foco, comigo (o jogador está nele), bandeira (0 a 1), cara e pula do Bob, chefe, ... }
+  const fase = elite => ({
+    alto: 36, largo: 46, pe: [0, -2],
+    desenha(x, y, n, t) {
+      if (n.comigo) { base(x, y, OURO); halo(x, y - 12, 34, '#fff5c261'); } else if (n.modo === 'feito') { base(x, y, MENTA); bandeira(x - 7, y - 3, t, n.bandeira); }
+      else { if (n.modo === 'perdido') g.globalAlpha = .7; emblema(x, y, elite, t, n.foco, n.modo === 'perdido'); g.globalAlpha = 1; if (elite && n.modo !== 'perdido') moedas(x + 19, y + 6, t); }
+    },
+    brilha(x, y, n, t, f) {
+      if (n.modo !== 'vivo' || n.comigo || f < .05) return; const s = 24 + sen(t / 500 + x) * 2, c = elite ? '#ff5a3c' : '#4fb8ff';
+      halo(x, y - 10, s, c + '8c'); g.globalAlpha = .5 * Math.min(1, f * 1.6); pecaDoLugar(x, y - 6 - R(sen(t * .003 + x) * 1.6), elite, elite ? VERMELHO : AZUL); g.globalAlpha = 1;
+    },
+  });
+  const LUGARES = {
+    fase: fase(false), elite: fase(true),
+    loja: {
+      alto: 54, largo: 62, pe: [0, 23],
+      desenha(x, y, n, t) { barraca(x, y - 10, t, n); },
+      brilha(x, y, n, t, f) { y -= 10; for (const k of [-1, 1]) { halo(x + k * 27, y - 16, 8 + f * 7, f > .1 ? '#ffb02e90' : '#ffa5105e'); if (f > .1) { xy(x + k * 27 - 1, y - 18, 2, 4, '#fff489'); } } if (n.cara && f > .1) { halo(x, y - 16, 24 + sen(t / 400) * 1.5, '#ffbb4a55'); } },
+    },
+    chefe: {
+      alto: 62, largo: 78, pe: [20, 37],
+      desenha(x, y, n, t) { planalto(x, y); if (n.vencido) bandeira(x - 9, y + 3, t, n.bandeira); else cranio(x, y + 1, n.chefe, t, n); if (n.comigo) { base(x + 20, y + 39, n.vencido ? MENTA : OURO); halo(x + 20, y + 20, 28, '#fff46770'); } },
+      brilha(x, y, n, t, f) {
+        if (n.vencido || f < .05) return; const Q = CHEFES[n.chefe] || CHEFES.ninguem; halo(x, y - 26, 44 + R(sen(t / 420) * 2), Q.cor + '59'); if (!n.acordado || (!n.parado && t % 4300 < 110)) return;
+        g.globalAlpha = Math.min(1, f * 1.5); olhos(x, y - 32, Q.olho, 13, 1); g.globalAlpha = 1;
+      },
+    },
+  };
+  // dois olhos brilhando no escuro: separa = distância do meio até cada um
+  // a sombra do chefe na névoa: só a forma, um pouco mais escura que o ar, e os olhos acesos
+  const SOMBRA = 6; function sombra(x, y, cor) { CRANIO.forEach((l, j) => [...l].forEach((ch, i) => { if (ch === 'X') xy(x + (i - 3.5) * SOMBRA, y + (j - 3) * SOMBRA, SOMBRA, SOMBRA, '#1b1c45'); })); }
+  function olhos(x, y, cor, separa, grande) { for (const s of [-1, 1]) { const X = R(x + s * separa); halo(X, y, 13, cor + '8a'); if (grande) { xy(X - 4, y - 1, 8, 4, cor); xy(X - 3, y - 2, 6, 6, cor); xy(X - 1, y - 1, 2, 4, '#0b0716'); for (let q = -4; q < 5; q++) xy(X + q, y - 3, 1, 1 + R((4 - q * s) / 3), '#1a1236'); } else { xy(X - 3, y, 6, 2, cor); xy(X - 2, y - 1, 5, 4, cor); xy(X, y, 1, 3, '#0b0716'); for (let q = -3; q < 4; q++) xy(X + q, y - 2, 1, 1 + R((3 - q * s) / 3), '#221a48'); } } }
+  const lugar = t => LUGARES[t] || LUGARES.fase;
+
+  // ==================== O quadro ====================
+  // V: { ctx, W, H, cam, cx, M: o mundo de vale.js, nos (de cima pra baixo), pontes, andados: [chaves], aceso: chave, eu, sel, po, N: névoa, espreita, reduz }
+  function pinta(V, t) {
+    g = V.ctx; papel(g); const { M, W, H, cam, cx, N, eu } = V, t0 = V.reduz ? 0 : t, dx = cx - MEIO, vejo = (y, m = 40) => y > cam - m && y < cam + H + m;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(M.c, M.ox - dx, cam, W, H, 0, 0, W, H); g.setTransform(1, 0, 0, 1, dx, -cam);
+    // água
+    if (!V.reduz) for (const [x, y, f] of M.brilhos) if (vejo(y, 4)) { const a = sen(t0 / 540 + f); if (a > -.1) xy(x + sen(t0 / 1850 + f) * 4, y, R(a * 5) + 1, 1, '#c6fff2'); }
+    for (const [x, y, w] of M.quedas) if (vejo(y)) { for (let i = 0; i < 8; i++) xy(x + ((i * 7) % w), y - 23 + R((t0 / 79 + i * 5.67) % 20), 1, 3, '#e4fff9'); for (let i = 0; i < 5; i++) oval(x + i * w / 5, y - R(sen(i + t0 / 240)), 3, 1, '#c5fffa'); }
+    for (const P of V.pontes) ponte(P);
+    for (const [k, ate] of V.andados) pegadas(M.trilhas[k], M.cruza[k], ate);
+    if (V.aceso) aceso(M.trilhas[V.aceso], M.cruza[V.aceso], t0, V.reduz);
+    for (const v of V.nos) if (vejo(v.y, 80)) lugar(v.no.tipo).desenha(v.x, v.y, v, t0);
+    if (eu.vis) jogador(eu.x, eu.y, t0, eu);
+    for (const p of V.po) xy(p.x, p.y, p.t > p.vida * .7 ? Math.max(1, p.s - 1) : p.s, p.t > p.vida * .7 ? Math.max(1, p.s - 1) : p.s, p.c);
+
+    // névoa, e por cima dela só o que tem luz própria
+    if (N.frente > cam - 50) { N.pinta(W, H, cam, cx, t0, V.sopra); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(N.F.c, 0, N.y0 - cam); g.setTransform(1, 0, 0, 1, dx, -cam); }
+    for (const [x, y] of M.lampioes) if (vejo(y)) { const f = N.em(y); halo(x, y, 10 + f * 5 + sen(t0 / 460 + x) * 1.4, f > .1 ? '#ffbb377a' : '#ffbb3766'); if (f > .1) xy(x - 1, y - 1, 3, 3, '#ffe98a'); }
+    for (const [x, y, k] of M.brasas) if (vejo(y) && !V.reduz) { const f = (t0 / 1700 + k) % 1, a = N.em(y); if (a < .8) xy(x + sen(k * 5 + f * 5) * 3, y - f * 20, f < .6 ? 2 : 1, f < .6 ? 2 : 1, f < .35 ? '#ffd27a' : f < .7 ? '#ff7a3d' : '#a8364a'); }
+    if (!V.reduz) for (const [x, y, k] of M.faiscas) if (vejo(y, 6) && sen(k * 3 + t0 / 630) > .51) { const q = x + 4 * Math.cos(k + t0 / 1860), r = y + 3 * sen(k + t0 / 740); ponto(q, r, '#fff6a4'); if (k > 5) halo(q, r, 4, '#ffe23c70'); }
+    for (const v of V.nos) if (vejo(v.y, 80) && lugar(v.no.tipo).brilha) lugar(v.no.tipo).brilha(v.x, v.y, v, t0, N.em(v.y));
+
+    // pra onde dá pra ir, e quem está escolhido
+    const pulo = V.reduz ? 0 : R(sen(t0 / 246) * 1.6); for (const v of V.nos) if (v.seta && vejo(v.y, 90)) seta(v.x, v.y - lugar(v.no.tipo).alto - 4 + pulo, V.sel === v.id ? '#ffe27a' : '#fffdf0');
+    if (eu.vis && eu.seta) seta(eu.x, eu.y - 34 + pulo);
+    // o chefe espia de longe, no alto da tela, até você chegar perto
+    if (V.espreita > .02) { const Q = CHEFES[V.chefe] || CHEFES.ninguem; const X = MEIO + V.espiaX, Y = cam + V.espiaY + R(sen(t0 / 1300)); g.globalAlpha = V.espreita * .42; sombra(X, Y, Q.cor); if (V.reduz || t0 % 5100 > 150) { g.globalAlpha = V.espreita; olhos(X, Y - 3, Q.olho, 9, 0); } g.globalAlpha = 1; }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  root.Cena = { pinta, criaNevoa, tabuas, lugar, CHEFES, bobDe, jogador, cranio, barraca, base, emblema, usa(ctx) { g = ctx; papel(ctx); } };
+})(typeof globalThis !== 'undefined' ? globalThis : this);

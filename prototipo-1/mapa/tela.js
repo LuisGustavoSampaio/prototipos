@@ -1,0 +1,368 @@
+// A tela do mapa: câmera, toques, painel, o personagem andando, a travessia e a cortina entre as telas.
+// Pra onde dá pra ir está em mapa.js; como tudo é desenhado, em vale.js (paisagem) e cena.js (o resto). Aqui fica só a conversa com o jogador.
+(function (root) {
+  'use strict';
+  const M = root.Mapa, A = root.Cena, T = root.Tinta, V = root.Vale, { entre, entra, mix, claro, folha, papel, letras, bloco, AMARELO, VERDE, LINHA } = T, leva1 = T.vai, R = Math.round, MEIO = V.MEIO;
+
+  // A travessia, em milésimos, contados de quando o mapa aparece. É a vitória virando caminho:
+  // os blocos da última jogada voam pro rio e viram tábuas, o jogador corre por cima e a névoa abre do outro lado.
+  // Um toque na tela acelera tudo (nada é cortado). Quem já viu duas vezes vê mais depressa.
+  const TRAVESSIA = { voa: 110, cada: 58, voo: 350, bandeira: 430, corre: 470, corrida: 1030, camera: 400, nevoa: 800, abre: 950, fim: 1590 }, PRESSA = 5, REPETIDA = 1.3;
+
+  // J, o que o jogo empresta:
+  //   estado() a partida de agora, ou null na tela inicial      guarda() salva a partida
+  //   entrou(tela, id) abre o encontro, com a cortina fechada    abriu(tela) a cortina acabou de abrir
+  //   balcao() a loja volta a subir, depois de espiar os caminhos fim() a comemoração do chefe terminou      opcoes() abre as opções
+  //   dica(id, cara, texto, onde) uma fala do Bob; a promessa se cumpre quando ela fecha
+  //   viagens() quantas travessias a pessoa já viu    viajou() mais uma
+  //   liga() acorda o som    som(nome, dados)    vibra(ms)    num(v)    reduz (movimento reduzido)
+  root.MapaTela = function (el, J) {
+    el.innerHTML = '<canvas class="mmundo" aria-hidden="true"></canvas><div class="mnos"></div>' +
+      '<div class="mtopo"><span class="coin" id="mapaMoedas" aria-label="Moedas">0</span><button type="button" class="mprog" data-m="chefe"></button><button type="button" class="gear" data-m="opcoes" aria-label="Opções">' + document.getElementById('optBtn').innerHTML + '</button></div>' +
+      '<button type="button" class="mvai" data-m="eu" aria-label="Voltar pra onde estou" hidden></button><section class="mpainel" aria-live="polite"></section>';
+    const $ = s => el.querySelector(s), tela = $('.mmundo'), ctx = tela.getContext('2d'), nosEl = $('.mnos'), P = $('.mpainel'), moedas = $('#mapaMoedas'), prog = $('.mprog'), aMim = $('.mvai');
+    const som = (n, a) => J.som(n, a || {}), tabuleiro = document.getElementById('app'), nevoa = A.criaNevoa();
+
+    let on = false, vez = 0, ocupado = false, tocando = false, espiando = false, reg = null, mundo = null, sel = null, rota = null, altoPainel = 0;
+    let U = 2, d = 1, W = 0, H = 0, cx = 0, dx = 0, alt = V.ALTO;   // U: quantos px da tela vale um pixel da arte
+    let nos = {}, lista = [], pontes = {}, andados = [], po = [], raf = 0, ultimo = 0, conta = 0, suja = true, tremor = 0, sopra = false;
+    const cam = { y: 0, para: null, v: 0, solta: false };       // para: aonde ela vai sozinha. v: embalo do dedo. solta: quem manda é o jogador
+    const eu = { x: 0, y: 0, no: null, vis: true, seta: false, anda: false, lado: 0, salto: 0, estica: 0, cara: '' };
+    let vitrine = null; const partida = () => J.estado() || (vitrine = vitrine || M.comeca(M.nucleo.newRun({ seed: 1, colorsOn: true })));
+
+    // ==================== Tempo ====================
+    // O mapa tem um relógio só dele: um toque durante uma animação faz ele correr, e tudo acelera junto
+    let tempo = 0, vel = 1, fila = [];
+    const leva = (ms, f) => { if (J.reduz || !on) { f(1); return Promise.resolve(); } return new Promise(ok => fila.push({ t0: tempo, ms, f, ok })); };
+    const dorme = ms => leva(ms, () => {});
+    const apressa = () => { vel = PRESSA; };
+
+    // ==================== Tamanho ====================
+    // Cada pixel da arte ocupa um número inteiro de pixels do aparelho. Vale a maior escala em que cabem o caminho inteiro na largura
+    // (190) e, em cima do painel, o trecho entre as duas rotas e a fase vencida (285). Numa tela baixa demais ela para de encolher, e a câmera anda mais
+    function escala() {
+      const vw = el.clientWidth || innerWidth, vh = el.clientHeight || innerHeight; d = root.devicePixelRatio || 1; let k = Math.max(1, Math.ceil(d * vw / 224) + 2); while (k > 1 && (vw * d / k < 190 || (vh - 130) * d / k < 285)) k--;
+      U = Math.max(k, Math.min(Math.ceil(1.33 * d), Math.floor(vw * d / 160))) / d; W = Math.ceil(vw / U) + 2; H = Math.ceil(vh / U); cx = W >> 1; dx = R((vw / 2 - cx * U) * d) / d;
+    }
+    function mede() {
+      if (!el.clientWidth) return; const r = M.regiao(partida()), antes = [U, W, H, dx].join(); escala();
+      if (reg !== r) { reg = r; mundo = null; monta(); } if (!mundo || mundo.w < W + 6) mundo = V.cria(reg, W);
+      if (antes === [U, W, H, dx].join() && tela.width === W) return;
+      tela.width = W; tela.height = H + 1; ctx.imageSmoothingEnabled = false; tela.style.width = W * U + 'px'; tela.style.height = (H + 1) * U + 'px'; tela.style.left = dx + 'px'; alt = mundo.alto;
+      for (const v of lista) { const L = A.lugar(v.no.tipo), s = v.b.style; s.left = dx + (cx + v.x - MEIO - L.largo / 2 - 2) * U + 'px'; s.top = (v.y - L.alto - 2) * U + 'px'; s.width = (L.largo + 4) * U + 'px'; s.height = (L.alto + 16) * U + 'px'; }
+      suja = true;
+    }
+    const naTela = (x, y) => ({ x: dx + (cx + x - MEIO) * U, y: (y - cam.y) * U });
+
+    // ==================== Lugares ====================
+    function monta() {
+      nosEl.innerHTML = ''; nos = {};
+      for (const id in reg.nos) { const no = reg.nos[id]; if (no.tipo === 'inicio') continue; const b = document.createElement('button'); b.type = 'button'; b.className = 'mno'; b.dataset.no = id; nosEl.appendChild(b); nos[id] = { id, no, b, x: no.x, y: no.y, cor: no.cor || M.TIPOS[no.tipo].cor || AMARELO }; }
+      lista = Object.values(nos).sort((a, b) => a.y - b.y);
+    }
+    const podeIr = id => { const S = J.estado(); return !!S && !espiando && (M.livres(S).includes(id) || (id === M.aqui(S) && M.lojaAberta(S))); };
+    const pe = id => { const v = nos[id], [a, b] = A.lugar(v.no.tipo).pe; return [v.x + a, v.y + b]; };
+    // no começo da aventura o jogador já espera na primeira parada
+    const ondeEstou = S => { const a = M.aqui(S); return nos[a] ? a : reg.nos[a].vai[0]; };
+    const frenteDe = (S, id = M.aqui(S)) => S.status === 'victory' ? -90 : reg.nos[id].ve[id in S.mapa.fez ? 1 : 0];
+
+    // Põe tudo na tela do jeito que a partida está agora
+    function le() {
+      const S = partida(), aqui = M.aqui(S), estou = ondeEstou(S), frente = M.adiante(S, aqui), t = S.mapa.trilha, livres = M.livres(S), viva = !!J.estado();
+      for (const v of lista) {
+        const e = M.estado(S, v.id), foi = v.id in S.mapa.fez, fase = M.tipo(S, v.id).tela === 'fase';
+        Object.assign(v, { visual: e, modo: e === 'perdido' ? 'perdido' : foi && fase ? 'feito' : 'vivo', comigo: fase && v.id === estou, bandeira: 1, foco: false, seta: viva && !espiando && livres.includes(v.id) && v.id !== estou, cara: '', pula: 0, treme: 0, acordado: true, parado: J.reduz });
+        if (v.no.tipo === 'chefe') { v.chefe = viva ? M.ficha(S, v.id).chefe : 'ninguem'; v.cor = (A.CHEFES[v.chefe] || A.CHEFES.ninguem).cor; v.vencido = S.status === 'victory'; }
+        v.b.disabled = !viva; v.b.setAttribute('aria-label', rotulo(S, v, e, estou));
+      }
+      // O Bob está sempre na loja que vem a seguir. Ninguém sabe como ele chega antes
+      const lojas = lista.filter(v => v.no.tipo === 'loja'), bob = lojas.find(v => v.id === aqui) || lojas.filter(v => frente.has(v.id)).pop() || lojas.find(v => v.id in S.mapa.fez); if (bob) bob.cara = 'normal';
+      pontes = {}; for (const k of reg.constroi || []) if (mundo.cruza[k]) { const l = A.tabuas(mundo.cruza[k], (S.mapa.pontes || {})[k] || [[0, 1, 2, 3, 4, 0, 1, 2]]); pontes[k] = { c: mundo.cruza[k], l, n: l[l.length - 1].i + 1, prontas: (S.mapa.pontes || {})[k] ? 99 : 0, afunda: [], brilho: 0 }; }
+      andados = (nos[aqui] ? t : [...t, estou]).slice(1).map((id, i) => [t[i] + '>' + id, 1]);
+      const [x, y] = pe(estou); Object.assign(eu, { no: estou, x, y, vis: true, anda: false, lado: 0, salto: 0, estica: 0, cara: '', seta: viva && aqui !== estou });
+      nevoa.frente = frenteDe(S); nevoa.sopro = 0; nevoa.feito = -1e9; sopra = false; moedas.textContent = J.num(S.coins); po = []; tremor = 0; passos(S); suja = true;
+    }
+    function rotulo(S, v, e, estou) {
+      const F = M.ficha(S, v.id), onde = v.id === estou ? 'você está aqui' : { aqui: 'você está aqui', feito: 'concluído', livre: 'dá pra ir agora', longe: 'mais à frente', perdido: 'caminho abandonado' }[e];
+      return F.nome + ', ' + onde + (F.meta && e !== 'feito' ? '. Meta ' + F.meta + ', ' + F.pecas + ' peças' + (F.tipo === 'chefe' ? '' : ', ' + (F.premio + F.extra) + ' moedas') : '');
+    }
+    // Quanto falta pro chefe, no alto da tela: um bloco por fase e a caveira no fim. Tocar nele leva a câmera até o chefe
+    function passos(S) {
+      const l = M.passos(S), falta = M.faltam(S), prox = l.findIndex(p => !p.foi); prog.hidden = !J.estado();
+      prog.innerHTML = l.map((p, i) => p.chefe ? '' : '<i class="' + (p.foi ? 'foi' : i === prox ? 'agoraVai' : '') + '"></i>').join('') + '<span class="cav' + (l[prox] && l[prox].chefe ? ' agoraVai' : '') + '"></span>';
+      prog.setAttribute('aria-label', (falta ? (falta > 1 ? 'Faltam ' + falta + ' fases' : 'Falta 1 fase') + ' até o chefe' : 'O chefe é a próxima fase') + '. Ver o chefe');
+      const Q = A.CHEFES[(lista.find(v => v.no.tipo === 'chefe') || {}).chefe] || A.CHEFES.ninguem, F = folha(11, 9), antes = papel(F.g); letras(0, 0, ['.kkkkkkkkk.', 'kwwwwwwwwwk', 'kwwwwwwwwwk', 'kwkkwwwkkwk', 'kweewwweewk', 'kwwwwkwwwwk', '.kwwwwwwwk.', '.kwkwkwkwk.', '.kkkkkkkkk.'], { k: LINHA, w: Q.cor, e: Q.olho }); papel(antes); A.usa(ctx); prog.querySelector('.cav').appendChild(F.c);
+    }
+
+    // ==================== Câmera ====================
+    const limita = y => entre(y, 0, Math.max(0, alt - H + altoPainel / U));
+    // O enquadramento de cada parada: de onde eu vim até pra onde posso ir, tudo em cima do painel
+    function quadroDe(id, painel = altoPainel) { const [a, b] = reg.nos[id].quadro, livre = H - painel / U, m = entre((livre - (b - a)) * .6, 12, 46); return entre(a - m, 0, Math.max(0, alt - H + painel / U)); }
+    const repouso = () => quadroDe(M.aqui(partida()));
+    function foco() {
+      if (!sel || sel === 'rotas' || sel === eu.no) return cam.solta && !altoPainel ? limita(cam.y) : repouso();
+      const v = nos[sel], L = A.lugar(v.no.tipo), pe = H - altoPainel / U - 8, cima = v.y - L.alto - 46, baixo = v.y + (v.no.tipo === 'chefe' ? 46 : 26); let lo = baixo - pe, hi = cima; if (lo > hi) hi = lo; return limita(entre(cam.para === null ? cam.y : cam.para, lo, hi));
+    }
+    const vaiCam = (y, ja) => { if (ja || J.reduz) { cam.y = y; cam.para = null; suja = true; } else cam.para = y; };
+
+    // ==================== Quadro a quadro ====================
+    function quadro(t) {
+      raf = 0; if (!on) return; raf = requestAnimationFrame(quadro);
+      const calmo = !fila.length && !po.length && !dedo && cam.para === null && Math.abs(cam.v) < 2 && tremor < .3;
+      if (calmo && (J.reduz ? !suja : ++conta % (J.coberto() ? 6 : 2))) return;   // tudo parado: metade dos quadros basta (atrás de uma janela, bem menos; com movimento reduzido, nenhum)
+      const dt = entre((t - (ultimo || t)) / 1000, .001, .1); ultimo = t; suja = false; tempo += dt * 1000 * vel;
+      for (const w of fila.slice()) { const k = entre((tempo - w.t0) / w.ms); w.f(k); if (k >= 1) { fila = fila.filter(o => o !== w); w.ok(); } }
+      for (const k in pontes) { const f = pontes[k].afunda; for (let i = 0; i < f.length; i++) if (f[i]) f[i] = Math.abs(f[i]) < .2 ? 0 : f[i] * Math.exp(-dt * vel * 13); }
+      po = po.filter(p => { p.t += dt * vel; if (p.t >= p.vida) return false; p.vy += p.g * dt * vel; p.x += p.vx * dt * vel; p.y += p.vy * dt * vel; return true; });
+      tremor = tremor < .3 ? 0 : tremor * Math.exp(-dt * 9);
+      if (!dedo || !dedo.andou) {
+        if (cam.para !== null) { cam.y += (cam.para - cam.y) * (1 - Math.exp(-dt * 8.5)); if (Math.abs(cam.para - cam.y) < .25) { cam.y = cam.para; cam.para = null; } }
+        else if (!filme && (cam.v || cam.y !== limita(cam.y))) { cam.y += cam.v * dt; cam.v *= Math.exp(-dt * 4.5); const l = limita(cam.y); if (l !== cam.y) { cam.v *= .7; cam.y += (l - cam.y) * (1 - Math.exp(-dt * 14)); if (Math.abs(l - cam.y) < .3) cam.y = l; } if (Math.abs(cam.v) < 2) cam.v = 0; }
+      }
+      personagem(t); desenha(t);
+    }
+    let espiao = null;   // onde estão os olhos do chefe na tela, pra dar pra tocar neles
+    function desenha(t) {
+      if (!mundo || tela.width !== W) return; const S = J.estado(), px = v => R(v * U * d) / d, treme = tremor > .3 ? R((Math.random() * 2 - 1) * tremor) : 0, y0 = Math.floor(cam.y), ch = lista[0];
+      tela.style.transform = 'translate3d(0,' + -px(cam.y - y0) + 'px,0)'; nosEl.style.transform = 'translate3d(0,' + px(-cam.y) + 'px,0)';
+      // enquanto o chefe está fora da tela, os olhos dele aparecem na névoa: do lado do caminho no começo, entre as duas rotas mais adiante
+      const yE = 38, longe = entre((cam.y - 150) / 70) * entre(nevoa.em(y0 + yE) * 1.6 - .25), xE = R(50 * entre((cam.y - 300) / 70)); espiao = longe > .3 && S ? naTela(MEIO + xE, cam.y + yE) : null;
+      A.pinta({ ctx, W, H: H + 1, cam: y0 + treme, cx, M: mundo, nos: lista, pontes: Object.values(pontes), andados, aceso: rota && !tocando ? M.aqui(partida()) + '>' + rota : null, eu, sel: rota || sel, po, N: nevoa, sopra, espreita: ch && ch.vencido ? 0 : longe, espiaX: xE, espiaY: yE, chefe: ch && ch.chefe, reduz: J.reduz }, t);
+      const longeDeMim = eu.y - 6 > cam.y + H - altoPainel / U || eu.y - 30 < cam.y; if (aMim.hidden === (!!S && !ocupado && longeDeMim)) aMim.hidden = !aMim.hidden;
+    }
+
+    // O personagem olha pra onde você escolheu e, sem nada pra fazer, dá um pulinho
+    let tedio = 0;
+    function personagem(t) {
+      if (!eu.no || eu.anda) return; const alvo = nos[rota || sel]; if (!tocando) eu.lado = alvo && alvo.id !== eu.no ? entre(R((alvo.x - eu.x) / 26), -1, 1) : 0; for (const v of lista) if (v.no.tipo === 'chefe') v.olha = [eu.x, eu.y];
+      if (J.reduz || tocando || ocupado) return; if (t > tedio) { if (tedio && Math.random() < .5) pulinho(6, 280); tedio = t + 2600 + Math.random() * 3000; }
+    }
+    const pulinho = (h, ms) => leva(ms, k => { eu.salto = h * 4 * k * (1 - k); eu.estica = k < .12 || k > .9 ? -3 : k < .5 ? 2 : 0; if (k === 1) eu.salto = eu.estica = 0; });
+    // Pó: quadradinhos da arte. forca espalha, g é o peso
+    function pof(x, y, cor, n, forca = 1, g = 190) { if (J.reduz) return; for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = (14 + Math.random() * 46) * forca; po.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 26 * forca, g, c: Math.random() < .2 ? '#ffffff' : cor, s: Math.random() < .35 ? 3 : 2, vida: .28 + Math.random() * .4, t: 0 }); } }
+    function latido(v) { som('bark'); v.cara = 'feliz'; leva(320, k => { v.pula = 6 * 4 * k * (1 - k); if (k === 1) v.pula = 0; }).then(() => setTimeout(() => { if (v.cara) v.cara = 'normal'; suja = true; }, 900)); }
+    // a névoa recua até uma altura, e os montinhos se abrem pros lados. Ninguém precisa esperar
+    function abreNevoa(ate, ms = 950) { const de = nevoa.frente, s0 = nevoa.sopro; if (J.reduz || !on) { nevoa.frente = ate; nevoa.feito = -1e9; suja = true; return; } sopra = true; leva(ms, k => { nevoa.frente = leva1(de, ate, entra(k)); nevoa.sopro = s0 + 34 * entra(k); }).then(() => { sopra = false; }); }
+
+    // ==================== Painel ====================
+    // Um lugar, ou as duas rotas lado a lado. Tocar só mostra: quem confirma é sempre o botão
+    function abre(id, o = {}) {
+      const S = J.estado(); if (!S || ocupado) return; if (M.rotas(S).includes(id)) { rota = id; id = 'rotas'; } else rota = null;
+      const igual = sel === id && P.classList.contains('on'); sel = id; suja = true; for (const v of lista) v.foco = v.id === rota;
+      P.innerHTML = painel(S, id); P.style.setProperty('--mc', id === 'rotas' ? (rota ? nos[rota].cor : AMARELO) : nos[id].cor);
+      if (!igual) { P.classList.remove('renova'); if (P.classList.contains('on')) { void P.offsetWidth; P.classList.add('renova'); } }
+      P.classList.add('on'); el.classList.add('compainel'); altoPainel = P.offsetHeight; el.style.setProperty('--mp', altoPainel + 'px'); if (!o.parada) { cam.solta = false; vaiCam(foco()); }
+      if (o.sozinho && !igual) som('mAbre');
+    }
+    function recolhe() { sel = rota = null; altoPainel = 0; suja = true; P.classList.remove('on', 'renova'); el.classList.remove('compainel'); el.style.setProperty('--mp', '0px'); for (const v of lista) v.foco = false; }
+    // o próximo passo está sempre no painel: a loja onde cheguei, a escolha entre as rotas ou a única parada que vem a seguir
+    function oferece(o) { const S = J.estado(); if (!on || !S || ocupado) return; const l = M.livres(S); abre(espiando || l.length > 1 ? 'rotas' : M.naPorta(S) ? M.aqui(S) : l[0] || M.aqui(S), { sozinho: true, ...o }); }
+    const principal = () => { const S = J.estado(), l = M.livres(S); return espiando || l.length > 1 ? sel === 'rotas' : sel === (M.naPorta(S) ? M.aqui(S) : l[0]); };
+
+    const moeda = v => '<span class="coin">' + J.num(v) + '</span>', botao = (m, texto, cls = 'main') => '<button type="button" class="' + cls + '" data-m="' + m + '">' + texto + '</button>';
+    function painel(S, id) {
+      if (id === 'rotas') return painelRotas(S);
+      const F = M.ficha(S, id), vou = podeIr(id), foi = id in S.mapa.fez, perdido = F.estado === 'perdido', porta = M.naPorta(S) && id === M.aqui(S);
+      const aviso = perdido ? 'Esse caminho ficou pra trás.' : foi && F.tela === 'fase' ? 'Vencida com <b>' + J.num(F.fez || 0) + ' pontos</b>.' : foi ? (vou ? 'Continua aberta até você seguir caminho.' : 'Você já passou por aqui.') : F.aviso;
+      const nums = F.tela === 'fase' && !foi && !perdido ? '<div class="tnum"><div><small>Meta</small><b>' + J.num(F.meta) + '</b></div><div><small>Peças</small><b>' + F.pecas + '</b></div>' + (F.tipo === 'chefe' ? '' : '<div><small>Prêmio</small>' + moeda(F.premio + F.extra) + '</div>') + '</div>' : '';
+      const acao = vou ? (porta && M.rotas(S).length ? botao('rotas', 'Ver caminhos', 'leve') : '') + botao('vai', foi ? 'Voltar pra loja' : F.botao) : botao('volta', 'Voltar', 'leve');
+      if (F.tela !== 'fase' && !perdido) return '<div class="mpr"><div><b>' + F.nome + '</b><small>' + aviso + '</small></div></div><div class="mpl so">' + acao + '</div>';
+      return '<div class="mpt"><b>' + F.nome + '</b>' + (F.perigo && !foi && !perdido ? '<span class="perigo p' + F.perigo + '" role="img" aria-label="Dificuldade ' + F.perigo + ' de 4">' + [1, 2, 3, 4].map(i => '<i' + (i <= F.perigo ? ' class="on"' : '') + '></i>').join('') + '</span>' : '') + '</div>' + (aviso ? '<p>' + aviso + '</p>' : '') + '<div class="mpl' + (nums ? '' : ' so') + '">' + nums + acao + '</div>';
+    }
+    // As duas rotas de uma vez, com o que muda entre elas. Na porta da loja (ou de dentro dela) é só consulta
+    function painelRotas(S) {
+      const l = M.rotas(S).map(id => M.ficha(S, id)), escolhe = !espiando && M.livres(S).length > 1, mesma = l.every(F => F.meta === l[0].meta);
+      return '<div class="mpr"><div><b>' + (escolhe ? 'Escolha a rota' : 'Depois da loja') + '</b><small>' + (mesma ? 'Meta de ' + J.num(l[0].meta) + ' nas duas' : 'Metas diferentes') + '</small></div>' +
+        (espiando ? botao('balcao', 'Voltar pra loja') : !escolhe ? botao('porta', 'Voltar') : rota ? botao('vai', 'Seguir') : '') + '</div><div class="rotas">' +
+        l.map(F => '<button type="button" class="rota ' + F.tipo + '" data-m="rota" data-id="' + F.id + '" aria-pressed="' + (rota === F.id) + '"><b>' + M.curto(S, F.id) + '</b><span><em' + (F.menos ? ' class="ruim"' : '') + '>' + F.pecas + ' peças</em>' + moeda(F.premio + F.extra) + '</span></button>').join('') + '</div>';
+    }
+
+    // ==================== Andar ====================
+    // onde o jogador está numa fração da trilha. Nas pontas ele sai de uma parada e entra na outra
+    function naTrilha(k, f) {
+      const [de, para] = k.split('>'), pts = mundo.trilhas[k], n = pts.length - 1, p = pts[entre(R(n * f), 0, n)], q = pts[entre(R(n * (f + .035)), 0, n)], a = nos[de] ? pe(de) : [reg.nos[de].x, reg.nos[de].y], b = pe(para), c = mundo.cruza[k], z = pts[n];
+      eu.x = p[0] + (b[0] - z[0]) * entra((f - .77) / .23); eu.y = p[1] + (a[1] - pts[0][1]) * (1 - entra(f / .16)) + (b[1] - z[1]) * entra((f - .84) / .16) - (c && f > c.ini && f < c.fim ? 2 : 0); eu.lado = f > 0 && f < 1 ? Math.sign(R(q[0] - p[0])) : 0;
+    }
+    async function vai(id) {
+      const S = J.estado(); if (!S || ocupado || !podeIr(id)) return; const v = nos[id], de = M.aqui(S), k = de + '>' + id, minha = ++vez;
+      ocupado = tocando = true; vel = 1; J.liga(); recolhe(); cam.solta = false; eu.cara = ''; eu.seta = false; for (const o of lista) o.seta = false;
+      if (eu.no === id) await pulinho(10, 210);
+      else {
+        abandona(S, id); const n = mundo.trilhas[k].length, ms = entre(n * 5.6, 640, 900), c0 = cam.y, c1 = quadroDe(id, 0); let foot = -1; if (nos[de]) nos[de].comigo = false; andados.push([k, 0]); eu.no = null; eu.anda = true; abreNevoa(reg.nos[id].ve[0], ms); som('mPulo');
+        await leva(ms, q => { const f = entra(q), i = Math.floor(f * n / 24); naTrilha(k, f); andados[andados.length - 1][1] = f; cam.y = leva1(c0, c1, f); cam.para = null; if (i !== foot && q < 1) { foot = i; som('mPasso', { i }); pof(eu.x, eu.y, '#e9c27a', 2, .4); } }); if (minha !== vez) return; eu.anda = false;
+      }
+      if (minha !== vez) return; chega(v); await dorme(150); if (minha !== vez) return;
+      // a escolha vale a partir daqui, e já fica guardada antes de a tela trocar
+      const t = M.entra(S, id); J.guarda(); if (!t) { ocupado = tocando = false; le(); oferece(); return; }
+      const c = naTela(v.x, v.y - 10); await cortina(c.x, c.y, v.cor, () => { some(); J.entrou(t, id); }); J.abriu(t, id);
+    }
+    function chega(v) {
+      const [x, y] = pe(v.id); Object.assign(eu, { no: v.id, x, y, anda: false, lado: 0, salto: 0 }); if (M.TIPOS[v.no.tipo].tela === 'fase') v.comigo = true; tremor = J.reduz ? 0 : 1.6; suja = true;
+      for (const s of [-1, 1]) pof(x + s * 9, y, s < 0 ? AMARELO : v.cor, 6, .8); som('mEncaixe'); J.vibra([16, 24, 30]); leva(200, k => { eu.estica = k < .45 ? -5 : k < .8 ? 2 : 0; });
+    }
+    // Quem não foi escolhido perde a cor. Vale pra tudo que só se alcançava por lá
+    function abandona(S, id) { const vivos = M.adiante(S, id).add(id), l = lista.filter(v => (v.visual === 'livre' || v.visual === 'longe') && !vivos.has(v.id)); for (const v of l) { Object.assign(v, { visual: 'perdido', modo: 'perdido', seta: false, foco: false }); pof(v.x, v.y - 10, '#708091', 14, .9); } if (l.length) som('mRui'); }
+
+    // ==================== Chegadas e conclusões ====================
+    // Mostra o mapa. o.novo: aventura nova. o.concluiu: o lugar que acabou de ser vencido. o.venceu: o chefe caiu. o.espia: só pra olhar, com a loja aberta.
+    // Se tem uma travessia que ninguém viu ainda, é ela que toca: na hora da vitória ou, se o jogo foi fechado no placar, quando ele voltar.
+    // Devolve a função que toca a animação: com a cortina, ela só começa quando dá pra ver
+    function mostra(o = {}) {
+      const S = J.estado(), minha = ++vez, chave = S && S.mapa.travessia; el.hidden = false; on = tabuleiro.inert = true; vel = 1; ocupado = tocando = false; espiando = !!o.espia; dedo = null; filme = null; fila = [];
+      recolhe(); el.classList.toggle('vitrine', !S); mede(); le(); cam.solta = false; cam.v = 0;
+      if (chave) { S.mapa.travessia = null; J.guarda(); }   // a partir daqui ela já foi vista: recarregar no meio mostra a ponte pronta
+      const anima = !J.reduz && S; let toca = null;
+      if (anima && o.novo) toca = estreia(minha); else if (anima && chave) toca = travessia(chave, minha, o); else if (anima && o.concluiu) toca = conclusao(o.concluiu); else if (S && o.venceu) toca = queda(minha);
+      if (S && !filme && !o.novo && !o.venceu) { oferece({ parada: true, sozinho: false }); vaiCam(repouso(), true); if (chave) brilha(pontes[chave]); } else if (!S) vaiCam(repouso(), true);
+      A.usa(ctx); desenha(performance.now()); ultimo = 0; if (!raf) raf = requestAnimationFrame(quadro);
+      return async () => {
+        if (toca) { tocando = true; await toca(); if (minha !== vez) return; tocando = ocupado = false; vel = 1; eu.cara = ''; suja = true; }
+        if (S && !o.venceu && !o.espia) { if (!sel) oferece(); await conselho(S); }
+      };
+    }
+    function some() { vez++; on = tabuleiro.inert = false; el.hidden = true; fila = []; po = []; filme = null; dedo = null; ocupado = tocando = espiando = false; recolhe(); }
+    async function conselho(S) { if (S.mapa.trilha.length === 1) await J.dica('mapa', 'feliz', 'Vença a fase pra atravessar o rio! A caveira lá em cima mostra quanto falta pro chefe.', 'bottom'); else if (M.livres(S).length > 1) await J.dica('bifurca', 'lambendo', 'Dois caminhos, e só dá pra ir por um. O de elite paga mais, mas tem menos peças!', 'bottom'); }
+
+    // Aventura nova: a câmera desce do chefe até a primeira parada, e o jogador chega andando pela estrada
+    function estreia(minha) {
+      const curta = J.viagens() > 1, k = 'inicio>primeira', c1 = repouso(), ch = lista[0], id = eu.no; ocupado = true; ch.acordado = false; nos[id].comigo = false; eu.seta = false; eu.no = null; eu.vis = false; andados = [];
+      vaiCam(curta ? c1 : 0, true);
+      return async () => {
+        if (!curta) { await dorme(200); if (minha !== vez) return; ch.acordado = true; ch.treme = 1; som('mRonco'); J.vibra([30, 40, 50]); await dorme(420); ch.treme = 0; if (minha !== vez) return; leva(1150, q => { cam.y = leva1(0, c1, entra(q)); }); await dorme(620); }
+        ch.acordado = true; if (minha !== vez) return; eu.vis = eu.anda = true; const n = mundo.trilhas[k].length, [x0, y0] = mundo.trilhas[k][0]; let foot = -1; pof(x0, y0 - 8, '#46b56a', 22, 1.3); pof(x0, y0 - 14, '#1a8c69', 12, 1);   // numa tela larga dá pra ver: ele sai do meio da mata
+        await leva(760, q => { const f = q * (2 - q), i = Math.floor(f * n / 22); naTrilha(k, f); andados = [[k, f]]; if (i !== foot && q < 1) { foot = i; som('mPasso', { i }); pof(eu.x, eu.y, '#e9c27a', 2, .4); } }); if (minha !== vez) return;
+        andados = [[k, 1]]; chega(nos[id]); eu.seta = true; await dorme(180);
+      };
+    }
+
+    // ---------- A travessia ----------
+    let filme = null;   // { t: quanto já passou, ... } enquanto ela toca
+    // de onde sai cada bloco: do placar, se ele estava aberto; senão, do ar, em cima do jogador
+    function partidaDosBlocos(l, blocos) {
+      const s = 11, n = l[l.length - 1].i + 1; return l.map(q => { const b = blocos && blocos.find(z => z.i === q.i && z.f === q.f); if (b) return { ...q, X: (b.x - dx) / U, Y: b.y / U, s: b.s / U }; const m = Math.max(1, ...l.map(z => z.f)) + 1; return { ...q, X: W / 2 + (q.i - n / 2) * (s + 1), Y: H * .34 + (q.f - m) * (s + 1), s }; });
+    }
+    function travessia(k, minha, o) {
+      const [de, para] = k.split('>'), Po = pontes[k], c = Po.c, a = nos[de], b = nos[para], n = Po.n, TR = TRAVESSIA, S = J.estado(), base0 = J.viagens() > 1 ? REPETIDA : 1, pts = mundo.trilhas[k].length;
+      // antes da vitória: o vão no rio, a névoa do outro lado, o jogador na fase que acabou de vencer. O painel já é medido, pra a câmera parar no lugar certo de primeira
+      P.innerHTML = painel(S, para); const c0 = quadroDe(de, 0), c1 = quadroDe(para, P.offsetHeight); ocupado = true; vel = base0;
+      Po.prontas = 0; Object.assign(a, { modo: 'vivo', comigo: true }); andados = andados.filter(q => q[0] !== k); const trilho = [k, 0]; Object.assign(eu, { no: null, cara: 'feliz' }); [eu.x, eu.y] = pe(de); nevoa.frente = reg.nos[de].ve[1]; vaiCam(c0, true); J.viajou();
+      const voam = partidaDosBlocos(Po.l, o.blocos), F = filme = { t: 0, voam, cam: c0, fim: false };
+      // cada bloco sobe, passa por cima e cai no lugar dele já no formato de tábua. Devolve false quando todos caíram
+      F.pinta = g => { let sobrou = false; const antes = papel(g); for (const q of voam) { const f = (F.t - TR.voa - q.i * TR.cada) / TR.voo; if (f >= 1) continue; sobrou = true; const e = entre(f), m = e * e * (3 - 2 * e), X1 = cx + q.x - MEIO, Y1 = q.y - Math.floor(cam.y), sobe = (o.blocos ? 1 : Math.min(1, F.t / 120)) * 3 * (1 - e), w = leva1(q.s, q.w, Math.max(0, m * 1.5 - .5)), h = leva1(q.s, q.h, Math.max(0, m * 1.5 - .5)); bloco(leva1(q.X, X1, m), leva1(q.Y, Y1, m) - Math.sin(Math.PI * m) * 26 - sobe, w, h, q.cor); } papel(antes); return sobrou; };
+      if (!o.blocos) veu(g => F.pinta(g) && !F.fim).solta();
+      return async () => {
+        const feito = {}, uma = (nome, quando, f) => { if (F.t >= quando && !feito[nome]) { feito[nome] = 1; f(); } }; let foot = -1; som('mPulo', { alto: 1 });
+        await leva(TR.fim, z => {
+          const t = F.t = z * TR.fim, caiu = entre(Math.floor((t - TR.voa - TR.voo) / TR.cada) + 1, 0, n), q = entre((t - TR.corre) / TR.corrida), f = entra(q);
+          while (Po.prontas < caiu) { const i = Po.prontas++, l = Po.l.filter(z => z.i === i), x = l[0].x, w = l[l.length - 1].x + l[l.length - 1].w - x; Po.afunda[i] = 3.5; if (i) Po.afunda[i - 1] += 1; som('mTabua', { i, n }); J.vibra(8); for (const s of [-2, w + 1]) pof(x + s, l[0].y + 5, '#bdf7ff', 2, .55); }
+          uma('ponte', TR.voa + TR.voo + (n - 1) * TR.cada + 40, () => { som('mPonte'); leva(420, k => { Po.brilho = k < 1 ? 1 - k : 0; }); }); uma('nevoa', TR.nevoa, () => abreNevoa(reg.nos[para].ve[0], TR.abre));
+          uma('sai', TR.corre, () => { a.comigo = false; a.modo = 'feito'; a.bandeira = 0; eu.anda = true; eu.cara = ''; andados.push(trilho); }); if (a.modo === 'feito') a.bandeira = entre((t - TR.bandeira - 60) / 300);
+          if (q <= 0) { eu.salto = Math.sin(Math.PI * entre(t / 380)) * 13; } else if (q < 1) {
+            eu.salto = 0; naTrilha(k, f); trilho[1] = f; const i = Math.floor(f * pts / 23), naPonte = f > c.ini && f < c.fim; if (naPonte) { const j = Math.min(n - 1, Math.floor((f - c.ini) / (c.fim - c.ini) * n)); Po.afunda[j] = Math.max(Po.afunda[j] || 0, 1.4); }
+            if (i !== foot) { foot = i; som('mPasso', { i, madeira: naPonte }); if (!naPonte) pof(eu.x, eu.y, '#e9c27a', 2, .4); }
+          }
+          cam.y = leva1(c0, c1, entra((t - TR.camera) / (TR.corre + TR.corrida - TR.camera))); uma('chega', TR.corre + TR.corrida, () => { trilho[1] = 1; eu.cara = 'feliz'; chega(b); latido(b); });
+        });
+        F.fim = true; filme = null; if (minha !== vez) return; Po.prontas = 99; a.bandeira = 1; cam.y = c1;
+      };
+    }
+    // com movimento reduzido ninguém voa nem anda: a ponte nova só acende uma vez, pra dar pra notar o que mudou
+    function brilha(Po) { let i = 0; const passo = () => { Po.clarao = i > 8 ? 0 : 1 - i / 9; suja = true; if (i++ <= 8) setTimeout(passo, 110); }; passo(); }
+
+    // Encontro vencido (ou loja visitada): a névoa recua e mostra o que vem depois
+    function conclusao(id) { const v = nos[id], S = J.estado(), no = reg.nos[id]; if (!v) return null; nevoa.frente = no.ve[0]; eu.cara = 'feliz'; const loja = v.no.tipo === 'loja'; return async () => { abreNevoa(no.ve[1]); som(loja ? 'mLiga' : 'mFeito'); if (!loja) { J.vibra([12, 20, 24]); pof(eu.x, eu.y - 20, VERDE, 14, 1.2); if (v.no.tipo === 'elite') pof(v.x + 20, v.y, AMARELO, 12, 1.1); } pulinho(loja ? 6 : 11, 300); await dorme(loja ? 160 : 340); }; }
+    // O chefe caiu: treme, racha e se desfaz em blocos. A bandeira sobe no lugar dele
+    function queda(minha) {
+      const v = lista[0]; ocupado = true; Object.assign(v, { vencido: false, comigo: true, bandeira: 0 }); eu.cara = 'susto'; vaiCam(repouso(), true);
+      return async () => {
+        await dorme(320); v.treme = 1; som('mRonco'); await dorme(420); v.treme = 2.6; tremor = 2; som('mRonco', { alto: 1 }); J.vibra([40, 30, 60]); await dorme(420); if (minha !== vez) return;
+        v.vencido = true; v.treme = 0; tremor = J.reduz ? 0 : 5; som('mQueda'); J.vibra([60, 40, 90]);
+        if (!J.reduz) for (let i = 0; i < 7; i++) for (let j = 0; j < 6; j++) for (let k = 0; k < 2; k++) po.push({ x: v.x + (i - 3) * 9, y: v.y - 50 + j * 9, vx: (i - 3) * 15 + (Math.random() - .5) * 70, vy: -60 - Math.random() * 100, g: 260, c: k ? v.cor : claro(v.cor, .4), s: k ? 5 : 3, vida: .8 + Math.random() * .7, t: 0 });
+        eu.cara = 'feliz'; pulinho(13, 340); await dorme(260); if (minha !== vez) return; som('mFeito'); await leva(460, k => { v.bandeira = k; }); if (minha !== vez) return; for (let i = 0; i < 4; i++) { pulinho(9, 260); som('mAcende', { i: i * 2 }); await dorme(270); if (minha !== vez) return; } await dorme(300); if (minha !== vez) return; J.fim();
+      };
+    }
+
+    // ==================== Cortina ====================
+    // um papel por cima de tudo, na mesma grade de pixels do mapa. pinta devolve false quando acabou
+    function veu(pinta) {
+      const c = document.createElement('canvas'), g = c.getContext('2d'); let fim = false; c.className = 'mcortina'; c.width = W; c.height = H + 1; c.style.cssText = 'width:' + W * U + 'px;height:' + (H + 1) * U + 'px;left:' + dx + 'px'; document.body.appendChild(c);
+      const acaba = () => { fim = true; c.remove(); }; acaba.solta = () => { c.style.pointerEvents = 'none'; }; const anda = t => { if (fim) return; g.clearRect(0, 0, W, H + 1); if (pinta(g, t) === false) return acaba(); requestAnimationFrame(anda); }; requestAnimationFrame(anda); return acaba;
+    }
+    // Os blocos fecham a tela a partir de onde você está, a tela troca por trás e eles abrem de novo. cores: uma cor, ou as da última jogada.
+    // sobre(g, abrindo): o que passa por cima deles. relogio: de onde tirar o tempo da abertura. A promessa se cumpre assim que dá pra ver o que tem atrás
+    function cortina(X, Y, cores, troca, o = {}) {
+      if (J.reduz) { troca(); return Promise.resolve(); } escala();
+      const L = 13, x0 = (X - dx) / U, y0 = Y / U, cs = [], longe = Math.hypot(Math.max(x0, W - x0), Math.max(y0, H - y0)), viva = Array.isArray(cores), espalha = viva ? 110 : 160, cresce = viva ? 95 : 125, dura = espalha + cresce;
+      for (let j = 0; j * L < H + 1; j++) for (let i = 0; i * L < W; i++) { const h = (i * 31 + j * 17 + i * j * 7) % 13; cs.push({ x: i * L, y: j * L, a: Math.hypot(i * L + 6 - x0, j * L + 6 - y0) / longe * espalha, cor: viva ? mix(cores[(i + j * 3) % cores.length], '#0f2427', [.62, .78, .7, .84][h % 4]) : h === 0 ? mix(cores, '#0f2427', .3) : h === 5 ? mix(cores, '#0f2427', .62) : (i + j) & 1 ? '#12292d' : '#0f2427' }); }
+      const ladrilhos = (g, t, abre) => { for (const q of cs) { const k = entre((t - q.a) / cresce), s = R(L * (abre ? 1 - k * k : 1 - (1 - k) * (1 - k))); if (s < 1) continue; const x = q.x + (L - s >> 1), y = q.y + (L - s >> 1) + (abre ? R(k * k * L * .7) : 0); g.fillStyle = q.cor; g.fillRect(x, y, s, s); if (s > 4) { g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(x, y, s, 1); g.fillRect(x, y, 1, s); g.fillStyle = 'rgba(0,0,0,.24)'; g.fillRect(x, y + s - 1, s, 1); g.fillRect(x + s - 1, y, 1, s); } } };
+      som('mCortina');
+      return new Promise(ok => {
+        let t0 = 0, abre = false; const vira = () => { if (abre) return; abre = true; troca(); t0 = 0; som('mCortina', { abre: 1 }); if (o.relogio) { acaba.solta(); ok(); } };   // na travessia o dedo já alcança o mapa: dá pra acelerar
+        const acaba = veu((g, t) => { if (!t0) t0 = t; let q = abre && o.relogio ? o.relogio() : t - t0; ladrilhos(g, q, abre); const mais = o.sobre && o.sobre(g, abre); if (!abre) { if (q > dura) vira(); } else { if (q > 90) ok(); if (q > dura && !mais) return false; } });
+        setTimeout(() => { vira(); ok(); if (!o.relogio) acaba(); }, 1500);   // garantia: se a aba sair da frente no meio, a tela troca mesmo assim
+      });
+    }
+    // Volta pro mapa vindo de outra tela. antes: o que esconder por trás da cortina. o.blocos: [{ i, f, x, y, s, cor }], os blocos da última jogada,
+    // no lugar da tela em que eles estão. Eles atravessam a cortina e viram a ponte
+    let trocando = false;
+    async function volta(o, antes) {
+      let toca; trocando = true; const S = J.estado(), viva = o.blocos && o.blocos.length && S.mapa.travessia, t = performance.now();
+      const pega = (g, abrindo) => { if (abrindo) return filme ? filme.pinta(g) : false; const e = entre((performance.now() - t) / 160), an = papel(g); for (const b of o.blocos) { const s = b.s / U; bloco((b.x - dx) / U, b.y / U - 3 * entra(e), s, s, b.cor); } papel(an); return true; };
+      await cortina(o.x || innerWidth / 2, o.y || innerHeight * .6, viva ? o.blocos.map(b => b.cor) : o.cor || VERDE, () => { trocando = false; antes(); toca = mostra(o); }, viva ? { sobre: pega, relogio: () => filme ? filme.t : 1e4 } : {}); if (toca) toca();
+    }
+
+    // ==================== Dedo e teclado ====================
+    // Os botões respondem ao soltar o dedo, sem esperar o clique: em dois toques rápidos o navegador acha que é zoom e engole o
+    // segundo clique. O clique continua valendo pro teclado e pros leitores de tela
+    let dedo = null, aperto = null;
+    el.addEventListener('pointerdown', e => {
+      const bt = e.target.closest('button'); if (tocando && !J.reduz) { if (!filme || filme.t > 150) apressa(); if (ocupado) { aperto = null; return; } }   // no meio de uma animação, qualquer toque só acelera (menos o segundo toque de quem apertou duas vezes o botão)
+      if (bt && !bt.dataset.no) { aperto = { id: e.pointerId, b: bt }; return; } if (e.target.closest('.mpainel') || dedo) return;
+      J.liga(); const b = e.target.closest('.mno'); dedo = { id: e.pointerId, x: e.clientX, y: e.clientY, cam: cam.y, no: b && b.dataset.no, uy: e.clientY, ut: e.timeStamp, v: 0 }; cam.v = 0;
+    });
+    el.addEventListener('pointermove', e => {
+      if (!dedo || dedo.id !== e.pointerId || ocupado) return;
+      const x = e.clientX - dedo.x, y = e.clientY - dedo.y; if (!dedo.andou) { if (Math.hypot(x, y) < 9) return; dedo.andou = true; dedo.y = e.clientY; dedo.cam = cam.y; cam.para = null; try { el.setPointerCapture(e.pointerId); } catch (err) {} return; }
+      const q = dedo.cam - y / U, l = limita(q); cam.y = l + (q - l) * .32; cam.solta = true;   // passou do fim: resiste, como um elástico
+      const dt = Math.max(1, e.timeStamp - dedo.ut); dedo.v = dedo.v * .6 + (dedo.uy - e.clientY) / U / dt * 1000 * .4; dedo.uy = e.clientY; dedo.ut = e.timeStamp;
+    });
+    const solta = e => {
+      if (aperto && aperto.id === e.pointerId) { const b = aperto.b, em = document.elementFromPoint(e.clientX, e.clientY); aperto = null; if (e.type === 'pointerup' && em && b.contains(em)) aciona(b); return; }
+      if (!dedo || dedo.id !== e.pointerId) return; const q = dedo; dedo = null;
+      if (q.andou) { cam.v = e.timeStamp - q.ut < 80 ? entre(q.v, -900, 900) : 0; return; } if (e.type !== 'pointerup' || ocupado || !J.estado()) return;
+      if (q.no) return toque(q.no); if (espiao && Math.hypot(e.clientX - espiao.x, e.clientY - espiao.y) < 34) return toque(lista[0].id);
+      if (!principal()) { som('mFecha'); oferece({ sozinho: false }); }   // tocou no vazio: o painel volta pro próximo passo
+    };
+    // (sem ouvir lostpointercapture: ao arrastar a partir de um lugar, o toque troca de dono e ele dispararia no meio)
+    el.addEventListener('pointerup', solta); el.addEventListener('pointercancel', solta);
+    // só o clique do teclado e o dos leitores de tela (detail 0). O do dedo já foi atendido, e um que chega sozinho é o toque que
+    // fechou uma dica do Bob e atravessou até o mapa
+    el.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !e.detail) aciona(b); });
+    el.addEventListener('wheel', e => { if (!on || ocupado || !J.estado()) return; cam.para = null; cam.solta = true; cam.y = limita(cam.y + e.deltaY / U * .8); suja = true; }, { passive: true });
+    function toque(id) {
+      const v = nos[id]; if (!v || ocupado) return; if (id === eu.no && !podeIr(id) && M.estado(J.estado(), id) !== 'aqui') return pulinho(10, 300);
+      som('mToque', { n: v.no.tipo === 'elite' ? -3 : v.no.tipo === 'chefe' ? -7 : v.no.tipo === 'loja' ? 5 : 2 }); J.vibra(8); if (v.cara) latido(v); if (v.no.tipo === 'chefe' && !v.vencido) { v.treme = 1; som('mRonco'); setTimeout(() => { v.treme = 0; }, 260); } abre(id);
+    }
+    function aciona(b) {
+      J.liga(); if (b.dataset.no) return toque(b.dataset.no); if (ocupado && b.dataset.m !== 'opcoes') return;
+      const a = b.dataset.m; if (a === 'vai' && sel) { som('pick'); vai(sel === 'rotas' ? rota : sel); }
+      else if (a === 'rota') toque(b.dataset.id); else if (a === 'rotas') { som('mAbre'); abre('rotas'); } else if (a === 'porta' || a === 'volta') { som('mFecha'); oferece({ sozinho: false }); }
+      else if (a === 'balcao') { som('mFecha'); J.balcao(); } else if (a === 'opcoes') { if (!ocupado) J.opcoes(); } else if (a === 'chefe') toque(lista[0].id);
+      else if (a === 'eu') { som('mFecha'); cam.solta = false; oferece({ sozinho: false }); }
+    }
+    // Teclado: setas escolhem a rota, Enter vai, Esc volta
+    document.addEventListener('keydown', e => {
+      if (!on || !J.estado() || J.coberto()) return; if (tocando) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') apressa(); if (ocupado) return; } const l = M.rotas(J.estado()).slice().sort((a, b) => nos[a].x - nos[b].x);
+      if (e.key === 'Escape') { if (!principal()) { som('mFecha'); oferece({ sozinho: false }); } }
+      else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && l.length && sel === 'rotas') { e.preventDefault(); toque(e.key === 'ArrowLeft' ? l[0] : l[l.length - 1]); }
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); cam.para = null; cam.solta = true; cam.y = limita(cam.y + (e.key === 'ArrowUp' ? -34 : 34)); suja = true; }
+      else if ((e.key === 'Enter' || e.key === ' ') && sel && !(document.activeElement && document.activeElement.closest('button'))) { const id = sel === 'rotas' ? rota : sel; if (id && podeIr(id)) { e.preventDefault(); vai(id); } }
+    });
+    let rt = 0; addEventListener('resize', () => { escala(); if (!on) return; clearTimeout(rt); rt = setTimeout(() => { if (!on) return; mede(); if (sel) altoPainel = P.offsetHeight; if (!ocupado) vaiCam(foco(), true); desenha(performance.now()); }, 90); });
+
+    { const F = folha(11, 9), antes = papel(F.g); letras(0, 0, ['.kkkkkkkkk.', '.kllllllyk.', '.klyyyyyyk.', '.klykyykyk.', '.klykyykyk.', '.klyyyyyyk.', '.klyyyyyyk.', '.krrrrrrrk.', '.kkkkkkkkk.'], { k: LINHA, l: '#fff1b8', y: AMARELO, r: '#ff4f32' }); papel(antes); aMim.append(F.c); }
+    escala();
+
+    return { mostra, some, volta, cortina, get on() { return on; }, get trocando() { return trocando; }, get pixel() { return U; }, espia: () => ({ on, U, W, H, cam: +cam.y.toFixed(1), sel: sel === 'rotas' && rota ? rota : sel, painel: altoPainel, ocupado, tocando, espiando, filme: filme ? R(filme.t) : null, nevoa: R(nevoa.frente), aqui: eu.no, eu: [R(eu.x), R(eu.y)], dedo: !!dedo, pontes: Object.fromEntries(Object.entries(pontes).map(([k, p]) => [k, Math.min(p.n, p.prontas)])), visuais: Object.fromEntries(lista.map(v => [v.id, v.visual])) }) };
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : this);

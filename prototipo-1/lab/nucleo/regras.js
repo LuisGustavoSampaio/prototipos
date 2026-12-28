@@ -1,0 +1,117 @@
+// O que é um experimento: quais valores do jogo ele muda e como a partida dele começa.
+// Não mexe na tela. Roda igual no navegador e no Node, pra gente e robô jogarem exatamente a mesma coisa.
+//
+// O jogo nunca é editado: os valores são trocados na memória enquanto o experimento vale (aplica) e voltam depois (restaura).
+(function (root) {
+  'use strict';
+  const node = typeof module !== 'undefined' && module.exports, M = node ? require('../../mapa/mapa.js') : root.Mapa, C = M.nucleo;
+  const REG = M.REGIOES[0], copia = x => JSON.parse(JSON.stringify(x)), NOS = copia(REG.nos);   // os valores originais dos lugares
+
+  // Os lugares que dá pra testar sozinhos, e por onde a pessoa teria passado pra chegar neles
+  const LUGARES = {
+    primeira: { nome: 'Fase inicial', caminho: ['inicio'] },
+    normal: { nome: 'Fase normal', caminho: ['inicio', 'primeira', 'loja1'] },
+    elite: { nome: 'Fase de elite', caminho: ['inicio', 'primeira', 'loja1'] },
+    chefe: { nome: 'Chefe', caminho: ['inicio', 'primeira', 'loja1', 'normal', 'loja2'] },
+  };
+
+  // ==================== Parâmetros ====================
+  // Uma ficha por coisa que dá pra mexer. O painel, o salvamento, a exportação e os robôs leem esta lista: uma mecânica nova
+  // (cofre, moeda permanente, habilidade...) entra no laboratório ganhando uma ficha aqui.
+  //   onde: 'lugar' = vale pra uma fase (muda o dado dela em regioes.js, na memória); 'partida' = vale desde o começo
+  //   tipo: 'numero' (min, max, passo), 'escolha' (opcoes), 'lista' (opcoes, max, repete) ou 'niveis' (opcoes, max)
+  //   poe(S, valor): como o valor entra na partida (só pra onde: 'partida'). naFase(S, valor): depois que a fase isolada foi montada
+  const nomes = (o, k = 'name') => Object.fromEntries(Object.entries(o).map(([id, v]) => [id, v[k]]));
+  const PARAMS = [
+    { id: 'meta', onde: 'lugar', grupo: 'Fase', rotulo: 'Meta de pontos', tipo: 'numero', min: 10, max: 99990, passo: 10 },
+    { id: 'pecas', onde: 'lugar', grupo: 'Fase', rotulo: 'Peças', tipo: 'numero', min: 3, max: 36, passo: 1 },
+    { id: 'premio', onde: 'lugar', grupo: 'Fase', rotulo: 'Recompensa-base', tipo: 'numero', min: 0, max: 50, passo: 1 },
+    { id: 'diff', onde: 'partida', grupo: 'Partida', rotulo: 'Dificuldade', tipo: 'escolha', opcoes: nomes(C.CONFIG.difficulties), original: 'normal' },   // entra no newRun
+    { id: 'chefe', onde: 'partida', grupo: 'Partida', rotulo: 'Chefe', tipo: 'escolha', opcoes: { '': 'Sorteado', ...nomes(C.BOSSES) }, original: '', poe: (S, v) => { if (v) S.bosses = S.bosses.map(() => v); } },
+    { id: 'tabuleiro', onde: 'partida', grupo: 'Partida', rotulo: 'Tabuleiro', tipo: 'escolha', opcoes: { '': 'Vazio', apertado: 'Apertado' }, original: '', naFase: (S, v) => { if (v) aperta(S); } },   // só na fase isolada
+    { id: 'moedas', onde: 'partida', grupo: 'Partida', rotulo: 'Moedas iniciais', tipo: 'numero', min: 0, max: 99, passo: 1, original: 0, poe: (S, v) => { S.coins = v; } },
+    { id: 'reliquias', onde: 'partida', grupo: 'Build', rotulo: 'Relíquias', tipo: 'lista', opcoes: nomes(C.RELICS), max: C.CONFIG.maxRelics, original: [], poe: (S, v) => { S.relics = v.map(id => ({ id, x: 0 })); } },
+    { id: 'itens', onde: 'partida', grupo: 'Build', rotulo: 'Consumíveis', tipo: 'lista', opcoes: nomes(C.ITEMS), max: C.CONFIG.bagSize, repete: true, original: [], poe: (S, v) => { S.items = v.slice(); S.uses = v.map(() => C.CONFIG.itemUses); } },
+    { id: 'niveis', onde: 'partida', grupo: 'Build', rotulo: 'Melhorias de jogada', tipo: 'niveis', opcoes: nomes(C.PLAYS), max: 9, original: {}, poe: (S, v) => { for (const k in v) S.levels[k] = v[k]; } },
+  ];
+  // Um tabuleiro já cheio: sobram as duas linhas de cima e uns buracos estreitos. Nenhuma linha está pronta
+  const APERTADO = ['........', '........', 'A.BB.C.D', 'AE.F.CCD', '.EE.FF.D', 'GG.HH.II', 'J.KK.LL.', 'JJK.MM.L'];
+  function aperta(S) {
+    const pid = {}; S.nextPid = S.nextPid || 0; APERTADO.forEach((l, r) => [...l].forEach((ch, c) => { if (ch === '.') return; pid[ch] = pid[ch] || ++S.nextPid; const k = r * S.n + c; S.board[k] = pid[ch] % S.numColors; S.pid[k] = pid[ch]; }));
+  }
+  const daPartida = PARAMS.filter(p => p.onde === 'partida'), doLugar = PARAMS.filter(p => p.onde === 'lugar');
+
+  // ==================== Configuração ====================
+  // { id, nome, nota, modo: 'fase' | 'aventura', lugar, rota: 'normal' | 'elite' (só pros robôs), fases: { primeira: { meta, pecas, premio }, ... }, diff, chefe, moedas, reliquias, itens, niveis }
+  // Só guarda o que muda: o que falta é o valor original
+  function nova(o = {}) {
+    const c = { id: o.id || 'x' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), nome: o.nome || 'Sem nome', nota: o.nota || '', modo: o.modo === 'aventura' ? 'aventura' : 'fase', lugar: LUGARES[o.lugar] ? o.lugar : 'primeira', rota: o.rota === 'elite' ? 'elite' : 'normal', fases: {} };
+    for (const l in LUGARES) { const f = {}; for (const p of doLugar) { const v = o.fases && o.fases[l] && o.fases[l][p.id]; if (v != null && v !== '' && Number.isFinite(+v)) f[p.id] = Math.max(p.min, Math.min(p.max, Math.round(+v))); } if (Object.keys(f).length) c.fases[l] = f; }
+    for (const p of daPartida) c[p.id] = limpa(p, o[p.id]);
+    return c;
+  }
+  // Um valor que o jogo não aceitaria vira o mais próximo que ele aceita
+  function limpa(p, v) {
+    if (v == null) return copia(p.original);
+    if (p.tipo === 'numero') return Number.isFinite(+v) ? Math.max(p.min, Math.min(p.max, Math.round(+v))) : p.original;
+    if (p.tipo === 'escolha') return v in p.opcoes ? v : p.original;
+    if (p.tipo === 'lista') { const l = (Array.isArray(v) ? v : []).filter(x => x in p.opcoes); return (p.repete ? l : [...new Set(l)]).slice(0, p.max); }
+    const o = {}; for (const k in p.opcoes) { const n = Math.round(+(v[k] || 1)); if (n > 1) o[k] = Math.min(p.max, n); } return o;
+  }
+  // Duas configurações com a mesma assinatura são o mesmo experimento, tenham o nome que tiverem
+  const assinatura = c => { const { id, nome, nota, ...r } = nova(c); if (r.modo === 'fase') { r.fases = r.fases[r.lugar] ? { [r.lugar]: r.fases[r.lugar] } : {}; r.rota = ''; if (r.lugar !== 'chefe') r.chefe = ''; } return JSON.stringify(r); };
+
+  // ==================== Trocar os valores do jogo ====================
+  let valendo = null;
+  function aplica(c) {
+    restaura(); valendo = c || null; if (!c) return;
+    for (const l in c.fases) if (c.modo === 'aventura' || l === c.lugar) for (const p of doLugar) if (c.fases[l][p.id] != null) REG.nos[l][p.id] = c.fases[l][p.id];
+  }
+  function restaura() { for (const l in NOS) for (const p of doLugar) if (p.id in NOS[l]) REG.nos[l][p.id] = NOS[l][p.id]; else delete REG.nos[l][p.id]; valendo = null; }
+  // Faz algo com os valores de uma configuração e devolve os que estavam (robôs rodando enquanto alguém joga outra coisa)
+  function com(c, f) { const antes = valendo; aplica(c); try { return f(); } finally { if (antes) aplica(antes); else restaura(); } }
+
+  // ==================== Começar ====================
+  // Uma partida pronta: no modo fase, já com a primeira mão; no modo aventura, parada no começo do mapa.
+  // A mesma semente dá as mesmas peças em qualquer configuração: mudar a meta ou o número de peças não muda a sequência
+  function monta(c, semente) {
+    const S = M.comeca(C.newRun({ seed: semente, colorsOn: true, numColors: 4, diff: c.diff }));
+    for (const p of daPartida) if (p.poe) p.poe(S, copia(c[p.id]));
+    if (c.modo === 'fase') { S.mapa.trilha = LUGARES[c.lugar].caminho.slice(); for (const id of S.mapa.trilha.slice(1)) S.mapa.fez[id] = 0; if (S.mapa.trilha.includes('loja1')) S.mapa.pontes = { 'primeira>loja1': [[0, 1, 2, 3, 0, 1, 2, 3]] }; S.status = 'shop'; M.entra(S, c.lugar); if (S.n === 8) for (const p of daPartida) if (p.naFase) p.naFase(S, c[p.id]);
+      // a primeira mão segue a mesma regra das outras: sem encaixe e sem item que salve, a fase já está perdida
+      if (S.status === 'play' && !C.anyFits(S) && !C.escapes(S)) { S.status = 'lost'; S.lostReason = 'espaco'; } }
+    return S;
+  }
+  // Os valores que valem em cada lugar, já com a dificuldade e o chefe: { meta, pecas, premio, extra, chefe }
+  function valores(c, semente = 1) { return com(c, () => { const S = monta({ ...c, modo: 'aventura' }, semente), out = {}; for (const l in LUGARES) { const F = M.ficha(S, l); out[l] = { meta: F.meta, pecas: F.pecas, premio: F.premio, extra: F.extra, chefe: F.chefe || null }; } return out; }); }
+
+  // As sementes dos experimentos: sempre as mesmas, na mesma ordem, em qualquer configuração
+  const semente = i => i * 7919 % 999983 + 1;
+  // Uma build que o jogo permitiria, sorteada com semente
+  function buildAleatoria(sorteio = Math.random) {
+    const pega = (l, n) => { l = l.slice(); const o = []; while (o.length < n && l.length) o.push(l.splice(Math.floor(sorteio() * l.length), 1)[0]); return o; }, rel = Object.keys(C.RELICS).filter(id => C.RELICS[id].color == null || C.RELICS[id].color < 4), ups = Object.keys(C.PLAYS), niveis = {};
+    for (const id of pega(ups, Math.floor(sorteio() * 4))) niveis[id] = 2 + Math.floor(sorteio() * 3);
+    return { reliquias: pega(rel, Math.floor(sorteio() * (C.CONFIG.maxRelics + 1))), itens: Array.from({ length: Math.floor(sorteio() * (C.CONFIG.bagSize + 1)) }, () => pega(Object.keys(C.ITEMS), 1)[0]), niveis };
+  }
+
+  // ==================== Prontas ====================
+  // Todas na fase normal, com a mesma meta e as mesmas peças: o que muda é só a carta. "Sem cartas" é a régua pra comparar
+  const carta = (id, nome, nota, o = {}) => nova({ id, nome, nota, lugar: 'normal', ...o });
+  const PRONTAS = [
+    carta('sem', 'Sem cartas', 'A mesma fase, sem nada. É com ela que as outras se comparam.'),
+    carta('cascata', 'Cascata', 'Prepare o tabuleiro pra que os blocos soltos fechem outra linha ao cair.', { reliquias: ['fragil', 'avalanche'] }),
+    carta('combo', 'Combo longo', 'Dá pra gastar mais peças arrumando antes de limpar de novo.', { reliquias: ['folego', 'domino'] }),
+    carta('risco', 'Prumo e Pacto', 'Cada linha vale o dobro, mas são só duas peças pra escolher.', { reliquias: ['prumo', 'pacto'] }),
+    carta('dupla', 'Jogada dupla', 'Segure as linhas pra limpar duas de uma vez: rende mais e devolve peça.', { reliquias: ['recicla'], niveis: { dupla: 2 } }),
+    carta('aperto', 'Aperto com Troca', 'O tabuleiro já começa cheio. A Troca pode salvar quando nada couber.', { itens: ['troca'], tabuleiro: 'apertado' }),
+    carta('aperto-sem', 'Aperto sem Troca', 'O mesmo tabuleiro cheio, sem ajuda, pra comparar.', { tabuleiro: 'apertado' }),
+  ];
+  const SOLO = [
+    carta('so-folego', 'Só Fôlego', '', { reliquias: ['folego'] }), carta('so-fragil', 'Só Fragilidade', '', { reliquias: ['fragil'] }), carta('so-avalanche', 'Só Avalanche', '', { reliquias: ['avalanche'] }),
+    carta('so-recicla', 'Só Reciclagem', '', { reliquias: ['recicla'] }), carta('so-pacto', 'Só Pacto', '', { reliquias: ['pacto'] }), carta('so-troca', 'Só Troca', '', { itens: ['troca'] }),
+  ];
+  const AVENTURA = [nova({ id: 'aventura', nome: 'Aventura', nota: 'O caminho inteiro. As cartas novas podem aparecer nas lojas do Bob.', modo: 'aventura' })];
+
+  const Regras = { PARAMS, LUGARES, PRONTAS, SOLO, AVENTURA, nova, limpa, assinatura, aplica, restaura, com, monta, valores, semente, buildAleatoria, get valendo() { return valendo; } };
+  if (node) module.exports = Regras; else (root.Lab = root.Lab || {}).Regras = Regras;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

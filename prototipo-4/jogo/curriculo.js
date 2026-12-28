@@ -1,5 +1,5 @@
 // ---------- O currículo: cada demissão escreve uma linha, e cada linha dá uma vantagem que fica para sempre ----------
-// Usado pela página (nomes e textos) e pelo jogo do monitor (efeitos). As linhas entram na conta como as relíquias do protótipo 1.
+// Usado pela página (nomes e textos) e pelo jogo do monitor (efeitos). As linhas entram na conta como as relíquias do protótipo 0.
 (function (raiz) {
   'use strict';
   // A carreira: cinco promoções de 40 andares, do segundo andar ao topo. Por enquanto só a primeira semana está pronta
@@ -16,7 +16,7 @@
     organiza: { nome: 'É organizado', efeito: '+5 Mult em linha de uma cor só', face: ['+5', 'm'], fx: a => a.mono ? { k: 'mult', v: 5 * a.mono } : null },
     proativo: { nome: 'É proativo', efeito: 'Começa com 20% da meta', face: ['20%', 'f'] },
   };
-  // liga as linhas numa partida: S é o estado do protótipo 1, recém-criado
+  // liga as linhas numa partida: S é o estado do protótipo 0, recém-criado
   function aplica(C, S, ids) {
     for (const id of ids) { const l = LINHAS[id]; C.RELICS[id] = C.RELICS[id] || { name: l.nome, desc: l.efeito + '.', price: 0, type: 'Mult', rarity: 'comum' }; if (l.fx) C.RELIC_FX[id] = l.fx; }
     S.relics = ids.map(id => ({ id, x: 0 })); C.CONFIG.comboGrace = ids.includes('resiste') ? 4 : 3; if (ids.includes('extra')) { S.piecesTotal += 3; S.left += 3; } if (ids.includes('proativo')) S.score = Math.round(S.target * .2 / 10) * 10;

@@ -7,9 +7,9 @@
   const CONFIG = {
     levels: 4,                                  // run curta: 4 níveis × 3 fases
     phaseNames: ['Fase pequena', 'Fase grande', 'Chefe'],
-    pieces: [15, 18, 18],                       // peças por fase
+    pieces: [18, 21, 18],                       // peças por fase
     targets: [                                  // meta de pontos [pequena, grande, chefe] por nível, no Normal
-      [210, 380, 510],                          // nível 1 dá pra passar sem relíquia
+      [400, 640, 510],                          // nível 1 dá pra passar sem relíquia
       [1330, 2240, 3260],                       // daqui pra frente a build é que decide
       [5360, 8090, 11310],                      // (relíquias + melhorias de jogada)
       [15650, 23120, 31280],                    // níveis 2-4 subiram ×1,2 / ×1,4 / ×1,6 quando as relíquias ficaram mais fortes
@@ -25,9 +25,11 @@
     chipsPerBlock: 10,                          // Fichas por bloco limpo
     monoMult: 2,                                // +Mult por linha de uma cor só (se as cores estiverem ligadas)
     comboGrace: 3,                              // o combo acaba se passar 3 peças seguidas sem limpar
+    comboFolego: 5,                             // com o Fôlego
     fall: 'pecas',                              // queda depois de limpar: 'pecas' = toda peça sem apoio cai inteira nos espaços vazios (pode dar cadeia);
                                                 // 'linhas' = só o que está acima da linha limpa desce; 'nao' = nada cai
     handSize: 3,
+    handPacto: 2,                               // com o Pacto
     bagSize: 2,                                 // quantos itens cabem na mochila
     itemUses: 3,                                // quantas vezes cada item funciona antes de sair da mochila
     moldMax: 3,                                 // o Molde completa uma linha em que faltam até tantos blocos
@@ -81,6 +83,17 @@
   // blocos limpos da cor da pedra (épicas)
   const gem = a => { const c = RELICS[a.R.id].color; let n = 0; for (const k of a.cleared) if (a.b[k] === c) n++; return a.S.colorsOn && n >= 3 ? { k: 'xmult', v: 2 } : null; };   // vale até no chefe Sem cor (ele só tira o bônus de linha de uma cor)
 
+  // ---- as que mudam o jeito de jogar. As que não somam pontos avisam que agiram em st.ativou (clearStep)
+  Object.assign(RELICS, {
+    folego: { name: 'Fôlego', desc: 'O combo aguenta ' + CONFIG.comboFolego + ' peças sem limpar, em vez de ' + CONFIG.comboGrace + '.', price: 5, type: 'Combo', rarity: 'rara' },
+    fragil: { name: 'Fragilidade', desc: 'Peças cortadas por uma limpeza viram blocos soltos e caem um a um.', price: 7, type: 'Queda', rarity: 'epica' },
+    avalanche: { name: 'Avalanche', desc: '×2 Mult em cada limpeza causada por uma queda.', price: 6, type: '×Mult', rarity: 'rara' },
+    recicla: { name: 'Reciclagem', desc: 'Limpar 2 ou mais linhas de uma vez devolve 1 peça.', price: 6, type: 'Peças', rarity: 'rara' },
+    pacto: { name: 'Pacto', desc: '×2 Mult em tudo, mas cada mão vem com ' + CONFIG.handPacto + ' peças.', price: 8, type: '×Mult', rarity: 'epica' },
+  });
+  const graca = S => hasRelic(S, 'folego') ? CONFIG.comboFolego : CONFIG.comboGrace;   // quantas peças o combo espera
+  const maoDe = S => hasRelic(S, 'pacto') ? CONFIG.handPacto : CONFIG.handSize;        // quantas peças vêm por mão
+
   const RELIC_FX = {
     prumo: () => ({ k: 'mult', v: 4 }),
     pedreiro: () => ({ k: 'chips', v: 50 }),
@@ -90,6 +103,8 @@
     ultima: a => a.lastHand ? { k: 'xmult', v: 3 } : null,
     rubi: gem, topazio: gem, esmeralda: gem, safira: gem, ametista: gem,
     arcoiris: a => a.few && a.S.colorsOn ? { k: 'xmult', v: 3 } : null,
+    avalanche: a => a.chain > 1 ? { k: 'xmult', v: 2 } : null,   // dobra só esta etapa, nunca o que já foi somado
+    pacto: () => ({ k: 'xmult', v: 2 }),
   };
 
   // ---------- Melhorias de jogada (como os planetas do Balatro) ----------
@@ -155,6 +170,7 @@
   const ITEMS = {
     giro: { name: 'Giro', desc: 'Gire à vontade as peças da mão. Cada uso vale até vir a próxima mão.', price: 4 },
     molde: { name: 'Molde', desc: 'Complete uma linha ou coluna em que faltam até ' + CONFIG.moldMax + ' blocos, sem gastar peça.', price: 5 },
+    troca: { name: 'Troca', desc: 'Descarte a mão e receba outra, sem gastar peças da fase.', price: 4 },
     balde: { name: 'Balde', desc: 'Pinte uma linha ou coluna inteira do tabuleiro da cor que quiser.', price: 4, needsColors: true },
   };
   // As viradas de cada forma, a partir dela mesma, de 90 em 90 graus
@@ -253,6 +269,16 @@
     return resolve(S, ks, color);
   }
 
+  // Troca: as peças que ainda estão na mão vão embora e vêm outras tantas, no mesmo lugar. O total da fase não muda
+  function trade(S) {
+    if (S.status !== 'play' || !S.hand.some(Boolean) || !useItem(S, 'troca')) return null;
+    const foi = S.hand.slice();
+    S.livre = false;
+    S.hand = S.hand.map(p => p && draw(S));
+    if (!anyFits(S)) { S.status = 'lost'; S.lostReason = 'espaco'; }
+    return { foi, veio: S.hand.slice() };
+  }
+
   // Nenhuma peça cabe: dá pra escapar com o que tem na mochila?
   // turn = alguma peça cabe girada; lines = linhas que, completadas, deixam a partida continuar;
   // paint = só pintando a linha antes de completar é que dá (os pontos batem a meta).
@@ -268,7 +294,8 @@
       lines = !dentro ? all.filter(salva) : all.some(salva) ? all : [];
       paint = !lines.length && hasItem(S, 'balde') && all.some(l => Array.from({ length: S.numColors }, (_, c) => c).some(c => canPaint(S, l.axis, l.i, c) && survives(S, l, c, vistos)));
     }
-    return turn || lines.length || paint ? { turn, lines, paint } : null;
+    const trade = hasItem(S, 'troca') && S.board.includes(-1);   // é uma chance: ninguém sabe que mão vem
+    return turn || lines.length || paint || trade ? { turn, lines, paint, trade } : null;
   }
   function survives(S, l, c, vistos) {
     const T = JSON.parse(JSON.stringify(S));
@@ -360,7 +387,7 @@
   }
 
   function deal(S) {
-    const k = Math.min(CONFIG.handSize, S.left);
+    const k = Math.min(maoDe(S), S.left);
     S.livre = false;
     S.hand = [];
     for (let i = 0; i < k; i++) S.hand.push(draw(S));
@@ -427,7 +454,7 @@
     const { rows, cols } = fullLines(b, n);
     const lines = rows.length + cols.length;
     if (!lines) return null;
-    const st = { rows, cols, lines, chain, fired: [], grew: -1 };
+    const st = { rows, cols, lines, chain, fired: [], grew: -1, ativou: [], quebrou: [] };
     const cleared = new Set();
     let mono = 0, few = 0;
     for (const ks of lineCells(n, rows, cols)) {
@@ -436,6 +463,8 @@
       if (cs.size === 1) mono++;
       if (cs.size <= 2) few++;        // Arco-íris: linha com até 2 cores
     }
+    if (S.combo > 0 && S.since >= CONFIG.comboGrace) st.ativou.push('folego');   // sem o Fôlego este combo já tinha acabado
+    if (lines > 1 && hasRelic(S, 'recicla')) st.ativou.push('recicla');
     S.combo++; S.since = 0;
     const colorOk = S.colorsOn && S.boss !== 'semcor';
 
@@ -461,7 +490,7 @@
     }
     S.relics.forEach((R, j) => {
       const fx = RELIC_FX[R.id];
-      const out = fx && fx({ S, R, lines, mono, few, colorOk, lastHand, cleared, b });
+      const out = fx && fx({ S, R, lines, mono, few, colorOk, lastHand, cleared, b, chain });
       if (out) { parts.push({ t: RELICS[R.id].name, v: out.v, k: out.k, relic: j }); st.fired.push(j); }
     });
 
@@ -482,6 +511,12 @@
     st.points = chips * mult;
     st.combo = S.combo;
     st.before = b.slice();                     // tabuleiro com as linhas cheias (pra animar o estouro)
+    // Fragilidade: o que sobrou de cada peça cortada pela linha se solta, e cada bloco vira uma peça só dele
+    if (hasRelic(S, 'fragil')) {
+      const cortadas = new Set(st.cleared.map(k => S.pid[k]));
+      for (let k = 0; k < n * n; k++) if (b[k] !== -1 && !cleared.has(k) && cortadas.has(S.pid[k])) st.quebrou.push(k);
+      if (st.quebrou.length) { st.ativou.push('fragil'); for (const k of st.quebrou) S.pid[k] = S.nextPid = (S.nextPid || 0) + 1; }
+    }
     for (const k of cleared) { b[k] = -1; S.pid[k] = 0; }
     st.falls = gravity(S, rows);               // quem caiu, pra onde e quantas casas
     st.after = b.slice();
@@ -587,8 +622,12 @@
     if (steps.length) S.stats.best = Math.max(S.stats.best, ev.points);
     else {
       S.since++;
-      if (S.since >= CONFIG.comboGrace && S.combo > 0) { ev.comboLost = S.combo > 1; S.combo = 0; }
+      if (S.since >= graca(S) && S.combo > 0) { ev.comboLost = S.combo > 1; S.combo = 0; }
     }
+
+    // Reciclagem: no máximo uma peça por jogada, mesmo com várias etapas. Volta pro fim da fila, então rende uma mão a mais no aperto
+    ev.reciclou = S.score < S.target && steps.some(x => x.ativou.includes('recicla')) ? 1 : 0;
+    S.left += ev.reciclou;
 
     if (S.score >= S.target) {
       const last = S.level === CONFIG.levels - 1 && S.phase === 2;
@@ -707,10 +746,10 @@
   }
 
   function remaining(S) { return S.left + S.hand.filter(Boolean).length; }
-  function comboLeft(S) { return S.combo > 0 ? CONFIG.comboGrace - S.since : 0; }
+  function comboLeft(S) { return S.combo > 0 ? graca(S) - S.since : 0; }
 
   const Core = {
-    ITEMS, TURNS, countItem, hasItem, useItem, usesLeft, nextItem, canBuyItem, buyItem, canSwapItem, swapItem, lineKs, spin, turn, canPaint, paintLine, gaps, canMold, moldLines, moldColor, mold, escapes,
+    graca, maoDe, trade, ITEMS, TURNS, countItem, hasItem, useItem, usesLeft, nextItem, canBuyItem, buyItem, canSwapItem, swapItem, lineKs, spin, turn, canPaint, paintLine, gaps, canMold, moldLines, moldColor, mold, escapes,
     CONFIG, BOSSES, RELICS, RARITY, PLAYS, SHAPES, CELLS, DIMS, BAG,
     newRun, startPhase, clearStep, canPlace, fits, anyFits, preview, place, nextPhase, remaining, comboLeft, fullLines,
     reward, canBuy, buy, sell, canSell, canBuyUp, buyUp, playType, reroll, rerollCost, sellPrice, hasRelic,

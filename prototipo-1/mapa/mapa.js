@@ -1,0 +1,152 @@
+// Lógica pura do mapa: onde o jogador está, pra onde pode ir e o que acontece ao entrar e sair de cada encontro.
+// Não mexe na tela. As regras do puzzle continuam no core.js, que é o mesmo do Protótipo 1, sem uma linha diferente:
+// este arquivo só escolhe qual fase dele cada lugar usa.
+(function (root) {
+  'use strict';
+  const node = typeof module !== 'undefined' && module.exports;
+  const C = node ? require('../core.js') : root.Core;
+  const { TIPOS, REGIOES } = node ? require('./regioes.js') : root.Regioes;
+
+  const VERSAO = 1;   // muda quando uma partida guardada de antes não servir mais
+  // A aventura acaba no chefe da última região: é o "último nível" pro núcleo
+  C.CONFIG.levels = 1 + Math.max(...REGIOES.flatMap(r => Object.values(r.nos).map(n => n.nivel || 0)));
+
+  // ---------- Onde estou ----------
+  // S.mapa = { v, r: região, trilha: os lugares por onde passei (o último é onde estou), dentro: estou jogando ele agora,
+  //            fez: os lugares concluídos, com os pontos de cada fase,
+  //            pontes: { 'de>para': as linhas que viraram ponte }, travessia: o trecho cuja animação ainda não foi vista, ou null }
+  function comeca(S) { S.mapa = { v: VERSAO, r: 0, trilha: ['inicio'], dentro: false, fez: {}, pontes: {}, travessia: null }; return S; }
+  const regiao = S => REGIOES[S.mapa ? S.mapa.r : 0];
+  const lugar = (S, id) => regiao(S).nos[id];
+  const tipo = (S, id) => TIPOS[lugar(S, id).tipo];
+  const aqui = S => S.mapa.trilha[S.mapa.trilha.length - 1];
+  const acabou = S => S.status === 'lost' || S.status === 'victory';
+
+  // Pra onde dá pra ir agora. No meio de um encontro, ou na porta de uma loja onde ainda não entrou, lugar nenhum
+  function livres(S) { return S.mapa.dentro || acabou(S) || naPorta(S) ? [] : lugar(S, aqui(S)).vai; }
+  // A vitória levou o jogador até a loja, mas ele ainda não entrou: primeiro o balcão, depois a estrada
+  const naPorta = S => lojaAberta(S) && !(aqui(S) in S.mapa.fez);
+  // Os caminhos da próxima escolha, vistos daqui. Dá pra consultar mesmo antes de poder ir (e de dentro da loja)
+  const rotas = S => { const v = S.mapa && !acabou(S) ? lugar(S, aqui(S)).vai : []; return v.length > 1 ? v : []; };
+  // A loja continua aberta enquanto você está na plataforma dela: dá pra olhar o mapa e voltar pra comprar
+  function lojaAberta(S) { return !S.mapa.dentro && S.status === 'shop' && tipo(S, aqui(S)).tela === 'loja'; }
+  // Tudo que ainda dá pra alcançar a partir de um lugar (sem contar ele)
+  function adiante(S, de) {
+    const vistos = new Set(), fila = [...lugar(S, de).vai];
+    while (fila.length) { const id = fila.pop(); if (!vistos.has(id)) { vistos.add(id); fila.push(...lugar(S, id).vai); } }
+    return vistos;
+  }
+  // aqui · feito · livre (dá pra ir já) · longe (ainda dá pra chegar) · perdido (ficou pra trás numa bifurcação)
+  function estado(S, id) {
+    if (id === aqui(S)) return 'aqui';
+    if (S.mapa.trilha.includes(id)) return 'feito';
+    if (livres(S).includes(id)) return 'livre';
+    return adiante(S, aqui(S)).has(id) ? 'longe' : 'perdido';
+  }
+  function estadoCaminho(S, de, para) {
+    const t = S.mapa.trilha, i = t.indexOf(de);
+    if (i >= 0 && t[i + 1] === para) return 'feito';
+    if (de === aqui(S)) return livres(S).includes(para) ? 'livre' : 'longe';
+    return i < 0 && adiante(S, aqui(S)).has(de) ? 'longe' : 'perdido';
+  }
+
+  // ---------- Entrar e sair ----------
+  // Monta a fase do núcleo que este lugar usa, com o que é só dele
+  function montaFase(S, id) {
+    const N = lugar(S, id);
+    S.status = 'shop'; S.level = N.nivel; S.phase = N.fase - 1;   // o núcleo monta a próxima fase a partir da loja
+    C.nextPhase(S);
+    if (N.pecas) S.piecesTotal = S.left = N.pecas;
+    if (N.meta) S.target = N.meta;   // laboratório
+    return S;
+  }
+  // Escolher um caminho é entrar nele: daqui em diante a outra ponta da bifurcação está perdida.
+  // Devolve a tela que abre, ou null se não dá pra ir
+  function entra(S, id) {
+    if (id === aqui(S) && lojaAberta(S)) { S.mapa.dentro = true; return 'loja'; }
+    if (!livres(S).includes(id)) return null;
+    const { tela } = tipo(S, id);
+    S.mapa.trilha.push(id); S.mapa.dentro = true;
+    if (tela === 'fase') { montaFase(S, id); C.startPhase(S); }
+    return tela;
+  }
+  // Saiu da loja (ou, no futuro, de um encontro que não é fase). Devolve true na primeira vez: é quando o lugar fica concluído
+  function sai(S) { const m = S.mapa, novo = !(aqui(S) in m.fez); m.dentro = false; if (novo) m.fez[aqui(S)] = 0; return novo; }
+  // Depois de cada jogada: se a fase foi vencida, o encontro fica concluído e o prêmio dele entra, tudo de uma vez.
+  // Isso acontece antes de a partida ser guardada, então recarregar a página nunca paga duas vezes nem perde o prêmio.
+  // ev: a jogada que venceu. Nos trechos de `constroi`, as linhas dela viram a ponte e o jogador já fica do outro lado:
+  // a chegada é salva junto com o prêmio. O que falta é só ver a travessia, uma vez (quem mostra é a tela)
+  function confere(S, ev) {
+    const m = S.mapa;
+    if (!m || !m.dentro || (S.status !== 'shop' && S.status !== 'victory') || tipo(S, aqui(S)).tela !== 'fase') return false;
+    const id = aqui(S), N = lugar(S, id), trecho = id + '>' + N.vai[0];
+    m.dentro = false; m.fez[id] = S.score;
+    if (N.premio != null && S.status === 'shop') { const d = N.premio - S.lastReward.base; S.lastReward.base += d; S.lastReward.total += d; S.coins += d; S.stats.coins += d; }   // laboratório
+    if (N.moedas && S.status === 'shop') {
+      S.lastReward.extra = N.moedas; S.lastReward.total += N.moedas;
+      S.coins += N.moedas; S.stats.coins += N.moedas;
+    }
+    if (S.status === 'shop' && (regiao(S).constroi || []).includes(trecho)) { m.pontes[trecho] = linhasDe(ev); m.trilha.push(N.vai[0]); m.travessia = trecho; }
+    return true;
+  }
+  // As linhas que a jogada limpou, com as cores no lugar em que estavam: cada linha é uma faixa da ponte. Fileira vai da esquerda
+  // pra direita, coluna de baixo pra cima, e uma cadeia conta todas as etapas. Cabem 5 faixas
+  function linhasDe(ev) {
+    const out = [];
+    for (const st of (ev && ev.steps) || []) {
+      const n = Math.round(Math.sqrt(st.before.length)), linha = f => Array.from({ length: n }, (_, i) => st.before[f(i, n)]);
+      for (const r of st.rows) out.push(linha((i, n) => r * n + i));
+      for (const c of st.cols) out.push(linha((i, n) => (n - 1 - i) * n + c));
+    }
+    return out.length ? out.slice(0, 5) : [[0, 1, 2, 3, 4, 0, 1, 2]];   // sem a jogada (partida estragada), uma de cada cor
+  }
+  // O núcleo de sempre. A única diferença: vencer uma fase conclui o lugar dela no mapa
+  const nucleo = Object.assign({}, C, {
+    place(S, ...a) { const ev = C.place(S, ...a); if (ev) confere(S, ev); return ev; },
+    mold(S, ...a) { const ev = C.mold(S, ...a); if (ev) confere(S, ev); return ev; },
+  });
+
+  // ---------- Consultar ----------
+  // Como a fase de um lugar vai ser, sem entrar nela
+  const espia = (S, id) => montaFase(JSON.parse(JSON.stringify(S)), id);
+  // A primeira fase que vem depois daqui (a loja usa pra dizer o que vem a seguir)
+  function proximaFase(S) {
+    const fila = [...lugar(S, aqui(S)).vai];
+    while (fila.length) { const id = fila.shift(); if (tipo(S, id).tela === 'fase') return id; fila.push(...lugar(S, id).vai); }
+    return null;
+  }
+  // A última fase por onde passei (depois de vencer, o jogador pode já estar na loja seguinte)
+  const ultimaFase = S => [...S.mapa.trilha].reverse().find(id => tipo(S, id).tela === 'fase') || null;
+  const nome = (S, id) => lugar(S, id).nome || tipo(S, id).nome;
+  const curto = (S, id) => lugar(S, id).curto || tipo(S, id).curto || nome(S, id);
+  // Os passos da região, pro alto do tabuleiro: as fases por onde passei, a de agora e as que faltam.
+  // Onde ainda dá pra escolher, o passo é só "Caminho"
+  function passos(S) {
+    const fase = id => tipo(S, id).tela === 'fase', out = S.mapa.trilha.filter(fase).map(id => ({ nome: curto(S, id), chefe: lugar(S, id).tipo === 'chefe', foi: id in S.mapa.fez, agora: id === aqui(S) && S.mapa.dentro }));
+    for (let l = [aqui(S)]; ;) {
+      const prox = new Set(), fila = l.flatMap(id => lugar(S, id).vai); while (fila.length) { const id = fila.pop(); if (fase(id)) prox.add(id); else fila.push(...lugar(S, id).vai); }
+      if (!prox.size) return out; l = [...prox]; out.push({ nome: l.length > 1 ? 'Caminho' : curto(S, l[0]), chefe: l.every(id => lugar(S, id).tipo === 'chefe'), foi: false, agora: false });
+    }
+  }
+  // Quantas fases ainda faltam antes do chefe
+  const faltam = S => passos(S).filter(p => !p.foi && !p.chefe).length;
+  // O que o painel precisa saber de um lugar
+  function ficha(S, id) {
+    const N = lugar(S, id), T = tipo(S, id), F = { id, tipo: N.tipo, nome: nome(S, id), cor: N.cor || T.cor, botao: T.botao, perigo: N.perigo || T.perigo || 0, aviso: N.aviso || T.aviso || '', estado: estado(S, id), tela: T.tela };
+    if (T.tela !== 'fase') return F;
+    const P = espia(S, id), B = P.boss && C.BOSSES[P.boss];
+    Object.assign(F, { meta: P.target, pecas: P.piecesTotal, premio: N.premio != null ? N.premio : C.CONFIG.rewards[N.fase], extra: N.moedas || 0, fez: S.mapa.fez[id] });
+    if (N.pecas) F.menos = C.CONFIG.pieces[N.fase] - N.pecas;
+    if (B) Object.assign(F, { chefe: P.boss, nome: 'Chefe: ' + B.name, aviso: B.desc });
+    return F;
+  }
+  // Partida guardada: só serve se o caminho dela ainda existe no mapa de hoje
+  function serve(S) {
+    const m = S && S.mapa;
+    if (!m || m.v !== VERSAO || !REGIOES[m.r] || !Array.isArray(m.trilha) || m.trilha[0] !== 'inicio' || !m.fez || !m.pontes) return false;
+    return m.trilha.every((id, i) => lugar(S, id) && (!i || lugar(S, m.trilha[i - 1]).vai.includes(id)));
+  }
+
+  const Mapa = { TIPOS, REGIOES, nucleo, comeca, regiao, lugar, tipo, aqui, livres, lojaAberta, naPorta, rotas, linhasDe, ultimaFase, faltam, adiante, estado, estadoCaminho, entra, sai, confere, espia, proximaFase, nome, curto, passos, ficha, serve, acabou };
+  if (node) module.exports = Mapa; else root.Mapa = Mapa;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

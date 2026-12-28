@@ -49,7 +49,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .memo.gente.fred::before{background:var(--fred) 0 0/126px 63px}
 .memo.gente.fred.voz::before{animation:bigode .26s steps(2) infinite}
 @keyframes bigode{to{background-position:-126px 0}}
-/* no treino a fala fica enxuta no topo, pro tabuleiro ter o mesmo tamanho do protótipo 1 */
+/* no treino a fala fica enxuta no topo, pro tabuleiro ter o mesmo tamanho do protótipo 0 */
 #fala.treino{top:58px;bottom:auto;width:calc(100% - 16px)}
 .memo.treino{align-items:center;gap:14px;padding:5px 12px}
 .memo.treino #falaV{min-height:63px}
@@ -128,7 +128,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #cvC.on{visibility:visible;animation:bate .16s steps(3)}
 @keyframes bate{0%{transform:translate(-50%,0) rotate(-9deg) scale(2.1);opacity:.4}100%{transform:translate(-50%,0) rotate(-9deg) scale(1);opacity:1}}
 @media(max-height:600px){.jogando.dia #barra{justify-content:space-between}.jogando.dia #barra a{display:flex}.jogando.dia #som{min-height:34px}#cvO .bt{min-height:50px;padding:3px 12px 5px}#cv h3{margin:8px 0 4px}}
-/* os resultados do dia, no mesmo desenho do placar do protótipo 1 */
+/* os resultados do dia, no mesmo desenho do placar do protótipo 0 */
 #res{position:fixed;left:50%;bottom:clamp(10px,calc(var(--a)*.022),24px);transform:translateX(-50%);width:min(calc(100% - 20px),440px);padding:12px 12px 13px;background:#163236;border:4px solid #061113;box-shadow:inset 4px 4px 0 rgba(255,255,255,.08);z-index:3;animation:papel .3s steps(7)}
 #res.sai{animation:papelsai .22s steps(6) forwards}
 #res h2{margin:0 0 9px;font-weight:400;font-size:32px;line-height:1;text-align:center;color:#34d399;text-shadow:0 3px #061113}

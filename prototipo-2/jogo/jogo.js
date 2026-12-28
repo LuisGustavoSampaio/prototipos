@@ -1,5 +1,5 @@
-// ---------- O pátio: o jogo do protótipo 1 com a cara da Recibloco ----------
-// As regras estão em core.js, cópia idêntica à do protótipo 1. Aqui está a tela dele: arrastar com ímã, prévia, conta em
+// ---------- O pátio: o jogo do protótipo 0 com a cara da Recibloco ----------
+// As regras estão em core.js, cópia idêntica à do protótipo 0. Aqui está a tela dele: arrastar com ímã, prévia, conta em
 // sequência, combo, cadeia e queda, com os mesmos tempos. O que muda é a roupa: Fichas são quilos, Mult é o preço do quilo,
 // os pontos são reais, e quem limpa a linha é a prensa.
 // Por enquanto só existe o treino. Loja, relíquias, melhorias, chefes, moedas e mochila continuam em core.js, sem uso aqui.
@@ -21,7 +21,7 @@ const Jogo = (() => {
     Cenario.mede(M); fxSize(); return true;
   }
 
-  // ---------- Som: os mesmos avisos e notas do protótipo 1, mais a pancada da prensa ----------
+  // ---------- Som: os mesmos avisos e notas do protótipo 0, mais a pancada da prensa ----------
   const Sfx = (() => {
     let ctx = null, master = null;
     // a mesma mesa de som da abertura: um botão de mudo só, e no celular o som já entra liberado

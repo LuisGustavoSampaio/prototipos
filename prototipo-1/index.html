@@ -5,11 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- o jogo já é escuro: "only dark" pede pro navegador (modo escuro do Samsung, Chrome etc.) não mexer nas cores -->
 <meta name="color-scheme" content="only dark">
-<title>Protótipo puzzle roguelite</title>
-<meta name="claude:search" content="Protótipo jogável de um puzzle de encaixar blocos com camada roguelite. O jogador arrasta três peças por vez para um tabuleiro 8×8, limpa linhas e colunas e pontua com Fichas × Mult para bater a meta de cada fase, em quatro níveis com chefes. Entre as fases há uma loja que aumenta a pontuação. Visual pixelado, com blocos quadrados em relevo e fonte de pixel sobre um fundo escuro. O mascote Bobinho, um Shih Tzu em pixel art, guia o tutorial e cuida da loja, que vende relíquias e melhorias de jogada em cartas com etiqueta de preço. Tem música de fundo, com volume nas opções e a escolha de usar músicas do próprio aparelho. Lembra Block Blast misturado com Balatro.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
+<title>Vale das Peças · Protótipo 1</title>
+<meta name="description" content="Encaixe blocos, construa a ponte com a sua última jogada, escolha o caminho e monte combinações de relíquias.">
+<link rel="stylesheet" href="lab/tela/fonte.css">
 <style>
 :root{color-scheme:only dark;--fp:1px;--pm:1.5px;--bg:#0f2427;--bg2:#12292d;--panel:#163236;--slot:#1f4247;--line:#061113;--ink:#f4f0e6;--mute:#a3bcba;--chips:#ffc53d;--mult:#ff6b57;--go:#34d399;--cell:40px;--gap:3px;--n:8;--m:16px;--px:3px;--mpx:2px;--font:'Jersey 10',ui-monospace,monospace}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:only dark}
@@ -56,6 +54,7 @@ button.gear{flex:none;width:44px;min-height:44px;padding:0;display:grid;place-it
 #combo i{display:block;width:8px;height:8px;background:var(--tc,var(--chips))}
 #combo i:first-of-type{margin-left:4px}
 #combo i.off{background:var(--slot)}
+#combo i.ar:not(.off),.cbadge em.ar:not(.off){background:#8fd3ff}
 #combo.pop{animation:cpop .3s cubic-bezier(.25,1.8,.5,1)}
 #bar{position:relative;height:30px;background:var(--line);border:3px solid var(--line);overflow:hidden}
 #ghost,#fill{position:absolute;left:0;top:0;bottom:0;width:0}
@@ -479,6 +478,14 @@ button:disabled:active{transform:none}
 #board.lose{animation:shake .4s steps(5)}
 #hand .slot .x{position:absolute;font-size:34px;color:var(--mult);text-shadow:2px 2px 0 var(--line),-2px -2px 0 var(--line);pointer-events:none;animation:xpop .3s cubic-bezier(.25,1.8,.5,1)}
 #hand .slot{position:relative}
+/* as cartas que mudam o jogo */
+.slot.selo{cursor:default;border-style:dashed;border-color:#4a2a2c}
+.slot.selo svg{width:32px;height:32px;opacity:.45}
+.c.racha{animation:racha .26s steps(4)}
+.trinca{position:absolute;inset:0;z-index:2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23061113' d='M4 0h1v2h-1v1h-1v1h1v1h1v1h-1v2h-1v-2h1v-1h-1v-1h-1v-1h-2v-1h2v-1h1v-1h1zM5 4h2v1h1v1h-1v-1h-2z'/%3E%3C/svg%3E") center/100% 100%;image-rendering:pixelated}
+@keyframes racha{0%{translate:0 0}25%{translate:-2px 1px}50%{translate:2px -1px}75%{translate:-1px -1px}100%{translate:0 0}}
+.volta{position:fixed;left:0;top:0;z-index:62;pointer-events:none;padding:1px 8px 3px;font:26px/1 'Jersey 10',monospace;color:#06281c;background:#34d399;border:3px solid #061113;box-shadow:inset 2px 2px 0 rgba(255,255,255,.4)}
+#pieces.mais{animation:cpop .35s cubic-bezier(.25,1.8,.5,1);color:#34d399}
 .qa{display:grid;justify-items:center;text-align:center;gap:6px}
 .qa .bob{width:116px;height:116px;animation:sadb 2s steps(2) infinite}
 #card .qa h2{margin:0;font-size:46px;color:var(--chips)}
@@ -695,8 +702,8 @@ button.rr.poor .pchip{background:#d9b54e}
 .dt p{margin:0;font-size:18px}
 .dt .now{color:var(--chips);font-size:17px;margin-top:3px}
 /* Linguagem de cores: a mesma das caixas do placar */
-.kf{color:var(--chips)}.km{color:var(--mult)}.kx{color:#ff9bd2}.kc{color:#7df0c2}
-b.kf,b.km,b.kx,b.kc{font-weight:400}
+.kf{color:var(--chips)}.km{color:var(--mult)}.kx{color:#ff9bd2}.kc{color:#7df0c2}.kt{color:#8fd3ff}
+b.kf,b.km,b.kx,b.kc,b.kt{font-weight:400}
 /* carta: valor + quando vale (o valor dá um pulinho quando você escolhe a carta) */
 .card .val{font:700 20px/1 var(--font);white-space:nowrap;text-shadow:0 2px 0 var(--line)}
 .card .cond{font-size:15px;line-height:1;color:#d3e2e0;margin-top:-3px;white-space:nowrap}
@@ -746,6 +753,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 #pockets{display:grid;height:var(--handH);grid-template-rows:minmax(0,1fr);gap:6px}
 #pockets.duo{grid-template-rows:repeat(2,minmax(44px,1fr))}
 .turn{--rim:#35cba7;--accent:#aaffeb;--base:#14504a;--shadow:#0c322e}
+.trade{--rim:#4fb3ff;--accent:#cfe9f2;--base:#173f5c;--shadow:#0e2a3e}
 .mold{--rim:#f6a348;--accent:#ffe0a7;--base:#593922;--shadow:#372017}
 .paint{--rim:#ff8fc7;--accent:#ffe1f0;--base:#5a2848;--shadow:#38172c}
 .pack{--rim:#a98bff;--accent:#e9e0ff;--base:#3a2f5e;--shadow:#231b3d}
@@ -851,7 +859,8 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 .mala .eslot{height:var(--kh)}
 .bolso em,.toolBuy em{font:400 18px/1 var(--font);color:var(--ink)}
 :is(.mochi,.bolso):active{transform:translateY(1px);filter:brightness(1.25)}
-.venda{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}
+.venda{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px}
+@media(max-width:520px){.venda .toolBuy em{display:none}}
 .toolBuy{flex-direction:row;gap:clamp(4px,1.3vw,9px);padding:0 2px 3px}
 .toolBuy:active{transform:translateY(1px);filter:brightness(1.25);box-shadow:inset 0 -3px 0 var(--rim)}
 .toolBuy .pr{display:inline-flex;align-items:center;gap:4px;font:400 20px/1 var(--font);color:var(--chips);text-shadow:0 2px 0 var(--line)}
@@ -1050,6 +1059,8 @@ body.aula .sbar .acts button{position:relative}
 @media(prefers-reduced-motion:reduce){.tool.chosen svg{animation:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="mapa/mapa.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23061113' d='M0 0h12v12H0z'/%3E%3Cpath fill='%23ffc53d' d='M1 1h10v10H1z'/%3E%3Cpath fill='%23ffe49e' d='M1 1h10v1H2v9H1z'/%3E%3Cpath fill='%23b28a2b' d='M10 2h1v9H2v-1h8z'/%3E%3Cpath fill='%232a1d00' d='M3 4h2v3H3zm4 0h2v3H7zM5 8h2v1H5z'/%3E%3C/svg%3E">
 </head>
 <body>
 <main id="app">
@@ -1058,7 +1069,7 @@ body.aula .sbar .acts button{position:relative}
     <div class="bobrow"><span id="aulaB"></span><div class="say"><span id="aulaF" role="status"></span></div></div>
   </section>
   <header>
-    <div id="lvlbox"><b id="lvl">Nível 1</b><small id="lvlof">de 4</small></div>
+    <div id="lvlbox"><b id="lvl">Região 1</b><small id="lvlof"></small></div>
     <div class="steps" id="steps"></div>
     <span id="coins" class="coin" aria-label="Moedas">0</span>
     <button id="optBtn" class="gear" type="button" aria-label="Opções"><svg viewBox="0 0 8 8" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="1" height="1" fill="#f4f0e6"/><rect x="5" y="0" width="1" height="1" fill="#f4f0e6"/><rect x="1" y="1" width="1" height="1" fill="#f4f0e6"/><rect x="2" y="1" width="1" height="1" fill="#f4f0e6"/><rect x="3" y="1" width="1" height="1" fill="#f4f0e6"/><rect x="4" y="1" width="1" height="1" fill="#f4f0e6"/><rect x="5" y="1" width="1" height="1" fill="#f4f0e6"/><rect x="6" y="1" width="1" height="1" fill="#f4f0e6"/><rect x="0" y="2" width="1" height="1" fill="#f4f0e6"/><rect x="1" y="2" width="1" height="1" fill="#f4f0e6"/><rect x="2" y="2" width="1" height="1" fill="#f4f0e6"/><rect x="5" y="2" width="1" height="1" fill="#f4f0e6"/><rect x="6" y="2" width="1" height="1" fill="#f4f0e6"/><rect x="7" y="2" width="1" height="1" fill="#f4f0e6"/><rect x="1" y="3" width="1" height="1" fill="#f4f0e6"/><rect x="6" y="3" width="1" height="1" fill="#f4f0e6"/><rect x="1" y="4" width="1" height="1" fill="#f4f0e6"/><rect x="6" y="4" width="1" height="1" fill="#f4f0e6"/><rect x="0" y="5" width="1" height="1" fill="#f4f0e6"/><rect x="1" y="5" width="1" height="1" fill="#f4f0e6"/><rect x="2" y="5" width="1" height="1" fill="#f4f0e6"/><rect x="5" y="5" width="1" height="1" fill="#f4f0e6"/><rect x="6" y="5" width="1" height="1" fill="#f4f0e6"/><rect x="7" y="5" width="1" height="1" fill="#f4f0e6"/><rect x="1" y="6" width="1" height="1" fill="#f4f0e6"/><rect x="2" y="6" width="1" height="1" fill="#f4f0e6"/><rect x="3" y="6" width="1" height="1" fill="#f4f0e6"/><rect x="4" y="6" width="1" height="1" fill="#f4f0e6"/><rect x="5" y="6" width="1" height="1" fill="#f4f0e6"/><rect x="6" y="6" width="1" height="1" fill="#f4f0e6"/><rect x="2" y="7" width="1" height="1" fill="#f4f0e6"/><rect x="5" y="7" width="1" height="1" fill="#f4f0e6"/></svg></button>
@@ -1096,31 +1107,47 @@ body.aula .sbar .acts button{position:relative}
 <label id="hap" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
 <div id="tip" hidden role="tooltip"></div>
 <div id="coach" hidden><div id="cdim"></div><div id="cbox" role="dialog" aria-live="polite"></div></div>
+<div id="mapav" hidden></div>
 <div id="shopv" hidden></div>
 <div id="modal" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
 
-<script src="core.js"></script>
-<script src="bob.js"></script>
+<script src="core.js?v=vale1"></script>
+<script src="bob.js?v=vale1"></script>
+<script src="mapa/regioes.js"></script>
+<script src="mapa/mapa.js"></script>
+<script src="mapa/tinta.js"></script>
+<script src="mapa/vale.js"></script>
+<script src="mapa/cena.js"></script>
+<script src="mapa/sons.js"></script>
+<script src="mapa/tela.js"></script>
+<script src="lab/nucleo/regras.js"></script>
+<script src="lab/nucleo/registro.js"></script>
+<script src="lab/nucleo/robos.js"></script>
+<script src="lab/nucleo/simula.js"></script>
+<script src="lab/nucleo/resumo.js"></script>
 <script>
 {
-  const C = window.Core;
+  // As regras são as do Protótipo 1 (core.js, sem mudar nada). A única diferença é que vencer uma fase conclui o lugar dela no mapa.
+  const Mapa = window.Mapa, C = Mapa.nucleo;
   const COLORS = ['#ff6b57', '#ffc53d', '#34d399', '#4fb3ff', '#b48cff'];
   const $ = id => document.getElementById(id);
   const E = { board: $('board'), wrap: $('wrap'), hand: $('hand'), drag: $('drag'), modal: $('modal'), card: $('card'), calc: $('calc'), relics: $('relics'), tip: $('tip'), coach: $('coach'), cbox: $('cbox'), shopv: $('shopv') };
   const root = document.documentElement.style;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const KEY = 'proto-puzzle-settings';
+  const KEY = 'laboratorio-cartas-settings';
+  // LABORATÓRIO: tudo que é guardado usa nomes que começam com laboratorio-cartas. Nada dos protótipos é lido nem alterado
   // Números grandes no padrão internacional (SI): espaço fino entre os milhares, sem ponto nem vírgula,
   // que no Brasil e nos EUA querem dizer coisas diferentes. 12840 vira 12 840; até 9999 fica junto.
   const num = v => (typeof v === 'number' && Math.abs(v) >= 10000) ? String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') : String(v);
 
   let settings = { colorsOn: true, numColors: 4, sound: true, tips: true, diff: 'normal', music: true, musicVol: 0.5, drag: 'c', vib: true, float: true };
-  try { Object.assign(settings, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+  try { Object.assign(settings, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   let S = null, cell = 40, gap = 3, px = 3, inset = 9, slotH = 110, slotW = 110, mBase = 20, mpx = 2, busy = false, drag = null, marked = [];
 
   // ---------- Som (gerado em código, sem arquivos de áudio) ----------
   const Sfx = (() => {
     let ctx = null, master = null;
+    const novos = {};   // sons que vêm de fora (mapa/sons.js)
     function init() {
       try {
         if (!ctx) {
@@ -1255,10 +1282,19 @@ body.aula .sbar .acts button{position:relative}
         else if (name === 'fanfare') { [0, 4, 7, 12, 16].forEach((n, i) => tone(semi(392, n), t + i * 0.085, 0.09, 'square', 0.24)); [12, 16, 19, 24].forEach(n => tone(semi(392, n), t + 0.45, 0.7, 'square', 0.12)); tone(98, t + 0.45, 0.7, 'triangle', 0.6); noise(t + 0.45, 0.35, 0.25, 6000); }
         else if (name === 'won') [0, 4, 7, 12, 16].forEach((n, i) => tone(semi(392, n), t + i * 0.09, i === 4 ? 0.4 : 0.1, 'square', 0.26));
         else if (name === 'lost') [7, 4, 0, -5].forEach((n, i) => tone(semi(392, n), t + i * 0.15, 0.2, 'triangle', 0.32));
+        else if (name === 'racha') { [0, 0.03, 0.06, 0.1].forEach((d, i) => { sweep(t + d, 0.035, 0.42, 'highpass', 3000 + i * 500, 2200); tone(semi(660, -i * 3), t + d, 0.03, 'square', 0.09, 240); }); tone(150, t, 0.09, 'triangle', 0.5, 70); }   // a peça quebrando
+        else if (name === 'avalanche') { tone(72, t, 0.6, 'sine', 0.95, 36); sweep(t, 0.65, 0.7, 'lowpass', 1100, 160, 0.7); noise(t + 0.06, 0.3, 0.5, 420); [0, 7, 12].forEach((n, i) => tone(semi(196, n + (a.n - 2) * 3), t + 0.05 + i * 0.05, 0.2, 'triangle', 0.28)); }   // ronco e subida: cada queda a mais soa mais alta
+        else if (name === 'recicla') { [0, 5, 9].forEach((n, i) => tone(semi(523.25, n), t + i * 0.065, 0.09, 'triangle', 0.32)); tone(semi(523.25, 12), t + 0.2, 0.16, 'square', 0.09); }
+        else if (name === 'folego') { sweep(t, 0.34, 0.42, 'bandpass', 480, 2200, 0.8); tone(659, t + 0.05, 0.24, 'sine', 0.24, 988); }
+        else if (name === 'trocaIn') { sweep(t, 0.09, 0.3, 'bandpass', 900, 2200, 1.1); tone(587, t + 0.03, 0.08, 'triangle', 0.26); }
+        else if (name === 'trocaOk') { [0, 0.05, 0.1].forEach((d, i) => sweep(t + d, 0.07, 0.4, 'bandpass', 2400 - i * 500, 900, 1.2)); [392, 523.25, 659.25].forEach((f, i) => tone(f, t + 0.17 + i * 0.05, 0.08, 'triangle', 0.27)); }
+        else if (novos[name]) novos[name]({ tone, noise, sweep, semi }, t, a || {});
       } catch (e) {}
     }
-    return { init, play, ctx: () => ctx };
+    return { init, play, novos, ctx: () => ctx };
   })();
+
+  Object.assign(Sfx.novos, window.MapaSons);
 
   // ---------- Fogo fantasma ----------
   // Igual ao Balatro: no meio da conta, quando placar + Fichas × Mult passa da meta da fase,
@@ -1526,7 +1562,7 @@ body.aula .sbar .acts button{position:relative}
     function open() {
       return new Promise((res, rej) => {
         try {
-          const r = indexedDB.open('proto-puzzle', 1);
+          const r = indexedDB.open('laboratorio-cartas', 1);
           r.onupgradeneeded = () => r.result.createObjectStore('music', { autoIncrement: true });
           r.onsuccess = () => res(r.result);
           r.onerror = () => rej(r.error);
@@ -1658,7 +1694,7 @@ body.aula .sbar .acts button{position:relative}
   // Pausa a música quando o jogo sai da tela (economiza bateria no celular)
   document.addEventListener('touchstart', () => {}, { passive: true });   // iPhone: faz o :active (botão afundar) funcionar
   document.addEventListener('visibilitychange', () => { if (document.hidden) Music.pause(); else Music.resume(); });
-  window.gameDebug = { music: () => Music.status() };
+  window.gameDebug = { music: () => Music.status(), mapa: () => mapa.espia(), estado: () => S };
   Music.onChange = () => { const el = $('musicNow'); if (el) el.textContent = Music.texto(); };
   Music.load();
 
@@ -1704,7 +1740,7 @@ body.aula .sbar .acts button{position:relative}
   function renderHand(fresh) {
     E.hand.innerHTML = [0, 1, 2].map(i => {
       const p = S && S.status === 'play' ? S.hand[i] : null;
-      if (!p) return '<div class="slot" data-i="' + i + '"></div>';
+      if (!p) return S && i >= C.maoDe(S) ? '<div class="slot selo" data-i="' + i + '" aria-label="Fechado pelo Pacto">' + iconSVG('pacto') + '</div>' : '<div class="slot" data-i="' + i + '"></div>';
       const ok = C.fits(S, p.s), ph = pieceHTML(p), d = C.DIMS[p.s];
       let m = Math.min(mBase, Math.floor((slotW - 8) / d.w) - mpx, Math.floor((slotH - 12) / d.h) - mpx);
       m = Math.max(6, Math.floor(m / mpx) * mpx);
@@ -1718,13 +1754,12 @@ body.aula .sbar .acts button{position:relative}
   const SKULL = ['.XXXXX.', 'XXXXXXX', 'X..X..X', 'XXXXXXX', '.XX.XX.', '.X.X.X.'];
   const CHECK = ['......X', '.....XX', 'X...XX.', 'XX.XX..', '.XXX...', '..X....'];
   const pxIcon = (rows, c) => '<svg viewBox="0 0 7 6" width="14" height="12" shape-rendering="crispEdges" aria-hidden="true">' + rows.map((r, y) => [...r].map((ch, x) => ch === 'X' ? '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + c + '"/>' : '').join('')).join('') + '</svg>';
-  // os 3 passos do nível: os que já passaram ganham ✓, o atual pisca, o chefe tem caveira
+  // os passos da região (mapa.js): os que já passaram ganham ✓, o atual pisca, o chefe tem caveira
   function stepsHTML() {
-    const short = ['Pequena', 'Grande', 'Chefe'];
-    return short.map((nm, i) => {
-      const boss = i === 2, cls = 'st' + (i < S.phase ? ' done' : i === S.phase ? ' now' : '') + (boss ? ' boss' : '');
-      const icon = i < S.phase ? pxIcon(CHECK, '#0b1416') : boss ? pxIcon(SKULL, i === S.phase ? '#ffffff' : '#ff9a8a') : '';
-      return (i ? '<span class="ln' + (i <= S.phase ? ' done' : '') + '"></span>' : '') + '<span class="' + cls + '"><i>' + icon + '</i>' + nm + '</span>';
+    return (S.mapa ? Mapa.passos(S) : []).map((p, i) => {
+      const cls = 'st' + (p.foi ? ' done' : p.agora ? ' now' : '') + (p.chefe ? ' boss' : '');
+      const icon = p.foi ? pxIcon(CHECK, '#0b1416') : p.chefe ? pxIcon(SKULL, p.agora ? '#ffffff' : '#ff9a8a') : '';
+      return (i ? '<span class="ln' + (p.foi || p.agora ? ' done' : '') + '"></span>' : '') + '<span class="' + cls + '"><i>' + icon + '</i>' + p.nome + '</span>';
     }).join('');
   }
   // enche a barra até v: a parte branca pula na hora e a cor vem atrás
@@ -1746,11 +1781,11 @@ body.aula .sbar .acts button{position:relative}
   function renderHUD() {
     if (!S) return;
     const boss = S.boss && C.BOSSES[S.boss];
-    const key = S.level * 3 + S.phase, fresh = key !== hudKey;
+    const key = S.mapa ? S.seed + S.mapa.trilha.join() + S.mapa.dentro : 'aula', fresh = key !== hudKey;
     if (fresh) {
       hudKey = key; lastRest = null; lastMask = ''; lastLast = false;
-      $('lvl').textContent = 'Nível ' + (S.level + 1);
-      $('lvlof').textContent = 'de ' + C.CONFIG.levels;
+      $('lvl').textContent = Mapa.regiao(S).nome;
+      $('lvlof').textContent = S.mapa && S.mapa.dentro ? Mapa.nome(S, Mapa.aqui(S)) : '';
       $('steps').innerHTML = stepsHTML();
     }
     $('ph').innerHTML = boss ? '<b>Chefe: ' + boss.name + '.</b> ' + boss.desc : '';
@@ -1761,7 +1796,7 @@ body.aula .sbar .acts button{position:relative}
     const rest = C.remaining(S);
     // a mão de agora (quadradinho apagado = peça já jogada) e as próximas, de 3 em 3 (a última pode ser menor)
     const hd = S.hand || [], mask = hd.map(p => p ? 1 : 0).join('');
-    const fut = []; for (let l = S.left; l > 0; l -= 3) fut.push(Math.min(3, l));
+    const fut = [], mm = C.maoDe(S); for (let l = S.left; l > 0; l -= mm) fut.push(Math.min(mm, l));
     const hk = mask + '|' + fut.join(',');
     if ($('hands').dataset.k !== hk) {
       const newHand = hd.length && !mask.includes('0') && lastMask !== mask;
@@ -1786,7 +1821,7 @@ body.aula .sbar .acts button{position:relative}
     const left = C.comboLeft(S);
     paintCombo(left);
     // combo: os quadradinhos são as peças que ainda dá pra jogar sem perder o combo
-    const ch = S.combo > 0 ? 'Combo ×' + S.combo + [0, 1, 2].map(i => '<i' + (i < left ? '' : ' class="off"') + '></i>').join('') : '';
+    const ch = S.combo > 0 ? 'Combo ×' + S.combo + Array.from({ length: C.graca(S) }, (_, i) => '<i class="' + (i < left ? '' : 'off') + (i > 2 ? ' ar' : '') + '"></i>').join('') : '';
     if ($('combo').innerHTML !== ch) { $('combo').innerHTML = ch; if (ch && !reduce) { $('combo').classList.remove('pop'); void $('combo').offsetWidth; $('combo').classList.add('pop'); } }
     $('coins').textContent = num(S.coins);
     renderRelics();
@@ -1816,6 +1851,12 @@ body.aula .sbar .acts button{position:relative}
     safira: ['................', '................', '................', '.....kkkkkk.....', '....kwubbbbk....', '...kuubbbbbBk...', '..kuubbbbbbBBk..', '.kBBBBBBBBBBBBk.', '.kubbbbbbbbbbBk.', '..kubbbbbbbbBk..', '...kubbbbbbBk...', '....kubbbbBk....', '.....kubbBk.....', '......kbBk......', '.......kk.......', '................'],
     ametista: ['................', '................', '................', '.....kkkkkk.....', '....kweppppk....', '...keepppppPk...', '..keeppppppPPk..', '.kPPPPPPPPPPPPk.', '.keppppppppppPk.', '..keppppppppPk..', '...keppppppPk...', '....keppppPk....', '.....keppPk.....', '......kpPk......', '.......kk.......', '................'],
     arcoiris: ['................', '................', '................', '................', '.....kkkkkk.....', '...kkrrrrrrkk...', '..krryyyyyyrrk..', '.krryggggggyrrk.', 'kkryggbbbbggyrkk', 'kryggbkkkkbggyrk', 'kkkkbk....kbkkkk', 'kwwwkk....kkwwwk', 'kwwwwwk..kwwwwwk', 'kswwwsk..kswwwsk', '.kkkkk....kkkkk.', '................'],
+    // ---- as que mudam o jeito de jogar
+    folego: ['................', '......kkkkk.....', '.....kuuvvuk....', '....kuvkkkvuk...', '....kvk...kvk...', '....kkk..kkvk...', '.kkkkkkkkkvuk...', 'kvvvvvvvvvukkkk.', '.kkkkkkkkkkkvvuk', '..kkkkkkkkkkkkvu', '.kuvvvvvvvvvvvuk', '..kkkkkkkkvkkkk.', '........kkvuk...', '.......kvkvuk...', '.......kvvuk....', '........kkk.....'],
+    fragil: ['................', '.kkkkkkk..kkkkk.', '.kwuubbk..kubbk.', '.kuubbk..kkbbBk.', '.kubbbbk..kbbBk.', '.kbbbbk..kbbbBk.', '.kbBBBBk..kBBBk.', '.kkkkkkk.kkkkkk.', '................', '..kkkkkk.kkkkkk.', '.kwuubk..kuubbk.', '.kuubbbk..kbbBk.', '.kubbbk..kkbbBk.', '.kbBBBBk..kBBBk.', '.kkkkkkk..kkkkk.', '................'],
+    avalanche: ['.......kk.......', '......kwwk......', '.....kwwwvk.....', '.....kwwvvk.....', '....kwwwvvvk....', '...kwvwvvSvvk...', '...kvSvvSSSvk...', '..kSSSsSSSsSSk..', '.kSSkkkkSSSSSSk.', '.kSkwwvvkSkkkSk.', 'kkkkwvvvkkwwvkkk', 'kwvkvvvSkwwvvkwk', 'kvSkkkkkkwvvSkvk', '.kkkwwvkkkkkkkk.', '...kwvSk..kwvk..', '...kkkkk..kkkk..'],
+    recicla: ['................', '.....kkkkkk.....', '...kkhggggGkk...', '..khggkkkkgGGk..', '.khgkk....kkGGk.', '.kgGk..kk..kkGkk', 'kkkkkkkhGkkGGGGk', 'kGGgkkhggGkkGGk.', '.kGgkkkGGkk.kkk.', '..kgk..kk..kgk..', '.kkgkk....kkgGk.', '.khggGkkkkGgGk..', '..khgGggGGGGk...', '...kkkGGGGkk....', '......kkkk......', '................'],
+    pacto: ['..kkkkkkkkkkkk..', '.kllllllllllllk.', '.klwwwwwwwwwwYk.', '.klwSSSSSSSwwYk.', '.klwwwwwwwwwwYk.', '.klwSSSSSSSSwYk.', '.klwwwwwwwwwwYk.', '.klwSSSSkkkkwYk.', '.klwwwwkorrrkYk.', '.klwwwkorrrrRkk.', '.klwwwkrrrrrRkk.', '.kYYYYkrrrRRRkk.', '..kkkkkkRRRRkk..', '.......krkkrk...', '.......kRkkRk...', '........k..k....'],
     up_deitada: ['qqqqqqqqqqqqqqqq', 'qQqQqQqQqQqQqQqQ', 'qqqqqqqqqqqqqqqq', 'qQqQqQqQqQqQqQqQ', 'qqqqqqqqqqqqqqqq', 'qQqQqQqQqQqQqQqQ', 'lylylylylylylyly', 'yYyYyYyYyYyYyYyY', 'qqqqqqqqqqqqqqqq', 'qQqQqQqQqQqQqQqQ', 'qqqqqqqqqqqqqqqq', 'qQqQqQqQqQqQqQqQ', 'qqqqqqqqqqqqqqqq', 'qQqQqQqQqQqQqQqQ', 'qqqqqqqqqqqqqqqq', 'qQqQqQqQqQqQqQqQ'],
     up_empe: ['qqqqqqlyqqqqqqqq', 'qQqQqQyYqQqQqQqQ', 'qqqqqqlyqqqqqqqq', 'qQqQqQyYqQqQqQqQ', 'qqqqqqlyqqqqqqqq', 'qQqQqQyYqQqQqQqQ', 'qqqqqqlyqqqqqqqq', 'qQqQqQyYqQqQqQqQ', 'qqqqqqlyqqqqqqqq', 'qQqQqQyYqQqQqQqQ', 'qqqqqqlyqqqqqqqq', 'qQqQqQyYqQqQqQqQ', 'qqqqqqlyqqqqqqqq', 'qQqQqQyYqQqQqQqQ', 'qqqqqqlyqqqqqqqq', 'qQqQqQyYqQqQqQqQ'],
     up_dupla: ['qqqqqqqqqqqqqqqq', 'qQqQqQqQqQqQqQqQ', 'qqqqqqqqqqqqqqqq', 'qQqQqQqQqQqQqQqQ', 'qqqqqqqqqqqqqqqq', 'qQqQqQqQqQqQqQqQ', 'ubububububububub', 'bBbBbBbBbBbBbBbB', 'ubububububububub', 'bBbBbBbBbBbBbBbB', 'qqqqqqqqqqqqqqqq', 'qQqQqQqQqQqQqQqQ', 'qqqqqqqqqqqqqqqq', 'qQqQqQqQqQqQqQqQ', 'qqqqqqqqqqqqqqqq', 'qQqQqQqQqQqQqQqQ'],
@@ -1847,6 +1888,8 @@ body.aula .sbar .acts button{position:relative}
     if (R.id === 'avarento') return mais(2 * Math.floor(T.coins / 5), 'Mult', 'm');
     if (R.id === 'domino') return mais(R.x, 'Mult', 'm');
     if (R.id === 'juros') return mais(jurosDe(T.coins, true), 'moedas', 'c');
+    const muda = { folego: { t: '5', v: 5, u: 'peças de combo', k: 't' }, fragil: { t: 'solta', v: 1, u: 'os blocos cortados', k: 't' }, recicla: { t: '+1', v: 1, u: 'peça', k: 't' } }[R.id];
+    if (muda) return muda;
     const v = R.id === 'ultima' || R.id === 'arcoiris' ? 3 : 2;
     return { t: '×' + v, v, u: 'Mult', k: 'x', off: R.id === 'ultima' && T.status === 'play' && T.left > 0 ? falta : '' };
   }
@@ -2054,7 +2097,7 @@ body.aula .sbar .acts button{position:relative}
     if (!T) { if (b) b.remove(); badgeN = 0; return; }
     E.board.classList.add('t' + T.t);
     if (!b) { b = document.createElement('div'); b.className = 'cbadge'; b.setAttribute('aria-hidden', 'true'); E.wrap.appendChild(b); }
-    const html = '<b>×' + S.combo + '</b><span>' + [0, 1, 2].map(i => '<em' + (i < left ? '' : ' class="off"') + '></em>').join('') + '</span>';
+    const html = '<b>×' + S.combo + '</b><span>' + Array.from({ length: C.graca(S) }, (_, i) => '<em class="' + (i < left ? '' : 'off') + (i > 2 ? ' ar' : '') + '"></em>').join('') + '</span>';
     if (b.innerHTML !== html) b.innerHTML = html;
     b.classList.toggle('warn', left === 1);
     if (S.combo > badgeN && !reduce) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
@@ -2588,13 +2631,13 @@ body.aula .sbar .acts button{position:relative}
 
   // Dicas do tutorial, como um guia: o jogo pausa, o Bobinho aparece no canto com o balão
   // e destaca o que ele está explicando. Cada dica aparece uma vez só (fica salvo no navegador).
-  const TIPS_KEY = 'proto-puzzle-tips';
+  const TIPS_KEY = 'laboratorio-cartas-tips';
   let seen = {};
-  try { seen = JSON.parse(localStorage.getItem(TIPS_KEY)) || {}; } catch (e) {}
+  try { seen = JSON.parse(localStorage.getItem(TIPS_KEY) || '{}'); } catch (e) {}
   function markSeen(id) { seen[id] = 1; try { localStorage.setItem(TIPS_KEY, JSON.stringify(seen)); } catch (e) {} }
   // terminou o tutorial ou escolheu "Já sei jogar": o Bob não explica o básico (arrastar, fechar linha, as peças que acabam, a loja)
   const sabeJogar = () => ['aula', 'drag', 'clear', 'pecas', 'shop'].forEach(markSeen);
-  let coachOn = null, dicaPendente = null;
+  let coachOn = null, dicaPendente = null, aoFecharDica = null;
   function coach(id, face, html, target, where) {
     if (!settings.tips || seen[id] || coachOn || Aula.ativa) return false;
     markSeen(id);
@@ -2602,7 +2645,7 @@ body.aula .sbar .acts button{position:relative}
     if (lit) lit.classList.add('lit');
     E.cbox.className = where === 'top' ? 'top' : 'bottom';
     E.cbox.innerHTML = bobHTML(face, true) + '<div class="say">' + html + '<small>Toque pra continuar</small></div>';
-    E.coach.hidden = false;
+    E.coach.hidden = false; E.coach.classList.toggle('noMapa', mapa.on);
     void E.cbox.offsetWidth;
     E.cbox.classList.add('pop');
     coachOn = { lit, desde: performance.now(), solta: id === 'drag' };
@@ -2614,6 +2657,7 @@ body.aula .sbar .acts button{position:relative}
     if (coachOn.lit) coachOn.lit.classList.remove('lit');
     coachOn = null;
     E.coach.hidden = true;
+    if (aoFecharDica) { const f = aoFecharDica; aoFecharDica = null; f(); }
   }
   // Qualquer toque fecha a dica. Na dica de arrastar, dá pra pegar a peça direto (a mão fica acesa por cima)
   // As outras esperam um instante antes de aceitar o toque: quem joga rápido não fecha sem ler
@@ -2628,11 +2672,11 @@ body.aula .sbar .acts button{position:relative}
     if (ev.cleared.length) {
       if (nova('clear')) return ['clear', 'feliz', 'Linha ou coluna completa some e pontua: <b>Fichas × Mult</b>. Mais linhas de uma vez, mais Mult.', '#calc', 'bottom'];
       if (ev.mono && S.colorsOn && S.boss !== 'semcor' && nova('mono')) return ['mono', 'feliz', 'Linha de uma cor só dá <b>+' + C.CONFIG.monoMult + ' Mult</b>.', '#calc', 'bottom'];
-      if (ev.combo >= 2 && nova('combo')) return ['combo', 'feliz', 'Combo! Limpe de novo em até ' + C.CONFIG.comboGrace + ' peças que ele cresce e dá mais Mult.', '#goal', 'bottom'];
+      if (ev.combo >= 2 && nova('combo')) return ['combo', 'feliz', 'Combo! Limpe de novo em até ' + C.graca(S) + ' peças que ele cresce e dá mais Mult.', '#goal', 'bottom'];
       if (ev.fired.length && nova('relic')) return ['relic', 'lambendo', 'Suas relíquias entram na conta sozinhas. Toque numa pra ver o que ela faz.', '#relics', 'bottom'];
       if (ev.parts.some(p => p.k === 'lvl') && nova('lvl')) return ['lvl', 'feliz', 'Sua melhoria de jogada entrou na conta: mais Fichas e mais Mult.', '#calc', 'bottom'];
     }
-    if (nova('pecas') && S.level === 0 && S.phase === 0 && S.stats.placed >= C.CONFIG.handSize) return ['pecas', 'normal', 'Aqui estão as peças que você ainda tem. Se elas acabarem antes da meta, a partida termina.', '#pcs', 'bottom'];
+    if (nova('pecas') && S.level === 0 && S.phase === 0 && S.stats.placed >= C.maoDe(S)) return ['pecas', 'normal', 'Aqui estão as peças que você ainda tem. Se elas acabarem antes da meta, a partida termina.', '#pcs', 'bottom'];
     if (nova('nofit') && S.hand.some(p => p && !C.fits(S, p.s))) return ['nofit', 'triste', 'Peça apagada não cabe em lugar nenhum agora. Limpe linhas pra abrir espaço.', '#hand', 'top'];
     return null;
   }
@@ -2681,6 +2725,7 @@ body.aula .sbar .acts button{position:relative}
       toca(ev, prevScore);
     } else {
       if (ev.comboLost) { E.calc.classList.add('old'); Sfx.play('comboLost'); comboLostFX(ev.combo); }
+      else if (S.combo > 0 && S.since === C.CONFIG.comboGrace && C.hasRelic(S, 'folego')) { E.calc.classList.add('old'); acende('folego'); Sfx.play('folego'); vibe(12); }   // aqui o combo teria acabado
       else { E.calc.classList.add('old'); if (S.combo > 1 && C.comboLeft(S) === 1) { Sfx.play('comboWarn'); vibe([15, 40, 15]); } }
       after();
       coachAfter(ev);
@@ -2724,7 +2769,8 @@ body.aula .sbar .acts button{position:relative}
     const T = label ? null : tierOf(n);
     b.style.fontSize = (T ? 41 + Math.min(5, n - 2) * 7 : 41 + Math.min(6, n) * 7) + 'px';
     b.style.color = T ? T.c : n >= 4 ? 'var(--mult)' : n === 3 ? '#ff9a3d' : 'var(--chips)';
-    if (T && n >= 3) b.innerHTML = T.word + '<small>COMBO ×' + n + '</small>';
+    if (label === 'AVALANCHE') { b.innerHTML = 'AVALANCHE<small>QUEDA ×' + n + ' · DOBRO</small>'; b.style.fontSize = 47 + Math.min(3, n - 2) * 4 + 'px'; b.style.color = '#cfe9f2'; }
+    else if (T && n >= 3) b.innerHTML = T.word + '<small>COMBO ×' + n + '</small>';
     else b.textContent = (label || 'COMBO') + ' ×' + n;
     E.wrap.appendChild(b);
     setTimeout(() => b.remove(), 1050);
@@ -2767,7 +2813,7 @@ body.aula .sbar .acts button{position:relative}
     if (ev.primeira && !Pontos.ocupado()) poePlacar(prevScore);
     Pontos.despacha();   // o número da etapa anterior sai da frente
     const done = new Promise(res => setTimeout(() => {
-      if (ev.chain > 1) banner(ev.chain, 'CADEIA'); else if (ev.combo >= 2) banner(ev.combo);
+      if (ev.chain > 1) banner(ev.chain, C.hasRelic(S, 'avalanche') ? 'AVALANCHE' : 'CADEIA'); else if (ev.combo >= 2) banner(ev.combo);
       scoreSeq(ev, prevScore).then(res);
     }, hold + 60));
     return { ms: maxD + 240, done };
@@ -3022,6 +3068,33 @@ body.aula .sbar .acts button{position:relative}
     });
   }
 
+  // ---------- As cartas que mudam o jogo ----------
+  // Cada uma tem um sinal só, curto, no lugar em que a coisa acontece. A relíquia pula na estante quando age
+  function acende(id) { const el = E.relics.children[S.relics.findIndex(r => r.id === id)]; if (el) { el.classList.remove('fire'); void el.offsetWidth; el.classList.add('fire'); } }
+  // Fragilidade: os blocos que sobraram da peça racham antes de cair
+  function racha(st) {
+    if (!st.quebrou.length) return;
+    acende('fragil'); Sfx.play('racha'); vibe([8, 20, 8]);
+    if (reduce) return;
+    for (const k of st.quebrou) {
+      const el = E.board.children[k], q = el.getBoundingClientRect(), i = document.createElement('i'); i.className = 'trinca'; el.appendChild(i); el.classList.add('racha');
+      burst(q.left + q.width / 2, q.top + q.height / 2, COLORS[st.before[k]], 3, 0.42); setTimeout(() => { i.remove(); el.classList.remove('racha'); }, 300);
+    }
+  }
+  // Avalanche: a queda fechou outra linha. O chão ronca e cai poeira de cima da linha
+  function desaba(st) {
+    acende('avalanche'); Sfx.play('avalanche', { n: st.chain }); shakeBoard(px * Math.min(7, 3 + st.chain), 360); vibe([30, 20, 50]);
+    const b = E.board.getBoundingClientRect(), n = S.n; for (let i = 0; i < 7; i++) setTimeout(() => burst(b.left + b.width * (i * 5 % 7 + .5) / 7, b.top + 6, i % 2 ? '#cfe9f2' : '#8fa3a1', 2, 0.35), i * 28);
+  }
+  // Reciclagem: a peça volta voando da linha até o contador
+  function devolve(st) {
+    const conta = $('pieces'), chega = () => { conta.classList.remove('mais'); void conta.offsetWidth; conta.classList.add('mais'); setTimeout(() => conta.classList.remove('mais'), 700); Sfx.play('recicla'); vibe(14); };
+    acende('recicla'); if (reduce) return chega();
+    const b = E.board.getBoundingClientRect(), a = conta.getBoundingClientRect(), y = b.top + b.height * (st.cleared.reduce((s, k) => s + Math.floor(k / S.n), 0) / st.cleared.length + .5) / S.n, d = document.createElement('div'); d.className = 'volta'; d.textContent = '+1'; document.body.appendChild(d);
+    const w = d.offsetWidth / 2, h = d.offsetHeight / 2, em = (x, y, s) => 'translate(' + (x - w) + 'px,' + (y - h) + 'px) scale(' + s + ')', x0 = b.right - b.width * .14;   // na ponta da linha: o meio é dos pontos
+    const v = d.animate([{ transform: em(x0, y, .4), opacity: 0 }, { transform: em(x0, y - 14, 1.25), opacity: 1, offset: .3 }, { transform: em(x0, y - 14, 1), opacity: 1, offset: .5 }, { transform: em(a.left + a.width / 2, a.top + a.height / 2, .7), opacity: 1 }], { duration: 760, easing: 'cubic-bezier(.4,0,.3,1)' }); v.onfinish = v.oncancel = () => { d.remove(); chega(); };
+  }
+
   // Cada etapa da jogada: estoura as linhas, as peças sem apoio caem nos espaços vazios
   // e a conta acontece. Se a queda fechar outra linha, repete (cadeia ×2, ×3...).
   const pause = ms => new Promise(r => setTimeout(r, ms));
@@ -3032,6 +3105,10 @@ body.aula .sbar .acts button{position:relative}
       if (j) renderBoard(st.before);
       const sev = Object.assign({}, st, { placed: j ? st.cleared : ev.placed, color: ev.color, endScore: score + st.points, primeira: !j, ultima: j === ev.steps.length - 1 });
       const fx = clearFX(sev, score);
+      if (st.ativou.includes('folego')) { acende('folego'); Sfx.play('folego'); }
+      if (st.quebrou.length) setTimeout(() => racha(st), reduce ? 0 : 100);
+      if (j && C.hasRelic(S, 'avalanche')) desaba(st);
+      if (ev.reciclou && st === ev.steps.find(x => x.ativou.includes('recicla'))) setTimeout(() => devolve(st), reduce ? 0 : 160);
       await pause(fx.ms);
       renderBoard(st.after);
       const cai = animateFall(st.falls || []);
@@ -3075,23 +3152,29 @@ body.aula .sbar .acts button{position:relative}
     if (Aula.depois()) return;
     if (S.status === 'play') { dica(); return; }
     busy = true;
-    // meta batida (vai pra loja): comemora e mostra o placar da fase antes
-    if (S.status === 'shop') { setTimeout(() => winSummary().then(() => { busy = false; showState(); }), reduce ? 60 : 90); return; }
+    // meta batida: comemora, mostra o placar da fase e volta pro mapa
+    if (S.status === 'shop') { setTimeout(() => winSummary().then(o => voltaDaFase(o)), reduce ? 60 : 90); return; }
     if (S.status === 'lost') { loseMoment().then(() => { busy = false; showState(); }); return; }
-    setTimeout(() => { busy = false; showState(); }, reduce ? 200 : 550);
+    // chefe vencido: a queda dele é no mapa, e a tela de vitória vem depois
+    recordInfo();   // o recorde vale desde já, mesmo se a pessoa fechar a página no meio da comemoração
+    setTimeout(async () => { await festa(true); Fogo.out(); voltaDaFase({ venceu: true }); }, reduce ? 60 : 90);
+  }
+  // o: { venceu } quando foi o chefe, ou { blocos } com a última jogada, que sai do placar e vira a ponte do mapa
+  function voltaDaFase(o) {
+    if (Lab.fim && Lab.fim(S, () => { const v = $('sumv'); if (v) v.remove(); $('bar').classList.remove('full', 'near'); busy = false; zeraItens(); })) return;   // laboratório: fase isolada
+    mapa.volta(o.venceu || S.mapa.travessia ? o : { concluiu: Mapa.ultimaFase(S), cor: '#34d399' }, () => { const v = $('sumv'); if (v) v.remove(); $('bar').classList.remove('full', 'near'); busy = false; zeraItens(); });
   }
 
   // ---------- Placar da fase ----------
   // META BATIDA! com chuva de pixels, depois sobe um resumo: pontos e cada moeda que você ganhou,
-  // linha por linha, com o total contando moeda por moeda. Tocar acelera; o botão leva pra loja.
-  let sumSkip = false;
-  document.addEventListener('pointerdown', e => { if ($('sumv') && !e.target.closest('button')) sumSkip = true; }, true);
-  async function winSummary() {
-    const boss = S.phase === 2, rw = S.lastReward, before = S.coins - rw.total, left = C.remaining(S);
-    sumSkip = false;
-    const w = ms => sumSkip || reduce ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
+  // linha por linha, com o total contando moeda por moeda. Tocar acelera; o botão leva de volta ao mapa.
+  // Um toque em qualquer momento, desde o "META BATIDA!", corta a espera que estiver correndo.
+  let sumSkip = false, sumAcorda = null, emFesta = false;
+  document.addEventListener('pointerdown', e => { if ((emFesta || $('sumv')) && !e.target.closest('button')) { sumSkip = true; if (sumAcorda) sumAcorda(); } }, true);
+  const sumW = ms => sumSkip || reduce ? Promise.resolve() : new Promise(r => { let h = 0; const fim = () => { clearTimeout(h); if (sumAcorda === fim) sumAcorda = null; r(); }; sumAcorda = fim; h = setTimeout(fim, ms); });
+  async function festa(boss) {
+    sumSkip = false; emFesta = true;
     $('bar').classList.add('full');
-    $('coins').textContent = num(before);
     const b = document.createElement('div');
     b.className = 'cbanner win' + (boss ? ' boss' : '');
     b.style.top = E.board.offsetTop + E.board.offsetHeight * 0.3 + 'px';
@@ -3104,53 +3187,55 @@ body.aula .sbar .acts button{position:relative}
       for (const x of [0.25, 0.75]) COLORS.concat('#ffffff').forEach(c => burst(r.left + r.width * x, r.top, c, boss ? 8 : 6, 1.6));
     }
     Sfx.play('won'); vibe(boss ? [40, 40, 40, 40, 80] : [30, 40, 30, 40, 60]);
-    await w(800);
+    await sumW(800); emFesta = false;
+  }
+  async function winSummary() {
+    const boss = S.phase === 2, rw = S.lastReward, before = S.coins - rw.total, left = C.remaining(S), w = sumW, onde = Mapa.nome(S, Mapa.ultimaFase(S));
+    $('coins').textContent = num(before);
+    await festa(boss);
     const rows = [['pts', 'Pontos', num(S.score) + ' / ' + num(S.target)], ['', boss ? 'Chefe vencido' : 'Meta batida', '+' + rw.base]];
     if (rw.leftover) rows.push(['', 'Sobraram ' + left + (left > 1 ? ' peças' : ' peça') + (left > C.CONFIG.leftoverCap ? ' (máx. +' + C.CONFIG.leftoverCap + ')' : ''), '+' + rw.leftover]);
     if (rw.interest) rows.push(['', 'Juros (' + before + ' guardadas)', '+' + rw.interest]);
+    if (rw.extra) rows.push(['', 'Bônus · ' + onde, '+' + rw.extra]);
+    // As linhas que a última jogada limpou: são elas que atravessam a cortina e viram a ponte do mapa
+    const faixas = S.mapa.travessia && S.mapa.pontes[S.mapa.travessia], px1 = mapa.pixel, lado = Math.round((faixas && faixas.length > 2 ? 17 : 23) / px1) * px1;
     const v = document.createElement('div');
     v.id = 'sumv';
-    v.innerHTML = '<div class="smc' + (boss ? ' boss' : '') + '"><div class="smtop">' + bobHTML('feliz', true) + '<h2>' + (boss ? 'Chefe vencido!' : 'Fase completa!') + '<small>Nível ' + (S.level + 1) + ' · ' + C.CONFIG.phaseNames[S.phase] + '</small></h2></div><div class="smrows"></div><div class="smbtn"></div><div class="smhint">toque pra pular</div></div>';
+    v.innerHTML = '<div class="smc' + (boss ? ' boss' : '') + '"><div class="smtop">' + bobHTML('feliz', true) + '<h2>' + (boss ? 'Chefe vencido!' : 'Fase completa!') + '<small>' + onde + '</small></h2></div>' +
+      '<div class="smrows">' + rows.map(([cls, a, n]) => '<div class="smrw esp ' + cls + '"><span>' + a + '</span><span>' + n + '</span></div>').join('') + '<div class="smrw esp tot"><span>Total</span><span class="coin">+0</span></div></div>' +
+      (faixas ? '<div class="smponte" style="--sb:' + lado + 'px"><small>Sua última jogada vira a ponte</small><div class="smfx" aria-hidden="true">' + faixas.map((l, f) => '<div>' + l.map((c, i) => '<i data-i="' + i + '" data-f="' + f + '" style="--c:' + COLORS[c] + ';--i:' + (i + f * 3) + '"></i>').join('') + '</div>').join('') + '</div></div>' : '') +
+      '<div class="smbtn"><button type="button" class="main">' + (faixas ? 'Construir a ponte' : S.lab && S.lab.cfg.modo === 'fase' ? 'Continuar' : 'Voltar ao mapa') + '</button></div><div class="smhint">toque pra pular</div></div>';
     document.body.appendChild(v);
     Fogo.out(true);   // apaga por trás do Placar, sem chiar por cima do latido
     Sfx.play('bark');
-    await w(380);
-    const list = v.querySelector('.smrows');
-    for (let i = 0; i < rows.length; i++) {
-      const [cls, a, t] = rows[i];
-      list.insertAdjacentHTML('beforeend', '<div class="smrw ' + cls + '"><span>' + a + '</span><span>' + t + '</span></div>');
-      if (!sumSkip) { Sfx.play('row', { i }); vibe(8); }
+    // O botão já vale desde o começo: quem não quer ver a conta não espera por ela. O lugar das linhas já está guardado, então ele não sai do lugar
+    const btn = v.querySelector('.smbtn button'); let foi = false; btn.focus({ preventScroll: true });
+    // (vale o dedo que encostou nele, não o clique: enquanto o placar ainda está caindo na tela, o clique sairia no lugar errado)
+    const tocou = new Promise(res => {
+      const vai = () => { foi = sumSkip = true; if (sumAcorda) sumAcorda(); res(); };
+      btn.addEventListener('click', vai, { once: true }); btn.addEventListener('pointerdown', () => document.addEventListener('pointerup', vai, { once: true }));
+    });
+    (async () => {
       await w(300);
-    }
-    list.insertAdjacentHTML('beforeend', '<div class="smrw tot"><span>Total</span><span class="coin">+0</span></div>');
-    const tc = list.querySelector('.tot .coin');
-    for (let i = 1; i <= rw.total; i++) { tc.textContent = '+' + i; $('coins').textContent = num(before + i); if (!sumSkip) Sfx.play('coin', { i }); await w(70); }
-    Sfx.play('buy'); vibe(25);
-    v.querySelector('.smhint').textContent = '';
-    v.querySelector('.smbtn').innerHTML = '<button type="button" class="main">Ir pra loja</button>';
-    const btn = v.querySelector('.smbtn button');
-    btn.focus();
-    // enquanto o jogador lê o Placar, a loja já é montada escondida: o toque só mostra (sem engasgo)
-    const prep = () => { if (S.status === 'shop' && document.body.contains(v) && !v.classList.contains('out')) showShop({ prep: true }); };
-    if (window.requestIdleCallback) requestIdleCallback(prep, { timeout: 500 }); else setTimeout(prep, 120);
-    await new Promise(res => btn.addEventListener('click', res, { once: true }));
-    Sfx.init(); Sfx.play('pick');
-    v.classList.add('out');
-    await new Promise(r => setTimeout(r, reduce ? 0 : 170));
-    v.remove();
-    $('bar').classList.remove('full');
+      const l = [...v.querySelectorAll('.smrw')], tot = l.pop(), tc = tot.querySelector('.coin');
+      for (let i = 0; i < l.length; i++) { l[i].classList.remove('esp'); if (!sumSkip) { Sfx.play('row', { i }); vibe(8); } await w(220); }
+      tot.classList.remove('esp');
+      for (let i = 1; i <= rw.total; i++) { tc.textContent = '+' + i; $('coins').textContent = num(before + i); if (!sumSkip) Sfx.play('coin', { i }); await w(60); }
+      v.querySelector('.smhint').textContent = '';
+      if (!foi) { Sfx.play('buy'); vibe(25); }
+    })();
+    await tocou;
+    Sfx.init(); Sfx.play('pick');   // o placar sai de cena atrás da cortina de blocos (voltaDaFase)
+    const r = btn.getBoundingClientRect(), blocos = [...v.querySelectorAll('.smfx i')].map(e => { const q = e.getBoundingClientRect(); return { i: +e.dataset.i, f: +e.dataset.f, x: q.left + 2, y: q.top + 2, s: q.width - 4, cor: e.style.getPropertyValue('--c') }; });
+    if (faixas && !reduce) v.querySelector('.smponte').classList.add('vai');
+    return { blocos, x: r.left + r.width / 2, y: r.top };
   }
 
   // ---------- Telas ----------
   function esc(v) { return String(v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
-  function phaseTitle(T) { return 'Nível ' + (T.level + 1) + ' · ' + C.CONFIG.phaseNames[T.phase]; }
-  function phaseText(T) {
-    const boss = T.boss && C.BOSSES[T.boss];
-    return '<p class="goalTxt">Faça <b>' + num(T.target) + '</b> pontos com <b>' + T.piecesTotal + '</b> peças.</p>' +
-      (boss ? '<p class="bossTxt"><b>Chefe: ' + boss.name + '.</b> ' + boss.desc + '</p>' : '');
-  }
+  const ondeParou = () => S.mapa ? Mapa.nome(S, Mapa.aqui(S)) : '';
   // ---------- Recorde (pontos na run, por dificuldade, guardado neste aparelho) ----------
-  const REC_KEY = 'proto-puzzle-record';
+  const REC_KEY = 'laboratorio-cartas-record';
   function recordInfo() {
     if (S.recordInfo) return S.recordInfo;   // calcula uma vez só por run (a tela pode abrir de novo)
     let rec = {};
@@ -3176,6 +3261,8 @@ body.aula .sbar .acts button{position:relative}
       Sfx.play('won'); vibe([30, 40, 30, 40, 60]);
     }, 350);
   }
+  // os caminhos que a pessoa escolheu nas bifurcações
+  const escolhas = () => S.mapa ? S.mapa.trilha.filter((id, i, t) => i && Mapa.lugar(S, t[i - 1]).vai.length > 1).map(id => Mapa.curto(S, id).toLowerCase()).join(' e ') : '';
   // ---------- Vitória da run: a build campeã ----------
   let vicRun = 0, vicSkip = false;
   function showVictory() {
@@ -3196,18 +3283,18 @@ body.aula .sbar .acts button{position:relative}
       : R.isNew ? '<div class="rec new' + H + '" id="vrec">PRIMEIRO RECORDE!<small>' + num(R.pts) + ' pontos no ' + diffName(S.diff) + '</small></div>'
       : '<div class="rec' + H + '" id="vrec">Seu recorde: <b>' + num(R.prev) + '</b> · faltaram ' + num(R.prev - R.pts) + '</div>';
     const acts = up
-      ? '<button class="main up" data-v="up" type="button">Subir pro ' + D[up].name + '<small>' + D[up].desc + '</small></button><div class="row2"><button data-v="same" type="button">Nova partida no ' + diffName(S.diff) + '</button><button data-v="opts" type="button">Opções</button></div>'
-      : '<button class="main up" data-v="same" type="button">Mais uma no ' + diffName(S.diff) + '<small>você venceu no mais difícil!</small></button><div class="row2 one"><button data-v="opts" type="button">Opções</button></div>';
+      ? '<button class="main up" data-v="same" type="button">Outra aventura<small>de novo no ' + diffName(S.diff) + '</small></button><div class="row2"><button data-v="up" type="button">Subir pro ' + D[up].name + '</button><button data-v="opts" type="button">Opções</button></div>'
+      : '<button class="main up" data-v="same" type="button">Outra aventura<small>você venceu no mais difícil!</small></button><div class="row2 one"><button data-v="opts" type="button">Opções</button></div>';
     const v = document.createElement('div');
     v.id = 'vicv'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Você venceu a partida');
     v.innerHTML = '<canvas id="vconf" aria-hidden="true"></canvas><div class="vc">' +
-      '<div class="pod"><div class="ped' + H + '" id="vped">' + bobHTML('feliz', true) + '<span class="stand">CAMPEÃO</span></div><div class="tt"><div class="vt' + H + '" id="vt">VOCÊ VENCEU!</div><div class="vs' + H + '" id="vs">' + C.CONFIG.levels * 3 + ' fases no <b>' + diffName(S.diff) + '</b></div></div></div>' +
+      '<div class="pod"><div class="ped' + H + '" id="vped">' + bobHTML('feliz', true) + '<span class="stand">CAMPEÃO</span></div><div class="tt"><div class="vt' + H + '" id="vt">REGIÃO VENCIDA!</div><div class="vs' + H + '" id="vs">' + Mapa.regiao(S).nome + ' no <b>' + diffName(S.diff) + '</b>' + (escolhas() ? ' · rota <b>' + escolhas() + '</b>' : '') + '</div></div></div>' +
       '<div class="build' + H + '" id="vbuild"><h3>COMO VOCÊ VENCEU' + (melhor ? '<small>pontos de cada relíquia</small>' : '') + '</h3><div class="rels">' +
       (S.relics.length ? S.relics.map((x, i) => '<div class="rcard' + (melhor && rende[i] === melhor ? ' melhor' : '') + H + '" id="vr' + i + '" data-raridade="' + C.RELICS[x.id].rarity + '"><i>' + iconSVG(x.id) + '</i><small>' + esc(C.RELICS[x.id].name) + '</small>' + (x.pts ? x.id === 'juros' ? '<span class="coin">' + num(x.pts) + '</span>' : '<b class="kf">+' + num(x.pts) + '</b>' : '') + '</div>').join('') : '<p>Nenhuma relíquia: venceu no braço!</p>') + '</div>' +
       (ups.length ? '<div class="ups">' + ups.map(([nm, lv], i) => '<span class="' + H + '" id="vu' + i + '">' + esc(nm) + ' <b>nv' + lv + '</b></span>').join('') + '</div>' : '') + '</div>' +
       '<div class="score">' + rows.map(([k, val, pre], i) => '<div class="srow' + H + '" id="vs' + i + '"><small>' + k + '</small><i></i><b id="vv' + i + '">' + (animate ? '0' : pre + num(val)) + '</b></div>').join('') +
       '<div class="srow total' + H + '" id="vtot"><small>Pontos na partida</small><i></i><b id="vpts">' + (animate ? '0' : num(st.points)) + '</b></div></div>' +
-      rec + '<div class="vacts' + H + '" id="vacts">' + acts + '</div>' +
+      rec + '<div class="vacts' + H + '" id="vacts"><p class="fimProt">O caminho continua, mas o Protótipo 1 termina aqui. Por enquanto!</p>' + acts + '</div>' +
       '<details class="' + H + '" id="vdet"><summary>Detalhes da partida</summary>' + statsHTML() + '</details></div>';
     document.body.appendChild(v);
     v.addEventListener('pointerdown', e => { if (!e.target.closest('button,summary,details')) vicSkip = true; });
@@ -3301,21 +3388,22 @@ body.aula .sbar .acts button{position:relative}
     return '<div class="qa">' + bobHTML('triste', false) + '<h2' + (pct < 0.7 ? ' class="red"' : '') + '>' + title + '</h2>' +
       '<div class="sub">' + why + ' Faltaram <b>' + num(falta) + '</b> pontos.</div>' +
       '<div class="qbar"><i class="fill" id="qfill"></i><i class="gap" style="width:' + ((1 - pct) * 100) + '%"></i><i class="seg"></i><span class="now">' + num(S.score) + '</span><span class="flag">' + num(S.target) + '</span></div>' +
-      '<div class="sub" style="font-size:17px">Nível ' + (S.level + 1) + ' · ' + C.CONFIG.phaseNames[S.phase] + ' · ' + num(S.stats.points) + ' pontos na partida</div>' +
+      '<div class="sub" style="font-size:17px">' + ondeParou() + ' · ' + num(S.stats.points) + ' pontos na aventura</div>' +
       recordHTML() + '</div>' +
-      '<div class="acts"><button class="main" data-a="new" type="button">Mais uma</button><div class="row2"><button data-a="same" type="button">Repetir partida</button><button data-a="opts" type="button">Opções</button></div></div>' +
+      '<div class="acts"><button class="main" data-a="new" type="button">Nova aventura</button><div class="row2"><button data-a="same" type="button">Repetir esta</button><button data-a="opts" type="button">Opções</button></div></div>' +
       '<details><summary>Detalhes da partida e dificuldade</summary>' + statsHTML() + diffPicker() + '</details>';
   }
 
   function statsHTML() {
     const st = S.stats;
     const items = [
-      ['Chegou até', S.status === 'victory' ? 'O fim!' : 'Nível ' + (S.level + 1) + ' · ' + C.CONFIG.phaseNames[S.phase]],
+      ['Chegou até', S.status === 'victory' ? 'O fim!' : ondeParou()],
       ['Maior jogada', num(st.best)],
       ['Linhas limpas', st.lines],
       ['Maior combo', '×' + st.maxCombo],
     ];
     if (S.colorsOn) items.push(['Linhas de uma cor', st.mono]);
+    if (escolhas()) items.push(['Rota', escolhas()]);
     items.push(['Pontos na partida', num(st.points)]);
     items.push(['Moedas ganhas', st.coins]);
     items.push(['Melhorias', st.ups || 0]);
@@ -3337,7 +3425,7 @@ body.aula .sbar .acts button{position:relative}
     hideTip();
     closeCoach();
     E.shopv.hidden = true;
-    E.card.dataset.tela = '';
+    E.card.dataset.tela = ''; E.modal.classList.toggle('sobreMapa', !S && mapa.on);
     E.card.innerHTML = html;
     E.modal.hidden = false;
     const b = E.card.querySelector('button.main');
@@ -3345,25 +3433,25 @@ body.aula .sbar .acts button{position:relative}
   }
   function closeModal() { E.modal.hidden = true; }
 
+  // No mapa: a aventura está em andamento e nenhum encontro está aberto
+  const noMapa = () => !!S && !!S.mapa && !S.mapa.dentro && emAndamento(S);
   function showState() {
     if (!S) {
+      if (!mapa.on) mapa.mostra()();   // o mapa aparece atrás do convite
       // primeira vez: só o convite pra aprender jogando
-      if (!seen.aula) return modal('<h2>Protótipo</h2>' + bobRow('feliz', 'Oi, eu sou o Bob! Quer aprender a jogar? É rapidinho.') +
+      if (!seen.aula) return modal('<h2>Protótipo 1 · Vale</h2>' + bobRow('feliz', 'Oi, eu sou o Bob! Quer aprender a jogar? É rapidinho.') +
         '<div class="acts"><button class="main" data-a="aula" type="button">Aprender jogando</button><button data-a="jasei" type="button">Já sei jogar</button></div>');
-      return modal('<h2>Protótipo</h2>' +
-        bobRow('feliz', Aula.acabou ? 'Pronto, agora é pra valer! O resto eu explico quando aparecer.' : 'Complete linhas e bata a meta antes que as peças acabem.') +
+      return modal('<h2>Protótipo 1 · Vale</h2>' +
+        bobRow('feliz', Aula.acabou ? 'Pronto, agora é pra valer! O resto eu explico quando aparecer.' : 'Vença as fases, construa as pontes e atravesse o vale até o chefe!') +
         '<h3>Dificuldade</h3>' + diffPicker() +
-        '<div class="acts"><button class="main" data-a="go" type="button">Começar partida</button><div class="row2"><button data-a="aula" type="button">Como jogar</button><button data-a="opts" type="button">Opções</button></div></div>');
+        '<div class="acts"><button class="main" data-a="go" type="button">Começar aventura</button><div class="row2"><button data-a="aula" type="button">Como jogar</button><button data-a="opts" type="button">Opções</button></div></div>');
     }
+    if (noMapa()) { E.shopv.hidden = true; closeModal(); if (!mapa.on) mapa.mostra()(); return; }
     if (S.status === 'play') { E.shopv.hidden = true; return closeModal(); }
-    if (S.status === 'intro') {
-      return modal('<h2>' + phaseTitle(S) + '</h2>' +
-        (S.boss ? bobRow('triste', 'Cuidado: essa fase é de chefe!') : bobRow('normal', 'Bora! Bata a meta pra abrir a loja.')) + phaseText(S) +
-        '<div class="row"><button class="main" data-a="start" type="button">Jogar</button></div>');
-    }
     if (S.status === 'shop') return showShop();
-    if (S.status === 'victory') return showVictory();
+    if (S.status === 'victory') { if (!mapa.on) mapa.mostra()(); return showVictory(); }
     if (S.status === 'lost') {
+      if (Lab.fim && Lab.fim(S)) return closeModal();   // laboratório: fase isolada
       modal(lostHTML());
       const f = $('qfill'); if (f) setTimeout(() => { f.style.width = Math.min(100, S.score / S.target * 100) + '%'; }, reduce ? 0 : 80);
       celebrateRecord();
@@ -3388,6 +3476,8 @@ body.aula .sbar .acts button{position:relative}
     safira: ['×2 Mult', 'x', '3+ azuis'],
     ametista: ['×2 Mult', 'x', '3+ roxos'],
     arcoiris: ['×3 Mult', 'x', 'até 2 cores'],
+    folego: ['5 peças', 't', 'segura o combo'], fragil: ['Quebra', 't', 'a peça cortada'], avalanche: ['×2 Mult', 'x', 'em cada queda'],
+    recicla: ['+1 peça', 't', 'com 2+ linhas'], pacto: ['×2 Mult', 'x', 'mão de 2 peças'],
   };
   // pinta os valores de um texto com as mesmas cores ("+4 Mult", "×2 Mult", "+50 Fichas", "+2 moedas")
   const colorize = t => t.replace(/([+×]\d+) (Mult|Fichas|moedas)/g, (m, v, u) => '<b class="k' + (u === 'Fichas' ? 'f' : u === 'moedas' ? 'c' : v[0] === '×' ? 'x' : 'm') + '">' + m + '</b>');
@@ -3404,7 +3494,7 @@ body.aula .sbar .acts button{position:relative}
     let p = 900;
     for (const r of o.rows || []) for (let c = 0; c < n; c++) { T.board[r * n + c] = cs[c % cs.length]; T.pid[r * n + c] = p++; }
     for (const c of o.cols || []) for (let r = 0; r < n; r++) { T.board[r * n + c] = cs[r % cs.length]; T.pid[r * n + c] = p++; }
-    return C.clearStep(T, !!o.last, 1);
+    return C.clearStep(T, !!o.last, o.chain || 1);
   }
   function exemplo(kind, id) {
     const n = C.CONFIG.size, clone = () => JSON.parse(JSON.stringify(S));
@@ -3423,6 +3513,8 @@ body.aula .sbar .acts button{position:relative}
         return { label: 'guardando ' + v + ' moedas', html: '<span class="exa"><b class="kc">+' + jurosDe(v, false) + '</b> de juros</span><span class="exarr">→</span><span class="exb"><b class="kc grow">+' + jurosDe(v, true) + '</b> de juros</span>', pct: '' };
       }
       if (R.color != null) { const ot = [0, 1, 2, 3, 4].filter(c => c !== R.color); o.colors = [R.color, R.color, R.color, ot[0], ot[1], ot[0], ot[1], ot[0], ot[1]]; label = '1 linha com 3 ' + CN[R.color]; }
+      if (['folego', 'fragil', 'recicla'].includes(id)) return null;   // não somam pontos: a descrição já diz tudo
+      if (id === 'avalanche') { o.chain = 2; label = '1 linha fechada por uma queda'; }
       if (id === 'arcoiris') { o.colors = [0, 1]; label = '1 linha com 2 cores'; }
       if (id === 'ultima') { o.last = true; label = '1 linha na última mão'; }
       if (id === 'colecionador') label = '1 linha · com ' + (S.relics.length + 1) + (S.relics.length ? ' relíquias' : ' relíquia');
@@ -3471,6 +3563,7 @@ body.aula .sbar .acts button{position:relative}
     if (shopMsg) { const m = shopMsg; shopMsg = null; return m; }
     if (shopTipKey !== key && settings.tips && !seen.shop) { markSeen('shop'); shopTipKey = key; }
     if (shopTipKey === key) return ['lambendo', SHOP_TIP];
+    if (Mapa.lugar(S, Mapa.aqui(S)).vai.length > 1) return ['lambendo', 'Tem dois caminhos à frente! Espia antes de gastar.'];
     if (T.boss) return ['triste', 'A próxima é chefe: <b>' + C.BOSSES[T.boss].name + '</b>. ' + C.BOSSES[T.boss].desc];
     return ['lambendo', SHOP_LINES[key % SHOP_LINES.length]];
   }
@@ -3587,13 +3680,20 @@ body.aula .sbar .acts button{position:relative}
         '<div class="acts"><button type="button" data-s="back">Voltar</button><button type="button" data-s="buy"' + (ok ? ' class="main"' : ' disabled') + '>' + buyL(label, ok, C.CONFIG.upPrice) + '</button></div>';
     }
     if (Aula.naLoja) return Aula.barraLoja();
-    const nb = T.boss && C.BOSSES[T.boss];
+    const nb = T.boss && C.BOSSES[T.boss], vai = Mapa.lugar(S, Mapa.aqui(S)).vai;
+    // Antes de uma bifurcação, as duas rotas ficam à vista: dá pra decidir a compra sabendo o que vem. Tocar nelas abaixa o balcão e mostra o vale
+    const rotas = Mapa.rotas(S).map(id => Mapa.ficha(S, id));
+    if (rotas.length) return '<div class="prox"><button type="button" class="camin" data-s="caminhos" aria-label="Ver os caminhos no mapa. ' + rotas.map(F => Mapa.curto(S, F.id) + ': meta ' + F.meta + ', ' + F.pecas + ' peças, ' + (F.premio + F.extra) + ' moedas').join('. ') + '">' +
+      rotas.map(F => '<span class="' + (F.tipo === 'elite' ? 'elite' : 'normal') + '"><b>' + Mapa.curto(S, F.id) + '</b><em>' + F.pecas + ' peças</em><i class="coin">' + (F.premio + F.extra) + '</i></span>').join('') + '</button>' +
+      '<div class="acts"><button type="button" class="main" data-s="next">Voltar ao mapa</button></div></div>';
     // o texto e o botão dividem a linha: a altura que sobra é das ofertas
-    return '<div class="prox"><div class="next"><small>Próxima: ' + phaseTitle(T) + '</small><b>' + num(T.target) + ' pontos com ' + T.piecesTotal + ' peças</b></div>' +
-      '<div class="acts"><button type="button" class="main" data-s="next">Próxima fase</button></div>' + (nb ? '<span class="boss">Chefe: ' + nb.name + '. ' + nb.desc + '</span>' : '') + '</div>';
+    return '<div class="prox"><div class="next">' + (vai.length !== 1 ? '<small>Depois daqui</small><b>' + (vai.map(id => Mapa.curto(S, id)).join(' ou ') || 'O fim da região') + '</b>'
+        : '<small>Depois daqui: ' + Mapa.curto(S, vai[0]).toLowerCase() + '</small><b>' + num(T.target) + ' pontos com ' + T.piecesTotal + ' peças</b>') + '</div>' +
+      '<div class="acts"><button type="button" class="main" data-s="next">Voltar ao mapa</button></div>' + (nb ? '<span class="boss">Chefe: ' + nb.name + '. ' + nb.desc + '</span>' : '') + '</div>';
   }
 
-  function nextT() { const T = JSON.parse(JSON.stringify(S)); C.nextPhase(T); return T; }
+  // Como vai ser a próxima fase do caminho (no tutorial não tem mapa: é a que o núcleo daria)
+  function nextT() { const id = S.mapa && Mapa.proximaFase(S); if (id) return Mapa.espia(S, id); const T = JSON.parse(JSON.stringify(S)); C.nextPhase(T); return T; }
   // Escolher (ou soltar) uma carta: troca só o destaque da carta, a barra de baixo e a fala do Bobinho.
   // Redesenhar a loja inteira a cada toque deixava a abertura dos detalhes travada.
   function pickCard(sel) {
@@ -3622,8 +3722,11 @@ body.aula .sbar .acts button{position:relative}
     Aula.apontaLoja();
   }
 
+  // O balcão sobe de novo depois de espiar os caminhos
+  function sobeBalcao() { E.shopv.inert = false; E.shopv.classList.remove('baixa'); lockBar(320); setTimeout(() => { if (!E.shopv.classList.contains('baixa') && !E.shopv.hidden) mapa.some(); }, reduce ? 0 : 270); }
   function showShop(opts) {
     opts = opts || {};
+    if (E.shopv.classList.contains('baixa')) { E.shopv.classList.remove('baixa'); E.shopv.inert = false; mapa.some(); }   // vinha das Opções, com o balcão abaixado
     guarda();
     const key = S.level * 3 + S.phase, sig = key + ':' + S.coins;
     // já montada enquanto o Placar estava aberto: só aparece, com as cartas sendo distribuídas
@@ -3641,8 +3744,7 @@ body.aula .sbar .acts button{position:relative}
     closeCoach();
     hideTip();
     if (shopKey !== key) { shopKey = key; shopSel = null; shopDeal = true; }
-    const T = JSON.parse(JSON.stringify(S));
-    C.nextPhase(T);
+    const T = nextT();
     const [face, line] = shopLine(T);
     OfferReveal.stop();
     const old = E.shopv.querySelector('.sv'), keep = old ? old.scrollTop : 0;
@@ -3995,15 +4097,16 @@ body.aula .sbar .acts button{position:relative}
       shopMsg = ['lambendo', 'Deixa eu ver o que tem no fundo do estoque...'];
       showShop({ from });
     }
+    else if (a === 'caminhos') {   // o balcão abaixa e aparece o vale, com as duas rotas. A partida não muda: é só olhar
+      if (E.shopv.classList.contains('baixa')) return;
+      OfferReveal.stop(); hideTip(); Sfx.play('pick'); mapa.mostra({ espia: true })(); E.shopv.inert = true; E.shopv.classList.add('baixa');
+    }
     else if (a === 'next') {
       if (Aula.ativa) return Aula.fim();
-      OfferReveal.stop();
-      C.nextPhase(S); C.startPhase(S); guarda();
-      E.shopv.hidden = true;
-      hideTip();
-      zeraItens(); resetCalc(); renderAll(true); dica();
-      if ((S.items || []).length && coach('mochila', 'feliz', 'Seus itens ficam na mochila, e cada um vale ' + C.CONFIG.itemUses + ' usos. Toque nela quando precisar!', '#pockets', 'top')) return;
-      if (S.boss) coach('boss', 'triste', 'Fase de chefe: <b>' + C.BOSSES[S.boss].name + '</b>. ' + C.BOSSES[S.boss].desc, '#ph', 'bottom');
+      if (!S.mapa.dentro) return;   // já está saindo
+      OfferReveal.stop(); hideTip(); Sfx.play('pick');
+      const novo = Mapa.sai(S); guarda();
+      mapa.volta({ concluiu: novo && Mapa.aqui(S), cor: '#ffc53d' }, () => { E.shopv.hidden = true; shopSel = null; });
     }
   });
   // Com mouse, o Bobinho comenta a carta antes mesmo de você clicar
@@ -4057,22 +4160,65 @@ body.aula .sbar .acts button{position:relative}
       '<li><b>Dificuldade</b>: Fácil, Normal, Difícil e Brutal mudam só o tamanho das metas.</li>' +
       '<li><b>Melhorias de jogada</b>: cada nível soma Fichas e Mult no seu tipo de jogada (linha deitada, linha em pé, dupla, tripla+, cruz ou linha de cor).</li>' +
       '<li><b>Mochila</b>: cabem ' + C.CONFIG.bagSize + ' itens, comprados na loja, e cada um funciona ' + C.CONFIG.itemUses + ' vezes. O Giro deixa girar a mão toda, o Molde completa uma linha em que faltam até ' + C.CONFIG.moldMax + ' blocos e o Balde pinta uma linha ou coluna inteira.</li>' +
-      '<li><b>Moedas</b>: ' + C.CONFIG.rewards.join('/') + ' por meta batida (pequena/grande/chefe), +1 por peça que sobrou (até ' + C.CONFIG.leftoverCap + ') e juros de +1 a cada 5 guardadas (até ' + C.CONFIG.interestCap + ').</li></ul></details>' +
+      '<li><b>Mapa</b>: as linhas da jogada que vence a fase viram a ponte do rio. Toque num lugar pra ver o que tem lá; quem confirma é sempre o botão. Numa bifurcação só dá pra seguir por um lado.</li>' +
+      '<li><b>Moedas</b>: ' + C.CONFIG.rewards[0] + ' na fase inicial e ' + C.CONFIG.rewards[1] + ' na seguinte (o elite paga um bônus), +1 por peça que sobrou (até ' + C.CONFIG.leftoverCap + ') e juros de +1 a cada 5 guardadas (até ' + C.CONFIG.interestCap + ').</li></ul></details>' +
+      (TESTE ? '<h3>Atalhos de teste</h3><p class="small">Com eles, a partida deixa de contar no laboratório.</p><div class="row tight" style="margin-bottom:14px"><button data-a="t-vence" type="button">Quase vencendo</button><button data-a="t-perde" type="button">Quase perdendo</button><button data-a="t-moedas" type="button">+10 moedas</button></div>' : '') +
       '<div class="pe"><button class="main" data-a="back" type="button">' + (emAndamento(S) ? 'Voltar pro jogo' : 'Voltar') + '</button></div>');
     E.card.dataset.tela = 'opcoes';
   }
 
-  function startRun(seed) {
-    const vv = $('vicv'); if (vv) vv.remove();
-    $('app').classList.remove('gray'); E.board.classList.remove('lose');
-    zeraItens();
-    shopKey = -1;
-    S = C.newRun({ seed, colorsOn: settings.colorsOn, numColors: settings.numColors, diff: settings.diff });
-    guarda();
-    resetCalc();
-    renderAll();
-    showState();
+  // Atalhos de teste: abra com #teste no fim do endereço e eles aparecem nas Opções. Deixam a fase a uma jogada de acabar,
+  // pra experimentar o mapa sem jogar tudo de novo
+  const TESTE = location.hash === '#teste';
+  function quaseLa(vence) {
+    if (!S || S.status !== 'play' || !S.mapa) return;
+    if (S.lab) S.lab.atalho = true;   // laboratório: não entra nos resultados
+    const n = S.n; S.board.fill(-1); S.pid.fill(0); S.combo = S.since = 0;
+    if (vence) { for (let c = 1; c < n; c++) { S.board[(n - 1) * n + c] = c % S.numColors; S.pid[(n - 1) * n + c] = 9000 + c; } S.hand = [{ s: 'm1', c: 1 }, { s: 'o2', c: 3 }, null]; S.score = S.target - 10; }
+    else { S.hand = [{ s: 'm1', c: 1 }, null, null]; S.left = 0; S.items = []; S.uses = []; }
+    guarda(); zeraItens(); resetCalc(); renderAll();
   }
+
+  function startRun(seed) {
+    if (mapa.trocando) return;   // dois toques seguidos: a primeira aventura já está a caminho
+    S = (Lab.outra && Lab.outra(S, seed)) || Mapa.comeca(C.newRun({ seed, colorsOn: settings.colorsOn, numColors: settings.numColors, diff: settings.diff }));
+    guarda();
+    // tudo que estava na tela some atrás da cortina, e o mapa aparece
+    mapa.volta({ novo: true, cor: '#ffc53d' }, () => {
+      const vv = $('vicv'); if (vv) vv.remove();
+      $('app').classList.remove('gray'); E.board.classList.remove('lose');
+      zeraItens(); shopKey = -1; shopSel = null; E.shopv.hidden = true; busy = false;
+      resetCalc(); renderAll(); closeModal(); hideTip();
+    });
+  }
+
+  // ---------- O mapa ----------
+  // Telas dos encontros: o que abrir quando o jogador entra num lugar (a cortina de blocos está fechada) e o que fazer
+  // quando ela abre. Um tipo novo de encontro ganha uma linha aqui; o resto é com mapa/regioes.js.
+  const TELAS = {
+    fase: {
+      entra() { E.shopv.hidden = true; zeraItens(); resetCalc(); renderAll(); E.hand.style.visibility = 'hidden'; },
+      abre() {
+        E.hand.style.visibility = ''; renderHand(true); Sfx.play('deal'); dica(); coachFirst();
+        if ((S.items || []).length && coach('mochila', 'feliz', 'Seus itens ficam na mochila, e cada um vale ' + C.CONFIG.itemUses + ' usos. Toque nela quando precisar!', '#pockets', 'top')) return;
+        if (S.boss) coach('boss', 'triste', 'Fase de chefe: <b>' + C.BOSSES[S.boss].name + '</b>. ' + C.BOSSES[S.boss].desc, '#ph', 'bottom');
+      },
+    },
+    loja: {
+      entra() { shopSel = null; showShop({ prep: true }); },   // montada por trás da cortina: abrir é só mostrar
+      abre() { showShop(); },
+    },
+  };
+  const VIAGENS = 'laboratorio-cartas-viagens'; let viagens = 0; try { viagens = +localStorage.getItem(VIAGENS) || 0; } catch (e) {}   // quantas travessias a pessoa já viu: depois de duas, elas ficam mais rápidas
+  const mapa = window.MapaTela($('mapav'), {
+    estado: () => S, guarda, num, vibra: vibe, reduz: reduce,
+    liga() { Sfx.init(); Music.start(); }, som: Sfx.play,
+    entrou: tela => TELAS[tela].entra(), abriu: tela => TELAS[tela].abre(),
+    fim: () => showVictory(), opcoes: () => showOptions(), balcao: sobeBalcao,
+    viagens: () => viagens, viajou() { viagens++; try { localStorage.setItem(VIAGENS, viagens); } catch (e) {} },
+    coberto: () => !E.modal.hidden || !E.coach.hidden || !!$('vicv') || !!Lab.aberto,
+    dica: (id, cara, texto, onde) => coach(id, cara, texto, null, onde) ? new Promise(r => { aoFecharDica = r; }) : Promise.resolve(),
+  });
 
   E.card.addEventListener('click', e => {
     const gBtn = e.target.closest('button[data-g]');
@@ -4099,7 +4245,6 @@ body.aula .sbar .acts button{position:relative}
     Music.start();
     if (a === 'go' || a === 'new') startRun();
     else if (a === 'same') startRun(S.seed);
-    else if (a === 'start') { C.startPhase(S); guarda(); resetCalc(); renderAll(true); closeModal(); coachFirst(); }
     else if (a === 'nextsong') { Music.next(); }
     else if (a === 'clearsongs') { MusicDB.clear().then(() => Music.load()).then(() => { if (!E.modal.hidden && $('optMusic')) showOptions(); }); }
     else if (a === 'resettips') {
@@ -4112,6 +4257,8 @@ body.aula .sbar .acts button{position:relative}
     else if (a === 'aula') Aula.comeca();
     else if (a === 'jasei') { sabeJogar(); showState(); }
     else if (a === 'back') showState();
+    else if (a === 't-moedas') { if (S) { if (S.lab) S.lab.atalho = true; S.coins += 10; guarda(); renderHUD(); if (mapa.on) mapa.mostra()(); showState(); } }
+    else if (a === 't-vence' || a === 't-perde') { quaseLa(a === 't-vence'); showState(); }
     else if (a === 'apply') {
       // já tem partida em andamento: o primeiro toque só pergunta
       if (emAndamento(S) && !b.dataset.certeza) { b.dataset.certeza = 1; b.classList.add('perigo'); b.textContent = 'Apagar a atual? Toque de novo'; Sfx.play('miss'); return; }
@@ -4230,6 +4377,9 @@ body.aula .sbar .acts button{position:relative}
     ok: pixelArt(['..........kk', '.........kwk', '........kwwk', '.kk....kwwk.', 'kwwk..kwwk..', '.kwwkkwwk...', '..kwwwwk....', '...kwwk.....', '....kk......'], { k: '#0b2a20', w: '#d9ffe9' }, 'i-ok'),
     pote: pixelArt(POTE, POTE_CORES, 'i-pote'),
   };
+  // a troca: duas setas, a mão que vai e a que vem
+  const TROCA = pixelArt(['................', '..........kk....', '..........kak...', '.kkkkkkkkkkaak..', '.khaaaaaaaaaaak.', '.kAAAAAAAAAAak..', '.kkkkkkkkkkAk...', '..........kk....', '....kk..........', '...kck..........', '..kcckkkkkkkkkk.', '.kccccccccccchk.', '..kcCCCCCCCCCCk.', '...kCkkkkkkkkkk.', '....kk..........', '................'], { k: '#061113', a: '#ffb53d', A: '#c67a3a', h: '#fff1b8', c: '#4fb3ff', C: '#2b6fb0' }, 'i-troca');
+  ARTE.troca = TROCA;
 
   // o balde da loja é o mesmo pote, com três cores de tinta
   ARTE.balde = pixelArt(POTE.map(l => [...l].map((ch, x) => 'Ppq'.includes(ch) ? ({ P: 'RYU', p: 'ryu', q: 'cdv' })[ch][x < 6 ? 0 : x < 11 ? 1 : 2] : ch).join('')),
@@ -4243,11 +4393,14 @@ body.aula .sbar .acts button{position:relative}
     balde: pixelArt(['.....kkkkkk.....', '...kkllllllkk...', '..klkk....kkbk..', '.kkkkkkkkkkkkkk.', 'kPrrrrYzzzzUuuvk', 'kPrrrrYzzzzUuuvk', 'kRrrrrzzzzzuuuvk', '.krrkrzzkzzuukk.', '.kRrkRzzkzZvkbk.', '.kwkwkzZklkkbsk.', '.kwllkkkllbbbsk.', '.kwlllllbbbbssk.', '.kwlllllbbbbssk.', '.klllllbbbbsssk.', '..kkbbbbbssskk..', '....kkkkkkkk....'], MINI_CORES, 'i-mini'),
   };
 
+  MINI.troca = TROCA;
+
   // ---------- Mochila: usar os itens ----------
   // uso = item na mão agora ('giro', 'molde', 'balde' ou null)
   // sel = linha escolhida no tabuleiro, no Molde e no Balde: { axis: 'r' (deitada) ou 'c' (em pé), i }
   // O Giro gasta um uso no primeiro giro e vale pra mão toda (S.livre). O Molde e o Balde só gastam no "Pronto".
   const IT = {
+    troca: { cls: 'trade', cor: '#8fd3ff', tag: '#8fd3ff', tip: 'Mão ruim? Joga fora e pega outra!' },
     giro: { cls: 'turn', cor: '#4df7cb', tag: '#52e9c3', tip: 'Gira a mão toda, quantas vezes quiser!' },
     molde: { cls: 'mold', cor: '#ffb53d', tag: '#ffbd52', tip: 'Fecha aquela linha que falta pouquinho!' },
     balde: { cls: 'paint', cor: '#ff9fcb', tag: '#ff9fcb', tip: 'Deixa a linha toda de uma cor. Vale muito!' },
@@ -4299,13 +4452,14 @@ body.aula .sbar .acts button{position:relative}
     let t = '', forte = false;
     if (S && S.status === 'play') {
       if (uso === 'giro') t = 'Toque nas peças pra girar. Vale pra mão toda!';
+      else if (uso === 'troca') t = 'Toque em Trocar pra receber outra mão.';
       else if (uso === 'molde') t = sel ? 'Toque em Pronto pra completar.' : 'Toque na linha que quer completar.';
       else if (uso === 'balde') {
         if (!sel) t = cor < 0 ? 'Escolha a cor da tinta.' : 'Agora toque na linha ou coluna.';
         else if (cor < 0) t = 'Agora escolha a cor da tinta.';
         else if (C.canPaint(S, sel.axis, sel.i, cor)) t = 'Toque em Pronto, ou na linha pra virar.';
         else t = C.gaps(S, sel.axis, sel.i).length === S.n ? 'Essa linha está vazia.' : 'Essa linha já está toda ' + COR_F[cor] + '.';
-      } else if (saida) { forte = true; t = saida.turn || saida.lines.length ? 'Nenhuma peça cabe. Abra a mochila!' : 'Só o Balde e o Molde juntos te salvam!'; }
+      } else if (saida) { forte = true; t = saida.turn || saida.lines.length || saida.trade ? 'Nenhuma peça cabe. Abra a mochila!' : 'Só o Balde e o Molde juntos te salvam!'; }
       else if (S.livre && !S.hand.some(p => p && C.fits(S, p.s))) { forte = true; t = 'Gire uma peça pra ela caber!'; }
       else t = recado;
     }
@@ -4315,7 +4469,7 @@ body.aula .sbar .acts button{position:relative}
 
   // ---------- Botão da mochila e menu ----------
   function fechaMochila() { bagMenu.hidden = true; bagBtn.setAttribute('aria-expanded', 'false'); }
-  const pronto = () => !!sel && (uso === 'molde' || (uso === 'balde' && cor >= 0 && C.canPaint(S, sel.axis, sel.i, cor)));
+  const pronto = () => uso === 'troca' || !!sel && (uso === 'molde' || (uso === 'balde' && cor >= 0 && C.canPaint(S, sel.axis, sel.i, cor)));
   function desenhaItens() {
     if (!S) return;
     const it = S.items || [], play = S.status === 'play', aberta = !bagMenu.hidden, um = ultimaMao(), gira = girando(), ok = pronto();
@@ -4327,7 +4481,8 @@ body.aula .sbar .acts button{position:relative}
     bagBtn.disabled = !uso && !(play && it.length);
     bagBtn.setAttribute('aria-label', uso ? 'Cancelar ' + C.ITEMS[uso].name : it.length ? 'Mochila: ' + it.map((id, k) => C.ITEMS[id].name + ', ' + nUsos(C.usesLeft(S, k))).join('; ') : 'Mochila vazia');
     okBtn.hidden = !ok; $('pockets').classList.toggle('duo', ok);
-    if (ok) okBtn.setAttribute('aria-label', uso === 'molde' ? 'Pronto: completar a linha' : 'Pronto: pintar a linha de ' + COR[cor]);
+    if (ok) okBtn.querySelector('span').textContent = uso === 'troca' ? 'Trocar' : 'Pronto';
+    if (ok) okBtn.setAttribute('aria-label', uso === 'troca' ? 'Trocar a mão' : uso === 'molde' ? 'Pronto: completar a linha' : 'Pronto: pintar a linha de ' + COR[cor]);
     // a mão
     E.hand.classList.toggle('crise', !!saida);
     E.hand.classList.toggle('girar', gira);
@@ -4359,7 +4514,7 @@ body.aula .sbar .acts button{position:relative}
   bagMenu.addEventListener('click', e => { const b = e.target.closest('[data-item]'); if (!b) return; fechaMochila(); pegaItem(b.dataset.item); });
   // tocar fora fecha o menu
   document.addEventListener('pointerdown', e => { if (!bagMenu.hidden && !e.target.closest('#bagMenu,#bagBtn')) { fechaMochila(); desenhaItens(); } }, true);
-  okBtn.addEventListener('click', () => { if (pronto() && podeUsar(uso) && !toque) uso === 'molde' ? completa() : derrama(); });
+  okBtn.addEventListener('click', () => { if (pronto() && podeUsar(uso) && !toque) uso === 'troca' ? trocaMao() : uso === 'molde' ? completa() : derrama(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && uso && E.modal.hidden && E.shopv.hidden && !busy && !drag && !pega) { larga(); renderHand(); dica(); } });
 
   function pegaItem(id) {
@@ -4367,7 +4522,7 @@ body.aula .sbar .acts button{position:relative}
     let nao = '';
     if (id === 'giro') nao = S.livre ? 'O Giro já está ligado nesta mão.' : saida && !saida.turn ? 'Nenhum giro cabe. Tente outro item.' : !S.hand.some(p => p && C.TURNS[p.s].length > 1) ? 'Nenhuma peça da mão muda ao girar.' : '';
     else if (id === 'molde') nao = linhasDoMolde().length ? '' : saida ? 'O Molde não salva agora. Tente outro.' : 'Precisa de uma linha faltando até ' + C.CONFIG.moldMax + '.';
-    else if (!S.board.some(v => v >= 0)) nao = 'Coloque uma peça antes de usar o Balde.';
+    else if (id === 'balde' && !S.board.some(v => v >= 0)) nao = 'Coloque uma peça antes de usar o Balde.';
     if (nao) { avisaItem(nao); return desenhaItens(); }
     larga(); uso = id; recado = '';
     // só uma linha dá pra completar: já deixa escolhida
@@ -4394,7 +4549,7 @@ body.aula .sbar .acts button{position:relative}
   function itemUp(e) {
     if (!pega || pega.id !== e.pointerId) return false;
     const i = pega.i; pega = null;
-    if (e.type === 'pointerup' && (!busy || vaiLiberar)) noTabuleiro() ? avisaItem('Toque numa linha do tabuleiro.') : gira(i);
+    if (e.type === 'pointerup' && (!busy || vaiLiberar)) noTabuleiro() ? avisaItem('Toque numa linha do tabuleiro.') : uso === 'troca' ? avisaItem('Toque em Trocar pra confirmar.') : gira(i);   // tocar na mão nunca gasta a Troca
     return true;
   }
   // Uma jogada foi feita (peça ou Molde)
@@ -4402,11 +4557,24 @@ body.aula .sbar .acts button{position:relative}
     const era = apuro;
     uso = null; sel = null; cor = -1; pega = null; toque = null; recado = ''; apuro = false;
     checaSaida(); guarda(); clearTimeout(avisoT); diz('');   // libera as caixas pra conta; o aviso volta no fim dela
-    if (era && !saida && S.status !== 'lost' && !reduce) {
-      const b = document.createElement('div');
-      b.className = 'escapou'; b.textContent = 'ESCAPOU!'; b.style.top = E.board.offsetTop + E.board.offsetHeight * .5 + 'px';
-      E.wrap.appendChild(b); vibe([12, 30, 40]); setTimeout(() => b.remove(), 1250);
-    }
+    if (era && !saida && S.status !== 'lost') escapou();
+  }
+  function escapou() {
+    if (reduce) return;
+    const b = document.createElement('div');
+    b.className = 'escapou'; b.textContent = 'ESCAPOU!'; b.style.top = E.board.offsetTop + E.board.offsetHeight * .5 + 'px';
+    E.wrap.appendChild(b); vibe([12, 30, 40]); setTimeout(() => b.remove(), 1250);
+  }
+
+  // ---------- Troca ----------
+  // A mão desce e outra chega no lugar. Se nada couber de novo e ainda houver uso, a derrota continua esperando
+  function trocaMao() {
+    if (uso !== 'troca' || !podeUsar('troca')) return;
+    const era = apuro, vai = [...E.hand.querySelectorAll('.mini')]; if (!C.trade(S)) return;
+    uso = null; recado = ''; apuro = false; checaSaida(); guarda(); clearTimeout(avisoT); diz('');
+    busy = true; faisca('troca'); Sfx.play('trocaOk'); vibe([12, 40, 18]); desenhaItens();
+    if (!reduce) vai.forEach((m, i) => m.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(70%) rotate(' + (i % 2 ? 9 : -9) + 'deg) scale(.7)', opacity: 0 }], { duration: 170, delay: i * 25, easing: 'cubic-bezier(.5,0,1,.6)', fill: 'forwards' }));
+    setTimeout(() => { busy = false; renderHand(true); renderHUD(); if (S.status === 'lost') return after(); dica(); if (era && !saida) escapou(); }, reduce ? 0 : 240);
   }
 
   // ---------- Giro ----------
@@ -4868,7 +5036,7 @@ body.aula .sbar .acts button{position:relative}
     async function quieto() { if (drag) endDrag(); while (tocando) { pula(); await new Promise(r => setTimeout(r, 50)); } }
     async function comeca() {
       if (ativa || mudando) return; mudando = true; await quieto(); mudando = false;
-      antes = S; ativa = true; naLoja = false; erros = 0; hideTip(); closeCoach(); zeraItens(); closeModal(); E.shopv.hidden = true;
+      antes = S; ativa = true; naLoja = false; erros = 0; hideTip(); closeCoach(); zeraItens(); closeModal(); mapa.some(); E.shopv.hidden = true;
       document.body.classList.add('aula'); $('aula').hidden = false; licao(0);
     }
     async function sai(completou) {
@@ -4887,7 +5055,7 @@ body.aula .sbar .acts button{position:relative}
 
   // ---------- Partida guardada ----------
   // Fica só neste aparelho. Se a página recarregar (ou o celular fechar a aba), a partida volta de onde parou.
-  const SAVE_KEY = 'proto-puzzle-partida';
+  const SAVE_KEY = 'laboratorio-cartas-partida';
   const emAndamento = T => !!T && T.status !== 'lost' && T.status !== 'victory';
   function guarda() {
     if (Aula.ativa) return;   // a partida de verdade já está guardada
@@ -4903,12 +5071,15 @@ body.aula .sbar .acts button{position:relative}
   function boot(d) {
     d = d || {};
     if (!d.S) d = { S: guardada(), settings: d.settings };
-    if (d.S && d.S.v === 3) {
+    if (d.S && d.S.lab && d.S.lab.fim) d.S = null;   // laboratório: a fase isolada já tinha acabado
+    if (d.S && d.S.v === 3 && Mapa.serve(d.S)) {
+      if (d.S.lab) Lab.Regras.aplica(d.S.lab.cfg);   // laboratório: a partida guardada volta com os valores do experimento dela
       S = d.S; S.items = (S.items || []).map(id => ({ martelo: 'molde', tinta: 'balde' })[id] || id);
       // partida aberta de quando cabiam 3: o que sobra volta em moedas
       while (S.items.length > C.CONFIG.bagSize) S.coins += C.ITEMS[S.items.pop()].price;
       if (S.uses) S.uses = S.uses.slice(0, S.items.length);
       checaSaida();   // voltou bem na hora em que nenhuma peça cabia: a mochila ainda pode salvar
+      Mapa.confere(S);   // só por garantia: o que já foi pago não é pago de novo
     }
     if (d.settings) settings = Object.assign(settings, d.settings);
     applyDragMode();
@@ -4916,8 +5087,37 @@ body.aula .sbar .acts button{position:relative}
     showState();
     dica();
   }
+  // ---------- Laboratório ----------
+  // A única ponte entre o jogo e a pasta lab/: o que ela pode ver e o que pode pedir. O jogo não sabe o que ela faz com isso
+  window.Jogo = {
+    estado: () => S, guarda, cores: COLORS, reduz: reduce, som: Sfx.play, liga() { Sfx.init(); }, base: document.getElementById('app'),
+    ocupado: () => busy, arrastando: () => !!drag, tutorial: () => Aula.ativa, teste: quaseLa, pausa: () => { if (drag) endDrag(); hideTip(); closeCoach(); },
+    redesenha() { checaSaida(); renderAll(true); dica(); },
+    // o que está na frente da pessoa agora, pra saber de quem é o tempo que passa
+    onde() {
+      if (!E.modal.hidden) return 'pausa'; if (!E.coach.hidden) return 'dicas'; if (document.querySelector('.mcortina')) return 'transicao'; if ($('sumv')) return 'placar'; if ($('vicv')) return 'fim';
+      if (mapa.on) { const m = mapa.espia(); return m.espiando ? 'loja' : m.ocupado || m.tocando ? 'transicao' : 'mapa'; } if (!E.shopv.hidden) return 'loja';
+      return !S || !S.mapa || !S.mapa.dentro || S.status !== 'play' ? 'desfecho' : drag ? 'arrasto' : busy ? 'animacao' : 'reflexao';
+    },
+    // troca a partida por uma que o laboratório montou: abre o tabuleiro (fase isolada) ou o mapa (aventura)
+    joga(T) {
+      if (mapa.trocando) return false; vicRun++; closeCoach(); hideTip(); S = T; guarda();
+      const limpa = () => { for (const id of ['vicv', 'sumv']) { const v = $(id); if (v) v.remove(); } $('app').classList.remove('gray'); E.board.classList.remove('lose'); $('bar').classList.remove('full', 'near'); Fogo.out(true); zeraItens(); shopKey = -1; shopSel = null; E.shopv.hidden = true; E.shopv.classList.remove('baixa'); E.shopv.inert = false; busy = false; hudKey = ''; resetCalc(); renderAll(); closeModal(); };
+      if (S.mapa.dentro) mapa.cortina(innerWidth / 2, innerHeight / 2, '#34d399', () => { mapa.some(); limpa(); TELAS.fase.entra(); }).then(() => {
+        TELAS.fase.abre(); if (S !== T) return;
+        if (S.status === 'lost') return after();   // nenhuma peça da primeira mão cabe e não há item que salve
+        checaSaida(); if (saida) { renderHand(); dica(); }
+      }); else mapa.volta({ novo: true, cor: '#ffc53d' }, limpa);
+      return true;
+    },
+  };
   if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data ? hot.data : {});
 }
 </script>
+<script src="lab/tela/dados.js"></script>
+<script src="lab/tela/medidor.js"></script>
+<script src="lab/tela/graficos.js"></script>
+<script src="lab/tela/resultados.js"></script>
+<script src="lab/tela/painel.js"></script>
 </body>
 </html>

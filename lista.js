@@ -2,10 +2,17 @@
 // dentro, ponha uma imagem em capas/ e copie um dos blocos abaixo.
 const PROTOTIPOS = [
   {
-    pasta: 'prototipo-1',
+    pasta: 'prototipo-0',
     nome: 'O jogo de hoje',
     tipo: 'Dá pra jogar',
     ideia: 'O protótipo original, sem história: blocos, relíquias, chefes e a loja do Bob.',
+    capa: 'capas/prototipo-0.png',
+  },
+  {
+    pasta: 'prototipo-1',
+    nome: 'Vale das Peças',
+    tipo: 'Dá pra jogar',
+    ideia: 'A aventura num mapa: a última jogada vira ponte, você escolhe o caminho e monta combinações de relíquias.',
     capa: 'capas/prototipo-1.png',
   },
   {

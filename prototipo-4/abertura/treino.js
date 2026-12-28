@@ -1,4 +1,4 @@
-// ---------- O treino: o Fred conduz, e o jogo que roda no monitor é o do protótipo 1 (pasta jogo/) ----------
+// ---------- O treino: o Fred conduz, e o jogo que roda no monitor é o do protótipo 0 (pasta jogo/) ----------
 const Treino = (() => {
   const { R, liso, marca } = Px;
   // cada exercício é uma fase curtinha, com a meta do tamanho da jogada. pecas: [forma, cor, linha, coluna].

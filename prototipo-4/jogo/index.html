@@ -4305,7 +4305,7 @@ body.dia #sumv{background:rgba(5,16,18,.8)}
 
   // ==================== No monitor do Bob (protótipo 4) ====================
   // Só existe nesta cópia. A página de fora manda o exercício, e daqui sai o aviso do que aconteceu.
-  // O jogo em si (arrastar, quebrar, pontuar, combo, fogo, sons) é o do protótipo 1, sem mudança.
+  // O jogo em si (arrastar, quebrar, pontuar, combo, fogo, sons) é o do protótipo 0, sem mudança.
   if (window.top === window) location.replace('../index.html');
   const Monitor = (() => {
     const IDS = {}; for (const id in C.SHAPES) IDS[C.SHAPES[id].join('/')] = id;
@@ -4340,7 +4340,7 @@ body.dia #sumv{background:rgba(5,16,18,.8)}
       if (!S || !ouve) return false; if (S.status === 'play') { livre = true; avisa('livre'); mostraJa(6500); return true; } busy = true;
       if (S.status === 'lost') loseMoment().then(() => avisa('perdeu')); else vence().then(() => avisa('acertou', { pontos: S.score, meta: S.target, melhor: S.stats.best, combo: S.stats.maxCombo, sobra: C.remaining(S) })); return true;
     }
-    // a comemoração do protótipo 1, sem as moedas
+    // a comemoração do protótipo 0, sem as moedas
     async function vence() {
       $('bar').classList.add('full'); if (!ultimo) { Sfx.play('near'); return espera(500); }
       const b = document.createElement('div'); b.className = 'cbanner win'; b.style.top = E.board.offsetTop + E.board.offsetHeight * .3 + 'px'; b.style.fontSize = Math.min(60, innerWidth * .15) + 'px'; b.textContent = 'META BATIDA!'; E.wrap.appendChild(b); setTimeout(() => b.remove(), 1050);
@@ -4348,7 +4348,7 @@ body.dia #sumv{background:rgba(5,16,18,.8)}
     }
     // a semana em cinco quadradinhos: feito, hoje e o que falta. A estrela é a avaliação
     const ESTRELA = ['...X...', '..XXX..', 'XXXXXXX', '.XXXXX.', '.XX.XX.', '.X...X.'], tira = n => '<div class="semana">' + ['Seg', 'Ter', 'Qua', 'Qui', 'Sex'].map((x, i) => { const f = i < n, h = i === n; return '<span class="' + (f ? 'f' : h ? 'h' : '') + '"><i>' + (f ? pxIcon(CHECK, '#0b1416') : i === 4 ? pxIcon(ESTRELA, h ? '#241a00' : '#ffc53d') : '') + '</i>' + x + '</span>'; }).join('') + '</div>';
-    // ---- os dias de trabalho: o jogo do protótipo 1 inteiro, com a meta do dia e o currículo no lugar das relíquias
+    // ---- os dias de trabalho: o jogo do protótipo 0 inteiro, com a meta do dia e o currículo no lugar das relíquias
     let hoje = null; Object.assign(ICONS, { extra: ['................', '.....kkkkkk.....', '...kkyyyyyykk...', '..kkyywSSwyykk..', '..kywwwkwwwwYk..', '.kyywwwkwwwwYYk.', '.kywwwwkwwwwwYk.', '.kySwwwkwwwwSYk.', '.kySwwwrrrrwSYk.', '.kywwwwwwwwwwYk.', '.kyywwwwwwwwYYk.', '..kyssssssssYk..', '..kkYYsSSsYYkk..', '...kkYYYYYYkk...', '.....kkkkkk.....', '................'], foco: ['................', '.....kkkkkk.....', '...kkrrrrrrkk...', '..krrrrwwrrrrk..', '..krrwwwwwwrrk..', '.krrwwrrrrwwRRk.', '.krrwrrrrrrwRRk.', '.krwwrrllrrwwRk.', '.krwwrrllrrwwRk.', '.krrwrrrrrrwRRk.', '.krrwwrrrrwwRRk.', '..krrwwwwwwRRk..', '..krrRRwwRRRRk..', '...kkRRRRRRkk...', '.....kkkkkk.....', '................'], equipe: ['................', '................', '.kkkkkk..kkkkkk.', 'kuuuuuBkkhhhhhGk', 'kubbbbBkkhggggGk', 'kubkbkBkkhgkgkGk', 'kubbbbBkkhggggGk', 'kubbbbBkkhggggGk', 'kubkkbBkkhgkkgGk', 'kubbbbbwwgggggGk', 'kubbbbbwwgggggGk', 'kBBBBBBkkGGGGGGk', '.kkkkkk..kkkkkk.', '..kk.kk..kk.kk..', '................', '................'], pressao: ['................', '................', '.....kkkkkk.....', '...kksssssskk...', '..kkssyyyysSkk..', '..ksggyyyyrkSk..', '.kssggwwwwkrSSk.', '.ksggwwwwkwrrSk.', '.ksggwwkkwwrrSk.', '.ksrrwwkkwwrrSk.', '.kswwwwwwwwwwSk.', '.ksswwwwwwwwSSk.', '..kSwSSSSSSwSk..', '..kkSSwwwwSSkk..', '...kkSSSSSSkk...', '.....kkkkkk.....'], resiste: ['................', '................', '................', '.kkkkkkkkkkkkk..', '.kwwwwwwwwwwsk..', '.kwkkkkkkkkksk..', '.kwkhkhkhkhkskk.', '.kwkgkgkgkgkssk.', '.kwkgkgkgkgkssk.', '.kwkGkGkGkGkskk.', '.kwkkkkkkkkksk..', '.kssssssssssSk..', '.kkkkkkkkkkkkk..', '................', '................', '................'], organiza: ['.kkkkkkkkkkkkkk.', '.kuuuuuuuuuuuBk.', '.kubbbbbbbbbbBk.', '.kubbbkllkbbbBk.', '.kBBBBBBBBBBBBk.', '.kkkkkkkkkkkkkk.', '.kuuuuuuuuuuuBk.', '.kubbbbbbbbbbBk.', '.kubbbkllkbbbBk.', '.kBBBBBBBBBBBBk.', '.kkkkkkkkkkkkkk.', '.kuuuuuuuuuuuBk.', '.kubbbkllkbbbBk.', '.kBBBBBBBBBBBBk.', '.kkkkkkkkkkkkkk.', '..kk........kk..'], proativo: ['.......yy.......', '.......yy.......', '................', '..y..........y..', '...y........y...', '.....kkkkkk.....', '....kyyyyyyk....', '...kyyyyyyyyk...', '...kyyllllyyk...', 'yy.kyyllllyyk.yy', '...kyyllllyyk...', 'kkkkkkkkkkkkkkkk', 'hhhhhhhhhhhhhhhh', 'gggggggggggggggg', 'kkkkkkkkkkkkkkkk', '................'] });
     async function dia(d) {
       const minha = ++vez; livre = false; alvo = null; dica1 = null; tk = null; ultimo = true; paraPata(); await ligado; if (minha !== vez) return; hoje = d; Pontos.zera(); Fogo.out(true); desfaz(); document.body.classList.remove('fim', 'guiado'); document.body.classList.add('dia'); settings.vib = true;
