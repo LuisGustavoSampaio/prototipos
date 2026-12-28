@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:only dark;--bg:#0f2427;--bg2:#12292d;--panel:#163236;--slot:#1f4247;--line:#061113;--ink:#f4f0e6;--mute:#a3bcba;--chips:#ffc53d;--mult:#ff6b57;--go:#34d399;--cell:40px;--gap:3px;--n:8;--m:16px;--px:3px;--mpx:2px;--font:'Jersey 10',ui-monospace,monospace}
+:root{color-scheme:only dark;--fp:1px;--pm:1.5px;--bg:#0f2427;--bg2:#12292d;--panel:#163236;--slot:#1f4247;--line:#061113;--ink:#f4f0e6;--mute:#a3bcba;--chips:#ffc53d;--mult:#ff6b57;--go:#34d399;--cell:40px;--gap:3px;--n:8;--m:16px;--px:3px;--mpx:2px;--font:'Jersey 10',ui-monospace,monospace}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:only dark}
 /* navegadores que só respeitam o tema do site quando ele tem estilo pra modo escuro (Samsung Internet) */
 @media (prefers-color-scheme:dark){:root{color-scheme:only dark}}
@@ -292,8 +292,7 @@ canvas.fire{position:absolute;pointer-events:none;z-index:2;image-rendering:pixe
 #vicv .rels{display:flex;gap:9px 6px;flex-wrap:wrap;padding-top:7px}
 #vicv .rels p{margin:0;font-size:18px;color:var(--ink)}
 #vicv .rcard{position:relative;width:58px;display:grid;justify-items:center;align-content:start;gap:3px}
-#vicv .rcard i{display:grid;place-items:center;width:52px;height:52px;padding-bottom:3px;background:linear-gradient(var(--rt),#0d2023);border:3px solid var(--line);box-shadow:inset 0 -3px 0 var(--rc),inset 2px 2px 0 rgba(255,255,255,.07),0 3px 0 var(--line)}
-#vicv .rcard i svg{width:38px;height:38px}
+#vicv .rcard i{--cx:52px;display:grid;place-items:center;padding-bottom:3px;background:linear-gradient(var(--rt),#0d2023);border:3px solid var(--line);box-shadow:inset 0 -3px 0 var(--rc),inset 2px 2px 0 rgba(255,255,255,.07),0 3px 0 var(--line)}
 #vicv .rcard small{font-size:13px;line-height:1;color:var(--ink);text-align:center;white-space:nowrap;overflow:hidden;max-width:60px}
 #vicv .rcard b,#vicv .rcard .coin{font:400 17px/1 var(--font)}
 #vicv .rcard .coin{gap:4px;text-shadow:none}
@@ -444,6 +443,11 @@ details ul{margin:6px 0 0;padding-left:20px}
 [data-raridade=lendaria]{--rc:#ffc53d;--rt:#4a3a14}
 .band{--nh:42px;--ni:32px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--line);border:3px solid var(--line);box-shadow:0 3px 0 var(--line)}
 .band:empty{display:none}
+/* Nos desenhos pequenos, cada pixel do desenho ocupa um número inteiro de pixels da tela (--fp, que o size() mede). Sem isso uns
+   saem mais grossos que os outros e o desenho briga com a moldura. --u é o pixel do desenho (nunca menor que --pm); todo
+   ícone tem 16 deles. */
+.band{--u:calc(var(--ni)/16)}
+@supports (width:round(down,1px,1px)){.band{--u:max(round(down,min((var(--nh) - 2px)/16,var(--uc,2.2px)),var(--fp)),var(--pm))}}
 /* na partida ela ocupa a mesma altura da fileira antiga: nem um pixel a menos pro tabuleiro */
 #relics{--nh:36px;--ni:30px;flex:none}
 /* o dedo acerta um pouco além da borda */
@@ -452,9 +456,9 @@ details ul{margin:6px 0 0;padding-left:20px}
 @media(min-height:800px) and (max-aspect-ratio:12/25){#relics{--nh:44px;--ni:34px}}
 .rel,.eslot{height:var(--nh)}
 .eslot{background:#0c1d20;box-shadow:inset 3px 3px 0 rgba(0,0,0,.45)}
-.rel{position:relative;min-height:0;padding:0 3px 3px;display:grid;grid-template-columns:var(--ni) minmax(0,1fr);align-items:center;border:0;background:linear-gradient(var(--rt),#12292d);box-shadow:inset 0 -3px 0 var(--rc),inset 2px 2px 0 rgba(255,255,255,.07);transition:opacity .15s,filter .15s}
+.rel{position:relative;min-width:0;min-height:0;padding:0 2px 3px;display:flex;align-items:center;justify-content:center;gap:clamp(3px,1vw,8px);border:0;background:linear-gradient(var(--rt),#12292d);box-shadow:inset 0 -3px 0 var(--rc),inset 2px 2px 0 rgba(255,255,255,.07);transition:opacity .15s,filter .15s}
 .rel:active{transform:translateY(1px);filter:brightness(1.25);box-shadow:inset 0 -3px 0 var(--rc),inset 2px 2px 0 rgba(255,255,255,.07)}
-.rel svg{display:block;width:var(--ni);height:var(--ni)}
+.rel svg{display:block;flex:none;width:calc(var(--u)*16);height:calc(var(--u)*16)}
 .rel b{font:400 21px/1 var(--font);text-align:center;text-shadow:0 2px 0 var(--line)}
 /* ainda não vale nada agora (Avarento sem moedas, Última chance antes da última mão) */
 .rel.off b{opacity:.4}
@@ -499,8 +503,8 @@ button:disabled:active{transform:none}
 @keyframes glowr{50%{filter:brightness(1.5)}}
 .tag{font-size:16px;padding:1px 6px;border:2px solid var(--line);background:var(--panel);white-space:nowrap}
 .on:is(.rel,.bolso){outline:3px solid #fff;z-index:2}
-:is(.rel,.bolso,.toolBuy):focus-visible{outline-offset:0;z-index:3}
-@media(hover:hover){:is(.rel,button.bolso,.toolBuy):hover{filter:brightness(1.18)}}
+:is(.rel,.bolso,.mochi,.toolBuy):focus-visible{outline-offset:0;z-index:3}
+@media(hover:hover){:is(.rel,button.bolso,.mochi,.toolBuy):hover{filter:brightness(1.18)}}
 /* Na loja, com uma compra escolhida: o lugar dela pisca com o desenho apagado, e uma setinha marca quem sobe ou desce */
 .vaga:is(.rel,.bolso){z-index:2;outline:3px solid rgba(255,255,255,.7);animation:vaga .7s steps(4) infinite alternate}
 .vaga:is(.rel,.bolso)>*{opacity:.6}
@@ -523,8 +527,7 @@ button:disabled:active{transform:none}
 #tip.cima::after{top:auto;bottom:-7px;transform:scaleY(-1)}
 #tip>*{margin:0 12px}
 #tip>.tc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin:2px 2px 0;padding:10px 10px 9px;background:linear-gradient(var(--rt),var(--panel))}
-.tart{display:grid;place-items:center;width:60px;height:60px;padding-bottom:3px;background:linear-gradient(var(--rt),#0d2023);border:3px solid var(--line);box-shadow:inset 0 -3px 0 var(--rc),inset 2px 2px 0 rgba(255,255,255,.07)}
-.tart svg{display:block;width:48px;height:48px}
+.tart{display:grid;place-items:center;padding-bottom:3px;background:linear-gradient(var(--rt),#0d2023);border:3px solid var(--line);box-shadow:inset 0 -3px 0 var(--rc),inset 2px 2px 0 rgba(255,255,255,.07)}
 #tip .tn{display:block;font:400 27px/1 var(--font);margin-bottom:6px}
 #tip>p{font-size:19px;line-height:1.2;text-wrap:pretty}
 #tip>.hintx{color:var(--mute);font-size:17px}
@@ -602,12 +605,14 @@ input[type=file]{font:18px var(--font);color:var(--mute);max-width:100%}
 .card.sel{transform:translateY(-8px);outline:3px solid #fff;outline-offset:2px;box-shadow:inset 3px 3px 0 rgba(255,255,255,.08),inset -3px -3px 0 rgba(0,0,0,.25),0 13px 0 var(--line)}
 .card .nm{font-size:18px;font-weight:700;line-height:1.15}
 .card .lv{font-size:16px;color:#7cc8ff}
-.art{display:grid;place-items:center;flex:none;width:58px;height:58px;background:var(--bg);border:3px solid var(--rc,var(--line))}
+:where(.art,.tart,#vicv .rcard i){--cx:61px;--fo:9px;--u:calc((var(--cx) - var(--fo))/16);width:var(--cx);height:var(--cx)}
+:where(.art,.tart,#vicv .rcard i)>svg{display:block;width:calc(var(--u)*16);height:calc(var(--u)*16)}
+@supports (width:round(down,1px,1px)){:where(.art,.tart,#vicv .rcard i){--u:max(round(down,(var(--cx) - var(--fo))/16,var(--fp)),var(--pm))}}
+.art{display:grid;place-items:center;flex:none;background:var(--bg);border:3px solid var(--rc,var(--line))}
 .card .art{border-color:var(--line)}
 /* a relíquia à venda já aparece na moldura que ela vai ter na sua bandeja */
 .card[data-raridade]{background:linear-gradient(var(--rt),var(--panel) 58%)}
 .art[data-raridade],.card[data-raridade] .art,.dt .toolArt{padding-bottom:3px;background:linear-gradient(var(--rt,var(--base)),#0d2023);border-color:var(--line);box-shadow:inset 0 -3px 0 var(--rc,var(--rim)),inset 2px 2px 0 rgba(255,255,255,.07)}
-.art svg{display:block;width:48px;height:48px}
 .price{position:absolute;top:-16px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:5px;font:700 19px/1.2 var(--font);color:#2a1d00;background:var(--chips);border:3px solid var(--line);padding:1px 8px;box-shadow:0 3px 0 var(--line);white-space:nowrap}
 .price::before{content:'';width:9px;height:9px;background:linear-gradient(#ffe9a8,#ffe9a8) 30% 30%/2px 2px no-repeat,#2a1d00;box-shadow:inset 1px 1px 0 #7a5a16;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
 .card.poor .price{background:var(--slot);color:var(--mute)}
@@ -642,14 +647,14 @@ button.rr.poor .pchip{background:#d9b54e}
 /* melhorias: cartas deitadas, logo abaixo das relíquias */
 .cards.ups{margin-top:30px}
 .card.up{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"art nm" "art lv";justify-items:start;align-content:center;column-gap:10px;row-gap:3px;min-height:0;padding:20px 10px 10px;text-align:left}
-.card.up .art{grid-area:art;align-self:center;width:48px;height:48px}
-.card.up .art svg{width:38px;height:38px}
+.card.up .art{grid-area:art;align-self:center}
+.art.up,.card.up .art{--fo:7px}
+.card.up .art{--cx:48px}
 .card.up .nm{grid-area:nm}
 .card.up .lv{grid-area:lv}
 @media (max-width:360px){
   .card.up{column-gap:7px;padding:20px 7px 8px}
-  .card.up .art{width:40px;height:40px}
-  .card.up .art svg{width:32px;height:32px}
+  .card.up .art{--cx:40px}
   .card.up .nm{font-size:16px}
   .card.up .lv{font-size:15px}
 }
@@ -739,15 +744,6 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 .mold{--rim:#f6a348;--accent:#ffe0a7;--base:#593922;--shadow:#372017}
 .paint{--rim:#ff8fc7;--accent:#ffe1f0;--base:#5a2848;--shadow:#38172c}
 .pack{--rim:#a98bff;--accent:#e9e0ff;--base:#3a2f5e;--shadow:#231b3d}
-/* Couro roxo costurado com dois bolsos: o que você tem fica sempre à vista, com os usos que sobram */
-.couro{position:relative;background:#4a3a80;border:3px solid var(--line);box-shadow:inset 0 3px 0 #6f5bb5,inset 0 -3px 0 #332760,0 3px 0 var(--line)}
-.couro::before{content:'';position:absolute;inset:3px;border:2px dashed #7d69c4;opacity:.5;pointer-events:none}
-.bolso{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:0;padding:0;border:0;background:#241b45;box-shadow:inset 3px 3px 0 rgba(0,0,0,.42),inset 0 -2px 0 #5c4aa0}
-.bolso svg{display:block;flex:none;filter:drop-shadow(0 2px #120c26)}
-.bolso .usos{flex-direction:column;gap:3px;margin:0}
-.aba{position:relative;display:block;background:#6a55b4;box-shadow:inset 0 3px 0 #8f7be0,inset 0 -3px 0 #4a3a80;transform-origin:50% 0}
-.aba::after{content:'';position:absolute;left:50%;top:4px;width:14px;height:12px;margin-left:-7px;background:#ffc53d;border:2px solid #1a1430;box-shadow:inset 2px 2px 0 #fff1b8}
-.okay{--rim:#6df0b4;--accent:#e2fff0;--base:#157350;--shadow:#0c4a33}
 .tool,.toolBuy{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:1px 0 3px;gap:2px;min-height:44px;background:var(--base);color:var(--accent);font-size:clamp(15px,2vh,19px);line-height:.94;border:2px solid var(--line);touch-action:manipulation;box-shadow:inset 0 0 0 2px var(--rim),inset 0 -5px var(--shadow),0 2px var(--line);-webkit-tap-highlight-color:transparent}
 .tool:active:not(:disabled),.toolBuy:active{transform:translateY(2px);filter:brightness(1.17);box-shadow:inset 0 0 0 2px var(--rim),inset 0 -3px var(--shadow),0 0 var(--line)}
 .tool svg,.toolBuy svg{flex:none;filter:drop-shadow(0 2px #061113)}
@@ -770,15 +766,9 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 @keyframes chama{50%{transform:translateY(-3px);filter:brightness(1.35)}}
 /* menu aberto: os três espaços, no lugar da mão */
 #bagMenu{position:absolute;z-index:5;left:0;top:0;height:var(--handH);right:calc(var(--pk) + var(--tg));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;background:#0b1c1f}
-/* os itens saem dos bolsos e viram cartões: o desenho, o que faz e os usos */
-#bagMenu .tool{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;align-content:center;column-gap:8px;padding:0 7px 2px;text-align:left;background:linear-gradient(var(--base),#12292d);border-width:3px;animation:saiDaMochila .3s cubic-bezier(.25,1.45,.5,1) both;animation-delay:var(--d,0s)}
-#bagMenu .tool svg{grid-row:1/-1;align-self:center;width:clamp(34px,11vw,48px);height:clamp(34px,11vw,48px)}
-#bagMenu .tool b{grid-row:2;font:400 21px/1 var(--font);color:var(--ink)}
-#bagMenu .tool small{grid-row:3;font-size:15px;line-height:1;margin-top:3px;color:#c0d3d2}
-#bagMenu .tool .usos{grid-row:4;align-self:start;margin-top:7px}
-#bagMenu .usos i{width:14px;height:8px}
-#bagMenu .vazio{display:grid;place-items:center;grid-template:none;text-align:center;background:#0c1d20;border-color:transparent;box-shadow:inset 3px 3px 0 rgba(0,0,0,.45);color:#5f7f80;font-size:18px}
-@keyframes saiDaMochila{from{transform:translate(var(--dx,60px),var(--dy,0)) scale(.3);opacity:0}}
+#bagMenu .tool{font-size:clamp(17px,2.2vh,20px);gap:4px;animation:saiDaMochila .2s cubic-bezier(.25,1.5,.5,1) both;animation-delay:var(--d,0s)}
+#bagMenu .vazio{background:#0c1e21;box-shadow:inset 0 0 0 2px #1d3a3e;color:#5f7f80}
+@keyframes saiDaMochila{from{transform:translate(var(--dx,60px),6px) scale(.35);opacity:0}}
 /* mensagem: usa a linha das contas, sem ocupar espaço novo */
 #itemMsg{display:none}
 #calc.helpItem:not(.pv) #itemMsg{display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;color:#a5f4db;white-space:nowrap}
@@ -836,23 +826,31 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 .cap b{font-weight:400;color:var(--ink)}
 .cap b.cheio{color:var(--chips)}
 .minhas .vazia{grid-column:1/-1;display:grid;place-items:center;height:var(--nh);background:#0c1d20;box-shadow:inset 3px 3px 0 rgba(0,0,0,.45);font-size:17px;color:#6f8f8d}
-.kit{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3.1fr);gap:0 9px;--kh:40px}
-.kit .couro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px}
-.kit .bolso{height:calc(var(--kh) - 8px)}
-.kit .bolso:active{transform:translateY(1px);filter:brightness(1.25)}
-.kit .bolso svg{width:26px;height:26px}
-.kit .bolso .usos i{width:8px;height:6px}
-.venda{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--line);border:3px solid var(--line);box-shadow:0 3px 0 var(--line)}
-.toolBuy{flex-direction:row;gap:5px;min-height:0;height:var(--kh);padding:0 2px 3px;border:0;background:linear-gradient(var(--base),#12292d);box-shadow:inset 0 -3px 0 var(--rim),inset 2px 2px 0 rgba(255,255,255,.07)}
+.kit{--ni:32px;--u:calc(var(--ni)/16);--kh:calc(var(--u)*16 + 12px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0 9px}
+@supports (width:round(down,1px,1px)){.kit,.sai{--u:max(round(down,var(--ni)/16,var(--fp)),var(--pm))}}
+.mala,.venda{display:grid;gap:2px;background:var(--line);border:3px solid var(--line);box-shadow:0 3px 0 var(--line)}
+/* a sua: a mochila da partida na primeira casa, e o que tem dentro na mesma moldura das relíquias. Os usos que sobram são a
+   própria linha da base, em três pedaços: nada encosta no desenho */
+.mala{grid-template-columns:auto repeat(2,minmax(0,1fr))}
+.mochi,.bolso,.toolBuy{min-height:0;height:var(--kh);border:0;background:linear-gradient(var(--base),#12292d);box-shadow:inset 0 -3px 0 var(--rim),inset 2px 2px 0 rgba(255,255,255,.07)}
+.mochi{padding:0 4px 3px;background:var(--base)}
+.mochi svg{display:block;width:calc(var(--u)*16);height:calc(var(--u)*15)}
+.bolso{position:relative;display:grid;place-items:center;min-width:0;padding:3px 2px 9px;box-shadow:inset 2px 2px 0 rgba(255,255,255,.07)}
+.bolso svg,.toolBuy svg{display:block;width:calc(var(--u)*16);height:calc(var(--u)*16);filter:none}
+.bolso .usos{position:absolute;left:2px;right:2px;bottom:2px;gap:2px;margin:0}
+.bolso .usos i{flex:1;width:auto;height:5px;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+.bolso .usos i.foi{background:#0a181b;box-shadow:none}
+.kit .eslot{height:var(--kh)}
+:is(.mochi,.bolso):active{transform:translateY(1px);filter:brightness(1.25)}
+.venda{grid-template-columns:repeat(3,minmax(0,1fr))}
+.toolBuy{flex-direction:row;gap:clamp(4px,1vw,8px);padding:0 2px 3px}
 .toolBuy:active{transform:translateY(1px);filter:brightness(1.25);box-shadow:inset 0 -3px 0 var(--rim)}
-.toolBuy svg{width:28px;height:28px}
 .toolBuy .pr{display:inline-flex;align-items:center;gap:4px;font:400 20px/1 var(--font);color:var(--chips);text-shadow:0 2px 0 var(--line)}
 .toolBuy .pr::before{content:'';width:11px;height:11px;background:var(--chips);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);box-shadow:inset -2px -2px 0 rgba(0,0,0,.3),inset 2px 2px 0 rgba(255,255,255,.4)}
 .toolBuy.poor .pr{color:var(--mute)}
 .toolBuy.poor .pr::before{background:var(--mute)}
-.toolBuy.poor svg{filter:grayscale(.6) drop-shadow(0 2px #061113);opacity:.7}
+.toolBuy.poor svg{filter:grayscale(.6);opacity:.7}
 .toolBuy.sel{outline:3px solid #fff;z-index:2}
-.dt .toolArt svg{width:40px;height:40px}
 .exl{display:flex;align-items:center;gap:2px}
 .exl i{width:17px;height:17px;background:var(--k);box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(0,0,0,.34),0 0 0 1px var(--line);margin:1px}
 .exl i.muda{animation:exPinta 2.4s steps(1) infinite;animation-delay:var(--d)}
@@ -875,9 +873,18 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
  .meus{margin-top:9px;gap:7px}
  .cap{font-size:15px;margin-bottom:3px}
  .minhas .band{--nh:37px;--ni:30px}
- .kit{--kh:36px}
+ .kit{--ni:29px}
+}
+/* computador: as casas são largas, então os desenhos crescem junto */
+@media(min-width:600px) and (min-height:700px){
+ .minhas .band{--nh:43px;--ni:38px;--uc:2.5px}
+ .kit{--ni:39px}
 }
 /* telas baixas: aperta o topo pra devolver ao tabuleiro o que a mochila pegou */
+@media(max-height:730px) and (max-width:599px){
+ .minhas .band{--nh:35px}
+ .kit{--ni:27px}
+}
 @media(max-height:730px){
  #app{padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}
  #goal{padding:2px 6px 3px}
@@ -897,24 +904,23 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
  #eqn{gap:3px}
  #relics{--nh:30px;--ni:27px;border-width:2px;box-shadow:0 2px 0 var(--line)}
  #relics .rel{padding-bottom:2px}
- .minhas .band{--nh:35px}
- .kit{--kh:34px}
+}
+@media(max-height:730px),(min-width:600px) and (max-height:800px){
  .sv .shelf{margin-top:9px}
  .sv .rrhead{margin-bottom:21px}
  .sv .wal .coin{font-size:28px}
  .sv .cards{gap:8px}
  .sv .cards.ups{margin-top:25px}
  .sv .card:not(.up){min-height:0;padding:18px 5px 6px;gap:4px}
- .sv .card:not(.up) .art{width:46px;height:46px}
- .sv .card:not(.up) .art svg{width:36px;height:36px}
+ .sv .card:not(.up) .art{--cx:46px}
  .sv .card.up{padding:20px 8px 6px}
- .sv .card.up .art{width:40px;height:40px}
- .sv .card.up .art svg{width:32px;height:32px}
+ .sv .card.up .art{--cx:40px}
  .sv .card .price{font-size:22px;top:-16px}
  .sbar{padding-top:7px}
  .sbar .in{gap:7px}
  .sbar .next{line-height:1.2}
 }
+@media(min-width:600px) and (max-height:800px){.sv .card:not(.up) .art,.sv .card.up .art{--cx:48px}}
 /* sem espaço pros rótulos: a bandeja é a mesma da partida, a mochila tem cara de mochila e o que está à venda tem preço */
 @media(max-height:680px){
  .meus{margin-top:10px;gap:8px}
@@ -929,15 +935,11 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
  .sv .sign{font-size:14px;line-height:1.1;padding:1px 14px;border-width:2px;bottom:1px}
  .meus{margin-top:7px;gap:5px}
  .minhas .band{--nh:30px;--ni:27px}
- .kit{--kh:30px}
- .minhas .band,.kit .couro,.kit .venda{border-width:2px;box-shadow:0 2px 0 var(--line)}
+ .kit{--ni:26px;--kh:calc(var(--u)*16 + 9px)}
+ .minhas .band,.mala,.venda{border-width:2px;box-shadow:0 2px 0 var(--line)}
  .minhas .rel,.toolBuy{padding-bottom:2px}
- .kit .couro{padding:3px}
- .kit .bolso{height:24px}
- .kit .bolso svg{width:22px;height:22px}
- .kit .bolso .usos{gap:2px}
- .kit .bolso .usos i{height:5px}
- .toolBuy svg{width:25px;height:25px}
+ .bolso{padding:2px 2px 7px}
+ .bolso .usos i{height:4px}
  .sv .shelf{margin-top:7px}
  .sv .rrhead{margin-bottom:18px}
  .sv .cards.ups{margin-top:20px}
@@ -959,23 +961,18 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 }
 @media(max-width:385px){#calc.helpItem:not(.pv) #itemMsg{font-size:20px}}
 @media(max-width:370px){#calc.helpItem:not(.pv) #itemMsg{font-size:18px}}
-@media(max-width:345px){.band{--ni:24px}.rel b{font-size:18px}.toolBuy{gap:3px}.toolBuy svg{width:24px;height:24px}}
+@media(max-width:345px){.band{--ni:24px;--u:1.5px}.rel b{font-size:18px}.toolBuy{gap:3px}.kit{--ni:24px}.mochi{padding-inline:2px}}
 @media(max-width:350px){#calc.helpItem:not(.pv) #itemMsg{font-size:17px}#tray{--tg:5px}#potes{gap:3px}.tool,.tool.chosen{font-size:14px}}
 /* ---------- Mochila: 2 espaços ---------- */
 #bagMenu{grid-template-columns:repeat(2,minmax(0,1fr))}
-/* a mochila do lado da mão: a aba com a fivela e os dois bolsos, um em cima do outro */
-#pockets .pack{display:grid;justify-content:stretch;grid-template:clamp(13px,2.3vh,20px) minmax(0,1fr) minmax(0,1fr)/minmax(0,1fr);gap:4px;padding:0 4px 5px;background:#4a3a80;border:3px solid var(--line);box-shadow:inset 0 -3px 0 #332760,0 2px 0 var(--line);align-items:stretch}
-#pockets .pack::before{content:'';position:absolute;inset:3px;border:2px dashed #7d69c4;opacity:.5;pointer-events:none}
-#pockets .pack .aba{margin:0 -4px;z-index:1;transition:transform .16s ease-out}
-#pockets .pack .bolso svg{width:clamp(20px,3.8vh,32px);height:clamp(20px,3.8vh,32px)}
-#pockets .pack .bolso .usos i{width:8px;height:6px}
-#pockets .pack:disabled{background:#4a3a80;box-shadow:inset 0 -3px 0 #332760,0 2px 0 var(--line);filter:saturate(.45) brightness(.62)}
-#pockets .pack:disabled svg{opacity:1;filter:none}
-/* aberta: a aba levanta e os bolsos ficam vazios, porque os itens saíram */
-#pockets .pack[aria-expanded=true]{grid-template-rows:clamp(13px,2.3vh,20px) minmax(0,1fr)}
-#pockets .pack[aria-expanded=true] .aba{transform:scaleY(.55)}
-#pockets .pack[aria-expanded=true] .bolso{flex-direction:column;gap:7px;color:#e9e0ff;font-size:16px}
-#pockets .pack[aria-expanded=true] .bolso svg{width:21px;height:21px}
+#bagMenu .tool{font-size:clamp(20px,2.6vh,25px)}
+#bagMenu{--u:calc(clamp(40px,6.4vh,62px)/18)}
+@supports (width:round(down,1px,1px)){#bagMenu{--u:max(round(down,clamp(40px,6.4vh,62px)/18,var(--fp)),var(--pm))}}
+#bagMenu .tool svg{width:calc(var(--u)*var(--c));height:calc(var(--u)*var(--l))}
+#bagMenu .usos i{width:14px;height:8px}
+#pockets .pack{--u:clamp(2.1px,.345vh,2.9px)}
+@supports (width:round(down,1px,1px)){#pockets .pack{--u:max(round(down,clamp(2.1px,.345vh,2.9px),var(--fp)),var(--pm))}}
+#pockets .pack svg{width:calc(var(--u)*16);height:calc(var(--u)*15)}
 /* ---------- Tutorial ----------
    No lugar do topo ficam os passos e o Bob com a fala dele. O que ainda não foi explicado sai da tela. */
 #aula{display:grid;gap:7px}
@@ -1025,13 +1022,14 @@ body.aula .sbar .acts button{position:relative}
 .troca p{margin:0;font-size:18px;line-height:1}
 .troca div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sai{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 7px;min-height:54px;padding:4px 7px 7px;text-align:left;background:var(--base);color:var(--accent);font-size:19px;line-height:1;border:2px solid var(--line);box-shadow:inset 0 0 0 2px var(--rim),inset 0 -4px var(--shadow);touch-action:manipulation}
-.sai svg{width:32px;height:32px;grid-row:1/3}
+.sai{--ni:32px;--u:2px}
+.sai svg{width:calc(var(--u)*16);height:calc(var(--u)*16);grid-row:1/3}
 .sai .usos{margin-top:4px}
 .sai em{position:absolute;top:-7px;right:-4px;padding:1px 6px 2px;font-size:16px;line-height:1;font-style:normal;border:2px solid var(--line);background:#173b3a;color:#a5d9cf}
 .sai[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ff7a68,inset 0 -4px #40150f;background:#5a211a;color:#ffe3dd}
 .sai[aria-pressed=true] svg{opacity:.55}
 .sai[aria-pressed=true] em{background:#ff6b57;color:#2a0905}
-@media(max-width:350px){.sai{padding-inline:5px;font-size:18px}.sai svg{width:27px;height:27px}}
+@media(max-width:350px){.sai{padding-inline:5px;font-size:18px;--ni:27px}}
 @media(prefers-reduced-motion:reduce){.tool.chosen svg{animation:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -1663,6 +1661,9 @@ body.aula .sbar .acts button{position:relative}
     root.setProperty('--cell', cell + 'px');
     root.setProperty('--gap', gap + 'px');
     root.setProperty('--px', px + 'px');
+    const d = window.devicePixelRatio || 1;
+    root.setProperty('--fp', 1 / d + 'px');                    // um pixel da tela
+    root.setProperty('--pm', d < 1.12 ? '1.5px' : '0px');      // em 100% de zoom não existe nada entre 1 e 2: o desenho não encolhe pela metade
     root.setProperty('--mpx', mpx + 'px');
     root.setProperty('--n', n);
     fxSize();
@@ -1887,7 +1888,7 @@ body.aula .sbar .acts button{position:relative}
   function itemCartao(id, k) {
     const D = C.ITEMS[id], u = C.usesLeft(S, k);
     E.tip.className = IT[id].cls; E.tip.removeAttribute('data-raridade');
-    return cartao(ARTE[id], D.name, '<span class="rar" style="background:' + IT[id].tag + '">Na mochila</span>', D.desc, [['Usos que sobram', pinos(u)]], '<p class="hintx">Na partida, toque na mochila pra usar.</p>');
+    return cartao(MINI[id], D.name, '<span class="rar" style="background:' + IT[id].tag + '">Na mochila</span>', D.desc, [['Usos que sobram', pinos(u)]], '<p class="hintx">Na partida, toque na mochila pra usar.</p>');
   }
   function showTip(el, pinned) {
     const bolso = el.dataset.bolso, j = +(bolso ?? el.dataset.j), X = S && (bolso != null ? S.items[j] : S.relics[j]);
@@ -2765,7 +2766,7 @@ body.aula .sbar .acts button{position:relative}
     el.animate([{ transform: 'scale(1.1,.8)', filter: 'brightness(2.4)' }, { transform: 'scale(.96,1.1)', filter: 'brightness(1.4)', offset: 0.42 }, { transform: 'none', filter: 'none' }], { duration: 300, easing: 'ease-out' });
     burst(s.left + s.width / 2, r.bottom - 4, cor, 11, 0.8); burst(s.left + s.width / 2, r.bottom - 4, '#ffffff', 4, 0.6);
     Sfx.play('carimbo', { n: 1 }); vibe(22);
-    el.querySelectorAll('b,.usos i').forEach((x, i) => { x.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.6)', offset: 0.55 }, { transform: 'none' }], { duration: 260, delay: 90 + i * 85, easing: 'ease-out', fill: 'backwards' }); setTimeout(() => Sfx.play('relic', { n: i }), 90 + i * 85); });
+    el.querySelectorAll('b,.usos i').forEach((x, i) => { const y = x.tagName === 'I' ? 'scaleY' : 'scale'; x.animate([{ transform: y + '(0)' }, { transform: y + (x.tagName === 'I' ? '(2.4)' : '(1.6)'), offset: 0.55 }, { transform: 'none' }], { duration: 260, delay: 90 + i * 85, easing: 'ease-out', fill: 'backwards' }); setTimeout(() => Sfx.play('relic', { n: i }), 90 + i * 85); });
   }
   // o item trocado cai do bolso e some
   function cai(veio) {
@@ -3558,7 +3559,7 @@ body.aula .sbar .acts button{position:relative}
     const wal = E.shopv.querySelector('.wal');
     if (wal) wal.innerHTML = walletHTML();
     E.shopv.querySelector('.minhas .band').innerHTML = bandaHTML();
-    E.shopv.querySelector('.kit .couro').innerHTML = bolsosLoja();
+    E.shopv.querySelector('.mala').innerHTML = malaHTML();
     const T = nextT(), bar = E.shopv.querySelector('.sbar');
     bar.querySelector('.in').innerHTML = barHTML(T);
     bar.classList.remove('pick'); void bar.offsetWidth; bar.classList.add('pick');
@@ -3924,6 +3925,10 @@ body.aula .sbar .acts button{position:relative}
     if (!b) return;
     const a = b.dataset.s;
     if (a === 'back') pickCard(null);
+    else if (a === 'mochila') {   // aqui ela só mostra o que tem; usar é na partida
+      Sfx.play('pick'); buzz(8); amassa(b.firstElementChild);
+      keeperSay('normal', (S.items || []).length ? 'Toque num item pra ver o que ele faz. Na partida, é só abrir a mochila!' : 'Cabem ' + C.CONFIG.bagSize + ' itens aí. Na partida, é só abrir a mochila e usar!');
+    }
     else if (a === 'buy') buySel();
     else if (a === 'reroll') {
       const from = S.coins, cost = C.rerollCost(S);
@@ -4152,11 +4157,12 @@ body.aula .sbar .acts button{position:relative}
       : c === 'P' ? '<path fill="var(--k)" d="' + path.P + '"/><path fill="#fff" fill-opacity=".48" d="' + path.P + '"/>'
       : c === 'q' ? '<path fill="var(--k)" d="' + path.q + '"/><path fill="#06080f" fill-opacity=".3" d="' + path.q + '"/>'
       : '<path fill="' + cores[c] + '" d="' + path[c] + '"/>';
-    return '<svg class="' + cls + '" viewBox="0 0 ' + w + ' ' + art.length + '" shape-rendering="crispEdges" aria-hidden="true">' + Object.keys(path).map(f).join('') + '</svg>';
+    return '<svg class="' + cls + '" style="--c:' + w + ';--l:' + art.length + '" viewBox="0 0 ' + w + ' ' + art.length + '" shape-rendering="crispEdges" aria-hidden="true">' + Object.keys(path).map(f).join('') + '</svg>';
   }
   const POTE = ['.....kkkkkk.....', '...kkllllllkk...', '..klkkkkkkkklk..', '.klk........klk.', '.kbkkkkkkkkkkbk.', '.kwqqqqqqqqqqbk.', 'kwqPPPPpppppppbk', 'kPPPppppppppppqk', 'kPpppppppppppqqk', 'kPppPppppPppppqk', 'kPpqPppqqPppqqqk', '.kPklPpklPpkbqk.', '.kqklPpklPqkbsk.', '.kwllPqklkkbssk.', '.kwllkkllllbssk.', '.kwllllllbbbssk.', '.kwllllllbbbssk.', '.klllllbbbbsssk.', '..kkbbbbsssskk..', '....kkkkkkkk....'], POTE_CORES = { k: '#10151e', w: '#f3fbff', l: '#cce3ed', b: '#86a6be', s: '#496377' };
+  const MOCHILA = { k: '#10151e', l: '#c9b6ff', b: '#8f73e6', d: '#5c46a8', y: '#ffce52', a: '#fa9336', x: '#1a1430' };
   const ARTE = {
-    giro: '<svg class="i-giro" viewBox="0 0 20 22" shape-rendering="crispEdges" aria-hidden="true">' +
+    giro: '<svg class="i-giro" style="--c:20;--l:22" viewBox="0 0 20 22" shape-rendering="crispEdges" aria-hidden="true">' +
       '<path fill="#061416" d="M6 0h8v3h2v4h-1v2h2v2h2v8h-2v2h-2v1H5v-1H3v-2H1v-8h2V9h2V7H4V3h2z"/>' +
       '<path fill="#a45d2c" d="M7 1h6v3H7z"/><path fill="#ffcb6d" d="M7 1h6v1H7zm0 1h2v1H7z"/>' +
       '<path fill="#94d9dc" d="M5 4h10v2H5zm2 2h6v4h3v2h2v6h-2v2h-2v1H6v-1H4v-2H2v-6h2v-2h3z"/>' +
@@ -4167,7 +4173,9 @@ body.aula .sbar .acts button{position:relative}
     // o molde: o bloco descendo no espaço que falta
     molde: pixelArt(['......kkkkkkk......', '..w...khhhhyk...w..', '.www..khyyyyk..www.', '..w...khyyyak...w..', '......khyyyak......', '......kyaaaak......', '......kkkkkkk......', '...................', '........w.w........', 'kkkkkkk.w.w.kkkkkkk', 'klllllk.....klllllk', 'kllbbsk.....kllbbsk', 'klbbbsk.....klbbbsk', 'klbbbsknnnnnklbbbsk', 'ksssssknnnnnksssssk', 'kkkkkkkkkkkkkkkkkkk', 'kmmmmmmmmmmmmmmmmmk', 'kkkkkkkkkkkkkkkkkkk'],
       { k: '#10151e', w: '#fff6d0', h: '#fff399', y: '#ffce52', a: '#fa9336', l: '#cce3ed', b: '#86a6be', s: '#496377', n: '#2a3a45', m: '#a8532a' }, 'i-molde'),
-    fechar: pixelArt(['ww...ww', 'www.www', '.wwwww.', '..www..', '.wwwww.', 'www.www', 'ww...ww'], { w: '#e9e0ff' }, 'i-fechar'),
+    // a mochila: fechada, e com a aba pra trás
+    saco: pixelArt(['......kkkk......', '.....kllllk.....', '....kkkkkkkk....', '...kllbbbbbbk...', '..kllbbbbbbbbk..', '..klbbbbbbbbdk..', '.kkbbbbbbbbbdkk.', 'kbkkkkkkkkkkkkbk', 'kbkyykyyyykyykbk', 'kbkbbkyaaykbdkbk', 'kdkbbbkkkkbbdkdk', 'kdklbbbbbbbbdkdk', '.kklbbbbbbbbdkk.', '..kbbbbbbbdddk..', '..kkkkkkkkkkkk..'], MOCHILA, 'i-saco'),
+    aberta: pixelArt(['....kkkkkkkk....', '...kddddddddk...', '..kdbbbbbbbbdk..', '..kdbbkyykbbdk..', '..kdbbkaakbbdk..', '..kkkkkkkkkkkk..', '.kkxxxxxxxxxxkk.', 'kbkxxxxxxxxxxkbk', 'kbkkkkkkkkkkkkbk', 'kbkllbbbbbbbdkbk', 'kdklbbbbbbbbdkdk', 'kdklbbbbbbbbdkdk', '.kklbbbbbbbbdkk.', '..kbbbbbbbdddk..', '..kkkkkkkkkkkk..'], MOCHILA, 'i-saco'),
     ok: pixelArt(['..........kk', '.........kwk', '........kwwk', '.kk....kwwk.', 'kwwk..kwwk..', '.kwwkkwwk...', '..kwwwwk....', '...kwwk.....', '....kk......'], { k: '#0b2a20', w: '#d9ffe9' }, 'i-ok'),
     pote: pixelArt(POTE, POTE_CORES, 'i-pote'),
   };
@@ -4176,14 +4184,22 @@ body.aula .sbar .acts button{position:relative}
   ARTE.balde = pixelArt(POTE.map(l => [...l].map((ch, x) => 'Ppq'.includes(ch) ? ({ P: 'RYU', p: 'ryu', q: 'cdv' })[ch][x < 6 ? 0 : x < 11 ? 1 : 2] : ch).join('')),
     Object.assign({ R: '#ffb3a6', r: '#ff5f4a', c: '#b93d2d', Y: '#fff0a0', y: '#ffc21f', d: '#c98a1c', U: '#b5e2ff', u: '#3ba6ff', v: '#2270b8' }, POTE_CORES), 'i-balde');
 
+  // Os itens em 16x16, na mesma grade e com o mesmo contorno das relíquias: é assim que eles aparecem pequenos, nas fileiras da loja
+  const MINI_CORES = { k: '#061113', t: '#ffcb6d', o: '#c67a3a', O: '#8a4a22', c: '#94d9dc', C: '#5aa9b0', w: '#f8fffa', g: '#19e7bd', G: '#0aa38c', D: '#06706b', h: '#fff399', y: '#ffce52', a: '#fa9336', l: '#cce3ed', b: '#86a6be', s: '#496377', m: '#a8532a', M: '#d57a44', P: '#ffb3a6', r: '#ff5f4a', R: '#b93d2d', Y: '#fff0a0', z: '#ffc21f', Z: '#c98a1c', U: '#b5e2ff', u: '#3ba6ff', v: '#2270b8' };
+  const MINI = {
+    giro: pixelArt(['......kkkk......', '.....kttook.....', '.....ktoOOk.....', '....kkkkkkkk....', '....kwccccCk....', '.....kkkkkk.....', '......kwCk......', '....kkkwCkkk....', '...kwcggggGGk...', '..kcgwwwwgwgGk..', '..kgwwgggwwgGk..', '..kgwwggwwwgGk..', '..kgwwggggggGk..', '..kGgwwwwwgGDk..', '...kGGGGGGDDk...', '....kkkkkkkk....'], MINI_CORES, 'i-mini'),
+    molde: pixelArt(['.....kkkkkk.....', '.....khhhyk.....', '.....khyyak.....', '.....kyaaak.....', '.....kkkkkk.....', '................', '......w..w......', '......w..w......', 'kkkkkk....kkkkkk', 'klllbk....klllbk', 'kllbbk....kllbbk', 'klbbsk....klbbsk', 'kbssskkkkkkbsssk', 'kkkkkkkkkkkkkkkk', 'kMmmmmmmmmmmmmmk', 'kkkkkkkkkkkkkkkk'], MINI_CORES, 'i-mini'),
+    balde: pixelArt(['.....kkkkkk.....', '...kkllllllkk...', '..klkk....kkbk..', '.kkkkkkkkkkkkkk.', 'kPrrrrYzzzzUuuvk', 'kPrrrrYzzzzUuuvk', 'kRrrrrzzzzzuuuvk', '.krrkrzzkzzuukk.', '.kRrkRzzkzZvkbk.', '.kwkwkzZklkkbsk.', '.kwllkkkllbbbsk.', '.kwlllllbbbbssk.', '.kwlllllbbbbssk.', '.klllllbbbbsssk.', '..kkbbbbbssskk..', '....kkkkkkkk....'], MINI_CORES, 'i-mini'),
+  };
+
   // ---------- Mochila: usar os itens ----------
   // uso = item na mão agora ('giro', 'molde', 'balde' ou null)
   // sel = linha escolhida no tabuleiro, no Molde e no Balde: { axis: 'r' (deitada) ou 'c' (em pé), i }
   // O Giro gasta um uso no primeiro giro e vale pra mão toda (S.livre). O Molde e o Balde só gastam no "Pronto".
   const IT = {
-    giro: { cls: 'turn', cor: '#4df7cb', tag: '#52e9c3', curto: 'Gira as peças', tip: 'Gira a mão toda, quantas vezes quiser!' },
-    molde: { cls: 'mold', cor: '#ffb53d', tag: '#ffbd52', curto: 'Completa uma linha', tip: 'Fecha aquela linha que falta pouquinho!' },
-    balde: { cls: 'paint', cor: '#ff9fcb', tag: '#ff9fcb', curto: 'Pinta uma linha', tip: 'Deixa a linha toda de uma cor. Vale muito!' },
+    giro: { cls: 'turn', cor: '#4df7cb', tag: '#52e9c3', tip: 'Gira a mão toda, quantas vezes quiser!' },
+    molde: { cls: 'mold', cor: '#ffb53d', tag: '#ffbd52', tip: 'Fecha aquela linha que falta pouquinho!' },
+    balde: { cls: 'paint', cor: '#ff9fcb', tag: '#ff9fcb', tip: 'Deixa a linha toda de uma cor. Vale muito!' },
   };
   const bagBtn = $('bagBtn'), okBtn = $('okBtn'), bagMenu = $('bagMenu'), potes = $('potes'), itMsg = $('itemMsg'), trilho = $('trilho');
   const COR = ['vermelho', 'amarelo', 'verde', 'azul', 'roxo'], COR_F = ['vermelha', 'amarela', 'verde', 'azul', 'roxa'];
@@ -4204,23 +4220,18 @@ body.aula .sbar .acts button{position:relative}
   const pinos = u => '<span class="usos">' + Array.from({ length: C.CONFIG.itemUses }, (_, j) => '<i' + (j < u ? '' : ' class="foi"') + '></i>').join('') + '</span>';
   const nUsos = u => u + (u === 1 ? ' uso' : ' usos');
 
-  // Gastou um uso: o item pula no bolso e o pontinho dele estoura. Se era o último, o desenho se desfaz no bolso que ficou vazio
+  // faísca na mochila: gastou um uso do item
   function faisca(id) {
-    if (reduce) return;
-    requestAnimationFrame(() => {   // a mochila acabou de ser redesenhada
-      const k = C.nextItem(S, id), resta = k >= 0 && C.usesLeft(S, k) < C.CONFIG.itemUses, el = bagBtn.querySelectorAll('.bolso')[resta ? k : S.items.length];
-      if (!el) return;
-      const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-      burst(x, y, IT[id].cor, resta ? 8 : 16, .9); burst(x, y, '#fff7be', 5, .8);
-      if (resta) {
-        el.querySelector('svg').animate([{ transform: 'none' }, { transform: 'translateY(-5px) scale(1.18)', offset: .35 }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
-        el.querySelector('.foi').animate([{ background: '#fff', transform: 'scale(2.1)' }, { background: IT[id].cor, transform: 'scale(1.5)', offset: .45 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
-      } else {
-        const g = document.createElement('span'); g.innerHTML = ARTE[id]; el.appendChild(g);
-        g.animate([{ transform: 'scale(1.25)', filter: 'brightness(2.6)' }, { transform: 'scale(.9)', filter: 'brightness(1.4)', offset: .4 }, { transform: 'scale(.2)', opacity: 0 }], { duration: 480, easing: 'ease-in' }).onfinish = () => g.remove();
-      }
+    const r = bagBtn.getBoundingClientRect();
+    if (!reduce && r.width) { burst(r.left + r.width / 2, r.top + r.height * .45, IT[id].cor, 8, .92); burst(r.left + r.width / 2, r.top + r.height * .45, '#fff7be', 4, .86); }
+    if (!reduce) requestAnimationFrame(() => {
+      const m = bagBtn.querySelector('svg');
+      if (m) m.animate([{ transform: 'none' }, { transform: 'translateY(-5px) scale(1.14)', offset: .35 }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
     });
   }
+  // a mochila amassa e volta: quando abre, quando fecha e quando entra alguma coisa
+  function amassa(m) { if (m && !reduce) m.animate([{ transform: 'scale(1.18,.8)' }, { transform: 'scale(.94,1.12)', offset: .45 }, { transform: 'none' }], { duration: 240, easing: 'ease-out' }); }
+  const balanca = () => amassa(bagBtn.querySelector('svg'));
 
   // Nenhuma peça cabe: se um item ainda salva, a derrota espera
   function checaSaida() {
@@ -4257,8 +4268,9 @@ body.aula .sbar .acts button{position:relative}
   function desenhaItens() {
     if (!S) return;
     const it = S.items || [], play = S.status === 'play', aberta = !bagMenu.hidden, um = ultimaMao(), gira = girando(), ok = pronto();
-    // o botão: a mochila com os dois bolsos à vista, "Fechar" com ela aberta, "Cancelar" com um item na mão
-    const h = uso ? ARTE[uso] + '<span>Cancelar</span>' : '<span class="aba"></span>' + (aberta ? '<span class="bolso">' + ARTE.fechar + 'Fechar</span>' : bolsos('span'));
+    // o botão: a mochila fechada, sem mostrar os itens; aberta com o menu aberto; "Cancelar" com um item na mão
+    const h = uso ? ARTE[uso] + '<span>Cancelar</span>' : aberta ? ARTE.aberta + '<span>Fechar</span>'
+      : ARTE.saco + '<span>' + (it.length ? 'Mochila' : 'Vazia') + '</span>';
     if (bagBtn.dataset.h !== h) { bagBtn.dataset.h = h; bagBtn.innerHTML = h; }
     bagBtn.className = 'tool ' + (uso ? IT[uso].cls + ' chosen' : 'pack') + ((saida || um) && !uso && !aberta ? ' danger' : '');
     bagBtn.disabled = !uso && !(play && it.length);
@@ -4284,14 +4296,14 @@ body.aula .sbar .acts button{position:relative}
     if (!S || S.status !== 'play' || busy || drag || pega) return;
     Sfx.init(); hideTip();
     if (uso) { larga(); Sfx.play('back'); renderHand(); dica(); return; }
-    if (!bagMenu.hidden) { fechaMochila(); Sfx.play('back'); desenhaItens(); return; }
+    if (!bagMenu.hidden) { fechaMochila(); Sfx.play('back'); desenhaItens(); balanca(); return; }
     const it = S.items || [], n = C.CONFIG.bagSize;
     bagMenu.innerHTML = Array.from({ length: n }, (_, k) => {
-      const st = ' style="--d:' + (n - 1 - k) * 60 + 'ms;--dx:' + ((n - k) * 100 - 20) + '%;--dy:' + (k ? 22 : -8) + '%"', id = it[k];   // cada um sai do seu bolso
-      return id ? '<button type="button" class="tool ' + IT[id].cls + '" data-item="' + id + '" aria-label="' + C.ITEMS[id].name + ', ' + nUsos(C.usesLeft(S, k)) + '"' + st + '>' + ARTE[id] + '<b>' + C.ITEMS[id].name + '</b><small>' + IT[id].curto + '</small>' + pinos(C.usesLeft(S, k)) + '</button>' : '<button type="button" class="tool vazio" disabled' + st + '>Vazio</button>';
+      const st = ' style="--d:' + (n - 1 - k) * 35 + 'ms;--dx:' + (n - k) * 70 + '%"', id = it[k];
+      return id ? '<button type="button" class="tool ' + IT[id].cls + '" data-item="' + id + '" aria-label="' + C.ITEMS[id].name + ', ' + nUsos(C.usesLeft(S, k)) + '"' + st + '>' + ARTE[id] + '<span>' + C.ITEMS[id].name + '</span>' + pinos(C.usesLeft(S, k)) + '</button>' : '<button type="button" class="tool vazio" disabled' + st + '>Vazio</button>';
     }).join('');
     bagMenu.hidden = false; bagBtn.setAttribute('aria-expanded', 'true');
-    Sfx.play('abre', { n: it.length }); buzz(8); desenhaItens();
+    Sfx.play('abre', { n: it.length }); buzz(8); desenhaItens(); balanca();
   });
   bagMenu.addEventListener('click', e => { const b = e.target.closest('[data-item]'); if (!b) return; fechaMochila(); pegaItem(b.dataset.item); });
   // tocar fora fecha o menu
@@ -4591,7 +4603,7 @@ body.aula .sbar .acts button{position:relative}
   const quemSai = () => S.items[sai] ? sai : S.items.reduce((m, _, k) => C.usesLeft(S, k) < C.usesLeft(S, m) ? k : m, 0);
   const trocaHTML = id => '<div class="troca"><p id="trocaT">Qual sai pra entrar o ' + C.ITEMS[id].name + '?</p><div role="group" aria-labelledby="trocaT">' + S.items.map((x, k) => {
     const on = k === quemSai(), u = C.usesLeft(S, k);
-    return '<button type="button" class="sai ' + IT[x].cls + '" data-sai="' + k + '" aria-pressed="' + on + '" aria-label="' + C.ITEMS[x].name + ', ' + nUsos(u) + (on ? ': sai' : ': fica') + '">' + ARTE[x] + '<span>' + C.ITEMS[x].name + '</span>' + pinos(u) + '<em>' + (on ? 'Sai' : 'Fica') + '</em></button>';
+    return '<button type="button" class="sai ' + IT[x].cls + '" data-sai="' + k + '" aria-pressed="' + on + '" aria-label="' + C.ITEMS[x].name + ', ' + nUsos(u) + (on ? ': sai' : ': fica') + '">' + MINI[x] + '<span>' + C.ITEMS[x].name + '</span>' + pinos(u) + '<em>' + (on ? 'Sai' : 'Fica') + '</em></button>';
   }).join('') + '</div></div>';
   E.shopv.addEventListener('click', e => {
     const b = e.target.closest('[data-sai]');
@@ -4603,25 +4615,24 @@ body.aula .sbar .acts button{position:relative}
   const itemInfo = id => ({ id, price: C.ITEMS[id].price, ok: C.canBuyItem(S, id) || daTroca(id), left: S.coins - C.ITEMS[id].price, high: temJuros() });
   const cheia = () => (S.items || []).length >= C.CONFIG.bagSize;
   const semCorVem = () => nextT().boss === 'semcor';
-  // Os dois bolsos da mochila, com o que tem dentro
-  const bolsoHTML = (k, tag, extra) => {
-    const id = (S.items || [])[k];
-    return '<' + tag + ' class="bolso' + (id ? ' ' + IT[id].cls : '') + '"' + (extra ? extra(id, k) : '') + '>' + (id ? ARTE[id] + pinos(C.usesLeft(S, k)) : '') + '</' + (tag.split(' ')[0]) + '>';
-  };
-  const bolsos = (tag, extra) => Array.from({ length: C.CONFIG.bagSize }, (_, k) => bolsoHTML(k, (S.items || [])[k] ? tag : 'span', extra)).join('');
-  // Na loja: sua mochila de um lado, os itens à venda do outro. O item escolhido aparece apagado no bolso em que vai entrar
-  function bolsosLoja() {
-    const n = (S.items || []).length, id = shopSel && shopSel.kind === 'g' && !cheia() && C.canBuyItem(S, shopSel.k) && shopSel.k, h = bolsos('button type="button"', (x, k) => x ? ' data-bolso="' + k + '" aria-label="' + C.ITEMS[x].name + ', ' + nUsos(C.usesLeft(S, k)) + '. Ver detalhes"' : ' aria-hidden="true"');
-    let k = -1;
-    return !id ? h : h.replace(/<span class="bolso" aria-hidden="true"><\/span>/g, m => ++k ? m : '<span class="bolso vaga ' + IT[id].cls + '" aria-hidden="true">' + ARTE[id] + pinos(C.CONFIG.itemUses) + '</span>');
+  // Na loja: a sua mochila (a mesma da partida) com o que tem dentro; do outro lado, os itens à venda.
+  // Com um item escolhido, ela se abre e ele aparece apagado no lugar em que vai entrar
+  function malaHTML() {
+    const it = S.items || [], novo = shopSel && shopSel.kind === 'g' && C.canBuyItem(S, shopSel.k) ? shopSel.k : '', max = C.CONFIG.bagSize;
+    return '<button type="button" class="mochi pack" data-s="mochila" aria-label="Sua mochila: ' + it.length + ' de ' + max + ' itens">' + (novo ? ARTE.aberta : ARTE.saco) + '</button>' + Array.from({ length: max }, (_, k) => {
+      const tem = k < it.length, id = tem ? it[k] : k === it.length ? novo : '';
+      if (!id) return '<span class="eslot" aria-hidden="true"></span>';
+      return tem ? '<button type="button" class="bolso ' + IT[id].cls + '" data-bolso="' + k + '" aria-label="' + C.ITEMS[id].name + ', ' + nUsos(C.usesLeft(S, k)) + '. Ver detalhes">' + MINI[id] + pinos(C.usesLeft(S, k)) + '</button>'
+        : '<span class="bolso vaga ' + IT[id].cls + '" aria-hidden="true">' + MINI[id] + pinos(C.CONFIG.itemUses) + '</span>';
+    }).join('');
   }
   function itemShop() {
     const it = S.items || [];
     return '<div class="kit"><p class="cap"><span>Sua mochila</span><b' + (cheia() ? ' class="cheio"' : '') + '>' + it.length + ' de ' + C.CONFIG.bagSize + '</b></p><p class="cap"><span>Itens à venda</span></p>' +
-      '<div class="couro">' + bolsosLoja() + '</div>' +
+      '<div class="mala">' + malaHTML() + '</div>' +
       '<div class="venda">' + Object.keys(C.ITEMS).filter(id => !C.ITEMS[id].needsColors || S.colorsOn).map(id => {
         const v = C.ITEMS[id];
-        return '<button type="button" class="toolBuy ' + IT[id].cls + (itemInfo(id).ok ? '' : ' poor') + (isSel('g', id) ? ' sel' : '') + '" data-item="' + id + '" aria-label="' + v.name + ', ' + v.price + ' moedas">' + ARTE[id] + '<span class="pr">' + v.price + '</span></button>';
+        return '<button type="button" class="toolBuy ' + IT[id].cls + (itemInfo(id).ok ? '' : ' poor') + (isSel('g', id) ? ' sel' : '') + '" data-item="' + id + '" aria-label="' + v.name + ', ' + v.price + ' moedas">' + MINI[id] + '<span class="pr">' + v.price + '</span></button>';
       }).join('') + '</div></div>';
   }
   function itemFala(id) {
@@ -4641,7 +4652,7 @@ body.aula .sbar .acts button{position:relative}
         linha((c, k) => '<i' + (c !== 3 ? ' class="muda" style="--k:' + COLORS[c] + ';--k2:' + COLORS[3] + ';--d:' + k * 60 + 'ms"' : ' style="--k:' + COLORS[3] + '"') + '></i>') + '<span class="exb"><span class="exa">' + F + ' →</span> <span class="ept">' + F * (1 + C.CONFIG.monoMult) + '</span></span></div></div>'
       : id === 'molde' ? '<div class="ex"><div class="exh"><span>Exemplo · faltam ' + C.CONFIG.moldMax + ' blocos</span><b class="exd">Sem gastar peça</b></div>' +
         linha((c, k) => '<i' + (k % 3 === 1 ? ' class="vaga" style="--k2:' + COLORS[3] + ';--d:' + k * 60 + 'ms"' : ' style="--k:' + COLORS[k < 4 ? 3 : 1] + '"') + '></i>') + '<span class="exb"><span class="ept">+' + F + '</span></span></div></div>' : '';
-    return '<div class="dt"><span class="art toolArt ' + IT[id].cls + '">' + ARTE[id] + '</span><div><div class="tnr"><b class="tn">' + v.name + '</b><span class="rar" style="background:' + IT[id].tag + '">' + nUsos(C.CONFIG.itemUses) + '</span></div><p class="dsc">' + v.desc + '</p>' +
+    return '<div class="dt"><span class="art toolArt ' + IT[id].cls + '">' + MINI[id] + '</span><div><div class="tnr"><b class="tn">' + v.name + '</b><span class="rar" style="background:' + IT[id].tag + '">' + nUsos(C.CONFIG.itemUses) + '</span></div><p class="dsc">' + v.desc + '</p>' +
       (I.ok && av > 0 ? '<div class="exw">O Avarento perde <b class="km">' + av + ' Mult</b> com essa compra.</div>' : '') + '</div></div>' + (tr ? trocaHTML(id) : ex) +
       '<div class="acts"><button type="button" data-s="back">Voltar</button><button type="button" data-s="buy"' + (I.ok ? ' class="main"' : ' disabled') + '>' + (tr ? buyL(label, true, v.price).replace('Comprar', 'Trocar') : buyL(label, I.ok, v.price)) + '</button></div>';
   }
@@ -4655,7 +4666,9 @@ body.aula .sbar .acts button{position:relative}
     if (velho) shopMsg = ['feliz', velho === id ? C.ITEMS[id].name + ' novinho, com ' + nUsos(C.CONFIG.itemUses) + '!' : 'Saiu o ' + C.ITEMS[velho].name + ', entrou o ' + C.ITEMS[id].name + '!'];
     showShop({ from, voa });
     if (sobra) cai(sobra);
-    entra(voa, bolso(k < 0 ? S.items.length - 1 : k), IT[id].cor);
+    const boca = E.shopv.querySelector('.mochi');
+    if (voa) boca.innerHTML = ARTE.aberta;   // fica aberta até o item chegar
+    entra(voa, bolso(k < 0 ? S.items.length - 1 : k), IT[id].cor).then(() => { boca.innerHTML = ARTE.saco; amassa(boca.firstElementChild); });
   }
 
   okBtn.innerHTML = ARTE.ok + '<span>Pronto</span>'; 
