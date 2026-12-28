@@ -66,7 +66,7 @@ button.gear{flex:none;width:44px;min-height:44px;padding:0;display:grid;place-it
 #bar.done #fill{background:var(--chips)}
 #bar.done{border-color:var(--chips)}
 #bar.dead #fill{background:var(--mult)}
-#score{position:absolute;left:5px;top:50%;margin-top:-13px;font-size:26px;line-height:1;color:#fff;background:rgba(6,17,19,.72);padding:0 5px;text-shadow:2px 2px 0 var(--line),-2px 2px 0 var(--line),2px -2px 0 var(--line),-2px -2px 0 var(--line);z-index:2}
+#score,#mais{position:absolute;left:5px;top:50%;margin-top:-13px;font-size:26px;line-height:1;color:#fff;background:rgba(6,17,19,.72);padding:0 5px;text-shadow:2px 2px 0 var(--line),-2px 2px 0 var(--line),2px -2px 0 var(--line),-2px -2px 0 var(--line);z-index:2}
 #score.punch{animation:punchs .26s cubic-bezier(.25,1.8,.5,1)}
 #ph{font-size:16px;color:#ffb3a8;margin-top:5px;line-height:1.1}
 #ph:empty{display:none}
@@ -101,18 +101,21 @@ button.gear{flex:none;width:44px;min-height:44px;padding:0;display:grid;place-it
 .box{position:relative;display:grid;justify-items:end;padding:2px 8px 4px;border:3px solid var(--line);box-shadow:inset 3px 3px 0 rgba(255,255,255,.35),inset -3px -3px 0 rgba(0,0,0,.25),0 3px 0 var(--line);transition:border-color .3s}
 .box small{position:relative;z-index:3;justify-self:start;font-size:16px;font-weight:700;line-height:1.2}
 .box b{position:relative;z-index:3;font:700 26px/1.1 var(--font);max-width:100%;overflow:hidden;white-space:nowrap}
+.box b:empty::before{content:'\200b'}   /* antes da primeira jogada da fase: só o nome, na mesma altura */
 #chipsBox{background:var(--chips);color:#2a1d00}
 #multBox{background:var(--mult);color:#2d0904}
 .x{font:700 26px/1 var(--font);color:var(--ink);text-align:center}
 #totBox{background:var(--ink);color:#0b1416}
 #calc.old .box{opacity:.55}
 /* Ponto fantasma: arrastando uma peça que fecha linha, as contas mostram o que vai dar ao soltar
-   e a barra ganha um pedaço listrado até onde o placar vai chegar */
+   e a barra ganha um pedaço listrado até onde o placar vai chegar, com quanto a jogada dá (#mais) na ponta */
 #calc.pv .box{opacity:1}
 #calc.pv #totBox{background:#cdeefa}
 #pv{position:absolute;top:0;bottom:0;left:0;width:0;background:repeating-linear-gradient(-45deg,#4fb3ff 0 6px,#2b6fb0 6px 12px) 0 0/17px 100%;animation:pvslide .6s linear infinite}
 #pv.win{background-image:repeating-linear-gradient(-45deg,#ffc53d 0 6px,#c98a1c 6px 12px)}
-#pv[hidden]{display:none}
+#pv[hidden],#mais[hidden]{display:none}
+#mais{color:#a9dcff}
+#mais.win{color:var(--chips)}
 @keyframes pvslide{to{background-position:17px 0}}
 /* ---------- Fogo fantasma: passou da meta no meio da conta, Fichas e Mult pegam fogo ----------
    Um canvas pequeno por caixa (1 pixel = 3px na tela). Línguas de fogo nascem logo acima da caixa e sobem;
@@ -908,7 +911,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
  #goal .gl{min-height:18px;margin-bottom:1px;gap:6px}
  #target{font-size:21px}
  #bar{height:23px;border-width:2px}
- #score{font-size:21px;margin-top:-10px}
+ #score,#mais{font-size:21px;margin-top:-10px}
  #ph{margin-top:2px;font-size:14px}
  #pcs .pip{height:12px}
  #pieces{font-size:19px}
@@ -1062,16 +1065,16 @@ body.aula .sbar .acts button{position:relative}
   </header>
   <section id="goal" aria-live="polite">
     <div class="gl"><span class="lab">META</span><b id="target">200</b><span id="combo"></span><span id="miss"></span></div>
-    <div id="bar"><i id="ghost"></i><i id="fill"></i><i id="pv" hidden></i><i class="seg"></i><span id="score">0</span></div>
+    <div id="bar"><i id="ghost"></i><i id="fill"></i><i id="pv" hidden></i><i class="seg"></i><span id="score">0</span><span id="mais" hidden></span></div>
     <div id="ph"></div>
   </section>
   <section id="calc" class="old">
     <div id="eqn">
-    <div class="box" id="chipsBox"><small>Fichas</small><b id="chips">0</b></div>
+    <div class="box" id="chipsBox"><small>Fichas</small><b id="chips"></b></div>
     <span class="x">×</span>
-    <div class="box" id="multBox"><small>Mult</small><b id="mult">0</b></div>
+    <div class="box" id="multBox"><small>Mult</small><b id="mult"></b></div>
     <span class="x">=</span>
-    <div class="box" id="totBox"><small>Pontos</small><b id="eq">0</b></div>
+    <div class="box" id="totBox"><small>Pontos</small><b id="eq"></b></div>
     </div>
     <div role="status" id="itemMsg"></div>
   </section>
@@ -1736,7 +1739,8 @@ body.aula .sbar .acts button{position:relative}
     $('bar').classList.toggle('dead', S.status === 'lost' && r < 1);
     const m = $('miss'), falta = T - v;
     m.className = r >= 1 ? 'ok' : S.status === 'lost' ? 'bad' : '';
-    m.textContent = r >= 1 ? 'Meta batida!' : S.status === 'lost' ? 'Faltaram ' + num(falta) : (r >= 0.8 ? 'Falta pouco: ' : 'Faltam ') + num(falta);
+    // quanto falta só aparece na reta final, quando esse número decide a jogada. Antes disso a barra já conta
+    m.textContent = r >= 1 ? 'Meta batida!' : S.status === 'lost' ? 'Faltaram ' + num(falta) : r >= 0.8 ? 'Falta pouco: ' + num(falta) : '';
   }
 
   function renderHUD() {
@@ -2022,7 +2026,7 @@ body.aula .sbar .acts button{position:relative}
     Pontos.zera();
     if (typeof eqCool === 'function') eqCool();
     Fogo.reset();
-    $('chips').textContent = 0; $('mult').textContent = 0; $('eq').textContent = 0; fitNums();
+    $('chips').textContent = $('mult').textContent = $('eq').textContent = ''; fitNums();
     E.calc.classList.add('old');
   }
 
@@ -2387,8 +2391,13 @@ body.aula .sbar .acts button{position:relative}
     const a = Math.min(1, cur / T0), b = Math.min(1, to / T0), g = $('pv');
     g.style.left = a * 100 + '%'; g.style.width = Math.max(0, b - a) * 100 + '%';
     g.classList.toggle('win', to >= T0); g.hidden = false;
+    // o ganho vai logo depois da ponta; sem espaço ali, encosta no fim da barra, e nunca cobre o placar
+    const M = $('mais'), P = $('score'), W = $('bar').clientWidth, txt = '+' + num(total), novo = M.hidden || M.textContent !== txt;
+    M.textContent = txt; M.classList.toggle('win', to >= T0); M.hidden = false;
+    M.style.left = Math.round(Math.max(P.offsetLeft + P.offsetWidth + 3, Math.min(b * W + 4, W - M.offsetWidth - 4))) + 'px';
+    if (novo && !reduce) M.animate([{ transform: 'scale(.7)' }, { transform: 'scale(1.18)', offset: 0.5 }, { transform: 'none' }], { duration: 170, easing: 'ease-out' });
     const m = $('miss');
-    m.className = to >= T0 ? 'ok' : ''; m.textContent = to >= T0 ? 'Bate a meta!' : 'Faltariam ' + num(T0 - to);
+    m.className = to >= T0 ? 'ok' : pvSaved.missCls; m.textContent = to >= T0 ? 'Bate a meta!' : pvSaved.miss;
   }
   const tiraCadeia = () => E.calc.querySelectorAll('.cad').forEach(o => o.remove());
   // keepCalc: soltou a peça e vai pontuar; a conta de verdade toma o lugar dos números
@@ -2396,7 +2405,7 @@ body.aula .sbar .acts button{position:relative}
     pvKey = ''; prevEspera = null;
     if (!pvSaved) return;
     const P = pvSaved; pvSaved = null; tiraCadeia(); E.relics.classList.remove('previa'); for (const el of E.relics.children) { el.classList.remove('vai'); tiraValor(el); }
-    $('pv').hidden = true;
+    $('pv').hidden = $('mais').hidden = true;
     E.calc.classList.remove('pv');
     $('miss').textContent = P.miss; $('miss').className = P.missCls;
     if (keepCalc) return;
