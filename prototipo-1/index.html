@@ -459,9 +459,9 @@ details ul{margin:6px 0 0;padding-left:20px}
 /* ainda não vale nada agora (Avarento sem moedas, Última chance antes da última mão) */
 .rel.off b{opacity:.4}
 .rel.off svg{opacity:.75}
-/* a lendária ganha um reflexo de vez em quando */
-.rel[data-raridade=lendaria]::after{content:'';position:absolute;inset:0 0 3px;pointer-events:none;background:linear-gradient(105deg,transparent 46%,rgba(255,240,177,.55) 46% 50%,transparent 50% 52%,rgba(255,240,177,.35) 52% 54%,transparent 54%) 130% 0/300% 100% no-repeat;animation:reflexo 5s linear infinite}
-@keyframes reflexo{0%,72%{background-position:130% 0}100%{background-position:-30% 0}}
+/* a lendária ganha um reflexo a cada jogada (uma vez só, pra não gastar bateria à toa) */
+.rel[data-raridade=lendaria]::after{content:'';position:absolute;inset:0 0 3px;pointer-events:none;background:linear-gradient(105deg,transparent 46%,rgba(255,240,177,.55) 46% 50%,transparent 50% 52%,rgba(255,240,177,.35) 52% 54%,transparent 54%) 130% 0/300% 100% no-repeat;animation:reflexo 1.1s linear .35s}
+@keyframes reflexo{to{background-position:-30% 0}}
 .rel.fire{animation:fire .45s steps(4)}
 button:disabled{opacity:.45;cursor:default}
 button:disabled:active{transform:none}
@@ -502,7 +502,7 @@ button:disabled:active{transform:none}
 :is(.rel,.bolso,.toolBuy):focus-visible{outline-offset:0;z-index:3}
 @media(hover:hover){:is(.rel,button.bolso,.toolBuy):hover{filter:brightness(1.18)}}
 /* Na loja, com uma compra escolhida: o lugar dela pisca com o desenho apagado, e uma setinha marca quem sobe ou desce */
-.vaga:is(.rel,.bolso){z-index:2;animation:vaga .7s steps(4) infinite alternate}
+.vaga:is(.rel,.bolso){z-index:2;outline:3px solid rgba(255,255,255,.7);animation:vaga .7s steps(4) infinite alternate}
 .vaga:is(.rel,.bolso)>*{opacity:.6}
 @keyframes vaga{from{outline:3px solid rgba(255,255,255,.25)}to{outline:3px solid rgba(255,255,255,.9)}}
 .rel.muda::before{content:'';position:absolute;right:3px;top:3px;width:9px;height:6px;background:#7df0c2;clip-path:polygon(33% 0,67% 0,67% 33%,83% 33%,83% 67%,100% 67%,100% 100%,0 100%,0 67%,17% 67%,17% 33%,33% 33%)}
