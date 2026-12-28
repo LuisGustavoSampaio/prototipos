@@ -435,8 +435,8 @@ details ul{margin:6px 0 0;padding-left:20px}
 .coin{display:inline-flex;align-items:center;gap:6px;font:700 26px var(--font);color:var(--chips);text-shadow:0 2px 0 var(--line)}
 .coin::before{content:'';width:16px;height:16px;flex:none;background:var(--chips);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);box-shadow:inset -3px -3px 0 rgba(0,0,0,.3),inset 3px 3px 0 rgba(255,255,255,.4)}
 /* ---------- Relíquias ----------
-   A bandeja é a mesma na partida e na loja: cinco nichos, cada um com o desenho e o que a relíquia dá agora, na cor da caixa
-   do placar onde cai. A raridade é a luz do fundo e a linha da base, sem brigar com o valor. */
+   A bandeja é a mesma na partida e na loja: cinco nichos, só com o desenho. O número aparece do lado só quando ajuda: na prévia
+   da jogada (quanto cada uma vai dar) e quando o valor muda. A raridade é a luz do fundo e a linha da base. */
 [data-raridade=comum]{--rc:#a3bcba;--rt:#22393d}
 [data-raridade=rara]{--rc:#34d399;--rt:#16413a}
 [data-raridade=epica]{--rc:#b48cff;--rt:#322c56}
@@ -456,13 +456,13 @@ details ul{margin:6px 0 0;padding-left:20px}
 @media(min-height:800px) and (max-aspect-ratio:12/25){#relics{--nh:44px;--ni:34px}}
 .rel,.eslot{height:var(--nh)}
 .eslot{background:#0c1d20;box-shadow:inset 3px 3px 0 rgba(0,0,0,.45)}
-.rel{position:relative;min-width:0;min-height:0;padding:0 2px 3px;display:flex;align-items:center;justify-content:center;gap:clamp(3px,1vw,8px);border:0;background:linear-gradient(var(--rt),#12292d);box-shadow:inset 0 -3px 0 var(--rc),inset 2px 2px 0 rgba(255,255,255,.07);transition:opacity .15s,filter .15s}
+.rel{position:relative;min-width:0;min-height:0;padding:0 3px 3px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);align-items:center;border:0;background:linear-gradient(var(--rt),#12292d);box-shadow:inset 0 -3px 0 var(--rc),inset 2px 2px 0 rgba(255,255,255,.07);transition:opacity .15s,filter .15s}
 .rel:active{transform:translateY(1px);filter:brightness(1.25);box-shadow:inset 0 -3px 0 var(--rc),inset 2px 2px 0 rgba(255,255,255,.07)}
-.rel svg{display:block;flex:none;width:calc(var(--u)*16);height:calc(var(--u)*16)}
-.rel b{font:400 21px/1 var(--font);text-align:center;text-shadow:0 2px 0 var(--line)}
+.rel svg{display:block;grid-column:2;width:calc(var(--u)*16);height:calc(var(--u)*16)}
+/* o número entra na sobra da direita: o desenho só sai do meio se não couber */
+.rel b{grid-column:3;justify-self:start;margin-left:clamp(3px,.9vw,8px);font:400 21px/1 var(--font);text-shadow:0 2px 0 var(--line)}
 /* ainda não vale nada agora (Avarento sem moedas, Última chance antes da última mão) */
-.rel.off b{opacity:.4}
-.rel.off svg{opacity:.75}
+.rel.off svg{opacity:.45}
 /* a lendária ganha um reflexo a cada jogada (uma vez só, pra não gastar bateria à toa) */
 .rel[data-raridade=lendaria]::after{content:'';position:absolute;inset:0 0 3px;pointer-events:none;background:linear-gradient(105deg,transparent 46%,rgba(255,240,177,.55) 46% 50%,transparent 50% 52%,rgba(255,240,177,.35) 52% 54%,transparent 54%) 130% 0/300% 100% no-repeat;animation:reflexo 1.1s linear .35s}
 @keyframes reflexo{to{background-position:-30% 0}}
@@ -1846,37 +1846,51 @@ body.aula .sbar .acts button{position:relative}
     const v = R.id === 'ultima' || R.id === 'arcoiris' ? 3 : 2;
     return { t: '×' + v, v, u: 'Mult', k: 'x', off: R.id === 'ultima' && T.status === 'play' && T.left > 0 ? falta : '' };
   }
-  // O nicho de uma relíquia. Na partida ele mostra o que ela dá agora. Na loja (T) fica só o desenho, porque ali um número do lado
-  // parece preço: ele aparece quando a compra escolhida muda o valor, com uma setinha. T = como tudo fica depois da compra
+  // O nicho de uma relíquia é só o desenho. Na loja, T = como tudo fica depois da compra escolhida: quem muda mostra o valor novo,
+  // com uma setinha. Na partida, quem põe o número é a prévia da jogada (mostraConta) e a mudança de valor (mudou).
+  const valorHTML = (t, k) => '<b class="k' + k + '">' + t + '</b>';
   function relicChip(R, j, T) {
     const D = C.RELICS[R.id], v = relicVal(R, T || S), d = T ? v.v - relicVal(R).v : 0;
-    return '<button class="rel' + (v.off && !T ? ' off' : '') + (d ? ' muda' + (d < 0 ? ' desce' : '') : '') + '" type="button" data-j="' + j + '" data-raridade="' + D.rarity + '" aria-label="' + D.name + ', ' + v.t + ' ' + v.u + (v.off ? ', parada agora' : '') + '. Ver detalhes">' + iconSVG(R.id) + (T && !d ? '' : '<b class="k' + v.k + '">' + v.t + '</b>') + '</button>';
+    return '<button class="rel' + (v.off && !T ? ' off' : '') + (d ? ' muda' + (d < 0 ? ' desce' : '') : '') + '" type="button" data-j="' + j + '" data-raridade="' + D.rarity + '" aria-label="' + D.name + ', ' + v.t + ' ' + v.u + (v.off ? ', parada agora' : '') + '. Ver detalhes">' + iconSVG(R.id) + (d ? valorHTML(v.t, v.k) : '') + '</button>';
+  }
+  const tiraValor = el => el.querySelectorAll('b').forEach(b => b.remove());
+  function poeValor(el, t, k) { tiraValor(el); el.insertAdjacentHTML('beforeend', valorHTML(t, k)); return el.lastElementChild; }
+  // o quanto ela dá numa jogada, do jeito que a conta usa
+  const poeParte = (el, p) => poeValor(el, (p.k === 'xmult' ? '×' : '+') + num(p.v), { chips: 'f', mult: 'm', xmult: 'x' }[p.k]);
+  // Número de aviso: fica só o tempo de ler, e aí o desenho desliza de volta pro meio. O R marca de qual relíquia ele é, porque a
+  // bandeja pode ser redesenhada enquanto isso
+  function avisa(b, R, ms) {
+    b.R = R;
+    setTimeout(() => {
+      if (!b.isConnected) return;
+      const m = b.parentNode.querySelector('svg'), x = m.getBoundingClientRect().left; b.remove();
+      if (!reduce) m.animate([{ transform: 'translateX(' + (x - m.getBoundingClientRect().left) + 'px)' }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
+    }, ms);
   }
   const livres = n => '<span class="eslot" aria-hidden="true"></span>'.repeat(Math.max(0, n));
   const nichos = T => S.relics.map((R, j) => relicChip(R, j, T)).join('') + livres(C.CONFIG.maxRelics - S.relics.length);
   function rarityBadge(id) { const r = C.RELICS[id].rarity; return '<span class="rar" style="background:' + RARC[r] + '">' + C.RARITY[r].name + '</span>'; }
-  function renderRelics() { E.relics.innerHTML = S.relics.length ? nichos() : ''; E.relics.classList.remove('previa'); if (E.shopv.hidden) mudou(E.relics); }
-  // O valor de uma relíquia mudou desde a última vez que apareceu (o Dominó cresceu, entrou moeda pro Avarento): o número pula.
-  // Uma que estava parada e passou a valer (Última chance, na última mão) acende inteira. Numa compra o pulo espera a relíquia nova chegar no nicho, pra ficar claro quem causou a mudança.
-  // Na loja o número não fica à vista: ele aparece, pula e some, e o desenho volta pro meio. `calado` só anota o valor de agora.
+  function renderRelics() {
+    const avisos = [...E.relics.querySelectorAll('b')].filter(b => b.R);
+    E.relics.innerHTML = S.relics.length ? nichos() : ''; E.relics.classList.remove('previa');
+    for (const b of avisos) { const el = E.relics.children[S.relics.indexOf(b.R)]; if (el) el.appendChild(b); }
+    if (E.shopv.hidden) mudou(E.relics);
+  }
+  // O valor de uma relíquia mudou desde a última vez (o Dominó cresceu, entrou moeda pro Avarento): o número aparece, pula e some.
+  // Uma que estava parada e passou a valer (Última chance, na última mão) acende inteira. Numa compra o pulo espera a relíquia nova
+  // chegar no nicho, pra ficar claro quem causou a mudança. `calado` só anota o valor de agora.
   const valores = new WeakMap();
   function mudou(raiz, espera, calado) {
     raiz.querySelectorAll('.rel[data-j]').forEach(el => {
       const R = S.relics[+el.dataset.j], v = relicVal(R), novo = v.t, off = el.classList.contains('off'), antes = valores.get(R); valores.set(R, { novo, off });
-      if (calado || !antes || reduce || antes.novo === novo && !(antes.off && !off)) return;
-      const caiu = parseFloat(novo.slice(1)) < parseFloat(antes.novo.slice(1));   // subiu: cresce em branco; caiu: encolhe e treme
-      let b = el.querySelector('b');
-      if (!b) { b = document.createElement('b'); b.className = 'k' + v.k; b.textContent = novo; el.appendChild(b); }
-      setTimeout(() => {
+      if (calado || !antes || antes.novo === novo && !(antes.off && !off)) return;
+      const caiu = parseFloat(novo.slice(1)) < parseFloat(antes.novo.slice(1)), b = poeValor(el, novo, v.k);   // subiu: cresce em branco; caiu: encolhe e treme
+      if (!reduce) setTimeout(() => {
         if (antes.off && !off) el.animate([{ filter: 'brightness(1)' }, { transform: 'translateY(-4px) scale(1.06)', filter: 'brightness(2.2)', offset: 0.3 }, { transform: 'none', filter: 'none' }], { duration: 460, easing: 'ease-out' });
         b.animate(caiu ? [{ transform: 'scale(.7)', opacity: 0.5 }, { transform: 'scale(.8) translateX(-3px)', offset: 0.3 }, { transform: 'scale(.92) translateX(3px)', offset: 0.6 }, { transform: 'none', opacity: 1 }]
           : [{ transform: 'none' }, { transform: 'scale(1.55)', color: '#fff', offset: 0.35 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
       }, espera || 0);
-      if (raiz !== E.relics) setTimeout(() => {
-        if (!b.isConnected) return;
-        const m = el.querySelector('svg'), x = m.getBoundingClientRect().left; b.remove();
-        m.animate([{ transform: 'translateX(' + (x - m.getBoundingClientRect().left) + 'px)' }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
-      }, (espera || 0) + 1300);
+      avisa(b, R, (espera || 0) + 1300);
     });
   }
   // Quanto cada relíquia já rendeu na partida: os pontos que a jogada não teria sem ela
@@ -1971,6 +1985,7 @@ body.aula .sbar .acts button{position:relative}
       const el = E.relics.children[j];
       if (!el) return;
       el.classList.remove('fire'); void el.offsetWidth; el.classList.add('fire');
+      const p = ev.parts.find(p => p.relic === j); if (p) avisa(poeParte(el, p), S.relics[j], 1300);
       Sfx.play('relic', { n });
     }, 160 + n * 140));
   }
@@ -2358,8 +2373,11 @@ body.aula .sbar .acts button{position:relative}
     Pontos.despacha();
     pvKey = key;
     if (!pvSaved) pvSaved = { chips: $('chips').textContent, mult: $('mult').textContent, eq: $('eq').textContent, old: E.calc.classList.contains('old'), miss: $('miss').textContent, missCls: $('miss').className, tot: $('totBox').className };
-    const st = ev.steps[0], total = ev.points, T0 = S.target, cur = S.score, to = cur + total, vai = new Set(ev.steps.flatMap(x => x.fired));
-    E.relics.classList.toggle('previa', S.relics.length > 0); for (const el of E.relics.children) el.classList.toggle('vai', vai.has(+el.dataset.j));
+    const st = ev.steps[0], total = ev.points, T0 = S.target, cur = S.score, to = cur + total, vai = new Map();
+    // as relíquias que entram nesta jogada acendem e dizem quanto dão; as outras apagam
+    for (const x of ev.steps) for (const p of x.parts) if (p.relic >= 0 && !vai.has(p.relic)) vai.set(p.relic, p);
+    E.relics.classList.toggle('previa', S.relics.length > 0);
+    for (const el of E.relics.children) { const p = vai.get(+el.dataset.j); el.classList.toggle('vai', !!p); if (p) poeParte(el, p); else tiraValor(el); }
     $('chips').textContent = num(st.chips); $('mult').textContent = num(st.mult); $('eq').textContent = num(st.points); fitNums();
     E.calc.classList.remove('old'); E.calc.classList.add('pv');
     $('totBox').classList.remove('hot1', 'hot2', 'hot3', 'rainbow');
@@ -2377,7 +2395,7 @@ body.aula .sbar .acts button{position:relative}
   function hideForecast(keepCalc) {
     pvKey = ''; prevEspera = null;
     if (!pvSaved) return;
-    const P = pvSaved; pvSaved = null; tiraCadeia(); E.relics.classList.remove('previa'); for (const el of E.relics.children) el.classList.remove('vai');
+    const P = pvSaved; pvSaved = null; tiraCadeia(); E.relics.classList.remove('previa'); for (const el of E.relics.children) { el.classList.remove('vai'); tiraValor(el); }
     $('pv').hidden = true;
     E.calc.classList.remove('pv');
     $('miss').textContent = P.miss; $('miss').className = P.missCls;
