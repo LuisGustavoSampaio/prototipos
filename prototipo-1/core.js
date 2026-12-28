@@ -88,7 +88,7 @@
     folego: { name: 'Fôlego', desc: 'O combo aguenta ' + CONFIG.comboFolego + ' peças sem limpar, em vez de ' + CONFIG.comboGrace + '.', price: 5, type: 'Combo', rarity: 'rara' },
     fragil: { name: 'Fragilidade', desc: 'Peças cortadas por uma limpeza viram blocos soltos e caem um a um.', price: 7, type: 'Queda', rarity: 'epica' },
     avalanche: { name: 'Avalanche', desc: '×2 Mult em cada limpeza causada por uma queda.', price: 6, type: '×Mult', rarity: 'rara' },
-    recicla: { name: 'Reciclagem', desc: 'Limpar 2 ou mais linhas de uma vez devolve 1 peça.', price: 6, type: 'Peças', rarity: 'rara' },
+    recicla: { name: 'Reciclagem', desc: 'Guarda 1 bloquinho por fase, pra usar quando quiser. Limpou 2 linhas de uma vez, ele volta.', price: 6, type: 'Bloco', rarity: 'rara' },
     pacto: { name: 'Pacto', desc: '×2 Mult em tudo, mas cada mão vem com ' + CONFIG.handPacto + ' peças.', price: 8, type: '×Mult', rarity: 'epica' },
   });
   const graca = S => hasRelic(S, 'folego') ? CONFIG.comboFolego : CONFIG.comboGrace;   // quantas peças o combo espera
@@ -269,6 +269,37 @@
     return resolve(S, ks, color);
   }
 
+  // ---------- O bloquinho da Reciclagem ----------
+  // S.bloco: 1 = guardado, 0 = já usado. Não é peça da fase: não gasta peça, não mexe na mão e não conta contra o combo.
+  // Cai com a cor que mais aparece na linha e na coluna dele, como o Molde
+  function corDoBloco(S, r, c) {
+    const n = {}; let m = -1;
+    for (let j = 0; j < S.n; j++) for (const k of [r * S.n + j, j * S.n + c]) { const v = S.board[k]; if (v === -1) continue; n[v] = (n[v] || 0) + 1; if (m < 0 || n[v] > n[m]) m = v; }
+    return m < 0 ? 0 : m;
+  }
+  function poeBloco(S, r, c) {
+    const k = r * S.n + c;
+    if (S.status !== 'play' || !S.bloco || S.board[k] !== -1) return null;
+    const cor = corDoBloco(S, r, c);
+    S.bloco = 0; put(S, [k], cor);
+    return resolve(S, [k], cor, true);
+  }
+  // As casas em que ele fecha uma linha: as que faltam só um bloco
+  function blocoFecha(S) {
+    if (!S.bloco) return [];
+    const out = new Set();
+    for (const axis of ['r', 'c']) for (let i = 0; i < S.n; i++) { const g = gaps(S, axis, i); if (g.length === 1) out.add(g[0]); }
+    return [...out];
+  }
+  // Dessas, as que deixam a fase continuar (ou vencer) quando nada mais dá
+  function blocoSalva(S, vistos) {
+    return blocoFecha(S).filter(k => {
+      const T = JSON.parse(JSON.stringify(S)); T.status = 'play'; T.lostReason = null;
+      poeBloco(T, (k / S.n) | 0, k % S.n);
+      return T.status !== 'lost' || (T.lostReason === 'espaco' && !!escapes(T, vistos || new Map()));
+    });
+  }
+
   // Troca: as peças que ainda estão na mão vão embora e vêm outras tantas, no mesmo lugar. O total da fase não muda
   function trade(S) {
     if (S.status !== 'play' || !S.hand.some(Boolean) || !useItem(S, 'troca')) return null;
@@ -294,8 +325,9 @@
       lines = !dentro ? all.filter(salva) : all.some(salva) ? all : [];
       paint = !lines.length && hasItem(S, 'balde') && all.some(l => Array.from({ length: S.numColors }, (_, c) => c).some(c => canPaint(S, l.axis, l.i, c) && survives(S, l, c, vistos)));
     }
-    const trade = hasItem(S, 'troca') && S.board.includes(-1);   // é uma chance: ninguém sabe que mão vem
-    return turn || lines.length || paint || trade ? { turn, lines, paint, trade } : null;
+    const trade = hasItem(S, 'troca') && S.hand.some(Boolean) && S.board.includes(-1);   // é uma chance: ninguém sabe que mão vem
+    const bloco = blocoSalva(S, vistos);
+    return turn || lines.length || paint || trade || bloco.length ? { turn, lines, paint, trade, bloco } : null;
   }
   function survives(S, l, c, vistos) {
     const T = JSON.parse(JSON.stringify(S));
@@ -304,7 +336,7 @@
     mold(T, l.axis, l.i);
     if (T.status !== 'lost') return true;
     if (T.lostReason !== 'espaco') return false;
-    const key = T.board.join() + '|' + T.score + '|' + T.items.join() + T.uses.join();
+    const key = T.board.join() + '|' + T.score + '|' + T.items.join() + T.uses.join() + '|' + (T.bloco || 0);
     if (!vistos.has(key)) vistos.set(key, !!escapes(T, vistos));
     return vistos.get(key);
   }
@@ -372,6 +404,7 @@
     S.livre = false;                         // Giro ligado: dá pra girar as peças desta mão
     S.pile = [];
     S.score = 0; S.combo = 0; S.since = 0;
+    S.bloco = hasRelic(S, 'recicla') ? 1 : 0;
     S.status = 'intro'; S.lostReason = null;
   }
 
@@ -464,7 +497,7 @@
       if (cs.size <= 2) few++;        // Arco-íris: linha com até 2 cores
     }
     if (S.combo > 0 && S.since >= CONFIG.comboGrace) st.ativou.push('folego');   // sem o Fôlego este combo já tinha acabado
-    if (lines > 1 && hasRelic(S, 'recicla')) st.ativou.push('recicla');
+    if (lines > 1 && hasRelic(S, 'recicla') && !S.bloco) st.ativou.push('recicla');
     S.combo++; S.since = 0;
     const colorOk = S.colorsOn && S.boss !== 'semcor';
 
@@ -602,7 +635,8 @@
   }
 
   // Resolve a jogada (de uma peça ou do Molde): limpa, pontua, faz cair e vê se a fase acabou
-  function resolve(S, placed, color) {
+  // livre: o bloquinho da Reciclagem, que não gasta a paciência do combo
+  function resolve(S, placed, color, livre) {
     const lastHand = S.left === 0;               // não vem mais peça: esta é a última mão da fase
 
     const steps = [];
@@ -620,14 +654,14 @@
     ev.combo = S.combo;
     ev.comboLost = false;
     if (steps.length) S.stats.best = Math.max(S.stats.best, ev.points);
-    else {
+    else if (!livre) {
       S.since++;
       if (S.since >= graca(S) && S.combo > 0) { ev.comboLost = S.combo > 1; S.combo = 0; }
     }
 
-    // Reciclagem: no máximo uma peça por jogada, mesmo com várias etapas. Volta pro fim da fila, então rende uma mão a mais no aperto
+    // Reciclagem: limpou 2 linhas de uma vez, o bloquinho volta. Nunca tem mais de um
     ev.reciclou = S.score < S.target && steps.some(x => x.ativou.includes('recicla')) ? 1 : 0;
-    S.left += ev.reciclou;
+    if (ev.reciclou) S.bloco = 1;
 
     if (S.score >= S.target) {
       const last = S.level === CONFIG.levels - 1 && S.phase === 2;
@@ -640,7 +674,7 @@
       }
     } else {
       if (S.hand.every(x => !x) && S.left > 0) { deal(S); ev.newHand = true; }
-      if (S.hand.every(x => !x)) { S.status = 'lost'; S.lostReason = 'pecas'; }
+      if (S.hand.every(x => !x)) { if (!blocoSalva(S).length) { S.status = 'lost'; S.lostReason = 'pecas'; } }   // sem peças, o bloquinho ainda pode decidir
       else if (!anyFits(S)) { S.status = 'lost'; S.lostReason = 'espaco'; }
     }
     return ev;
@@ -719,10 +753,20 @@
 
   // Dá pra vender na loja ou no meio da fase
   function canSell(S) { return S.status === 'shop' || S.status === 'play'; }
+  // O bloquinho vai embora junto com a Reciclagem. Se ele é a única saída da partida, ela não pode ser vendida agora
+  function prendeVenda(S, j) {
+    const R = S.relics[j];
+    if (!R || R.id !== 'recicla' || S.status !== 'play' || !S.bloco) return false;
+    const T = JSON.parse(JSON.stringify(S)); T.bloco = 0; T.relics.splice(j, 1);
+    return !anyFits(T) && !escapes(T);
+  }
   function sell(S, j) {
-    if (!canSell(S) || !S.relics[j]) return false;
-    S.coins += sellPrice(S.relics[j].id);
+    if (!canSell(S) || !S.relics[j] || prendeVenda(S, j)) return false;
+    const id = S.relics[j].id;
+    S.coins += sellPrice(id);
     S.relics.splice(j, 1);
+    if (id === 'recicla') S.bloco = 0;
+    if (id === 'folego' && S.since >= CONFIG.comboGrace) S.combo = 0;   // era ele que segurava este combo
     return true;
   }
 
@@ -749,7 +793,7 @@
   function comboLeft(S) { return S.combo > 0 ? graca(S) - S.since : 0; }
 
   const Core = {
-    graca, maoDe, trade, ITEMS, TURNS, countItem, hasItem, useItem, usesLeft, nextItem, canBuyItem, buyItem, canSwapItem, swapItem, lineKs, spin, turn, canPaint, paintLine, gaps, canMold, moldLines, moldColor, mold, escapes,
+    graca, maoDe, trade, prendeVenda, corDoBloco, poeBloco, blocoFecha, blocoSalva, ITEMS, TURNS, countItem, hasItem, useItem, usesLeft, nextItem, canBuyItem, buyItem, canSwapItem, swapItem, lineKs, spin, turn, canPaint, paintLine, gaps, canMold, moldLines, moldColor, mold, escapes,
     CONFIG, BOSSES, RELICS, RARITY, PLAYS, SHAPES, CELLS, DIMS, BAG,
     newRun, startPhase, clearStep, canPlace, fits, anyFits, preview, place, nextPhase, remaining, comboLeft, fullLines,
     reward, canBuy, buy, sell, canSell, canBuyUp, buyUp, playType, reroll, rerollCost, sellPrice, hasRelic,

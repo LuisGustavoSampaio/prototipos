@@ -12,7 +12,7 @@
     limpezas: 0,       // jogadas que limparam pelo menos uma linha (o Molde conta)
     linhas: 0, cadeias: 0,   // cadeias: jogadas em que uma queda fechou outra linha
     semEncaixe: !C.anyFits(S),   // nenhuma peça da primeira mão cabia (só acontece no tabuleiro apertado)
-    soltos: 0, devolvidas: 0,   // blocos soltos pela Fragilidade e peças devolvidas pela Reciclagem
+    soltos: 0, bloquinhos: 0, devolvidas: 0,   // blocos soltos pela Fragilidade; bloquinhos da Reciclagem usados e quantos voltaram
     primeira: 0,       // em que peça veio a primeira limpeza (0 = não veio)
     combos: 0,         // limpezas feitas com o combo já em ×2 ou mais
     maiorCombo: 0, maiorJogada: 0, pontos: 0,
@@ -29,11 +29,11 @@
       const maior = Math.max(...ev.steps.map(s => s.combo)); F.maiorCombo = Math.max(F.maiorCombo, maior); if (maior >= 2) F.combos++; F.maiorJogada = Math.max(F.maiorJogada, ev.points);
       for (const s of ev.steps) for (const p of s.parts) if (p.relic != null && S.relics[p.relic]) { const id = S.relics[p.relic].id; F.reliquias[id] = (F.reliquias[id] || 0) + 1; }
       for (const s of ev.steps) { F.soltos += s.quebrou.length; for (const id of s.ativou) if (id !== 'recicla') F.reliquias[id] = (F.reliquias[id] || 0) + 1; }   // as que não somam pontos
-      if (ev.reciclou) { F.devolvidas++; F.reliquias.recicla = (F.reliquias.recicla || 0) + 1; }
+      if (ev.reciclou) F.devolvidas++;
     }
     F.pontos = S.score; if (S.status === 'play') F.ocupMax = Math.max(F.ocupMax, cheias(S)); return F;
   }
-  const item = (F, id) => { F.itens[id] = (F.itens[id] || 0) + 1; return F; };
+  const item = (F, id) => { if (id === 'bloco') { F.bloquinhos++; F.reliquias.recicla = (F.reliquias.recicla || 0) + 1; return F; } F.itens[id] = (F.itens[id] || 0) + 1; return F; };
   // A fase acabou. motivo: 'espaco' (nenhuma peça cabe), 'pecas' (acabaram) ou 'abandono'
   function fecha(F, S, abandono) {
     F.pontos = S.score; F.restantes = C.remaining(S);

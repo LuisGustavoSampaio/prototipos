@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only dark">
 <title>Vale das Peças · Protótipo 1</title>
 <meta name="description" content="Encaixe blocos, construa a ponte com a sua última jogada, escolha o caminho e monte combinações de relíquias.">
-<link rel="stylesheet" href="lab/tela/fonte.css">
+<link rel="stylesheet" href="lab/tela/fonte.css?v=vale2">
 <style>
 :root{color-scheme:only dark;--fp:1px;--pm:1.5px;--bg:#0f2427;--bg2:#12292d;--panel:#163236;--slot:#1f4247;--line:#061113;--ink:#f4f0e6;--mute:#a3bcba;--chips:#ffc53d;--mult:#ff6b57;--go:#34d399;--cell:40px;--gap:3px;--n:8;--m:16px;--px:3px;--mpx:2px;--font:'Jersey 10',ui-monospace,monospace}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:only dark}
@@ -479,13 +479,27 @@ button:disabled:active{transform:none}
 #hand .slot .x{position:absolute;font-size:34px;color:var(--mult);text-shadow:2px 2px 0 var(--line),-2px -2px 0 var(--line);pointer-events:none;animation:xpop .3s cubic-bezier(.25,1.8,.5,1)}
 #hand .slot{position:relative}
 /* as cartas que mudam o jogo */
+/* o bloquinho da Reciclagem divide a coluna com a mochila */
+#pockets.comBloco{grid-template-rows:repeat(2,minmax(44px,1fr))}
+#pockets.duo #bloco,#bloco[hidden]{display:none}
+#pockets.comBloco .tool{gap:0}
+#pockets.comBloco .tool svg{width:clamp(20px,2.8vh,30px);height:clamp(18px,2.6vh,28px)}
+#bloco{position:relative;border-color:#1f8f63;background:#12352f}
+#bloco .mini .b,#drag.curinga .b{--k:#eef7ea!important}   /* claro: a cor de verdade ele pega da linha em que cai */
+#bloco .volte{display:grid;place-items:center;gap:1px;font:15px/1 'Jersey 10',monospace;color:#7fb8a4;text-align:center;pointer-events:none}
+#bloco .volte svg{width:20px;height:20px;opacity:.55}
+#bloco.vazio{border-style:dashed;border-color:#24554a;background:rgba(0,0,0,.12);cursor:default}
+#bloco.espera .mini{visibility:hidden}
+#bloco.chegou .mini{animation:cpop .35s cubic-bezier(.25,1.8,.5,1)}
+#bloco.danger{border-color:#fff1b8;animation:chama .7s steps(2,jump-none) infinite}
+@keyframes chama{from{box-shadow:0 0 0 0 #ffc53d}to{box-shadow:0 0 0 4px #ffc53d}}
 .slot.selo{cursor:default;border-style:dashed;border-color:#4a2a2c}
 .slot.selo svg{width:32px;height:32px;opacity:.45}
 .c.racha{animation:racha .26s steps(4)}
 .trinca{position:absolute;inset:0;z-index:2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23061113' d='M4 0h1v2h-1v1h-1v1h1v1h1v1h-1v2h-1v-2h1v-1h-1v-1h-1v-1h-2v-1h2v-1h1v-1h1zM5 4h2v1h1v1h-1v-1h-2z'/%3E%3C/svg%3E") center/100% 100%;image-rendering:pixelated}
 @keyframes racha{0%{translate:0 0}25%{translate:-2px 1px}50%{translate:2px -1px}75%{translate:-1px -1px}100%{translate:0 0}}
-.volta{position:fixed;left:0;top:0;z-index:62;pointer-events:none;padding:1px 8px 3px;font:26px/1 'Jersey 10',monospace;color:#06281c;background:#34d399;border:3px solid #061113;box-shadow:inset 2px 2px 0 rgba(255,255,255,.4)}
-#pieces.mais{animation:cpop .35s cubic-bezier(.25,1.8,.5,1);color:#34d399}
+.volta{position:fixed;left:0;top:0;z-index:62;pointer-events:none;padding:3px;background:#34d399;border:3px solid #061113}
+.volta .b{--k:#eef7ea;--u:2px;display:block;width:22px;height:22px}
 .qa{display:grid;justify-items:center;text-align:center;gap:6px}
 .qa .bob{width:116px;height:116px;animation:sadb 2s steps(2) infinite}
 #card .qa h2{margin:0;font-size:46px;color:var(--chips)}
@@ -1059,7 +1073,7 @@ body.aula .sbar .acts button{position:relative}
 @media(prefers-reduced-motion:reduce){.tool.chosen svg{animation:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="mapa/mapa.css">
+<link rel="stylesheet" href="mapa/mapa.css?v=vale2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23061113' d='M0 0h12v12H0z'/%3E%3Cpath fill='%23ffc53d' d='M1 1h10v10H1z'/%3E%3Cpath fill='%23ffe49e' d='M1 1h10v1H2v9H1z'/%3E%3Cpath fill='%23b28a2b' d='M10 2h1v9H2v-1h8z'/%3E%3Cpath fill='%232a1d00' d='M3 4h2v3H3zm4 0h2v3H7zM5 8h2v1H5z'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -1098,7 +1112,7 @@ body.aula .sbar .acts button{position:relative}
     <div id="potes" role="group" aria-label="Cores" hidden></div>
     <div id="apuro" aria-hidden="true"></div>
     <button id="aulaOk" type="button" class="main" hidden></button>
-    <div id="pockets"><button id="okBtn" type="button" class="tool okay" hidden></button><button id="bagBtn" type="button" class="tool pack" aria-expanded="false"></button></div>
+    <div id="pockets"><div id="bloco" class="slot" data-i="3" hidden></div><button id="okBtn" type="button" class="tool okay" hidden></button><button id="bagBtn" type="button" class="tool pack" aria-expanded="false"></button></div>
   </div>
 </main>
 <div id="drag" hidden></div>
@@ -1111,20 +1125,20 @@ body.aula .sbar .acts button{position:relative}
 <div id="shopv" hidden></div>
 <div id="modal" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
 
-<script src="core.js?v=vale1"></script>
-<script src="bob.js?v=vale1"></script>
-<script src="mapa/regioes.js"></script>
-<script src="mapa/mapa.js"></script>
-<script src="mapa/tinta.js"></script>
-<script src="mapa/vale.js"></script>
-<script src="mapa/cena.js"></script>
-<script src="mapa/sons.js"></script>
-<script src="mapa/tela.js"></script>
-<script src="lab/nucleo/regras.js"></script>
-<script src="lab/nucleo/registro.js"></script>
-<script src="lab/nucleo/robos.js"></script>
-<script src="lab/nucleo/simula.js"></script>
-<script src="lab/nucleo/resumo.js"></script>
+<script src="core.js?v=vale2"></script>
+<script src="bob.js?v=vale2"></script>
+<script src="mapa/regioes.js?v=vale2"></script>
+<script src="mapa/mapa.js?v=vale2"></script>
+<script src="mapa/tinta.js?v=vale2"></script>
+<script src="mapa/vale.js?v=vale2"></script>
+<script src="mapa/cena.js?v=vale2"></script>
+<script src="mapa/sons.js?v=vale2"></script>
+<script src="mapa/tela.js?v=vale2"></script>
+<script src="lab/nucleo/regras.js?v=vale2"></script>
+<script src="lab/nucleo/registro.js?v=vale2"></script>
+<script src="lab/nucleo/robos.js?v=vale2"></script>
+<script src="lab/nucleo/simula.js?v=vale2"></script>
+<script src="lab/nucleo/resumo.js?v=vale2"></script>
 <script>
 {
   // As regras são as do Protótipo 1 (core.js, sem mudar nada). A única diferença é que vencer uma fase conclui o lugar dela no mapa.
@@ -1737,6 +1751,14 @@ body.aula .sbar .acts button{position:relative}
     marked = [];
   }
 
+  // O bloquinho da Reciclagem: guardado, dá pra arrastar como uma peça; usado, o lugar diz como ele volta
+  function desenhaBloco() {
+    const el = $('bloco'), tem = !!S && !Aula.ativa && C.hasRelic(S, 'recicla') && S.bloco != null; el.hidden = !tem; $('pockets').classList.toggle('comBloco', tem); if (!tem) return;
+    const cheio = S.bloco > 0 && S.status === 'play', h = cheio ? '<div class="mini" style="--m:' + Math.floor(28 / mpx) * mpx + 'px;grid-template-columns:repeat(1,var(--m))">' + pieceHTML(BLOCO).html + '</div>' : '<span class="volte">' + iconSVG('recicla') + '2 linhas</span>';
+    if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } el.classList.toggle('vazio', !cheio); el.classList.toggle('danger', !!saida && saida.bloco.length > 0);
+    el.setAttribute('aria-label', cheio ? 'Bloquinho da Reciclagem: arraste pro tabuleiro' : 'Bloquinho usado. Limpe 2 linhas de uma vez e ele volta');
+  }
+  const BLOCO = { s: 'm1', c: 0 };
   function renderHand(fresh) {
     E.hand.innerHTML = [0, 1, 2].map(i => {
       const p = S && S.status === 'play' ? S.hand[i] : null;
@@ -1888,7 +1910,7 @@ body.aula .sbar .acts button{position:relative}
     if (R.id === 'avarento') return mais(2 * Math.floor(T.coins / 5), 'Mult', 'm');
     if (R.id === 'domino') return mais(R.x, 'Mult', 'm');
     if (R.id === 'juros') return mais(jurosDe(T.coins, true), 'moedas', 'c');
-    const muda = { folego: { t: '5', v: 5, u: 'peças de combo', k: 't' }, fragil: { t: 'solta', v: 1, u: 'os blocos cortados', k: 't' }, recicla: { t: '+1', v: 1, u: 'peça', k: 't' } }[R.id];
+    const muda = { folego: { t: '5', v: 5, u: 'peças de combo', k: 't' }, fragil: { t: 'solta', v: 1, u: 'os blocos cortados', k: 't' }, recicla: { t: '1×1', v: 1, u: 'bloquinho', k: 't' } }[R.id];
     if (muda) return muda;
     const v = R.id === 'ultima' || R.id === 'arcoiris' ? 3 : 2;
     return { t: '×' + v, v, u: 'Mult', k: 'x', off: R.id === 'ultima' && T.status === 'play' && T.left > 0 ? falta : '' };
@@ -1963,10 +1985,10 @@ body.aula .sbar .acts button{position:relative}
   function relicCartao(R, j, pinned) {
     const D = C.RELICS[R.id], v = relicVal(R), pts = R.pts || 0, moeda = R.id === 'juros', podeVender = C.canSell(S) && !busy && !drag && !Aula.ativa;
     E.tip.className = ''; E.tip.dataset.raridade = D.rarity;
-    const pe = Aula.ativa ? '' : !pinned ? '<p class="hintx">Clique pra vender.</p>' : podeVender ? '<button type="button" data-sell="' + j + '">Vender por<span class="coin">' + C.sellPrice(R.id) + '</span></button>' : '<p class="hintx">Dá pra vender durante a fase ou na loja.</p>';
+    const presa = podeVender && C.prendeVenda(S, j), pe = Aula.ativa ? '' : presa && pinned ? '<p class="hintx">Não dá pra vender agora: o bloquinho é a sua única saída.</p>' : !pinned ? '<p class="hintx">Clique pra vender.</p>' : podeVender ? '<button type="button" data-sell="' + j + '">Vender por<span class="coin">' + C.sellPrice(R.id) + '</span></button>' : '<p class="hintx">Dá pra vender durante a fase ou na loja.</p>';
     return cartao(iconSVG(R.id), D.name, rarityBadge(R.id), colorize(D.desc), [
       ['Agora', v.off ? '<span>' + v.off + '</span>' : '<b class="k' + v.k + '">' + v.t + ' ' + v.u + '</b>'],
-      ['Já rendeu', pts ? '<b' + (moeda ? ' class="kc"' : '') + '>' + num(pts) + (moeda ? ' moedas' : ' pontos') + '</b>' : '<span>ainda nada</span>']], pe);
+      v.k === 't' ? null : ['Já rendeu', pts ? '<b' + (moeda ? ' class="kc"' : '') + '>' + num(pts) + (moeda ? ' moedas' : ' pontos') + '</b>' : '<span>ainda nada</span>']].filter(Boolean), pe);   // as que não somam pontos não têm o que render
   }
   function itemCartao(id, k) {
     const D = C.ITEMS[id], u = C.usesLeft(S, k);
@@ -2011,7 +2033,7 @@ body.aula .sbar .acts button{position:relative}
         Sfx.play('sell'); vibe(15);
         hideTip();
         renderHUD();
-        if (S.status === 'shop') { shopMsg = ['normal', 'Vendido! Tá aqui suas moedas.']; showShop(); } else renderHand();
+        if (S.status === 'shop') { shopMsg = ['normal', 'Vendido! Tá aqui suas moedas.']; showShop(); } else { checaSaida(); guarda(); renderHand(); dica(); }
         moedasDe(de, cor, S.status === 'shop' ? $('shopCoins') : $('coins'), antes);
       }
       return;
@@ -2404,7 +2426,7 @@ body.aula .sbar .acts button{position:relative}
   function forecast(i, r, c) {
     let T;
     try { T = structuredClone(S); } catch (e) { T = JSON.parse(JSON.stringify(S)); }
-    const ev = C.place(T, i, r, c);
+    const ev = i === 3 ? C.poeBloco(T, r, c) : C.place(T, i, r, c);
     return ev && ev.steps.length ? ev : null;
   }
   function showForecast(i, r, c, pv) {
@@ -2495,7 +2517,7 @@ body.aula .sbar .acts button{position:relative}
     const changed = pv && (r !== drag.r || c !== drag.c);
     drag.r = r; drag.c = c; drag.pv = pv;
     clearMarks();
-    if (pv) mark(pv, drag.p.c);
+    if (pv) mark(pv, drag.i === 3 ? C.corDoBloco(S, r, c) : drag.p.c);
     showForecast(drag.i, r, c, pv);
     if (drag.mode === 'c' && changed) { Sfx.play('tick'); if (settings.vib && navigator.vibrate) try { navigator.vibrate(4); } catch (e) {} }
   }
@@ -2559,9 +2581,15 @@ body.aula .sbar .acts button{position:relative}
     if (!S.hand[+slot.dataset.i] || itemDown(e, slot)) return;
     startPiece(e, slot);
   });
+  $('bloco').addEventListener('pointerdown', e => {
+    if (drag || !S || S.status !== 'play' || !S.bloco || (busy && !vaiLiberar)) return;
+    pula(); if (uso) { larga(); renderHand(); dica(); }
+    startPiece(e, $('bloco'), true);   // quem segura o toque é a mão, como nas peças pegas com um item
+  });
   // comItem: a peça foi pega com um item na mão; quem segura o toque é a mão, porque os espaços podem ser redesenhados
   function startPiece(e, slot, comItem) {
-    const i = +slot.dataset.i, p = S.hand[i];
+    const i = +slot.dataset.i, p = i === 3 ? BLOCO : S.hand[i];   // 3 = o bloquinho
+    E.drag.classList.toggle('curinga', i === 3);
     e.preventDefault();
     try { (comItem ? E.hand : slot).setPointerCapture(e.pointerId); } catch (err) {}
     const d = C.DIMS[p.s], st = stepPx();
@@ -2688,7 +2716,7 @@ body.aula .sbar .acts button{position:relative}
   const LAND_SQ = [0.04, 0.07, 0.1, 0.14, 0.2], LAND_DUR = [0.16, 0.18, 0.2, 0.24, 0.3], DROP_VIB = [6, 10, 16, 24, [32, 24, 20]];
   function doPlace(i, r, c, pv) {
     const before = S.board.slice(), prevScore = S.score;
-    const ev = C.place(S, i, r, c);
+    const ev = i === 3 ? C.poeBloco(S, r, c) : C.place(S, i, r, c);
     if (!ev) return;
     credita(ev);
     Pontos.despacha();
@@ -3086,11 +3114,11 @@ body.aula .sbar .acts button{position:relative}
     acende('avalanche'); Sfx.play('avalanche', { n: st.chain }); shakeBoard(px * Math.min(7, 3 + st.chain), 360); vibe([30, 20, 50]);
     const b = E.board.getBoundingClientRect(), n = S.n; for (let i = 0; i < 7; i++) setTimeout(() => burst(b.left + b.width * (i * 5 % 7 + .5) / 7, b.top + 6, i % 2 ? '#cfe9f2' : '#8fa3a1', 2, 0.35), i * 28);
   }
-  // Reciclagem: a peça volta voando da linha até o contador
+  // Reciclagem: o bloquinho volta voando da linha até o lugar dele
   function devolve(st) {
-    const conta = $('pieces'), chega = () => { conta.classList.remove('mais'); void conta.offsetWidth; conta.classList.add('mais'); setTimeout(() => conta.classList.remove('mais'), 700); Sfx.play('recicla'); vibe(14); };
+    const conta = $('bloco'), chega = () => { conta.classList.remove('espera', 'chegou'); void conta.offsetWidth; conta.classList.add('chegou'); setTimeout(() => conta.classList.remove('chegou'), 500); Sfx.play('recicla'); vibe(14); };
     acende('recicla'); if (reduce) return chega();
-    const b = E.board.getBoundingClientRect(), a = conta.getBoundingClientRect(), y = b.top + b.height * (st.cleared.reduce((s, k) => s + Math.floor(k / S.n), 0) / st.cleared.length + .5) / S.n, d = document.createElement('div'); d.className = 'volta'; d.textContent = '+1'; document.body.appendChild(d);
+    const b = E.board.getBoundingClientRect(), a = conta.getBoundingClientRect(), y = b.top + b.height * (st.cleared.reduce((s, k) => s + Math.floor(k / S.n), 0) / st.cleared.length + .5) / S.n, d = document.createElement('div'); d.className = 'volta'; d.innerHTML = '<i class="b"></i>'; conta.classList.add('espera'); document.body.appendChild(d);
     const w = d.offsetWidth / 2, h = d.offsetHeight / 2, em = (x, y, s) => 'translate(' + (x - w) + 'px,' + (y - h) + 'px) scale(' + s + ')', x0 = b.right - b.width * .14;   // na ponta da linha: o meio é dos pontos
     const v = d.animate([{ transform: em(x0, y, .4), opacity: 0 }, { transform: em(x0, y - 14, 1.25), opacity: 1, offset: .3 }, { transform: em(x0, y - 14, 1), opacity: 1, offset: .5 }, { transform: em(a.left + a.width / 2, a.top + a.height / 2, .7), opacity: 1 }], { duration: 760, easing: 'cubic-bezier(.4,0,.3,1)' }); v.onfinish = v.oncancel = () => { d.remove(); chega(); };
   }
@@ -3477,7 +3505,7 @@ body.aula .sbar .acts button{position:relative}
     ametista: ['×2 Mult', 'x', '3+ roxos'],
     arcoiris: ['×3 Mult', 'x', 'até 2 cores'],
     folego: ['5 peças', 't', 'segura o combo'], fragil: ['Quebra', 't', 'a peça cortada'], avalanche: ['×2 Mult', 'x', 'em cada queda'],
-    recicla: ['+1 peça', 't', 'com 2+ linhas'], pacto: ['×2 Mult', 'x', 'mão de 2 peças'],
+    recicla: ['Bloquinho', 't', '1 por fase'], pacto: ['×2 Mult', 'x', 'mão de 2 peças'],
   };
   // pinta os valores de um texto com as mesmas cores ("+4 Mult", "×2 Mult", "+50 Fichas", "+2 moedas")
   const colorize = t => t.replace(/([+×]\d+) (Mult|Fichas|moedas)/g, (m, v, u) => '<b class="k' + (u === 'Fichas' ? 'f' : u === 'moedas' ? 'c' : v[0] === '×' ? 'x' : 'm') + '">' + m + '</b>');
@@ -4200,6 +4228,7 @@ body.aula .sbar .acts button{position:relative}
       entra() { E.shopv.hidden = true; zeraItens(); resetCalc(); renderAll(); E.hand.style.visibility = 'hidden'; },
       abre() {
         E.hand.style.visibility = ''; renderHand(true); Sfx.play('deal'); dica(); coachFirst();
+        if (S.bloco && coach('bloco', 'feliz', 'Este é o bloquinho da Reciclagem. Arraste quando quiser pra tapar um buraco. Limpou 2 linhas de uma vez, ele volta!', '#bloco', 'top')) return;
         if ((S.items || []).length && coach('mochila', 'feliz', 'Seus itens ficam na mochila, e cada um vale ' + C.CONFIG.itemUses + ' usos. Toque nela quando precisar!', '#pockets', 'top')) return;
         if (S.boss) coach('boss', 'triste', 'Fase de chefe: <b>' + C.BOSSES[S.boss].name + '</b>. ' + C.BOSSES[S.boss].desc, '#ph', 'bottom');
       },
@@ -4459,7 +4488,7 @@ body.aula .sbar .acts button{position:relative}
         else if (cor < 0) t = 'Agora escolha a cor da tinta.';
         else if (C.canPaint(S, sel.axis, sel.i, cor)) t = 'Toque em Pronto, ou na linha pra virar.';
         else t = C.gaps(S, sel.axis, sel.i).length === S.n ? 'Essa linha está vazia.' : 'Essa linha já está toda ' + COR_F[cor] + '.';
-      } else if (saida) { forte = true; t = saida.turn || saida.lines.length || saida.trade ? 'Nenhuma peça cabe. Abra a mochila!' : 'Só o Balde e o Molde juntos te salvam!'; }
+      } else if (saida) { forte = true; t = saida.bloco.length && !S.hand.some(Boolean) ? 'Última chance: use o bloquinho!' : saida.bloco.length ? 'Nenhuma peça cabe. Use o bloquinho!' : saida.turn || saida.lines.length || saida.trade ? 'Nenhuma peça cabe. Abra a mochila!' : 'Só o Balde e o Molde juntos te salvam!'; }
       else if (S.livre && !S.hand.some(p => p && C.fits(S, p.s))) { forte = true; t = 'Gire uma peça pra ela caber!'; }
       else t = recado;
     }
@@ -4472,12 +4501,13 @@ body.aula .sbar .acts button{position:relative}
   const pronto = () => uso === 'troca' || !!sel && (uso === 'molde' || (uso === 'balde' && cor >= 0 && C.canPaint(S, sel.axis, sel.i, cor)));
   function desenhaItens() {
     if (!S) return;
+    desenhaBloco();
     const it = S.items || [], play = S.status === 'play', aberta = !bagMenu.hidden, um = ultimaMao(), gira = girando(), ok = pronto();
     // o botão: a mochila fechada, sem mostrar os itens; aberta com o menu aberto; "Cancelar" com um item na mão
     const h = uso ? ARTE[uso] + '<span>Cancelar</span>' : aberta ? ARTE.aberta + '<span>Fechar</span>'
       : ARTE.saco + '<span>' + (it.length ? 'Mochila' : 'Vazia') + '</span>';
     if (bagBtn.dataset.h !== h) { bagBtn.dataset.h = h; bagBtn.innerHTML = h; }
-    bagBtn.className = 'tool ' + (uso ? IT[uso].cls + ' chosen' : 'pack') + ((saida || um) && !uso && !aberta ? ' danger' : '');
+    bagBtn.className = 'tool ' + (uso ? IT[uso].cls + ' chosen' : 'pack') + (((saida && (saida.turn || saida.lines.length || saida.paint || saida.trade)) || um) && !uso && !aberta ? ' danger' : '');
     bagBtn.disabled = !uso && !(play && it.length);
     bagBtn.setAttribute('aria-label', uso ? 'Cancelar ' + C.ITEMS[uso].name : it.length ? 'Mochila: ' + it.map((id, k) => C.ITEMS[id].name + ', ' + nUsos(C.usesLeft(S, k))).join('; ') : 'Mochila vazia');
     okBtn.hidden = !ok; $('pockets').classList.toggle('duo', ok);
@@ -5114,10 +5144,10 @@ body.aula .sbar .acts button{position:relative}
   if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data ? hot.data : {});
 }
 </script>
-<script src="lab/tela/dados.js"></script>
-<script src="lab/tela/medidor.js"></script>
-<script src="lab/tela/graficos.js"></script>
-<script src="lab/tela/resultados.js"></script>
-<script src="lab/tela/painel.js"></script>
+<script src="lab/tela/dados.js?v=vale2"></script>
+<script src="lab/tela/medidor.js?v=vale2"></script>
+<script src="lab/tela/graficos.js?v=vale2"></script>
+<script src="lab/tela/resultados.js?v=vale2"></script>
+<script src="lab/tela/painel.js?v=vale2"></script>
 </body>
 </html>

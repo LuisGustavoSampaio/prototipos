@@ -104,6 +104,7 @@
   const nucleo = Object.assign({}, C, {
     place(S, ...a) { const ev = C.place(S, ...a); if (ev) confere(S, ev); return ev; },
     mold(S, ...a) { const ev = C.mold(S, ...a); if (ev) confere(S, ev); return ev; },
+    poeBloco(S, ...a) { const ev = C.poeBloco(S, ...a); if (ev) confere(S, ev); return ev; },
   });
 
   // ---------- Consultar ----------

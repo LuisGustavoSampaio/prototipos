@@ -20,7 +20,7 @@
   const meu = S => S === J.estado() && S.lab && S.mapa && !S.lab.fim && !J.tutorial();
 
   // As ações passam pelo núcleo do mapa: é ali que o medidor escuta. As cópias que a tela usa pra prever jogadas não contam
-  for (const n of ['place', 'mold']) { const f = C[n]; C[n] = function (S, ...a) { const F = meu(S) ? S.lab.folha || abre(S) : null, ev = f.call(this, S, ...a); if (F && ev) { if (n === 'mold') Registro.item(F, 'molde'); Registro.jogada(F, S, ev, n === 'place'); lance(F); } return ev; }; }
+  for (const n of ['place', 'mold', 'poeBloco']) { const f = C[n]; C[n] = function (S, ...a) { const F = meu(S) ? S.lab.folha || abre(S) : null, ev = f.call(this, S, ...a); if (F && ev) { if (n === 'mold') Registro.item(F, 'molde'); if (n === 'poeBloco') Registro.item(F, 'bloco'); Registro.jogada(F, S, ev, n === 'place'); lance(F); } return ev; }; }
   for (const [n, id] of [['spin', 'giro'], ['paintLine', 'balde'], ['trade', 'troca']]) { const f = C[n]; C[n] = function (S, ...a) { const F = meu(S) ? S.lab.folha || abre(S) : null, r = f.call(this, S, ...a); if (F && r) Registro.item(F, id); return r; }; }
 
   // Uma partida vira registro assim que a fase termina, e é completada depois (placar, loja, avaliação)

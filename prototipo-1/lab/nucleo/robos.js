@@ -105,6 +105,7 @@
     const s = C.escapes(S); if (!s) return null;
     if (s.lines.length) { let l = s.lines[Math.floor(sorte() * s.lines.length)]; if (bom) { let v = -1; for (const q of s.lines) { const T = imagina(S); C.mold(T, q.axis, q.i); if (T.score > v) { v = T.score; l = q; } } } return { ev: J.mold(S, l.axis, l.i), id: 'molde' }; }
     if (s.turn) { J.spin(S); desvira(S); return { id: 'giro' }; }
+    if (s.bloco.length) { const k = s.bloco[Math.floor(sorte() * s.bloco.length)]; return { ev: J.poeBloco(S, (k / S.n) | 0, k % S.n), id: 'bloco' }; }
     if (s.trade) { J.trade(S); return { id: 'troca' }; }
     for (const l of C.moldLines(S)) for (let c = 0; c < S.numColors; c++) { if (!C.canPaint(S, l.axis, l.i, c)) continue; const T = imagina(S); C.paintLine(T, l.axis, l.i, c); C.mold(T, l.axis, l.i); if (T.status !== 'lost') { J.paintLine(S, l.axis, l.i, c); return { id: 'balde', depois: () => ({ ev: J.mold(S, l.axis, l.i), id: 'molde' }) }; } }
     return null;
@@ -137,6 +138,13 @@
     for (const axis of ['r', 'c']) for (let i = 0; i < S.n; i++) for (let c = 0; c < S.numColors; c++) { if (!C.canPaint(S, axis, i, c)) continue; const T = imagina(S); C.paintLine(T, axis, i, c); const x = segue(T); if (x > v) { v = x; m = { axis, i, c }; } } return m;
   }
 
+  // O bloquinho da Reciclagem: vence a fase, fecha duas linhas (e volta) ou segura um combo que ia acabar. Quem joga no olho usa quando vê a chance
+  function valeBloco(S, P, sorte) {
+    const l = C.blocoFecha(S); if (!l.length) return null; if (!S.hand.some(Boolean)) return l[0];
+    let m = null, v = 0; for (const k of l) { const T = imagina(S), ev = C.poeBloco(T, (k / S.n) | 0, k % S.n), x = venceu(T) ? 1e6 : ev.steps.some(s => s.lines > 1) ? 1e3 + ev.points : ev.points; if (x > v) { v = x; m = k; } }
+    return v >= 1e3 || (P.ordem < 3 ? sorte() < .25 : S.combo > 0 && C.comboLeft(S) === 1 && !temLimpeza(S)) ? m : null;
+  }
+
   // ==================== Jogar ====================
   // Uma fase inteira. anota: { peca(ev), item(id, ev) } pra quem quiser registrar. teto: segurança contra partida sem fim
   function fase(S, perfil, sorte, anota = {}) {
@@ -145,6 +153,7 @@
     const poe = (i, r, c, s) => { if (s && S.hand[i] && S.hand[i].s !== s) for (let g = 0; g < 4 && S.hand[i].s !== s; g++) if (!J.turn(S, i)) break; const ev = J.place(S, i, r, c); if (ev && anota.peca) anota.peca(ev); saida(); return ev; };
     if (S.status === 'play' && !C.anyFits(S)) { S.status = 'lost'; S.lostReason = 'espaco'; saida(); }   // a primeira mão pode não caber: tenta o item antes de procurar jogada
     while (S.status === 'play' && teto--) {
+      if (S.bloco) { const k = valeBloco(S, P, sorte); if (k != null) { const ev = J.poeBloco(S, (k / S.n) | 0, k % S.n); anota.item && anota.item('bloco', ev); saida(); continue; } }
       if (S.livre && !P.planeja && !S.hand.some(p => p && C.fits(S, p.s))) desvira(S);
       const a = P.planeja ? P.planeja(S, sorte) : (P.item(S, sorte) || { js: [P.decide(S, sorte)] });
       if (a.molde) { const ev = J.mold(S, a.molde.axis, a.molde.i); anota.item && anota.item('molde', ev); saida(); continue; }

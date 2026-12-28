@@ -102,7 +102,7 @@
     carta('cascata', 'Cascata', 'Prepare o tabuleiro pra que os blocos soltos fechem outra linha ao cair.', { reliquias: ['fragil', 'avalanche'] }),
     carta('combo', 'Combo longo', 'Dá pra gastar mais peças arrumando antes de limpar de novo.', { reliquias: ['folego', 'domino'] }),
     carta('risco', 'Prumo e Pacto', 'Cada linha vale o dobro, mas são só duas peças pra escolher.', { reliquias: ['prumo', 'pacto'] }),
-    carta('dupla', 'Jogada dupla', 'Segure as linhas pra limpar duas de uma vez: rende mais e devolve peça.', { reliquias: ['recicla'], niveis: { dupla: 2 } }),
+    carta('dupla', 'Jogada dupla', 'Use o bloquinho pra fechar duas linhas de uma vez: rende mais, e ele volta.', { reliquias: ['recicla'], niveis: { dupla: 2 } }),
     carta('aperto', 'Aperto com Troca', 'O tabuleiro já começa cheio. A Troca pode salvar quando nada couber.', { itens: ['troca'], tabuleiro: 'apertado' }),
     carta('aperto-sem', 'Aperto sem Troca', 'O mesmo tabuleiro cheio, sem ajuda, pra comparar.', { tabuleiro: 'apertado' }),
   ];
