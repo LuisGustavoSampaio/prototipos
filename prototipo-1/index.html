@@ -517,7 +517,7 @@ input[type=file]{font:18px var(--font);color:var(--mute);max-width:100%}
 .sign::before{left:8px}.sign::after{right:8px}
 .scene .keeper{width:88px;height:88px;position:relative;z-index:3;margin-bottom:-12px}
 /* sempre cabe duas linhas: a loja não desce quando a fala do Bob muda no meio de um toque */
-.scene .say{margin-bottom:30px;font-size:18px;line-height:1.25;min-height:calc(2.5em + 22px)}
+.scene .say{margin-bottom:30px;font-size:18px;line-height:1.25;min-height:calc(2.5em + 22px);display:grid;align-content:center}
 .counter{grid-column:1/-1;position:relative;z-index:2;height:36px;margin:0 -12px;background:#8a5a33 repeating-linear-gradient(90deg,transparent 0 46px,rgba(0,0,0,.25) 46px 49px);border-top:4px solid #3b2213;box-shadow:inset 0 4px 0 rgba(255,255,255,.15)}
 /* As relíquias que já são suas, embaixo das ofertas */
 .bag{margin-top:20px;display:grid;gap:10px;background:var(--panel);border:3px solid var(--line);box-shadow:inset 3px 3px 0 rgba(255,255,255,.06),0 4px 0 var(--line);padding:10px 12px 12px}
@@ -3242,7 +3242,7 @@ body.aula .sbar .acts button{position:relative}
     return ['lambendo', C.PLAYS[id].name + ' rende mais. Sobra ' + num(I.left) + (j ? ', e ainda +' + j + ' de juros.' : '.')];
   }
   function keeperSay(face, html) {
-    const k = E.shopv.querySelector('.keeper'), b = E.shopv.querySelector('.scene .say');
+    const k = E.shopv.querySelector('.keeper'), b = E.shopv.querySelector('.scene .say span');
     if (!k || !b) return;
     if (k.dataset.face !== face) { k.dataset.face = face; k.innerHTML = bobSVG(face); }
     b.innerHTML = html;
@@ -3377,7 +3377,7 @@ body.aula .sbar .acts button{position:relative}
     const old = E.shopv.querySelector('.sv'), keep = old ? old.scrollTop : 0;
     E.shopv.innerHTML =
       '<div class="sv">' + (Aula.naLoja ? Aula.passos() : '') +
-        '<div class="scene"><div class="sign">Loja do BOB</div>' + bobHTML(face, true, 'keeper') + '<div class="say">' + line + '</div><div class="counter"></div></div>' +
+        '<div class="scene"><div class="sign">Loja do BOB</div>' + bobHTML(face, true, 'keeper') + '<div class="say"><span>' + line + '</span></div><div class="counter"></div></div>' +
         itemShop() +
         '<section class="shelf" aria-label="Ofertas"><div class="rrhead"><div class="wal">' + walletHTML() + '</div>' + rerollBtn() + '</div>' +
           '<div class="cards">' + S.shop.items.map(relicCard).join('') + '</div><div class="cards two ups">' + S.shop.ups.map(upCard).join('') + '</div></section>' +
