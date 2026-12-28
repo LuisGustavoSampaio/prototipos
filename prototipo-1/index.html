@@ -826,8 +826,9 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 .cap b{font-weight:400;color:var(--ink)}
 .cap b.cheio{color:var(--chips)}
 .minhas .vazia{grid-column:1/-1;display:grid;place-items:center;height:var(--nh);background:#0c1d20;box-shadow:inset 3px 3px 0 rgba(0,0,0,.45);font-size:17px;color:#6f8f8d}
-.kit{--ni:32px;--u:calc(var(--ni)/16);--kh:calc(var(--u)*16 + 12px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0 9px}
-@supports (width:round(down,1px,1px)){.kit,.sai{--u:max(round(down,var(--ni)/16,var(--fp)),var(--pm))}}
+.kit,.faixa,.nomes{--ni:32px;--u:calc(var(--ni)/16);--kh:calc(var(--u)*16 + 12px)}
+.kit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0 9px}
+@supports (width:round(down,1px,1px)){.kit,.faixa,.nomes,.sai{--u:max(round(down,var(--ni)/16,var(--fp)),var(--pm))}}
 .mala,.venda{display:grid;gap:2px;background:var(--line);border:3px solid var(--line);box-shadow:0 3px 0 var(--line)}
 /* a sua: a mochila da partida na primeira casa, e o que tem dentro na mesma moldura das relíquias. Os usos que sobram são a
    própria linha da base, em três pedaços: nada encosta no desenho */
@@ -840,7 +841,9 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 .bolso .usos{position:absolute;left:2px;right:2px;bottom:2px;gap:2px;margin:0}
 .bolso .usos i{flex:1;width:auto;height:5px;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
 .bolso .usos i.foi{background:#0a181b;box-shadow:none}
-.kit .eslot{height:var(--kh)}
+.mala .eslot{height:var(--kh)}
+.bolso em,.toolBuy em{display:none;font:400 16px/1 var(--font);color:var(--ink)}
+.cap i{font-style:normal;opacity:.75}
 :is(.mochi,.bolso):active{transform:translateY(1px);filter:brightness(1.25)}
 .venda{grid-template-columns:repeat(3,minmax(0,1fr))}
 .toolBuy{flex-direction:row;gap:clamp(4px,1vw,8px);padding:0 2px 3px}
@@ -851,6 +854,27 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 .toolBuy.poor .pr::before{background:var(--mute)}
 .toolBuy.poor svg{filter:grayscale(.6);opacity:.7}
 .toolBuy.sel{outline:3px solid #fff;z-index:2}
+/* ===== Teste 2: um bloco só, como era antes, com a cara nova ===== */
+.bloco{padding:7px 9px 10px;gap:0;background:var(--panel);border:3px solid var(--line);box-shadow:inset 3px 3px 0 rgba(255,255,255,.08),inset -3px -3px 0 rgba(0,0,0,.18),0 4px 0 var(--line)}
+.bloco>*+*{margin-top:8px;padding-top:8px;border-top:2px solid rgba(255,255,255,.09)}
+.sv .bloco .rrhead{margin-bottom:0}
+.sv .bloco+.shelf{margin-top:32px}
+/* ===== Teste 3: uma faixa só com o que é seu. Tudo que está à venda fica junto, embaixo ===== */
+.faixa,.nomes{--ni:35px}
+.faixa{--kh:calc(var(--u)*16 + 25px);grid-template-columns:minmax(0,1fr) auto;gap:0}
+.faixa .minhas .band{--u:inherit;--nh:var(--kh);border-right-width:0}
+.faixa .rel{flex-direction:column;gap:3px;padding:2px 1px 5px}
+.faixa .rel b{font-size:19px}
+.faixa .mala{grid-template-columns:auto repeat(2,clamp(38px,11.4vw,62px));border-left-width:6px}
+.faixa .malas .cap{padding-left:6px}
+.faixa .bolso{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:2px 1px 9px}
+.faixa .bolso em{display:block}
+.faixa .vazia{padding:0 8px;text-align:center;line-height:1.05}
+.nomes{margin-top:12px}
+.nomes .toolBuy{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;justify-items:start;gap:3px clamp(6px,2vw,14px)}
+.nomes .toolBuy svg{grid-row:1/3}
+.nomes .toolBuy em{display:block;font-size:18px;align-self:end}
+.nomes .toolBuy .pr{align-self:start}
 .exl{display:flex;align-items:center;gap:2px}
 .exl i{width:17px;height:17px;background:var(--k);box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(0,0,0,.34),0 0 0 1px var(--line);margin:1px}
 .exl i.muda{animation:exPinta 2.4s steps(1) infinite;animation-delay:var(--d)}
@@ -867,23 +891,35 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
  .sv .sign{font-size:17px;padding:2px 18px 3px;bottom:2px}
  .sv .bag{margin-top:14px;padding:6px 8px 7px;gap:5px}
  .meus{margin-top:12px;gap:10px}
+ .bloco,.faixa{gap:0}
  .sv .bag .bagh{font-size:17px}
 }
 @media(max-height:800px){
  .meus{margin-top:9px;gap:7px}
  .cap{font-size:15px;margin-bottom:3px}
+ .bloco{gap:0;padding:4px 7px 7px}
+ .bloco>*+*{margin-top:6px;padding-top:5px}
+ .sv .bloco+.shelf{margin-top:24px}
+ .faixa{gap:0}
+ .nomes{margin-top:8px}
  .minhas .band{--nh:37px;--ni:30px}
- .kit{--ni:29px}
+ .kit,.faixa,.nomes{--ni:29px}
+}
+@media(max-height:800px) and (max-width:599px){
+ .nomes .toolBuy{display:flex;gap:5px}
+ .nomes .toolBuy em{font-size:17px;align-self:center}
+ .nomes .toolBuy .pr{align-self:center;font-size:18px}
 }
 /* computador: as casas são largas, então os desenhos crescem junto */
 @media(min-width:600px) and (min-height:700px){
  .minhas .band{--nh:43px;--ni:38px;--uc:2.5px}
- .kit{--ni:39px}
+ .kit,.faixa,.nomes{--ni:39px}
 }
+@media(min-width:600px){.bloco .wal{grid-auto-flow:column;align-items:center;gap:14px}}
 /* telas baixas: aperta o topo pra devolver ao tabuleiro o que a mochila pegou */
 @media(max-height:730px) and (max-width:599px){
  .minhas .band{--nh:35px}
- .kit{--ni:27px}
+ .kit,.faixa,.nomes{--ni:27px}
 }
 @media(max-height:730px){
  #app{padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}
@@ -924,6 +960,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 /* sem espaço pros rótulos: a bandeja é a mesma da partida, a mochila tem cara de mochila e o que está à venda tem preço */
 @media(max-height:680px){
  .meus{margin-top:10px;gap:8px}
+ .bloco,.faixa{gap:0}
  .meus .cap{display:none}
 }
 /* celular bem baixo: o balcão e as molduras encolhem. Assim as melhorias aparecem pelo menos em parte, e dá pra ver que
@@ -934,8 +971,10 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
  .sv .scene .counter{height:20px}
  .sv .sign{font-size:14px;line-height:1.1;padding:1px 14px;border-width:2px;bottom:1px}
  .meus{margin-top:7px;gap:5px}
+ .bloco,.faixa{gap:0}
+ .faixa{--kh:calc(var(--u)*16 + 24px)}
  .minhas .band{--nh:30px;--ni:27px}
- .kit{--ni:26px;--kh:calc(var(--u)*16 + 9px)}
+ .kit,.faixa,.nomes{--ni:26px;--kh:calc(var(--u)*16 + 9px)}
  .minhas .band,.mala,.venda{border-width:2px;box-shadow:0 2px 0 var(--line)}
  .minhas .rel,.toolBuy{padding-bottom:2px}
  .bolso{padding:2px 2px 7px}
@@ -3506,7 +3545,7 @@ body.aula .sbar .acts button{position:relative}
   // Suas relíquias: a mesma bandeja da partida. Vazia, ela diz pra que serve
   function ownedHTML() {
     const n = S.relics.length, max = C.CONFIG.maxRelics;
-    return '<div class="minhas"><p class="cap"><span>Suas relíquias</span><b' + (n >= max ? ' class="cheio"' : '') + '>' + n + ' de ' + max + '</b></p><div class="band">' + bandaHTML() + '</div></div>';
+    return '<div class="minhas"><p class="cap"><span>Suas relíquias</span><b' + (n >= max ? ' class="cheio"' : '') + '>' + n + ' de ' + max + '</b>' + (n && LOJA !== 3 ? '<i>toque pra ver ou vender</i>' : '') + '</p><div class="band">' + bandaHTML() + '</div></div>';
   }
   // Com uma compra escolhida que dá pra pagar, ela mostra como tudo fica: a relíquia nova no lugar dela e os valores que mudam
   function bandaHTML() {
@@ -3541,6 +3580,17 @@ body.aula .sbar .acts button{position:relative}
       '<div class="acts"><button type="button" class="main" data-s="next">Próxima fase</button></div>';
   }
 
+  // Três jeitos de arrumar a loja, pra comparar jogando. Quando um for escolhido, os outros saem.
+  // 1 = relíquias e mochila separadas · 2 = um bloco só, com as moedas · 3 = uma faixa só com o que é seu, e tudo que está à venda embaixo
+  let LOJA = 1;
+  function arrumaLoja() {
+    const caixa = '<div class="rrhead"><div class="wal">' + walletHTML() + '</div>' + rerollBtn() + '</div>', shelf = x => '<section class="shelf" aria-label="Ofertas">' + x + '</section>';
+    const cartas = '<div class="cards">' + S.shop.items.map(relicCard).join('') + '</div>', ups = '<div class="cards two ups">' + S.shop.ups.map(upCard).join('') + '</div>';
+    if (LOJA === 2) return '<div class="meus bloco">' + caixa + ownedHTML() + itemShop() + '</div>' + shelf(cartas + ups);
+    if (LOJA === 3) return '<div class="meus faixa">' + ownedHTML() + '<div class="malas">' + malaCap() + '<div class="mala">' + malaHTML() + '</div></div></div>' + shelf(caixa + cartas + vendaHTML(' nomes') + ups);
+    return '<div class="meus">' + ownedHTML() + itemShop() + '</div>' + shelf(caixa + cartas + ups);
+  }
+
   function nextT() { const T = JSON.parse(JSON.stringify(S)); C.nextPhase(T); return T; }
   // Escolher (ou soltar) uma carta: troca só o destaque da carta, a barra de baixo e a fala do Bobinho.
   // Redesenhar a loja inteira a cada toque deixava a abertura dos detalhes travada.
@@ -3564,7 +3614,7 @@ body.aula .sbar .acts button{position:relative}
     bar.querySelector('.in').innerHTML = barHTML(T);
     bar.classList.remove('pick'); void bar.offsetWidth; bar.classList.add('pick');
     lockBar(380);
-    if (sel) { const c = E.shopv.querySelector('.card.sel'); if (c) requestAnimationFrame(() => c.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })); }
+    if (sel) { const c = E.shopv.querySelector('.card.sel,.nomes .sel'); if (c) requestAnimationFrame(() => c.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })); }
     const m = sel ? itemLine(sel) : shopLine(T);
     if (m) keeperSay(m[0], m[1]);
     Aula.apontaLoja();
@@ -3597,9 +3647,7 @@ body.aula .sbar .acts button{position:relative}
     E.shopv.innerHTML =
       '<div class="sv">' + (Aula.naLoja ? Aula.passos() : '') +
         '<div class="scene"><div class="sign">Loja do BOB</div>' + bobHTML(face, true, 'keeper') + '<div class="say"><span>' + line + '</span></div><div class="counter"></div></div>' +
-        '<div class="meus">' + ownedHTML() + itemShop() + '</div>' +
-        '<section class="shelf" aria-label="Ofertas"><div class="rrhead"><div class="wal">' + walletHTML() + '</div>' + rerollBtn() + '</div>' +
-          '<div class="cards">' + S.shop.items.map(relicCard).join('') + '</div><div class="cards two ups">' + S.shop.ups.map(upCard).join('') + '</div></section>' +
+        arrumaLoja() +
         lvlsHTML() +
       '</div>' +
       '<div class="sbar' + (opts.pick ? ' pick' : '') + '"><div class="in">' + barHTML(T) + '</div></div>';
@@ -4622,19 +4670,16 @@ body.aula .sbar .acts button{position:relative}
     return '<button type="button" class="mochi pack" data-s="mochila" aria-label="Sua mochila: ' + it.length + ' de ' + max + ' itens">' + (novo ? ARTE.aberta : ARTE.saco) + '</button>' + Array.from({ length: max }, (_, k) => {
       const tem = k < it.length, id = tem ? it[k] : k === it.length ? novo : '';
       if (!id) return '<span class="eslot" aria-hidden="true"></span>';
-      return tem ? '<button type="button" class="bolso ' + IT[id].cls + '" data-bolso="' + k + '" aria-label="' + C.ITEMS[id].name + ', ' + nUsos(C.usesLeft(S, k)) + '. Ver detalhes">' + MINI[id] + pinos(C.usesLeft(S, k)) + '</button>'
-        : '<span class="bolso vaga ' + IT[id].cls + '" aria-hidden="true">' + MINI[id] + pinos(C.CONFIG.itemUses) + '</span>';
+      return tem ? '<button type="button" class="bolso ' + IT[id].cls + '" data-bolso="' + k + '" aria-label="' + C.ITEMS[id].name + ', ' + nUsos(C.usesLeft(S, k)) + '. Ver detalhes">' + MINI[id] + '<em>' + C.ITEMS[id].name + '</em>' + pinos(C.usesLeft(S, k)) + '</button>'
+        : '<span class="bolso vaga ' + IT[id].cls + '" aria-hidden="true">' + MINI[id] + '<em>' + C.ITEMS[id].name + '</em>' + pinos(C.CONFIG.itemUses) + '</span>';
     }).join('');
   }
-  function itemShop() {
-    const it = S.items || [];
-    return '<div class="kit"><p class="cap"><span>Sua mochila</span><b' + (cheia() ? ' class="cheio"' : '') + '>' + it.length + ' de ' + C.CONFIG.bagSize + '</b></p><p class="cap"><span>Itens à venda</span></p>' +
-      '<div class="mala">' + malaHTML() + '</div>' +
-      '<div class="venda">' + Object.keys(C.ITEMS).filter(id => !C.ITEMS[id].needsColors || S.colorsOn).map(id => {
-        const v = C.ITEMS[id];
-        return '<button type="button" class="toolBuy ' + IT[id].cls + (itemInfo(id).ok ? '' : ' poor') + (isSel('g', id) ? ' sel' : '') + '" data-item="' + id + '" aria-label="' + v.name + ', ' + v.price + ' moedas">' + MINI[id] + '<span class="pr">' + v.price + '</span></button>';
-      }).join('') + '</div></div>';
-  }
+  const malaCap = () => '<p class="cap"><span>' + (LOJA === 3 ? 'Mochila' : 'Sua mochila') + '</span><b' + (cheia() ? ' class="cheio"' : '') + '>' + (S.items || []).length + ' de ' + C.CONFIG.bagSize + '</b></p>';
+  const vendaHTML = cls => '<div class="venda' + (cls || '') + '">' + Object.keys(C.ITEMS).filter(id => !C.ITEMS[id].needsColors || S.colorsOn).map(id => {
+    const v = C.ITEMS[id];
+    return '<button type="button" class="toolBuy ' + IT[id].cls + (itemInfo(id).ok ? '' : ' poor') + (isSel('g', id) ? ' sel' : '') + '" data-item="' + id + '" aria-label="' + v.name + ', ' + v.price + ' moedas">' + MINI[id] + '<em>' + v.name + '</em><span class="pr">' + v.price + '</span></button>';
+  }).join('') + '</div>';
+  const itemShop = () => '<div class="kit">' + malaCap() + '<p class="cap"><span>Itens à venda</span></p><div class="mala">' + malaHTML() + '</div>' + vendaHTML() + '</div>';
   function itemFala(id) {
     const f = C.ITEMS[id].price - S.coins;
     if (f > 0) return ['triste', faltam(f) + ' pra esse item.'];
@@ -4657,7 +4702,7 @@ body.aula .sbar .acts button{position:relative}
       '<div class="acts"><button type="button" data-s="back">Voltar</button><button type="button" data-s="buy"' + (I.ok ? ' class="main"' : ' disabled') + '>' + (tr ? buyL(label, true, v.price).replace('Comprar', 'Trocar') : buyL(label, I.ok, v.price)) + '</button></div>';
   }
   function compraItem(id) {
-    const from = S.coins, bolso = n => E.shopv.querySelectorAll('.kit .bolso')[n];
+    const from = S.coins, bolso = n => E.shopv.querySelectorAll('.mala .bolso')[n];
     const k = daTroca(id) ? quemSai() : -1, velho = S.items[k], voa = guardaArte(E.shopv.querySelector('.toolBuy[data-item="' + id + '"] svg')), sobra = velho && guardaArte(bolso(k).querySelector('svg'));
     if (k < 0 ? !C.buyItem(S, id) : !C.swapItem(S, id, k)) return;
     sai = -1;
