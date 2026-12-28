@@ -1846,29 +1846,37 @@ body.aula .sbar .acts button{position:relative}
     const v = R.id === 'ultima' || R.id === 'arcoiris' ? 3 : 2;
     return { t: '×' + v, v, u: 'Mult', k: 'x', off: R.id === 'ultima' && T.status === 'play' && T.left > 0 ? falta : '' };
   }
-  // o nicho de uma relíquia: igual na partida e na loja
-  // T = como vai ficar se comprar o que está escolhido na loja: marca quem sobe ou desce
+  // O nicho de uma relíquia. Na partida ele mostra o que ela dá agora. Na loja (T) fica só o desenho, porque ali um número do lado
+  // parece preço: ele aparece quando a compra escolhida muda o valor, com uma setinha. T = como tudo fica depois da compra
   function relicChip(R, j, T) {
     const D = C.RELICS[R.id], v = relicVal(R, T || S), d = T ? v.v - relicVal(R).v : 0;
-    return '<button class="rel' + (v.off ? ' off' : '') + (d ? ' muda' + (d < 0 ? ' desce' : '') : '') + '" type="button" data-j="' + j + '" data-raridade="' + D.rarity + '" aria-label="' + D.name + ', ' + v.t + ' ' + v.u + (v.off ? ', parada agora' : '') + '. Ver detalhes">' + iconSVG(R.id) + '<b class="k' + v.k + '">' + v.t + '</b></button>';
+    return '<button class="rel' + (v.off && !T ? ' off' : '') + (d ? ' muda' + (d < 0 ? ' desce' : '') : '') + '" type="button" data-j="' + j + '" data-raridade="' + D.rarity + '" aria-label="' + D.name + ', ' + v.t + ' ' + v.u + (v.off ? ', parada agora' : '') + '. Ver detalhes">' + iconSVG(R.id) + (T && !d ? '' : '<b class="k' + v.k + '">' + v.t + '</b>') + '</button>';
   }
   const livres = n => '<span class="eslot" aria-hidden="true"></span>'.repeat(Math.max(0, n));
-  const nichos = () => S.relics.map((R, j) => relicChip(R, j)).join('') + livres(C.CONFIG.maxRelics - S.relics.length);
+  const nichos = T => S.relics.map((R, j) => relicChip(R, j, T)).join('') + livres(C.CONFIG.maxRelics - S.relics.length);
   function rarityBadge(id) { const r = C.RELICS[id].rarity; return '<span class="rar" style="background:' + RARC[r] + '">' + C.RARITY[r].name + '</span>'; }
   function renderRelics() { E.relics.innerHTML = S.relics.length ? nichos() : ''; E.relics.classList.remove('previa'); if (E.shopv.hidden) mudou(E.relics); }
   // O valor de uma relíquia mudou desde a última vez que apareceu (o Dominó cresceu, entrou moeda pro Avarento): o número pula.
   // Uma que estava parada e passou a valer (Última chance, na última mão) acende inteira. Numa compra o pulo espera a relíquia nova chegar no nicho, pra ficar claro quem causou a mudança.
+  // Na loja o número não fica à vista: ele aparece, pula e some, e o desenho volta pro meio. `calado` só anota o valor de agora.
   const valores = new WeakMap();
-  function mudou(raiz, espera) {
+  function mudou(raiz, espera, calado) {
     raiz.querySelectorAll('.rel[data-j]').forEach(el => {
-      const R = S.relics[+el.dataset.j], b = el.querySelector('b'), novo = b.textContent, off = el.classList.contains('off'), antes = valores.get(R); valores.set(R, { novo, off });
-      if (!antes || reduce || antes.novo === novo && !(antes.off && !off)) return;
+      const R = S.relics[+el.dataset.j], v = relicVal(R), novo = v.t, off = el.classList.contains('off'), antes = valores.get(R); valores.set(R, { novo, off });
+      if (calado || !antes || reduce || antes.novo === novo && !(antes.off && !off)) return;
       const caiu = parseFloat(novo.slice(1)) < parseFloat(antes.novo.slice(1));   // subiu: cresce em branco; caiu: encolhe e treme
+      let b = el.querySelector('b');
+      if (!b) { b = document.createElement('b'); b.className = 'k' + v.k; b.textContent = novo; el.appendChild(b); }
       setTimeout(() => {
         if (antes.off && !off) el.animate([{ filter: 'brightness(1)' }, { transform: 'translateY(-4px) scale(1.06)', filter: 'brightness(2.2)', offset: 0.3 }, { transform: 'none', filter: 'none' }], { duration: 460, easing: 'ease-out' });
         b.animate(caiu ? [{ transform: 'scale(.7)', opacity: 0.5 }, { transform: 'scale(.8) translateX(-3px)', offset: 0.3 }, { transform: 'scale(.92) translateX(3px)', offset: 0.6 }, { transform: 'none', opacity: 1 }]
           : [{ transform: 'none' }, { transform: 'scale(1.55)', color: '#fff', offset: 0.35 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
       }, espera || 0);
+      if (raiz !== E.relics) setTimeout(() => {
+        if (!b.isConnected) return;
+        const m = el.querySelector('svg'), x = m.getBoundingClientRect().left; b.remove();
+        m.animate([{ transform: 'translateX(' + (x - m.getBoundingClientRect().left) + 'px)' }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
+      }, (espera || 0) + 1300);
     });
   }
   // Quanto cada relíquia já rendeu na partida: os pontos que a jogada não teria sem ela
@@ -3525,9 +3533,9 @@ body.aula .sbar .acts button{position:relative}
   // Com uma compra escolhida que dá pra pagar, ela mostra como tudo fica: a relíquia nova no lugar dela e os valores que mudam
   function bandaHTML() {
     const I = selInfo(shopSel), nova = I && I.ok && shopSel.kind === 'r' && { id: I.id, x: 0 };
-    if (!I || !I.ok || shopSel.kind === 'g' && Aula.naLoja) return S.relics.length ? nichos() : '<span class="vazia">As que você comprar ficam aqui</span>';
-    const T = { ...S, coins: I.left, relics: nova ? [...S.relics, nova] : S.relics }, v = nova && relicVal(nova, T);
-    return S.relics.map((R, j) => relicChip(R, j, T)).join('') + (nova ? '<span class="rel vaga" data-raridade="' + C.RELICS[I.id].rarity + '" aria-hidden="true">' + iconSVG(I.id) + '<b class="k' + v.k + '">' + v.t + '</b></span>' : '') + livres(C.CONFIG.maxRelics - T.relics.length);
+    if (!I || !I.ok || shopSel.kind === 'g' && Aula.naLoja) return S.relics.length ? nichos(S) : '<span class="vazia">As que você comprar ficam aqui</span>';
+    const T = { ...S, coins: I.left, relics: nova ? [...S.relics, nova] : S.relics };
+    return S.relics.map((R, j) => relicChip(R, j, T)).join('') + (nova ? '<span class="rel vaga" data-raridade="' + C.RELICS[I.id].rarity + '" aria-hidden="true">' + iconSVG(I.id) + '</span>' : '') + livres(C.CONFIG.maxRelics - T.relics.length);
   }
   function lvlsHTML() {
     const lv = Object.keys(C.PLAYS).filter(id => S.levels[id] > 1).map(id => '<span class="lvchip">' + C.PLAYS[id].name + ' <b>nv' + S.levels[id] + '</b></span>').join('');
@@ -3596,7 +3604,7 @@ body.aula .sbar .acts button{position:relative}
       if (!reduce) { E.shopv.classList.remove('enter'); void E.shopv.offsetWidth; E.shopv.classList.add('enter'); setTimeout(() => E.shopv.classList.remove('enter'), 320); }
       OfferReveal.run();
       $('coins').textContent = num(S.coins);
-      mudou(E.shopv);
+      mudou(E.shopv, 0, true);
       lockBar(500);
       return;
     }
@@ -3626,7 +3634,7 @@ body.aula .sbar .acts button{position:relative}
     const nDeal = shopDeal ? aimDeal() : 0;      // cartas novas: saem do balcão do Bob
     if (nDeal && !opts.prep) OfferReveal.run();
     sv.addEventListener('scroll', () => { if (!E.tip.hidden) hideTip(); }, { passive: true });
-    if (!opts.prep) mudou(sv, opts.voa ? 560 : 0);
+    if (!opts.prep) mudou(sv, opts.voa ? 560 : 0, nDeal > 0 && opts.from === undefined);   // ao abrir, só anota
     if (opts.from !== undefined) tick($('shopCoins'), opts.from, S.coins);
     shopDeal = false; rrFx = '';
     $('coins').textContent = num(S.coins);
