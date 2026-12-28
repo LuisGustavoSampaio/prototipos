@@ -519,12 +519,9 @@ input[type=file]{font:18px var(--font);color:var(--mute);max-width:100%}
 /* sempre cabe duas linhas: a loja não desce quando a fala do Bob muda no meio de um toque */
 .scene .say{margin-bottom:30px;font-size:18px;line-height:1.25;min-height:calc(2.5em + 22px);display:grid;align-content:center}
 .counter{grid-column:1/-1;position:relative;z-index:2;height:36px;margin:0 -12px;background:#8a5a33 repeating-linear-gradient(90deg,transparent 0 46px,rgba(0,0,0,.25) 46px 49px);border-top:4px solid #3b2213;box-shadow:inset 0 4px 0 rgba(255,255,255,.15)}
-/* As relíquias que já são suas, embaixo das ofertas */
+/* As melhorias que você já tem, embaixo das ofertas */
 .bag{margin-top:20px;display:grid;gap:10px;background:var(--panel);border:3px solid var(--line);box-shadow:inset 3px 3px 0 rgba(255,255,255,.06),0 4px 0 var(--line);padding:10px 12px 12px}
-.bagh{font-size:19px;margin-bottom:7px;line-height:1.1}
-.bagh b{color:var(--chips);font-weight:400}
-.bagh small{color:var(--mute);font-size:16px;margin-left:6px}
-.bag .lvls{margin-top:9px}
+.bagh{font-size:19px;line-height:1.1}
 .receipt{background:#efe6d2;color:#2b2420;border:3px solid var(--line);padding:8px 12px;font-size:17px;line-height:1.45;box-shadow:0 4px 0 var(--line)}
 .receipt b{display:block;font-size:18px}
 .receipt .ln{display:flex;justify-content:space-between;gap:10px}
@@ -607,7 +604,7 @@ button.rr.poor .pchip{background:#d9b54e}
 .slots{display:flex;flex-wrap:wrap;gap:8px}
 .eslot{width:48px;height:48px;border:3px dashed var(--slot)}
 .slots .rel.new{animation:relnew .4s steps(4)}
-.lvls{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.lvls{display:flex;flex-wrap:wrap;gap:6px}
 .lvchip{font-size:17px;background:var(--bg);border:2px solid #7cc8ff;padding:2px 8px}
 .lvchip b{color:#7cc8ff}
 .sbar{flex:none;background:var(--panel);border-top:4px solid var(--line);box-shadow:inset 0 3px 0 rgba(255,255,255,.06);padding:10px 12px max(10px,env(safe-area-inset-bottom))}
@@ -756,7 +753,7 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 .pote.sel::after{content:'';position:absolute;right:6px;bottom:6px;width:13px;height:13px;background:#f8fff9;clip-path:polygon(0 35%,22% 35%,22% 51%,38% 51%,38% 67%,54% 67%,54% 34%,70% 34%,70% 16%,85% 16%,85% 0,100% 0,100% 38%,84% 38%,84% 58%,69% 58%,69% 78%,53% 78%,53% 100%,28% 100%,28% 83%,14% 83%,14% 65%,0 65%)}
 .pote.molha svg{animation:molha .26s cubic-bezier(.3,1.6,.5,1)}
 @keyframes molha{0%{transform:scale(1.18,.74)}45%{transform:scale(.9,1.14)}}
-/* Loja: a prateleira da mochila, logo embaixo do balcão. São sempre os mesmos três itens, então ela fica fora do que o sino troca */
+/* Loja: suas relíquias e a mochila, logo embaixo do balcão. O sino não troca nada daqui, por isso ficam antes dele */
 .itrow{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,clamp(52px,16vw,64px));gap:7px;align-items:center;margin-top:16px}
 .itrow p{margin:0;font-size:19px;line-height:1.05}
 .itrow small{display:block;color:var(--mute);font-size:16px}
@@ -777,10 +774,11 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
 .exl i.vaga{background:var(--slot);box-shadow:inset 2px 2px 0 rgba(0,0,0,.35),0 0 0 1px var(--line);animation:exVaga 2.4s steps(1) infinite;animation-delay:var(--d)}
 @keyframes exVaga{35%{background:#fff}40%,96%{background:var(--k2);box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(0,0,0,.34),0 0 0 1px var(--line)}}
 @keyframes exPinta{0%,100%{background:var(--k)}35%{background:#fff}40%,96%{background:var(--k2)}}
-/* relíquias numa fileira só em qualquer largura, pra dar lugar à prateleira da mochila */
-.bag .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-.bag .slots .eslot,.bag .slots .rel{height:auto;width:100%;max-width:48px;min-height:0;aspect-ratio:1}
-.bag .slots .rel svg{max-width:84%;height:auto}
+/* suas relíquias: numa fileira só, em cima da mochila */
+.itrow.minhas{grid-template-columns:minmax(0,1fr) auto}
+.minhas .slots{display:grid;grid-template-columns:repeat(5,clamp(32px,10.6vw,44px));gap:6px}
+.minhas .eslot,.minhas .rel{height:auto;width:100%;min-height:0;aspect-ratio:1}
+.minhas .rel svg{max-width:84%;height:auto}
 /* loja: tudo mais apertado, pra caber sem rolar na maioria dos celulares */
 @media(max-height:860px){
  .sv{padding-top:max(8px,env(safe-area-inset-top))}
@@ -790,8 +788,8 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
  .sv .scene .counter{height:28px}
  .sv .sign{font-size:17px;padding:2px 18px 3px;bottom:2px}
  .sv .bag{margin-top:14px;padding:6px 8px 7px;gap:5px}
- .sv .itrow{margin-top:12px}
- .sv .bag .bagh{margin-bottom:4px;font-size:17px}
+ .sv .itrow{margin-top:14px}
+ .sv .bag .bagh{font-size:17px}
 }
 /* telas baixas: aperta o topo pra devolver ao tabuleiro o que a mochila pegou */
 @media(max-height:730px){
@@ -814,7 +812,11 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
  #relics{padding-bottom:0}
  #relics .rel{height:34px;width:34px}
  #relics .rel svg{width:23px;height:23px}
- .sv .shelf{margin-top:11px}
+ .sv .itrow{margin-top:12px}
+ .minhas .slots{grid-template-columns:repeat(5,clamp(30px,9.6vw,38px))}
+ .sv .toolBuy{min-height:42px;padding-bottom:9px}
+ .sv .toolBuy svg{width:26px;height:26px}
+ .sv .shelf{margin-top:9px}
  .sv .rrhead{margin-bottom:21px}
  .sv .wal .coin{font-size:28px}
  .sv .cards{gap:8px}
@@ -830,13 +832,19 @@ b.kf,b.km,b.kx,b.kc{font-weight:400}
  .sbar .in{gap:7px}
  .sbar .next{line-height:1.2}
 }
-/* celular bem baixo: o balcão encolhe, e as melhorias aparecem pelo menos em parte (dá pra ver que tem mais embaixo) */
+/* celular bem baixo: o balcão encolhe, e suas relíquias e a mochila dividem a mesma linha. Assim as melhorias
+   aparecem pelo menos em parte, e dá pra ver que tem mais embaixo */
 @media(max-height:600px){
  .sv .scene .keeper{height:44px;width:44px;margin-bottom:-9px}
  .sv .scene .say{font-size:16px;margin-bottom:5px;padding:4px 7px;min-height:calc(2.16em + 14px)}
  .sv .scene .counter{height:20px}
  .sv .sign{font-size:14px;line-height:1.1;padding:1px 14px;border-width:2px;bottom:1px}
- .sv .itrow{margin-top:9px}
+ .meus{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:9px}
+ .sv .itrow{margin-top:0;align-content:start;gap:4px}
+ .meus .itrow p{grid-column:1/-1;font-size:16px;white-space:nowrap}
+ .meus .itrow small{display:inline;margin-left:6px;font-size:14px}
+ .meus .slots{grid-template-columns:repeat(5,8.4vw);gap:4px}
+ .meus .itrow:not(.minhas){grid-template-columns:repeat(3,13vw)}
  .sv .shelf{margin-top:7px}
  .sv .rrhead{margin-bottom:18px}
  .sv .cards.ups{margin-top:20px}
@@ -894,7 +902,7 @@ body.aula #wrap{align-items:center}
 #patinha .pata{position:absolute;left:50%;top:50%;width:calc(var(--px)*19);height:calc(var(--px)*18);margin-left:calc(var(--px)*-9)}
 /* a loja do tutorial: só as relíquias, as moedas e o que você comprou */
 .sv .aulaT{margin-bottom:8px}
-body.aula .rr,body.aula .wint,body.aula .cards.ups,body.aula .itrow{display:none}
+body.aula .rr,body.aula .wint,body.aula .cards.ups,body.aula .itrow:not(.minhas){display:none}
 body.aula .sbar .acts button{position:relative}
 .toque{position:absolute;right:-9px;top:74%;z-index:5;width:47px;height:45px;pointer-events:none;animation:toque 1.1s steps(8) infinite}
 .sbar .toque{right:-9px;top:20px}
@@ -3225,7 +3233,7 @@ body.aula .sbar .acts button{position:relative}
       const id = S.shop.items[sel.k];
       if (!id) return null;
       const R = C.RELICS[id];
-      if (S.relics.length >= C.CONFIG.maxRelics) return ['triste', 'Você tá sem espaço. Venda uma relíquia primeiro.'];
+      if (S.relics.length >= C.CONFIG.maxRelics) return ['triste', 'Você tá sem espaço. Toque numa relíquia sua, aí em cima, pra vender.'];
       if (S.coins < R.price) return ['triste', faltam(R.price - S.coins) + ' pra esse... quem sabe depois.'];
       const aviso = avisoAvarento('r', id);
       if (aviso) return aviso;
@@ -3297,11 +3305,15 @@ body.aula .sbar .acts button{position:relative}
     return '<div class="receipt"><b>Meta batida!</b>' + rows.map(([t, v]) => '<div class="ln"><span>' + t + '</span><span>+' + v + '</span></div>').join('') +
       '<div class="ln tot"><span>Total</span><span>+' + rw.total + '</span></div></div>';
   }
+  // Suas relíquias: uma fileira com o mesmo jeito da mochila
   function ownedHTML() {
     const slots = [];
     for (let j = 0; j < C.CONFIG.maxRelics; j++) slots.push(S.relics[j] ? relicChip(S.relics[j], j) : '<span class="eslot" aria-hidden="true"></span>');
+    return '<div class="itrow minhas"><p>Suas relíquias<small>' + S.relics.length + ' de ' + C.CONFIG.maxRelics + '</small></p><div class="slots">' + slots.join('') + '</div></div>';
+  }
+  function lvlsHTML() {
     const lv = Object.keys(C.PLAYS).filter(id => S.levels[id] > 1).map(id => '<span class="lvchip">' + C.PLAYS[id].name + ' <b>nv' + S.levels[id] + '</b></span>').join('');
-    return '<div class="slots">' + slots.join('') + '</div>' + (lv ? '<div class="lvls">' + lv + '</div>' : '');
+    return lv ? '<div class="bag"><div class="bagh">Suas melhorias</div><div class="lvls">' + lv + '</div></div>' : '';
   }
   // Barra de baixo: com uma carta escolhida, mostra os detalhes e o botão de comprar; sem nada, a próxima fase
   function barHTML(T) {
@@ -3378,10 +3390,10 @@ body.aula .sbar .acts button{position:relative}
     E.shopv.innerHTML =
       '<div class="sv">' + (Aula.naLoja ? Aula.passos() : '') +
         '<div class="scene"><div class="sign">Loja do BOB</div>' + bobHTML(face, true, 'keeper') + '<div class="say"><span>' + line + '</span></div><div class="counter"></div></div>' +
-        itemShop() +
+        '<div class="meus">' + ownedHTML() + itemShop() + '</div>' +
         '<section class="shelf" aria-label="Ofertas"><div class="rrhead"><div class="wal">' + walletHTML() + '</div>' + rerollBtn() + '</div>' +
           '<div class="cards">' + S.shop.items.map(relicCard).join('') + '</div><div class="cards two ups">' + S.shop.ups.map(upCard).join('') + '</div></section>' +
-        '<div class="bag"><div class="bagh">Suas relíquias <b>' + S.relics.length + ' de ' + C.CONFIG.maxRelics + '</b>' + (S.relics.length ? '<small>toque pra ver ou vender</small>' : '') + '</div>' + ownedHTML() + '</div>' +
+        lvlsHTML() +
       '</div>' +
       '<div class="sbar' + (opts.pick ? ' pick' : '') + '"><div class="in">' + barHTML(T) + '</div></div>';
     E.shopv.classList.toggle('prep', !!opts.prep);
