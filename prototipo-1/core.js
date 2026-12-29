@@ -53,7 +53,7 @@
     pressa: { name: 'Pressa', desc: 'Só 11 peças em vez de 18.', pieces: 11, targetMul: 0.25 },
     semcor: { name: 'Sem cor', desc: 'Linhas de uma cor só não dão Mult.', needsColors: true, targetMul: 1 },
     // só da mina: quem chama é o lugar dele no mapa (regioes.js). fixo = nunca entra no sorteio dos outros
-    guardiao: { name: 'Guardião de Quartzo', desc: 'Vença pela meta. Cada cristal limpo dá +50%.', targetMul: 1, fixo: true },
+    guardiao: { name: 'Guardião de Quartzo', desc: 'Bata a meta ou quebre os 3 cristais. Cada um dá +50%.', targetMul: 1, fixo: true },
   };
 
   // ---------- Relíquias ----------
@@ -441,7 +441,7 @@
     S.pile = [];
     S.score = 0; S.combo = 0; S.since = 0;
     S.bloco = hasRelic(S, 'recicla') ? 1 : 0;
-    S.cristal = null; S.cristais = []; S.quebrados = 0; S.eco = 0;   // só a mina põe cristais (poeCristais)
+    S.cristal = null; S.cristais = []; S.quebrados = 0; S.eco = 0; S.armadura = 0; S.venceuPor = null;   // só a mina põe cristais (poeCristais)
     S.status = 'intro'; S.lostReason = null;
   }
 
@@ -453,8 +453,12 @@
   function poeCristais(S, q) {
     const D = aParte(S, 3), n = S.n, meio = n >> 1, faixa = [[1, meio - 1], [meio, n - 2]], casa = ([a, b]) => a + Math.floor(rand(D) * (b - a + 1));
     const casas = shuffle(D, [[0, 0], [0, 1], [1, 0], [1, 1]]).slice(0, q).map(([y, x]) => casa(faixa[y]) * n + casa(faixa[x]));
-    S.cristal = casas.length ? casas[0] : null; S.cristais = casas.slice(1); S.quebrados = 0; S.eco = 0;
+    S.cristal = casas.length ? casas[0] : null; S.cristais = casas.slice(1); S.quebrados = 0; S.eco = 0; S.armadura = casas.length;
   }
+  // ---------- As duas maneiras de vencer o Guardião ----------
+  // Bater a meta ou quebrar todos os cristais da armadura. S.venceuPor diz como foi: 'pontos', 'cristais' ou 'ambas'.
+  // A conta é pelo total (S.armadura): quem só não sabe onde nasce o próximo, como os robôs, não pode achar que já acabou
+  const duasMetas = S => S.boss === 'guardiao' && S.armadura > 0, semArmadura = S => duasMetas(S) && S.quebrados >= S.armadura;
 
   function startPhase(S) {
     S.status = 'play';
@@ -708,6 +712,8 @@
     ev.eco = steps.reduce((a, x) => a + x.eco, 0);
     ev.nasceu = -1;                                        // a casa do próximo cristal do Guardião, se um novo apareceu agora
     if (S.cristal == null && S.cristais && S.cristais.length && S.score < S.target) { ev.nasceu = S.cristal = S.cristais[0]; S.cristais = S.cristais.slice(1); }
+    // a conta só fecha aqui, com a jogada inteira resolvida: todas as quedas já caíram e todos os pontos já entraram
+    const meta = S.score >= S.target, armadura = semArmadura(S), venceu = meta || armadura; if (venceu) S.venceuPor = meta ? armadura ? 'ambas' : 'pontos' : 'cristais';
     ev.combo = S.combo;
     ev.comboLost = false;
     if (steps.length) S.stats.best = Math.max(S.stats.best, ev.points);
@@ -717,10 +723,10 @@
     }
 
     // Reciclagem: limpou 2 linhas de uma vez, o bloquinho volta. Nunca tem mais de um
-    ev.reciclou = S.score < S.target && steps.some(x => x.ativou.includes('recicla')) ? 1 : 0;
+    ev.reciclou = !venceu && steps.some(x => x.ativou.includes('recicla')) ? 1 : 0;
     if (ev.reciclou) S.bloco = 1;
 
-    if (S.score >= S.target) {
+    if (venceu) {
       const last = S.level === CONFIG.levels - 1 && S.phase === 2;
       if (last) S.status = 'victory';
       else {
@@ -855,7 +861,7 @@
   function comboLeft(S) { return S.combo > 0 ? graca(S) - S.since : 0; }
 
   const Core = {
-    poeCristais, doBau, sobeNivel, jogadasValidas,
+    duasMetas, semArmadura, poeCristais, doBau, sobeNivel, jogadasValidas,
     graca, maoDe, trade, prendeVenda, corDoBloco, poeBloco, blocoFecha, blocoSalva, pintaBloco, ITEMS, TURNS, countItem, hasItem, useItem, usesLeft, nextItem, canBuyItem, buyItem, canSwapItem, swapItem, lineKs, spin, turn, canPaint, paintLine, gaps, canMold, moldLines, moldColor, mold, escapes,
     CONFIG, BOSSES, RELICS, RARITY, PLAYS, SHAPES, CELLS, DIMS, BAG,
     newRun, startPhase, clearStep, canPlace, fits, anyFits, preview, place, nextPhase, remaining, comboLeft, fullLines,

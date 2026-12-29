@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only dark">
 <title>Vale das Peças e Minas do Eco</title>
 <meta name="description" content="Encaixe blocos, construa a ponte com a sua última jogada, escolha o caminho e monte combinações de relíquias.">
-<link rel="stylesheet" href="lab/tela/fonte.css?v=mina2">
+<link rel="stylesheet" href="lab/tela/fonte.css?v=mina3">
 <style>
 :root{color-scheme:only dark;--fp:1px;--pm:1.5px;--bg:#0f2427;--bg2:#12292d;--panel:#163236;--slot:#1f4247;--line:#061113;--ink:#f4f0e6;--mute:#a3bcba;--chips:#ffc53d;--mult:#ff6b57;--go:#34d399;--cell:40px;--gap:3px;--n:8;--m:16px;--px:3px;--mpx:2px;--font:'Jersey 10',ui-monospace,monospace}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:only dark}
@@ -191,6 +191,20 @@ canvas.fire{position:absolute;pointer-events:none;z-index:2;image-rendering:pixe
 #ph .guarda{display:flex;align-items:center;gap:8px;color:#d3e2e0}
 #ph .guarda svg{flex:none;display:block}
 #ph .guarda b{display:block;color:#8fdde8}
+/* No Guardião a armadura é a segunda meta, logo embaixo da primeira. Os cristais são iguais ao do tabuleiro */
+#ph .guarda.b{gap:7px}
+#ph .ou{flex:none;padding:2px 7px 4px;font-size:20px;line-height:1;color:#fff;background:var(--line)}
+#ph .gemas{flex:none;display:flex;gap:4px}
+#ph .gema{position:relative;display:grid;place-items:center;width:26px;height:26px;background:#0c2433;box-shadow:inset 2px 2px 0 rgba(0,0,0,.45)}
+#ph .gema.foi{background:#0b1a22}
+#ph .gema.ultima{background:#1b6570;box-shadow:0 0 0 2px #eafffb}
+#ph .gema.vai{box-shadow:0 0 0 2px var(--chips)}
+#ph .guarda.b>em{flex:1;font-style:normal;font-size:18px;line-height:1;color:#8fdde8;white-space:nowrap}
+#ph .guarda.b.um>em{color:#fff}
+#ph .guarda.b.rompida>em{color:#5ff0e4}
+.cristal.ultimo::before{content:'';position:absolute;inset:0;border:2px solid #eafffb}
+.cbanner.win.arma{color:#5ff0e4;text-align:center}
+.rachas{position:absolute;z-index:6;pointer-events:none;image-rendering:pixelated}
 .fly.e{background:#3fe0d0;color:#04211f}
 #calc .cad{position:absolute;right:7px;bottom:-15px;z-index:6;background:#4fb3ff;color:#04131f;border:2px solid var(--line);font:400 18px/1 var(--font);padding:2px 7px 4px;white-space:nowrap}
 /* ---------- Limpeza no estilo Forte ---------- */
@@ -1114,7 +1128,7 @@ body.aula .sbar .acts button{position:relative}
 @media(prefers-reduced-motion:reduce){.tool.chosen svg{animation:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="mapa/mapa.css?v=mina2">
+<link rel="stylesheet" href="mapa/mapa.css?v=mina3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23061113' d='M0 0h12v12H0z'/%3E%3Cpath fill='%23ffc53d' d='M1 1h10v10H1z'/%3E%3Cpath fill='%23ffe49e' d='M1 1h10v1H2v9H1z'/%3E%3Cpath fill='%23b28a2b' d='M10 2h1v9H2v-1h8z'/%3E%3Cpath fill='%232a1d00' d='M3 4h2v3H3zm4 0h2v3H7zM5 8h2v1H5z'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -1167,22 +1181,22 @@ body.aula .sbar .acts button{position:relative}
 <div id="premiov" hidden></div>
 <div id="modal" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
 
-<script src="core.js?v=mina2"></script>
-<script src="apoio.js?v=mina2"></script>
-<script src="bob.js?v=mina2"></script>
-<script src="mapa/regioes.js?v=mina2"></script>
-<script src="mapa/mapa.js?v=mina2"></script>
-<script src="mapa/tinta.js?v=mina2"></script>
-<script src="mapa/vale.js?v=mina2"></script>
-<script src="mapa/mina.js?v=mina2"></script>
-<script src="mapa/cena.js?v=mina2"></script>
-<script src="mapa/sons.js?v=mina2"></script>
-<script src="mapa/tela.js?v=mina2"></script>
-<script src="lab/nucleo/regras.js?v=mina2"></script>
-<script src="lab/nucleo/registro.js?v=mina2"></script>
-<script src="lab/nucleo/robos.js?v=mina2"></script>
-<script src="lab/nucleo/simula.js?v=mina2"></script>
-<script src="lab/nucleo/resumo.js?v=mina2"></script>
+<script src="core.js?v=mina3"></script>
+<script src="apoio.js?v=mina3"></script>
+<script src="bob.js?v=mina3"></script>
+<script src="mapa/regioes.js?v=mina3"></script>
+<script src="mapa/mapa.js?v=mina3"></script>
+<script src="mapa/tinta.js?v=mina3"></script>
+<script src="mapa/vale.js?v=mina3"></script>
+<script src="mapa/mina.js?v=mina3"></script>
+<script src="mapa/cena.js?v=mina3"></script>
+<script src="mapa/sons.js?v=mina3"></script>
+<script src="mapa/tela.js?v=mina3"></script>
+<script src="lab/nucleo/regras.js?v=mina3"></script>
+<script src="lab/nucleo/registro.js?v=mina3"></script>
+<script src="lab/nucleo/robos.js?v=mina3"></script>
+<script src="lab/nucleo/simula.js?v=mina3"></script>
+<script src="lab/nucleo/resumo.js?v=mina3"></script>
 <script>
 {
   // As regras são as de core.js. A única diferença é que vencer uma fase conclui o lugar dela no mapa.
@@ -1799,10 +1813,12 @@ body.aula .sbar .acts button{position:relative}
   // joia: a casa do cristal que está à vista. Quando a animação começa o núcleo já está no fim da jogada, então o desenho anda à parte
   const GEMA = ['....kkkkk....', '...kwwhhmk...', '..kwwhhhmmk..', '.kwwhhhmmmdk.', 'kkkkkkkkkkkkk', '.khhhhmmmddk.', '.kwhhhmmmddk.', '..khhhmmddk..', '...khhmmdk...', '....khmdk....', '.....kmk.....', '......k......'], GCOR = { k: '#05222e', w: '#f2fffd', h: '#86f5e8', m: '#28c8c6', d: '#0e7c93' };
   const desenho = (linhas, cores, u) => { let r = ''; linhas.forEach((l, y) => { for (let x = 0, w; x < l.length; x += w) { for (w = 1; l[x + w] === l[x];) w++; if (cores[l[x]]) r += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="1" fill="' + cores[l[x]] + '"/>'; } }); return '<svg viewBox="0 0 ' + linhas[0].length + ' ' + linhas.length + '" width="' + linhas[0].length * u + '" height="' + linhas.length * u + '" shape-rendering="crispEdges" aria-hidden="true">' + r + '</svg>'; };
+  // o Guardião tem duas metas: os pontos ou os três cristais da armadura
+  const duasMetas = () => !!S && C.duasMetas(S), faltaUm = () => duasMetas() && S.armadura - S.quebrados === 1;
   let joia = null; const joiaDeAgora = () => { joia = S && S.cristal != null ? S.cristal : null; };
   function poeJoia(cls) {
     E.wrap.querySelectorAll('.cristal').forEach(o => o.remove()); if (joia == null || !S || Aula.ativa) return;
-    const st = cell + gap, d = window.devicePixelRatio || 1, e = document.createElement('i'); e.className = 'cristal' + (cls && !reduce ? ' ' + cls : ''); e.setAttribute('aria-hidden', 'true');
+    const st = cell + gap, d = window.devicePixelRatio || 1, e = document.createElement('i'); e.className = 'cristal' + (cls && !reduce ? ' ' + cls : '') + (faltaUm() ? ' ultimo' : ''); e.setAttribute('aria-hidden', 'true');
     e.style.cssText = 'left:' + (E.board.offsetLeft + inset + joia % S.n * st) + 'px;top:' + (E.board.offsetTop + inset + Math.floor(joia / S.n) * st) + 'px;width:' + cell + 'px;height:' + cell + 'px'; e.innerHTML = desenho(GEMA, GCOR, Math.max(1, Math.floor(cell * .62 / 13 * d) / d)); E.wrap.appendChild(e);
   }
   // onde ele estava antes desta jogada (ela pode ter quebrado este e já chamado o próximo)
@@ -1816,12 +1832,31 @@ body.aula .sbar .acts button{position:relative}
   function quebraJoia(st) {
     joia = null; E.wrap.querySelectorAll('.cristal').forEach(o => o.remove()); Sfx.play('mEco'); vibe([10, 30, 10]); if (S.boss === 'guardiao') renderGuarda(st);
     const q = casaDe(st.cristal); ['#3fe0d0', '#eafffb', '#0f6d84'].forEach((c, i) => burst(q.left + q.width / 2, q.top + q.height / 2, c, [9, 5, 5][i], .95));
+    if (duasMetas()) { const g = $('ph').querySelectorAll('.gema')[S.quebrados - 1], r = g && g.getBoundingClientRect(); if (r && !reduce) ['#3fe0d0', '#eafffb'].forEach(c => burst(r.left + r.width / 2, r.top + r.height / 2, c, 6, .7)); if (S.quebrados >= S.armadura) rompe(q); }
+  }
+  // O último cristal do Guardião: um baque só, por cima da conta que já está rolando. Ninguém espera por ele.
+  // O tabuleiro racha a partir da casa do cristal, em pixels do tamanho dos do jogo, e as rachaduras somem em meio segundo
+  function rompe(q) {
+    Sfx.play('mArmadura'); vibe([70, 30, 110]); if (reduce) return; sAnim($('flash'), 'go'); shakeApp(6); shakeBoard(px * 5, 420);
+    ['#3fe0d0', '#eafffb', '#7df3e4', '#0f6d84'].forEach((c, i) => burst(q.left + q.width / 2, q.top + q.height / 2, c, [16, 12, 9, 9][i], 2.1)); const s = $('ph').querySelector('svg.vulto'), r = s && s.getBoundingClientRect(); if (r) ['#4d6aa3', '#c3e9f2'].forEach(c => burst(r.left + r.width / 2, r.top + r.height / 2, c, 9, 1.1));
+    const B = E.board, w = Math.ceil(B.offsetWidth / px), h = Math.ceil(B.offsetHeight / px), c = document.createElement('canvas'), g = c.getContext('2d'), b = B.getBoundingClientRect(), x0 = (q.left + q.width / 2 - b.left) / px, y0 = (q.top + q.height / 2 - b.top) / px; c.className = 'rachas'; c.width = w; c.height = h; c.style.cssText = 'left:' + B.offsetLeft + 'px;top:' + B.offsetTop + 'px;width:' + w * px + 'px;height:' + h * px + 'px'; E.wrap.appendChild(c);
+    const galhos = []; const cresce = (x, y, a, n) => { const l = []; for (let i = 0; i < n; i++) { if (i % 5 === 0) a += (Math.random() - .5) * 1.5; x += Math.cos(a) * 1.5; y += Math.sin(a) * 1.5; l.push([x, y]); if (n > 26 && Math.random() < .035) cresce(x, y, a + (Math.random() < .5 ? -.9 : .9), n >> 1); } galhos.push(l); }; for (let i = 0; i < 6; i++) cresce(x0, y0, i / 6 * Math.PI * 2 + Math.random() * .5, 26 + Math.floor(Math.random() * 26));
+    const t0 = performance.now(), anda = t => { const k = Math.min(1, (t - t0) / 150), some = Math.max(0, (t - t0 - 330) / 260); if (some >= 1) return c.remove(); g.clearRect(0, 0, w, h); g.globalAlpha = 1 - some; for (const [cor, d] of [['#0f6d84', 1], ['#eafffb', 0]]) { g.fillStyle = cor; for (const l of galhos) for (let i = 0; i < l.length * k; i++) g.fillRect(Math.round(l[i][0]) - d, Math.round(l[i][1]) - d, 1 + 2 * d, 1 + 2 * d); } requestAnimationFrame(anda); }; requestAnimationFrame(anda); setTimeout(() => c.remove(), 900);
   }
   // o próximo cristal do Guardião, já com o tabuleiro parado e antes de dar pra jogar de novo
-  function nasceJoia(ev) { if (!(ev.nasceu >= 0)) return; joia = ev.nasceu; poeJoia('nasce'); Sfx.play('mCristal'); }
+  function nasceJoia(ev) { if (!(ev.nasceu >= 0)) return; joia = ev.nasceu; poeJoia('nasce'); Sfx.play(faltaUm() ? 'mUltimo' : 'mCristal'); }
   // a armadura no alto do tabuleiro: um cristal por lugar, da esquerda pra direita. quebrados: quantos já foram
   const ARMADURA = ['.......kkkkkkkkk.......', '......kqqqqqqqqqk......', '......kqkkqqqkkqk......', '......kqyyqqqyyqk......', '.kkkkkkqqqqkqqqqkkkkkk.', 'kaaaaakkqkqkqkqkkaaaaak', 'kaa1aakaaaaaaaaakaa3aak', 'ka111akaaaa2aaaaka333ak', 'ka111akaaa222aaaka333ak', 'kaa1aakaaa222aaakaa3aak', '.kkkkkkaaaa2aaaakkkkkk.', '......kkaakkkaakk......', '......kkkkk.kkkkk......'];
+  const CACOS = ['.............', '...kk.....k..', '..kddk...kdk.', '..kdddk..kk..', '...kddk.k....', '....kk.kdk...', '..k....kddk..', '.kdk...kddk..', '..k..k..kk...', '....kdk...k..', '.....k...kdk.', '..........k..'], CCOR = { k: '#0b1226', d: '#3b6f86' };
+  // A segunda meta: OU, os três cristais, quantos faltam e o vulto do Guardião, que vai rachando
+  function renderDuas(st) {
+    const foi = S.quebrados || 0, falta = S.armadura - foi, u = Math.round(1.6 * (window.devicePixelRatio || 1)) / (window.devicePixelRatio || 1), some = foi >= 3 ? '#26324f' : '#4d6aa3', racha = i => foi >= i ? '#0b1226' : some;
+    $('ph').innerHTML = '<div class="guarda b' + (falta === 1 ? ' um' : falta < 1 ? ' rompida' : '') + '"><span class="ou">OU</span><span class="gemas" role="img" aria-label="' + foi + ' de ' + S.armadura + ' cristais quebrados">' + Array.from({ length: S.armadura }, (_, i) => '<i class="gema' + (i < foi ? ' foi' : falta === 1 ? ' ultima' : '') + '">' + desenho(i < foi ? CACOS : GEMA, i < foi ? CCOR : GCOR, u) + '</i>').join('') + '</span><em>' + (falta < 1 ? 'quebrados!' : falta === 1 ? 'falta só 1!' : foi ? 'faltam ' + falta : 'quebre os ' + S.armadura) + '</em>' + desenho(VULTO, { k: '#0b1226', q: '#c3e9f2', y: '#ffd66b', a: some, x: racha(1), z: racha(2) }, 2).replace('<svg', '<svg class="vulto"') + '</div>';
+    if (st && !reduce) { const g = $('ph').querySelectorAll('.gema')[foi - 1], t = $('ph').querySelector('em'), v = $('ph').querySelector('.vulto'); if (g) g.animate([{ transform: 'scale(1.7)', filter: 'brightness(3)' }, { transform: 'scale(.8)', offset: .45 }, { transform: 'none', filter: 'none' }], { duration: 300, easing: 'steps(6)' }); if (t) t.animate([{ transform: 'scale(1.5)', color: '#fff' }, { transform: 'none' }], { duration: 260, easing: 'steps(5)' }); if (v) v.animate([[-3, 0], [3, .25], [-2, .5], [2, .75], [0, 1]].map(([x, offset]) => ({ transform: 'translateX(' + x + 'px)', offset })), { duration: 260, easing: 'steps(5)' }); }
+  }
+  const VULTO = ['.......kkkkkkkkk.......', '......kqqqqqqqqqk......', '......kqkkqqqkkqk......', '......kqyyqqqyyqk......', '.kkkkkkqqqqkqqqqkkkkkk.', 'kaaxaakkqkqkqkqkkaazaak', 'kaxaaakaaaaxaaaakaaazak', 'kaaxaakaaaxaaazakaazaak', 'kaxaxakaaaaxazaakazaaak', 'kaaxaakaaaxaaaaakaazaak', '.kkkkkkaaaxaaaaakkkkkk.', '......kkaakkkaakk......', '......kkkkk.kkkkk......'];
   function renderGuarda(st) {
+    if (duasMetas()) return renderDuas(st);   // daqui pra baixo: uma luta guardada de antes desta regra, em que os três já tinham sido quebrados
     const foi = S.quebrados || 0, cor = i => foi >= i ? '#16243f' : '#3fe0d0';
     $('ph').innerHTML = '<div class="guarda">' + desenho(ARMADURA, { k: '#0b1226', q: '#c3e9f2', y: '#ffd66b', a: '#4d6aa3', 1: cor(1), 2: cor(2), 3: cor(3) }, 2) + '<span><b>Guardião de Quartzo</b>' + 'Vença pela meta. ' + (foi >= 3 ? 'Acabaram os cristais.' : 'Cristal: +50%.') + '</span></div>';
     if (st && !reduce) { const s = $('ph').querySelector('svg'); s.animate([{ transform: 'translateX(-3px)', filter: 'brightness(2)' }, { transform: 'translateX(3px)', offset: .3 }, { transform: 'translateX(-2px)', offset: .6 }, { transform: 'none', filter: 'none' }], { duration: 260, easing: 'steps(4)' }); }
@@ -2544,7 +2579,9 @@ body.aula .sbar .acts button{position:relative}
     M.style.left = Math.round(Math.max(P.offsetLeft + P.offsetWidth + 3, Math.min(b * W + 4, W - M.offsetWidth - 4))) + 'px';
     if (novo && !reduce) M.animate([{ transform: 'scale(.7)' }, { transform: 'scale(1.18)', offset: 0.5 }, { transform: 'none' }], { duration: 170, easing: 'ease-out' });
     const m = $('miss');
-    m.className = to >= T0 ? 'ok' : pvSaved.missCls; m.textContent = to >= T0 ? 'Bate a meta!' : pvSaved.miss;
+    // no Guardião, a jogada que leva o último cristal também decide, e a prévia avisa
+    const gema = duasMetas() && ev.steps.some(x => x.cristal >= 0) ? $('ph').querySelector('.gema:not(.foi)') : null, arma = !!gema && S.quebrados + 1 >= S.armadura; if (gema) gema.classList.add('vai');
+    m.className = to >= T0 || arma ? 'ok' : pvSaved.missCls; m.textContent = arma ? to >= T0 ? 'Meta e armadura!' : 'Quebra a armadura!' : to >= T0 ? 'Bate a meta!' : pvSaved.miss;
   }
   const tiraCadeia = () => E.calc.querySelectorAll('.cad').forEach(o => o.remove());
   // a conta do cristal numa linha: 240 + 120 Eco = 360
@@ -2553,7 +2590,7 @@ body.aula .sbar .acts button{position:relative}
   const mostraEco = ev => { const e = poeEtiqueta(ev.points, ev.eco); setTimeout(() => e.remove(), 2600); };
   // keepCalc: soltou a peça e vai pontuar; a conta de verdade toma o lugar dos números
   function hideForecast(keepCalc) {
-    pvKey = ''; prevEspera = null; miraJoia(false);
+    pvKey = ''; prevEspera = null; miraJoia(false); $('ph').querySelectorAll('.gema.vai').forEach(o => o.classList.remove('vai'));
     if (!pvSaved) return;
     const P = pvSaved; pvSaved = null; tiraCadeia(); E.relics.classList.remove('previa'); for (const el of E.relics.children) { el.classList.remove('vai'); tiraValor(el); }
     $('pv').hidden = $('mais').hidden = true;
@@ -3309,18 +3346,20 @@ body.aula .sbar .acts button{position:relative}
   document.addEventListener('pointerdown', e => { if ((emFesta || $('sumv')) && !e.target.closest('button')) { sumSkip = true; if (sumAcorda) sumAcorda(); } }, true);
   const sumW = ms => sumSkip || reduce ? Promise.resolve() : new Promise(r => { let h = 0; const fim = () => { clearTimeout(h); if (sumAcorda === fim) sumAcorda = null; r(); }; sumAcorda = fim; h = setTimeout(fim, ms); });
   async function festa(boss) {
+    const via = duasMetas() ? S.venceuPor : null, arma = via === 'cristais' || via === 'ambas';   // Guardião: cada caminho comemora do seu jeito
     sumSkip = false; emFesta = true;
-    $('bar').classList.add('full');
+    if (via !== 'cristais') $('bar').classList.add('full');
     const b = document.createElement('div');
-    b.className = 'cbanner win' + (boss ? ' boss' : '');
+    b.className = 'cbanner win' + (arma ? ' arma' : boss ? ' boss' : '');
     b.style.top = E.board.offsetTop + E.board.offsetHeight * 0.3 + 'px';
     b.style.fontSize = (boss ? 50 : 60) + 'px';
-    b.textContent = boss ? 'CHEFE VENCIDO!' : 'META BATIDA!';
+    if (arma) b.innerHTML = 'ARMADURA QUEBRADA!' + (via === 'ambas' ? '<small>E A META TAMBÉM</small>' : ''); else b.textContent = via ? 'META BATIDA!' : boss ? 'CHEFE VENCIDO!' : 'META BATIDA!';
+    if (arma) b.style.fontSize = Math.min(44, E.board.offsetWidth / 7.4) + 'px';
     E.wrap.appendChild(b); setTimeout(() => b.remove(), 1050);
     if (!reduce) {
       sAnim($('flash'), 'go');
-      const r = $('bar').getBoundingClientRect();
-      for (const x of [0.25, 0.75]) COLORS.concat('#ffffff').forEach(c => burst(r.left + r.width * x, r.top, c, boss ? 8 : 6, 1.6));
+      const r = (arma ? $('ph').querySelector('.gemas') : $('bar')).getBoundingClientRect();
+      for (const x of [0.25, 0.75]) (arma ? ['#3fe0d0', '#eafffb', '#7df3e4', '#4d6aa3'] : COLORS).concat('#ffffff').forEach(c => burst(r.left + r.width * x, r.top, c, boss ? 8 : 6, 1.6));
     }
     Sfx.play('won'); vibe(boss ? [40, 40, 40, 40, 80] : [30, 40, 30, 40, 60]);
     await sumW(800); emFesta = false;
@@ -3518,11 +3557,11 @@ body.aula .sbar .acts button{position:relative}
 
   // Tela de derrota: quanto faltou (barra parando pertinho da meta), o recorde e "Mais uma" bem grande
   function lostHTML() {
-    const falta = S.target - S.score, pct = Math.min(1, S.score / S.target);
-    const title = pct >= 0.9 ? 'Tão perto!' : pct >= 0.7 ? 'Quase!' : 'Fim da partida';
+    const falta = S.target - S.score, pct = Math.min(1, S.score / S.target), joias = duasMetas() ? S.armadura - S.quebrados : 0;   // no Guardião, os cristais também venceriam
+    const title = pct >= 0.9 ? 'Tão perto!' : pct >= 0.7 || joias === 1 ? 'Quase!' : 'Fim da partida';
     const why = S.lostReason === 'espaco' ? 'Nenhuma peça cabia mais.' : 'As peças acabaram.';
-    return '<div class="qa">' + bobHTML('triste', false) + '<h2' + (pct < 0.7 ? ' class="red"' : '') + '>' + title + '</h2>' +
-      '<div class="sub">' + why + ' Faltaram <b>' + num(falta) + '</b> pontos.</div>' +
+    return '<div class="qa">' + bobHTML('triste', false) + '<h2' + (pct < 0.7 && joias !== 1 ? ' class="red"' : '') + '>' + title + '</h2>' +
+      '<div class="sub">' + why + ' Faltaram <b>' + num(falta) + '</b> pontos' + (joias ? ' ou <b>' + joias + '</b> ' + (joias > 1 ? 'cristais' : 'cristal') : '') + '.</div>' +
       '<div class="qbar"><i class="fill" id="qfill"></i><i class="gap" style="width:' + ((1 - pct) * 100) + '%"></i><i class="seg"></i><span class="now">' + num(S.score) + '</span><span class="flag">' + num(S.target) + '</span></div>' +
       '<div class="sub" style="font-size:17px">' + ondeParou() + ' · ' + num(S.stats.points) + ' pontos na aventura</div>' +
       recordHTML() + '</div>' +
@@ -3621,52 +3660,22 @@ body.aula .sbar .acts button{position:relative}
   // Botão direto: "Comprar por ● N", com a mesma moedinha da etiqueta de preço das cartas
   const buyL = (label, ok, price) => ok ? 'Comprar por <i class="bcoin" aria-hidden="true"></i>' + price : label;
 
-  // Exemplo com a conta de verdade do jogo (Core.clearStep): a build do jogador, uma jogada sem combo,
-  // sem e com o item. Sempre no tabuleiro normal e sem chefe, pra ser a mesma comparação toda vez.
-  const CN = ['vermelhos', 'amarelos', 'verdes', 'azuis', 'roxos'];
-  const exPlay = Apoio.jogada;
-  // op: { gratis, sai: a relíquia que dá lugar a esta }
+  // O exemplo que a loja, a Forja e o Baú mostram. A conta é de apoio.js (compara); aqui é só o texto. op: { gratis, sai }
   function exemplo(kind, id, op) {
-    op = op || {}; const n = C.CONFIG.size, clone = () => JSON.parse(JSON.stringify(S));
-    let o = { rows: [n - 1] }, label = '1 linha', mod, nota = '';
-    // toda compra gasta moedas: o "depois" já joga com o que sobra (com o Avarento, menos moedas = menos Mult)
-    const price = op.gratis ? 0 : kind === 'u' ? C.CONFIG.upPrice : C.RELICS[id].price, left = Math.max(0, S.coins - price), sai = op.sai == null ? -1 : op.sai;
-    if (kind === 'u') {
-      const P = { deitada: [[n - 1], [], '1 linha deitada'], empe: [[], [0], '1 linha em pé'], dupla: [[n - 2, n - 1], [], '2 linhas'], tripla: [[n - 3, n - 2, n - 1], [], '3 linhas'], cruz: [[n - 1], [0], 'linha + coluna'], cor: [[n - 1], [], '1 linha de uma cor'] }[id];
-      if (!P) return null;
-      o = { rows: P[0], cols: P[1], colors: id === 'cor' ? [0] : undefined }; label = P[2];
-      mod = T => { T.levels[id]++; };
-    } else {
-      const R = C.RELICS[id];
-      if (id === 'juros') {
-        const v = left >= 5 ? left : 10;
-        // no lugar de outra, o que se perde também conta: a linha mostra os pontos e os juros vão embaixo
-        if (sai >= 0) nota = '<span class="exw">Juros guardando ' + v + ' moedas: <b class="kc">+' + jurosDe(v, false) + '</b> → <b class="kc">+' + jurosDe(v, true) + '</b>.</span>';
-        else return { label: 'guardando ' + v + ' moedas', html: '<span class="exa"><b class="kc">+' + jurosDe(v, false) + '</b> de juros</span><span class="exarr">→</span><span class="exb"><b class="kc grow">+' + jurosDe(v, true) + '</b> de juros</span>', pct: '' };
-      }
-      if (R.color != null) { const ot = [0, 1, 2, 3, 4].filter(c => c !== R.color); o.colors = [R.color, R.color, R.color, ot[0], ot[1], ot[0], ot[1], ot[0], ot[1]]; label = '1 linha com 3 ' + CN[R.color]; }
-      if (['folego', 'fragil', 'recicla'].includes(id) && sai < 0) return null;   // não somam pontos: a descrição já diz tudo. Trocando, falta ver o que a outra dava
-      if (id === 'avalanche') { o.chain = 2; label = '1 linha fechada por uma queda'; }
-      if (id === 'arcoiris') { o.colors = [0, 1]; label = '1 linha com 2 cores'; }
-      if (id === 'ultima') { o.last = true; label = '1 linha na última mão'; }
-      if (id === 'colecionador') { const q = S.relics.length + (sai < 0 ? 1 : 0); label = '1 linha · com ' + q + (q > 1 ? ' relíquias' : ' relíquia'); }
-      if (id === 'domino') label = '1 linha · após 3 combos pares';
-      if (id === 'avarento') label = '1 linha · ' + (op.gratis ? 'com ' : 'sobram ') + left + ' moedas';
-      mod = T => { T.relics.splice(sai < 0 ? T.relics.length : sai, sai < 0 ? 0 : 1, { id, x: id === 'domino' ? 3 : 0 }); };
-    }
-    const A = exPlay(clone(), o), Tb = clone(); mod(Tb); Tb.coins = left; const B = exPlay(Tb, o);
+    const X = Apoio.compara(S, kind, id, op || {}); if (!X) return null;
+    const J = X.juros, M = v => '<b class="km">+' + v + ' Mult</b>', nota = h => '<span class="exw">' + h + '</span>', par = (nome, q) => nota(nome + ': ' + num(q.antes) + ' → <b class="' + (q.depois < q.antes ? 'km' : 'kc') + '">' + num(q.depois) + '</b>.');
+    if (J && !X.troca) return { label: 'guardando ' + J.v + ' moedas', html: '<span class="exa"><b class="kc">+' + J.de + '</b> de juros</span><span class="exarr">→</span><span class="exb"><b class="kc grow">+' + J.para + '</b> de juros</span>', pct: '' };
+    const A = X.antes, B = X.depois, igual = B.points === A.points, av = X.perdeAvarento, q = X.avarento; let notas = '';
     // De graça, o Avarento diz quanto dá agora e quando sobe. Exemplo empatado não quer dizer que ele está parado: pode ter entrado no lugar de um igual
-    if (op.gratis && id === 'avarento') { const Z = clone(); mod(Z); Z.coins = left; const q = Apoio.avarento(Z), M = v => '<b class="km">+' + v + ' Mult</b>'; nota = '<span class="exw">' + (q.agora ? M(q.agora) + ' agora.' : 'Ainda não rende.') + (q.moedas ? ' Com ' + q.moedas + ' moedas, ' + M(q.depois) + '.' : '') + '</span>'; if (!q.agora && B.points === A.points) return { label, html: nota.replace('exw', 'exn'), pct: '' }; }
-    else if (B.points === A.points && id === 'avarento') return { label, html: '<span class="exn">Ainda não rende: guarde 5 moedas pra <b class="km">+2 Mult</b>.</span>', pct: '' };
-    // quanto Mult o Avarento que você já tem perde com as moedas gastas (mesma conta da relíquia)
-    const av = S.relics.some(r => r.id === 'avarento') ? 2 * Math.floor(S.coins / 5) - 2 * Math.floor(left / 5) : 0;
+    if (q) { notas = nota((q.agora ? M(q.agora) + ' agora.' : 'Ainda não rende.') + (q.moedas ? ' Com ' + q.moedas + ' moedas, ' + M(q.depois) + '.' : '')); if (!q.agora && igual) return { label: X.rotulo, html: notas.replace('exw', 'exn'), pct: '' }; }
+    else if (igual && id === 'avarento') return { label: X.rotulo, html: '<span class="exn">Ainda não rende: guarde 5 moedas pra <b class="km">+2 Mult</b>.</span>', pct: '' };
+    if (J) notas += nota('Juros guardando ' + J.v + ' moedas: <b class="kc">+' + J.de + '</b> → <b class="kc">+' + J.para + '</b>.'); if (X.comum) notas += par('Linha comum', X.comum); if (X.queda) notas += par('Numa queda', X.queda);
     const ch = (b, a) => b > a ? ' grow' : b < a ? ' drop' : '';
     const side = (x, y, g) => '<b class="kf' + (g ? ch(x.chips, y.chips) : '') + '">' + num(x.chips) + '</b> × <b class="km' + (g ? ch(x.mult, y.mult) : '') + '">' + num(x.mult) + '</b> = ';
-    const pct = A.points ? Math.round((B.points / A.points - 1) * 100) : 0;
-    return { label, av, price, down: B.points < A.points,
+    return { label: X.rotulo, av, price: X.preco, down: B.points < A.points,
       html: '<span class="exa">' + side(A, B) + num(A.points) + '</span><span class="exarr">→</span><span class="exb">' + side(B, A, true) + '<b class="ept' + (B.points < A.points ? ' drop' : '') + '">' + num(B.points) + '</b></span>',
-      note: av > 0 ? '<span class="exw">Gastar ' + price + (price === 1 ? ' moeda' : ' moedas') + ' tira <b class="km">' + av + ' Mult</b> do Avarento.</span>' : nota, igual: sai >= 0 && B.points === A.points,
-      pct: pct > 0 ? '+' + num(pct) + '%' : pct < 0 ? '−' + num(-pct) + '%' : sai >= 0 ? 'igual' : '' };
+      note: av > 0 ? '<span class="exw">Gastar ' + X.preco + (X.preco === 1 ? ' moeda' : ' moedas') + ' tira <b class="km">' + av + ' Mult</b> do Avarento.</span>' : notas, igual: X.troca && igual,
+      pct: X.pct > 0 ? '+' + num(X.pct) + '%' : X.pct < 0 ? '−' + num(-X.pct) + '%' : X.troca ? 'igual' : '' };
   }
   function exemploSafe(kind, id, op) {
     try { return exemplo(kind, id, op); } catch (e) { console.warn('exemplo', e); return null; }   // o exemplo nunca pode travar a loja
@@ -3734,7 +3743,7 @@ body.aula .sbar .acts button{position:relative}
   const isSel = (kind, k) => !!shopSel && shopSel.kind === kind && shopSel.k === k;
   const faltam = n => n === 1 ? 'Falta 1 moeda' : 'Faltam ' + n + ' moedas';
   // Juros que você ganha ao bater a próxima meta guardando v moedas (mesma conta das regras)
-  function jurosDe(v, high) { const cap = C.CONFIG.interestCap; return Math.min(high ? cap * 2 : cap, Math.floor(v / 5) * (high ? 2 : 1)); }
+  const jurosDe = Apoio.juros;
   const temJuros = () => S.relics.some(r => r.id === 'juros');
   // O que sobra (ou falta) se comprar esta carta
   function selInfo(sel) {
@@ -4377,7 +4386,7 @@ body.aula .sbar .acts button{position:relative}
 
   // O que o Bob diz ao abrir uma fase. Qual delas aparece, e em que ordem, está em apoio.js
   const DICAS_DA_FASE = {
-    guardiao: () => ['triste', 'Bata a meta para vencer. Cada cristal dá <b>+50%</b> na limpeza que o quebrar.', '#ph', 'bottom'],
+    armadura: () => ['triste', 'Bata a <b>meta</b> ou quebre os <b>3 cristais</b> para derrotar o Guardião!', '#goal', 'bottom'],
     boss: () => ['triste', 'Fase de chefe: <b>' + C.BOSSES[S.boss].name + '</b>. ' + C.BOSSES[S.boss].desc, '#ph', 'bottom'],
     cristal: () => ['lambendo', 'Limpe a linha ou coluna do cristal para ganhar <b>+50%</b> nessa limpeza!', '#wrap', 'bottom'],
     bloco: () => ['feliz', 'Este é o bloquinho da Reciclagem. Arraste quando quiser pra tapar um buraco. Limpou 2 linhas de uma vez, ele volta!', '#bloco', 'top'],
@@ -5270,7 +5279,7 @@ body.aula .sbar .acts button{position:relative}
     if (d.S && d.S.lab && d.S.lab.fim) d.S = null;   // laboratório: a fase isolada já tinha acabado
     if (d.S && d.S.v === 3 && Mapa.serve(d.S)) {
       if (d.S.lab) Lab.Regras.aplica(d.S.lab.cfg);   // laboratório: a partida guardada volta com os valores do experimento dela
-      S = d.S; S.items = (S.items || []).map(id => ({ martelo: 'molde', tinta: 'balde' })[id] || id);
+      S = Mapa.atualiza(d.S); S.items = (S.items || []).map(id => ({ martelo: 'molde', tinta: 'balde' })[id] || id);
       // partida aberta de quando cabiam 3: o que sobra volta em moedas
       while (S.items.length > C.CONFIG.bagSize) S.coins += C.ITEMS[S.items.pop()].price;
       if (S.uses) S.uses = S.uses.slice(0, S.items.length);
@@ -5311,10 +5320,10 @@ body.aula .sbar .acts button{position:relative}
   if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data ? hot.data : {});
 }
 </script>
-<script src="lab/tela/dados.js?v=mina2"></script>
-<script src="lab/tela/medidor.js?v=mina2"></script>
-<script src="lab/tela/graficos.js?v=mina2"></script>
-<script src="lab/tela/resultados.js?v=mina2"></script>
-<script src="lab/tela/painel.js?v=mina2"></script>
+<script src="lab/tela/dados.js?v=mina3"></script>
+<script src="lab/tela/medidor.js?v=mina3"></script>
+<script src="lab/tela/graficos.js?v=mina3"></script>
+<script src="lab/tela/resultados.js?v=mina3"></script>
+<script src="lab/tela/painel.js?v=mina3"></script>
 </body>
 </html>

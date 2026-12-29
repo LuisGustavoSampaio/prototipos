@@ -27,6 +27,10 @@
     // o cristal: quebra numa nota limpa e o eco dela volta duas vezes, cada vez mais longe
     mEco: ({ tone, sweep, semi }, t) => { [0, 0.11, 0.22].forEach((d, i) => { const v = [0.34, 0.17, 0.08][i]; tone(semi(1046.5, 0), t + d, 0.16, 'triangle', v); tone(semi(1046.5, 7), t + d + 0.03, 0.14, 'triangle', v * 0.7); }); sweep(t, 0.09, 0.2, 'highpass', 5200, 3400, 0.8); },
     mCristal: ({ tone, semi }, t) => [0, 5, 12].forEach((n, i) => tone(semi(880, n), t + i * 0.05, 0.12, 'triangle', 0.2)),
+    // falta um só na armadura do Guardião. Duas notas que ficam no ar
+    mUltimo: ({ tone, semi }, t) => { [0, 5, 12].forEach((n, i) => tone(semi(880, n), t + i * 0.05, 0.12, 'triangle', 0.2)); [0, 0.2].forEach(d => { tone(semi(440, 1), t + 0.2 + d, 0.16, 'square', 0.07); tone(semi(440, 7), t + 0.2 + d, 0.16, 'triangle', 0.16); }); },
+    // a armadura estoura: o baque embaixo, o vidro em cima, e os cacos caindo
+    mArmadura: ({ tone, noise, sweep, semi }, t) => { tone(110, t, 0.5, 'triangle', 1, 34); noise(t, 0.3, 0.9, 1500); sweep(t, 0.34, 0.55, 'highpass', 2600, 6800, 0.7); [19, 16, 12, 9, 7, 4, 2].forEach((n, i) => tone(semi(1318, n), t + 0.05 + i * 0.042, 0.11, 'triangle', 0.22 - i * 0.02)); [0, 7, 12].forEach((n, i) => tone(semi(523.25, n), t + 0.34 + i * 0.05, 0.3, 'triangle', 0.26)); },
     // a bigorna: três marteladas que sobem, e o ferro cantando
     mForja: ({ tone, noise, semi }, t) => [0, 0.15, 0.3].forEach((d, i) => { noise(t + d, 0.05, 0.4, 3200); tone(semi(622, i * 4), t + d, 0.22, 'square', 0.1); tone(semi(1244, i * 4), t + d, 0.3, 'triangle', 0.2); }),
     mBau: ({ tone, sweep, semi }, t) => { tone(110, t, 0.16, 'sawtooth', 0.18, 165); [0, 4, 7, 12, 16].forEach((n, i) => tone(semi(523.25, n), t + 0.1 + i * 0.05, 0.16, 'triangle', 0.24)); sweep(t + 0.08, 0.3, 0.12, 'highpass', 2600, 5600, 0.7); },

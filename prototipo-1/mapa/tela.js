@@ -28,7 +28,7 @@
 
     let on = false, vez = 0, ocupado = false, tocando = false, espiando = false, reg = null, mundo = null, portal = null, sel = null, rota = null, altoPainel = 0;
     let U = 2, d = 1, W = 0, H = 0, cx = 0, dx = 0, alt = V.ALTO;   // U: quantos px da tela vale um pixel da arte
-    let nos = {}, lista = [], pontes = {}, andados = [], po = [], raf = 0, ultimo = 0, conta = 0, suja = true, tremor = 0, sopra = false;
+    let nos = {}, lista = [], pontes = {}, andados = [], po = [], raf = 0, ultimo = 0, conta = 0, suja = true, tremor = 0, sopra = false, clarao = 0;
     const cam = { y: 0, para: null, v: 0, solta: false };       // para: aonde ela vai sozinha. v: embalo do dedo. solta: quem manda é o jogador
     const eu = { x: 0, y: 0, no: null, vis: true, seta: false, anda: false, lado: 0, salto: 0, estica: 0, cara: '' };
     let vitrine = null; const partida = () => J.estado() || (vitrine = vitrine || M.comeca(M.nucleo.newRun({ seed: 1, colorsOn: true })));
@@ -134,7 +134,7 @@
       tela.style.transform = 'translate3d(0,' + -px(cam.y - y0) + 'px,0)'; nosEl.style.transform = 'translate3d(0,' + px(-cam.y) + 'px,0)';
       // enquanto o chefe está fora da tela, os olhos dele aparecem na névoa: do lado do caminho no começo, entre as duas rotas mais adiante
       const yE = 38, longe = entre((cam.y - 150) / 70) * entre(nevoa.em(y0 + yE) * 1.6 - .25), xE = R(50 * entre((cam.y - 300) / 70)); espiao = longe > .3 && S ? naTela(MEIO + xE, cam.y + yE) : null;
-      A.pinta({ ctx, W, H: H + 1, cam: y0 + treme, cx, M: mundo, nos: lista, pontes: Object.values(pontes), andados, aceso: rota && !tocando ? M.aqui(partida()) + '>' + rota : null, eu, sel: rota || sel, po, N: nevoa, sopra, espreita: ch && ch.vencido ? 0 : longe, espiaX: xE, espiaY: yE, chefe: ch && ch.chefe, porta: portal, reduz: J.reduz }, t);
+      A.pinta({ ctx, W, H: H + 1, cam: y0 + treme, cx, M: mundo, nos: lista, pontes: Object.values(pontes), andados, aceso: rota && !tocando ? M.aqui(partida()) + '>' + rota : null, eu, sel: rota || sel, po, N: nevoa, sopra, espreita: ch && ch.vencido ? 0 : longe, espiaX: xE, espiaY: yE, chefe: ch && ch.chefe, porta: portal, clarao, reduz: J.reduz }, t);
       const longeDeMim = eu.y - 6 > cam.y + H - altoPainel / U || eu.y - 30 < cam.y; if (aMim.hidden === (!!S && !ocupado && longeDeMim)) aMim.hidden = !aMim.hidden;
     }
 
@@ -309,10 +309,18 @@
       v.vencido = true; v.treme = 0; tremor = J.reduz ? 0 : 5; som('mQueda'); J.vibra([60, 40, 90]);
       if (!J.reduz) for (let i = 0; i < 7; i++) for (let j = 0; j < 6; j++) for (let k = 0; k < 2; k++) po.push({ x: v.x + (i - 3) * 9, y: v.y - 50 + j * 9, vx: (i - 3) * 15 + (Math.random() - .5) * 70, vy: -60 - Math.random() * 100, g: 260, c: k ? v.cor : claro(v.cor, .4), s: k ? 5 : 3, vida: .8 + Math.random() * .7, t: 0 });
     }
+    // O Guardião vencido pela armadura: ela racha inteira, estoura pra todos os lados e a caveira fica um instante no ar, sem nada, antes de cair
+    async function rompe(v, minha) {
+      await dorme(240); v.treme = 1.5; tremor = 1.6; som('mRonco', { alto: 1 }); J.vibra([30, 20, 40]); await leva(400, k => { v.rachas = k; }); if (minha !== vez) return;
+      v.nu = true; v.treme = 0; tremor = J.reduz ? 0 : 8; som('mArmadura'); J.vibra([80, 30, 120]); if (!J.reduz) leva(170, k => { clarao = .5 * (1 - k); });
+      if (!J.reduz) { for (const [a, b] of A.pecasDaArmadura()) { const f = Math.atan2(b + 24, a || .1), q = 90 + Math.random() * 90; po.push({ x: v.x + a, y: v.y + b, vx: Math.cos(f) * q, vy: Math.sin(f) * q - 70, g: 330, c: Math.random() < .4 ? '#5f7fb8' : '#4d6aa3', s: 7, vida: .75 + Math.random() * .5, t: 0 }); } for (let i = 0; i < 46; i++) { const f = Math.random() * 7, q = 60 + Math.random() * 190; po.push({ x: v.x + (Math.random() - .5) * 60, y: v.y - 22, vx: Math.cos(f) * q, vy: Math.sin(f) * q - 60, g: 260, c: ['#3fe0d0', '#eafffb', '#0f6d84'][i % 3], s: i % 4 ? 3 : 4, vida: .6 + Math.random() * .6, t: 0 }); } }
+      await dorme(300);
+    }
     function queda(minha) {
-      const v = chefao(); ocupado = true; Object.assign(v, { vencido: false, comigo: true, bandeira: 0 }); eu.cara = 'susto'; vaiCam(repouso(), true);
+      const v = chefao(), S = J.estado(), duas = M.nucleo.duasMetas(S), arma = duas && S.venceuPor !== 'pontos'; ocupado = true; Object.assign(v, { vencido: false, comigo: true, bandeira: 0, joias: duas ? S.armadura - S.quebrados : undefined, rachas: 0, nu: false }); eu.cara = 'susto'; vaiCam(repouso(), true);
       return async () => {
-        await dorme(320); v.treme = 1; som('mRonco'); await dorme(420); v.treme = 2.6; tremor = 2; som('mRonco', { alto: 1 }); J.vibra([40, 30, 60]); await dorme(420); if (minha !== vez) return;
+        if (arma) { await rompe(v, minha); if (minha !== vez) return; } else {
+        await dorme(320); v.treme = 1; som('mRonco'); await dorme(420); v.treme = 2.6; tremor = 2; som('mRonco', { alto: 1 }); J.vibra([40, 30, 60]); await dorme(420); if (minha !== vez) return; }
         desfaz(v); eu.cara = 'feliz'; pulinho(13, 340); await dorme(260); if (minha !== vez) return; som('mFeito'); await leva(460, k => { v.bandeira = k; }); if (minha !== vez) return; for (let i = 0; i < 4; i++) { pulinho(9, 260); som('mAcende', { i: i * 2 }); await dorme(270); if (minha !== vez) return; } await dorme(300); if (minha !== vez) return; J.fim();
       };
     }

@@ -85,14 +85,15 @@
   // O Guardião de Quartzo: a mesma caveira de blocos, agora com ombros e peito de armadura. Os três cristais ficam no ombro esquerdo, no peito e no direito
   const GOLEM = ['...QQQQQ...', '..QQQQQQQ..', '..Q..Q..Q..', '.AQQQQQQQA.', 'AAA.Q.Q.AAA', 'AAAAAAAAAAA', 'AA.AAAAA.AA', '...AA.AA...'], GS = 9, JOIAS = [[-41, -25], [0, -20], [41, -25]];
   // joias: quantos cristais ainda estão inteiros. Quebra da esquerda pra direita, e o lugar vazio fica à vista
+  // nu: sem a armadura, só a caveira. rachas: de 0 a 1
   function golem(x, y, t, o) {
     const Q = CHEFES.guardiao, vivo = !o.parado, sobe = vivo ? R(sen(t / 1100)) : 0, tr = o.treme ? R((Math.random() * 2 - 1) * o.treme) : 0, px = i => x + (i - 5) * GS - 4, py = j => y - 3 - (8 - j) * GS - (j < 6 ? sobe : 0) + tr;
-    oval(x, y, 44, 7, '#06182899'); xy(px(2), py(1), GS * 7, GS * 3, '#0b1226'); xy(px(0) + 4, py(5), GS * 10, GS * 2, '#0b1226');
-    GOLEM.forEach((l, j) => [...l].forEach((ch, i) => { if (ch === '.') return; const h = (i * 5 + j * 3) % 7; carimbo(px(i), py(j), ch === 'Q' ? (h === 1 ? '#e3f8fb' : h === 4 ? '#a3d3e6' : '#c3e9f2') : (h === 2 ? '#5f7fb8' : h === 5 ? '#3f5890' : '#4d6aa3'), GS); }));
+    oval(x, y, 44, 7, '#06182899'); xy(px(2), py(1), GS * 7, GS * 3, '#0b1226'); if (!o.nu) xy(px(0) + 4, py(5), GS * 10, GS * 2, '#0b1226');
+    GOLEM.forEach((l, j) => [...l].forEach((ch, i) => { if (ch === '.' || (o.nu && ch === 'A')) return; const h = (i * 5 + j * 3) % 7; carimbo(px(i), py(j), ch === 'Q' ? (h === 1 ? '#e3f8fb' : h === 4 ? '#a3d3e6' : '#c3e9f2') : (h === 2 ? '#5f7fb8' : h === 5 ? '#3f5890' : '#4d6aa3'), GS); }));
     const fecha = !o.acordado || (vivo && t % 5200 < 110);
     for (const i of [3, 6]) { const X = px(i), Y = py(2), w = GS * 2; xy(X, Y, w, GS, '#0b1226'); if (fecha) { xy(X + 4, Y + 5, w - 8, 1, mix(Q.olho, '#0b1226', .5)); continue; }
       const [ax, ay] = o.olha || [x, y + 60], m = R(X + w / 2 + entre(R((ax - X - w / 2) / 14), -4, 4)), n = Y + 2 + entre(R((ay - Y) / 60), -1, 1); xy(m - 4, n + 1, 8, 5, Q.olho); xy(m - 3, n, 6, 7, Q.olho); xy(m - 1, n + 2, 3, 4, '#0b1226'); for (let q = 0; q < w; q++) xy(X + q, Y, 1, 1 + R((i === 3 ? q / w : 1 - q / w) * 4), '#0b1226'); }
-    JOIAS.forEach(([a, b], i) => joia(x + a, y + b - sobe + tr, 11, 17, i < 3 - (o.joias == null ? 3 : o.joias)));
+    if (o.nu) return; JOIAS.forEach(([a, b], i) => joia(x + a, y + b - sobe + tr, 11, 17, i < 3 - (o.joias == null ? 3 : o.joias))); if (o.rachas > 0) rachado(x, y - sobe + tr, o.rachas);
   }
   // um cristal lapidado. quebrada: só o encaixe escuro, com uma rachadura
   function joia(x, y, w, h, quebrada) {
@@ -142,6 +143,11 @@
     xy(x - 27, y - 23, 54, 4, O[0]); xy(x - 26, y - 22, 52, 2, O[2]); xy(x - 26, y - 22, 52, 1, O[3]);
     if (!aberto) { chanfro(x - 8, y - 28, 16, 17, 2, O[0]); chanfro(x - 7, y - 27, 14, 15, 2, O[2]); xy(x - 6, y - 27, 12, 1, O[3]); losango(x, y - 20, viva ? '#2fe0d2' : null); }
   }
+  // onde está cada bloco da armadura, contado do pé do golem: é de lá que os pedaços voam quando ela estoura
+  const pecasDaArmadura = () => GOLEM.flatMap((l, j) => [...l].map((ch, i) => ch === 'A' ? [(i - 5) * GS, -3 - (8 - j) * GS + 4] : null)).filter(Boolean);
+  // rachas: de 0 a 1, o quanto a armadura já rachou. As linhas são sempre as mesmas, e crescem do cristal do peito pra fora
+  const RACHAS = [[[0, -20], [-7, -24], [-12, -19], [-20, -23], [-27, -17], [-34, -21], [-44, -14]], [[0, -20], [6, -26], [13, -21], [21, -27], [29, -19], [36, -24], [45, -17]], [[0, -20], [-4, -12], [2, -6], [-2, 0]], [[0, -20], [3, -32], [-3, -41], [4, -50], [-1, -60]], [[-20, -23], [-24, -31], [-33, -34]], [[21, -27], [26, -35], [35, -37]]];
+  function rachado(x, y, k) { for (const luz of [0, 1]) for (const l of RACHAS) { const n = (l.length - 1) * k; for (let i = 0; i < n; i++) { const [a, b] = l[i], [c, d] = l[i + 1], f = Math.min(1, n - i), m = Math.max(abs(c - a), abs(d - b)); for (let q = 0; q <= m * f; q++) { const X = x + a + (c - a) * q / m, Y = y + b + (d - b) * q / m; if (luz) ponto(X, Y, '#dffffb'); else xy(X - 1, Y - 1, 3, 3, '#0f6d84'); } } } }
   const planalto = (x, y) => { oval(x, y, 35, 10, '#3d2852'); oval(x, y - 2, 34, 9, '#97749a'); oval(x, y - 4, 32, 8, '#4b3d68'); };
 
   // ==================== O jogador ====================
@@ -295,6 +301,7 @@
     if (!V.reduz) for (const [x, y, k] of M.faiscas) if (vejo(y, 6) && sen(k * 3 + t0 / 630) > .51) { const q = x + 4 * Math.cos(k + t0 / 1860), r = y + 3 * sen(k + t0 / 740); ponto(q, r, '#fff6a4'); if (k > 5) halo(q, r, 4, '#ffe23c70'); }
     for (const v of V.nos) if (vejo(v.y, 80) && lugar(v.no.tipo).brilha) lugar(v.no.tipo).brilha(v.x, v.y, v, t0, N.em(v.y));
 
+    if (V.clarao > 0) { g.globalAlpha = V.clarao; xy(cx * -1 + MEIO - 4, cam, W + 8, H, '#eafffb'); g.globalAlpha = 1; }
     // pra onde dá pra ir, e quem está escolhido
     const pulo = V.reduz ? 0 : R(sen(t0 / 246) * 1.6); for (const v of V.nos) if (v.seta && vejo(v.y, 90)) seta(v.x, v.y - (v.chefe === 'guardiao' ? 82 : lugar(v.no.tipo).alto) - 4 + pulo, V.sel === v.id ? '#ffe27a' : '#fffdf0');
     if (eu.vis && eu.seta) seta(eu.x, eu.y - 34 + pulo);
@@ -303,5 +310,5 @@
     g.setTransform(1, 0, 0, 1, 0, 0);
   }
 
-  root.Cena = { pinta, criaNevoa, tabuas, lugar, cristalDoArco, joia, CHEFES, bobDe, jogador, cranio, barraca, base, emblema, usa(ctx) { g = ctx; papel(ctx); } };
+  root.Cena = { pinta, criaNevoa, tabuas, lugar, cristalDoArco, pecasDaArmadura, joia, CHEFES, bobDe, jogador, cranio, barraca, base, emblema, usa(ctx) { g = ctx; papel(ctx); } };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

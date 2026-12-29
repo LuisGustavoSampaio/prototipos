@@ -121,6 +121,8 @@
     if (S.status === 'shop' && (regiao(S).constroi || []).includes(trecho)) { m.pontes[trecho] = linhasDe(ev); m.trilha.push(N.vai[0]); m.travessia = trecho; }
     return true;
   }
+  // Partida guardada de antes de os cristais também vencerem o Guardião: os que faltam passam a valer. Quem já tinha quebrado os três segue pela meta
+  function atualiza(S) { if (S.armadura == null) S.armadura = S.cristal == null ? 0 : (S.quebrados || 0) + 1 + (S.cristais || []).length; return S; }
   // As linhas que a jogada limpou, com as cores no lugar em que estavam: cada linha é uma faixa da ponte. Fileira vai da esquerda
   // pra direita, coluna de baixo pra cima, e uma cadeia conta todas as etapas. Cabem 5 faixas
   function linhasDe(ev) {
@@ -184,6 +186,6 @@
   const nomeEm = (r, id) => { const N = REGIOES[r].nos[id]; return N.curto || TIPOS[N.tipo].curto || N.nome || TIPOS[N.tipo].nome; };
   const escolhas = S => jornada(S).flatMap(m => m.trilha.filter((id, i, t) => i && REGIOES[m.r].nos[t[i - 1]].vai.length > 1).map(id => ({ r: m.r, id })));
 
-  const Mapa = { TIPOS, REGIOES, nucleo, comeca, regiao, lugar, tipo, aqui, livres, lojaAberta, naPorta, rotas, linhasDe, ultimaFase, faltam, jornada, escolhas, nomeEm, premio, cheia, aceita, adiante, estado, estadoCaminho, entra, sai, confere, espia, proximaFase, nome, curto, passos, ficha, serve, acabou };
+  const Mapa = { TIPOS, REGIOES, nucleo, comeca, regiao, lugar, tipo, aqui, livres, lojaAberta, naPorta, rotas, linhasDe, ultimaFase, faltam, jornada, escolhas, nomeEm, premio, cheia, aceita, adiante, estado, estadoCaminho, entra, sai, confere, atualiza, espia, proximaFase, nome, curto, passos, ficha, serve, acabou };
   if (node) module.exports = Mapa; else root.Mapa = Mapa;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
