@@ -292,12 +292,43 @@
     return [...out];
   }
   // Dessas, as que deixam a fase continuar (ou vencer) quando nada mais dá
-  function blocoSalva(S, vistos) {
-    return blocoFecha(S).filter(k => {
-      const T = JSON.parse(JSON.stringify(S)); T.status = 'play'; T.lostReason = null;
-      poeBloco(T, (k / S.n) | 0, k % S.n);
-      return T.status !== 'lost' || (T.lostReason === 'espaco' && !!escapes(T, vistos || new Map()));
-    });
+  function blocoSalva(S, b) {
+    b = b || busca();
+    return blocoFecha(S).filter(k => { const T = ensaia(S, b); poeBloco(T, (k / S.n) | 0, k % S.n); return segue(T, b); });
+  }
+  // Balde e bloquinho juntos: pintar antes pode dar os pontos que faltam. Devolve { k, pinturas } da primeira combinação que salva, ou null
+  function pintaBloco(S, b, dentro) {
+    if (!S.bloco || !hasItem(S, 'balde')) return null;
+    b = b || busca();
+    const casas = blocoFecha(S), cores = Array.from({ length: S.numColors }, (_, c) => c);
+    const tenta = (k, pinturas) => { if (pinturas.some(([axis, i, c]) => !canPaint(S, axis, i, c))) return null; const T = ensaia(S, b); for (const [axis, i, c] of pinturas) if (!paintLine(T, axis, i, c)) return null; poeBloco(T, (k / S.n) | 0, k % S.n); return segue(T, b) ? { k, pinturas } : null; };
+    for (const k of casas) {   // primeiro as linhas que ele fecha: uma, ou as duas de uma cruz
+      const l = [['r', (k / S.n) | 0], ['c', k % S.n]].filter(([axis, i]) => gaps(S, axis, i).length === 1);
+      for (const [axis, i] of l) for (const c of cores) { const q = tenta(k, [[axis, i, c]]); if (q) return q; }
+      if (l.length === 2) for (const a of cores) for (const c of cores) { const q = tenta(k, [[...l[0], a], [...l[1], c]]); if (q) return q; }
+    }
+    // depois qualquer outra: a queda pode fechar uma linha pintada longe dele
+    if (!dentro) for (const k of casas) for (const axis of ['r', 'c']) for (let i = 0; i < S.n; i++) for (const c of cores) { const q = tenta(k, [[axis, i, c]]); if (q) return q; }
+    return null;
+  }
+
+  // ---------- Ensaiar uma saída ----------
+  // b: o caderno de uma busca. vistos evita refazer a mesma situação em outra ordem; resta é quantos ensaios ainda cabem sem travar a tela
+  const busca = () => ({ vistos: new Map(), resta: 1200, melhor: 0 });
+  // Uma cópia leve. simula: dentro dela ninguém procura saída por conta própria (quem procura é segue)
+  function ensaia(S, b) {
+    b.resta--;
+    return Object.assign({}, S, { status: 'play', lostReason: null, simula: true, lab: null, mapa: null, shop: null, board: S.board.slice(), pid: S.pid.slice(), pile: S.pile.slice(), hand: S.hand.map(p => p && { ...p }), relics: S.relics.map(r => ({ ...r })), items: (S.items || []).slice(), uses: (S.uses || []).slice(), stats: { ...S.stats } });
+  }
+  // Depois da jogada ensaiada, a partida continua?
+  function segue(T, b) {
+    b.melhor = Math.max(b.melhor, T.score);
+    if (T.status !== 'lost') return true;
+    // acabaram os ensaios: na dúvida não é derrota. Sem peças na mão só os pontos salvam, então vale se a busca chegou perto da meta
+    if (b.resta <= 0) return T.hand.some(Boolean) || b.melhor >= T.target * .85;
+    const key = T.board.join() + '|' + T.score + '|' + T.items.join() + T.uses.join() + '|' + (T.bloco || 0);
+    if (!b.vistos.has(key)) b.vistos.set(key, !!escapes(T, b));
+    return b.vistos.get(key);
   }
 
   // Troca: as peças que ainda estão na mão vão embora e vêm outras tantas, no mesmo lugar. O total da fase não muda
@@ -313,32 +344,33 @@
   // Nenhuma peça cabe: dá pra escapar com o que tem na mochila?
   // turn = alguma peça cabe girada; lines = linhas que, completadas, deixam a partida continuar;
   // paint = só pintando a linha antes de completar é que dá (os pontos batem a meta).
-  // Com vários usos dá pra encadear Moldes; `vistos` evita refazer a mesma situação em outra ordem.
-  function escapes(S, vistos) {
-    const dentro = !!vistos;                       // numa jogada já simulada, basta saber se existe uma saída
-    vistos = vistos || new Map();
+  // Com vários usos dá pra encadear Moldes.
+  // Cada busca tem um limite de ensaios (busca). Dentro dela, basta achar a primeira saída; fora, a tela quer saber de todas.
+  function escapes(S, b) {
+    const dentro = !!b;
+    b = b || busca();
     if (anyFits(S)) return null;
     const turn = hasItem(S, 'giro') && S.hand.some(p => p && TURNS[p.s].some(s => fits(S, s)));
+    const trade = hasItem(S, 'troca') && S.hand.some(Boolean) && S.board.includes(-1);   // é uma chance: ninguém sabe que mão vem
+    if (dentro && (turn || trade)) return true;
     let lines = [], paint = false;
     if (hasItem(S, 'molde')) {
-      const all = moldLines(S), salva = l => survives(S, l, -1, vistos);
-      lines = !dentro ? all.filter(salva) : all.some(salva) ? all : [];
-      paint = !lines.length && hasItem(S, 'balde') && all.some(l => Array.from({ length: S.numColors }, (_, c) => c).some(c => canPaint(S, l.axis, l.i, c) && survives(S, l, c, vistos)));
+      const all = moldLines(S), salva = l => survives(S, l, -1, b);
+      if (dentro) { if (all.some(salva)) return true; } else lines = all.filter(salva);
+      paint = !lines.length && hasItem(S, 'balde') && all.some(l => Array.from({ length: S.numColors }, (_, c) => c).some(c => canPaint(S, l.axis, l.i, c) && survives(S, l, c, b)));
+      if (dentro && paint) return true;
     }
-    const trade = hasItem(S, 'troca') && S.hand.some(Boolean) && S.board.includes(-1);   // é uma chance: ninguém sabe que mão vem
-    const bloco = blocoSalva(S, vistos);
-    return turn || lines.length || paint || trade || bloco.length ? { turn, lines, paint, trade, bloco } : null;
+    const bloco = blocoSalva(S, b);
+    if (dentro && bloco.length) return true;
+    const pinta = bloco.length ? null : pintaBloco(S, b, dentro);   // só quando o bloquinho sozinho não resolve
+    if (dentro) return !!pinta;
+    return turn || lines.length || paint || trade || bloco.length || pinta ? { turn, lines, paint, trade, bloco, pintaBloco: pinta } : null;
   }
-  function survives(S, l, c, vistos) {
-    const T = JSON.parse(JSON.stringify(S));
-    T.status = 'play'; T.lostReason = null;
+  function survives(S, l, c, b) {
+    const T = ensaia(S, b);
     if (c >= 0) paintLine(T, l.axis, l.i, c);
     mold(T, l.axis, l.i);
-    if (T.status !== 'lost') return true;
-    if (T.lostReason !== 'espaco') return false;
-    const key = T.board.join() + '|' + T.score + '|' + T.items.join() + T.uses.join() + '|' + (T.bloco || 0);
-    if (!vistos.has(key)) vistos.set(key, !!escapes(T, vistos));
-    return vistos.get(key);
+    return segue(T, b);
   }
 
   // ---------- Sorteio com semente (mulberry32) ----------
@@ -674,7 +706,7 @@
       }
     } else {
       if (S.hand.every(x => !x) && S.left > 0) { deal(S); ev.newHand = true; }
-      if (S.hand.every(x => !x)) { if (!blocoSalva(S).length) { S.status = 'lost'; S.lostReason = 'pecas'; } }   // sem peças, o bloquinho ainda pode decidir
+      if (S.hand.every(x => !x)) { S.status = 'lost'; S.lostReason = 'pecas'; if (!S.simula && escapes(S)) { S.status = 'play'; S.lostReason = null; } }   // sem peças, o bloquinho ou um item ainda pode decidir
       else if (!anyFits(S)) { S.status = 'lost'; S.lostReason = 'espaco'; }
     }
     return ev;
@@ -793,7 +825,7 @@
   function comboLeft(S) { return S.combo > 0 ? graca(S) - S.since : 0; }
 
   const Core = {
-    graca, maoDe, trade, prendeVenda, corDoBloco, poeBloco, blocoFecha, blocoSalva, ITEMS, TURNS, countItem, hasItem, useItem, usesLeft, nextItem, canBuyItem, buyItem, canSwapItem, swapItem, lineKs, spin, turn, canPaint, paintLine, gaps, canMold, moldLines, moldColor, mold, escapes,
+    graca, maoDe, trade, prendeVenda, corDoBloco, poeBloco, blocoFecha, blocoSalva, pintaBloco, ITEMS, TURNS, countItem, hasItem, useItem, usesLeft, nextItem, canBuyItem, buyItem, canSwapItem, swapItem, lineKs, spin, turn, canPaint, paintLine, gaps, canMold, moldLines, moldColor, mold, escapes,
     CONFIG, BOSSES, RELICS, RARITY, PLAYS, SHAPES, CELLS, DIMS, BAG,
     newRun, startPhase, clearStep, canPlace, fits, anyFits, preview, place, nextPhase, remaining, comboLeft, fullLines,
     reward, canBuy, buy, sell, canSell, canBuyUp, buyUp, playType, reroll, rerollCost, sellPrice, hasRelic,

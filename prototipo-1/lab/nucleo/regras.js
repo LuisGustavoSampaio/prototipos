@@ -12,7 +12,10 @@
     primeira: { nome: 'Fase inicial', caminho: ['inicio'] },
     normal: { nome: 'Fase normal', caminho: ['inicio', 'primeira', 'loja1'] },
     elite: { nome: 'Fase de elite', caminho: ['inicio', 'primeira', 'loja1'] },
-    chefe: { nome: 'Chefe', caminho: ['inicio', 'primeira', 'loja1', 'normal', 'loja2'] },
+    normal2: { nome: 'Segunda normal', caminho: ['inicio', 'primeira', 'loja1', 'normal', 'loja2'] },
+    elite2: { nome: 'Segundo elite', caminho: ['inicio', 'primeira', 'loja1', 'normal', 'loja2'] },
+    quarta: { nome: 'Última fase', caminho: ['inicio', 'primeira', 'loja1', 'normal', 'loja2', 'normal2', 'loja3'] },
+    chefe: { nome: 'Chefe', caminho: ['inicio', 'primeira', 'loja1', 'normal', 'loja2', 'normal2', 'loja3', 'quarta', 'loja4'] },
   };
 
   // ==================== Parâmetros ====================

@@ -106,6 +106,7 @@
     if (s.lines.length) { let l = s.lines[Math.floor(sorte() * s.lines.length)]; if (bom) { let v = -1; for (const q of s.lines) { const T = imagina(S); C.mold(T, q.axis, q.i); if (T.score > v) { v = T.score; l = q; } } } return { ev: J.mold(S, l.axis, l.i), id: 'molde' }; }
     if (s.turn) { J.spin(S); desvira(S); return { id: 'giro' }; }
     if (s.bloco.length) { const k = s.bloco[Math.floor(sorte() * s.bloco.length)]; return { ev: J.poeBloco(S, (k / S.n) | 0, k % S.n), id: 'bloco' }; }
+    if (s.pintaBloco) { const { k, pinturas } = s.pintaBloco; for (const [a, i, c] of pinturas) J.paintLine(S, a, i, c); return { id: 'balde', depois: () => ({ ev: J.poeBloco(S, (k / S.n) | 0, k % S.n), id: 'bloco' }) }; }
     if (s.trade) { J.trade(S); return { id: 'troca' }; }
     for (const l of C.moldLines(S)) for (let c = 0; c < S.numColors; c++) { if (!C.canPaint(S, l.axis, l.i, c)) continue; const T = imagina(S); C.paintLine(T, l.axis, l.i, c); C.mold(T, l.axis, l.i); if (T.status !== 'lost') { J.paintLine(S, l.axis, l.i, c); return { id: 'balde', depois: () => ({ ev: J.mold(S, l.axis, l.i), id: 'molde' }) }; } }
     return null;
@@ -153,6 +154,7 @@
     const poe = (i, r, c, s) => { if (s && S.hand[i] && S.hand[i].s !== s) for (let g = 0; g < 4 && S.hand[i].s !== s; g++) if (!J.turn(S, i)) break; const ev = J.place(S, i, r, c); if (ev && anota.peca) anota.peca(ev); saida(); return ev; };
     if (S.status === 'play' && !C.anyFits(S)) { S.status = 'lost'; S.lostReason = 'espaco'; saida(); }   // a primeira mão pode não caber: tenta o item antes de procurar jogada
     while (S.status === 'play' && teto--) {
+      if (!S.hand.some(Boolean)) { S.status = 'lost'; S.lostReason = 'espaco'; saida(); if (S.status === 'lost') S.lostReason = 'pecas'; continue; }   // acabaram as peças, mas ainda há uma saída
       if (S.bloco) { const k = valeBloco(S, P, sorte); if (k != null) { const ev = J.poeBloco(S, (k / S.n) | 0, k % S.n); anota.item && anota.item('bloco', ev); saida(); continue; } }
       if (S.livre && !P.planeja && !S.hand.some(p => p && C.fits(S, p.s))) desvira(S);
       const a = P.planeja ? P.planeja(S, sorte) : (P.item(S, sorte) || { js: [P.decide(S, sorte)] });

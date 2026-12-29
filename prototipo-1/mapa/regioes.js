@@ -34,26 +34,38 @@
     {
       id: 'vale', nome: 'Região 1',
       nos: {
-        inicio: { tipo: 'inicio', x: -12, y: 668, vai: ['primeira'], quadro: [414, 614], ve: [512, 512] },   // a estrada por onde o jogador chega
-        primeira: { tipo: 'fase', nome: 'Fase inicial', curto: 'Inicial', perigo: 1, nivel: 0, fase: 0, x: 76, y: 602, vai: ['loja1'], quadro: [414, 614], ve: [512, 512] },
-        loja1: { tipo: 'loja', x: 108, y: 459, vai: ['normal', 'elite'], quadro: [314, 612], ve: [402, 258] },
-        normal: { tipo: 'fase', nivel: 0, fase: 1, x: 54, y: 352, vai: ['loja2'], quadro: [164, 366], ve: [258, 168] },
-        // Elite: dificuldade provisória, a mesma meta da fase normal com 12 peças em vez de 21. O ajuste fino vem depois das mecânicas.
-        elite: { tipo: 'elite', nivel: 0, fase: 1, pecas: 12, moedas: 5, x: 170, y: 352, vai: ['loja2'], quadro: [164, 366], ve: [258, 168] },
-        loja2: { tipo: 'loja', x: 93, y: 218, vai: ['chefe'], quadro: [44, 250], ve: [150, 60] },
-        // O chefe usa a meta do chefe do Nível 2. Com a do Nível 1 (nivel: 0) ele cai em uma ou duas jogadas,
-        // e as moedas a mais do elite não fazem falta.
-        chefe: { tipo: 'chefe', nivel: 1, fase: 2, x: 112, y: 110, vai: [], quadro: [44, 250], ve: [-90, -90] },
+        // De baixo pra cima. Cada fase usa um par nível/fase do core.js só dela: é dele que sai o sorteio das peças e da loja seguinte.
+        // alvo: a meta deste lugar no Normal (a dificuldade multiplica). As da segunda bifurcação em diante são provisórias: com quatro lojas a build chega forte, e os
+        // 3.260 pontos de antes faziam o chefe ser a fase mais fácil da região
+        inicio: { tipo: 'inicio', x: -12, y: 1114, vai: ['primeira'], quadro: [860, 1060], ve: [958, 958] },   // a estrada por onde o jogador chega
+        primeira: { tipo: 'fase', nome: 'Fase inicial', curto: 'Inicial', perigo: 1, nivel: 0, fase: 0, x: 76, y: 1048, vai: ['loja1'], quadro: [860, 1060], ve: [958, 958] },
+        loja1: { tipo: 'loja', x: 108, y: 905, vai: ['normal', 'elite'], quadro: [760, 1058], ve: [848, 704] },
+        normal: { tipo: 'fase', nivel: 0, fase: 1, x: 54, y: 798, vai: ['loja2'], quadro: [610, 812], ve: [704, 614] },
+        elite: { tipo: 'elite', nivel: 0, fase: 1, pecas: 12, moedas: 5, x: 170, y: 798, vai: ['loja2'], quadro: [610, 812], ve: [704, 614] },   // a mesma meta da normal, com menos peças
+        loja2: { tipo: 'loja', x: 93, y: 664, vai: ['normal2', 'elite2'], quadro: [519, 774], ve: [607, 463] },
+        // na segunda bifurcação os lados se invertem: o elite fica à esquerda
+        normal2: { tipo: 'fase', nivel: 1, fase: 0, alvo: 1500, pecas: 21, premio: 4, x: 170, y: 557, vai: ['loja3'], quadro: [369, 571], ve: [463, 373] },
+        elite2: { tipo: 'elite', nivel: 1, fase: 0, alvo: 1500, pecas: 13, premio: 4, moedas: 5, x: 54, y: 557, vai: ['loja3'], quadro: [369, 571], ve: [463, 373] },
+        loja3: { tipo: 'loja', x: 84, y: 423, vai: ['quarta'], quadro: [262, 470], ve: [366, 255] },
+        quarta: { tipo: 'fase', nome: 'Última fase', curto: 'Última', perigo: 3, nivel: 1, fase: 1, alvo: 3000, x: 140, y: 323, vai: ['loja4'], quadro: [135, 345], ve: [240, 160] },
+        loja4: { tipo: 'loja', x: 93, y: 218, vai: ['chefe'], quadro: [44, 250], ve: [150, 60] },
+        chefe: { tipo: 'chefe', nivel: 1, fase: 2, alvo: 6000, x: 112, y: 110, vai: [], quadro: [44, 250], ve: [-90, -90] },   // a condição do chefe ainda multiplica (Encolhe ×1,4, Pressa ×0,25)
       },
       // O traçado de cada trecho: curva de Bézier [começo, dois puxões, fim]
       caminhos: {
-        'inicio>primeira': [[-12, 668], [61, 666], [21, 621], [76, 602]],
-        'primeira>loja1': [[76, 602], [186, 597], [161, 506], [108, 459]],
-        'loja1>normal': [[108, 459], [51, 451], [45, 408], [54, 352]],
-        'loja1>elite': [[108, 459], [166, 451], [180, 396], [170, 352]],
-        'normal>loja2': [[54, 352], [50, 285], [32, 247], [93, 218]],
-        'elite>loja2': [[170, 352], [181, 284], [176, 237], [93, 218]],
-        'loja2>chefe': [[93, 218], [171, 211], [147, 132], [112, 110]],
+        'inicio>primeira': [[-12, 1114], [61, 1112], [21, 1067], [76, 1048]],
+        'primeira>loja1': [[76, 1048], [186, 1043], [161, 952], [108, 905]],
+        'loja1>normal': [[108, 905], [51, 897], [45, 854], [54, 798]],
+        'loja1>elite': [[108, 905], [166, 897], [180, 842], [170, 798]],
+        'normal>loja2': [[54, 798], [50, 731], [32, 693], [93, 664]],
+        'elite>loja2': [[170, 798], [181, 730], [176, 683], [93, 664]],
+        'loja2>normal2': [[93, 664], [160, 656], [180, 601], [170, 557]],
+        'loja2>elite2': [[93, 664], [42, 656], [44, 613], [54, 557]],
+        'normal2>loja3': [[170, 557], [181, 489], [170, 440], [84, 423]],
+        'elite2>loja3': [[54, 557], [50, 490], [26, 452], [84, 423]],
+        'loja3>quarta': [[84, 423], [152, 416], [168, 366], [140, 323]],
+        'quarta>loja4': [[140, 323], [118, 275], [48, 266], [93, 218]],
+        'loja4>chefe': [[93, 218], [171, 211], [147, 132], [112, 110]],
       },
       constroi: ['primeira>loja1'],
     },

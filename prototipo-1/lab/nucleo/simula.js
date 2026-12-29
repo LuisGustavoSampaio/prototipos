@@ -13,7 +13,7 @@
       const semente = L.Regras.semente(i), sorte = L.Robos.sorteio(semente * 31 + L.Robos.PERFIS[perfil].ordem * 7 + rep * 104729), S = L.Regras.monta(cfg, semente), out = { perfil, i, semente, rep, fases: [], venceu: false };
       if (cfg.modo === 'fase') { const F = umaFase(S, perfil, sorte); out.fases.push(F); out.venceu = F.resultado === 'vitoria'; return out; }
       const via = cfg.rota; out.lojas = [];
-      for (const id of ['primeira', 'loja1', via, 'loja2', 'chefe']) {
+      for (const id of ['primeira', 'loja1', via, 'loja2', via + '2', 'loja3', 'quarta', 'loja4', 'chefe']) {
         if (M.tipo(S, id).tela === 'loja') { const antes = S.coins; M.entra(S, id); L.Robos.compra(S, perfil, sorte); out.lojas.push({ chegou: antes, saiu: S.coins, reliquias: S.relics.length, itens: S.items.length, melhorias: S.stats.ups }); M.sai(S); continue; }
         M.entra(S, id); const F = umaFase(S, perfil, sorte); out.fases.push(F); if (F.resultado !== 'vitoria') { out.parou = id; return out; }
       }

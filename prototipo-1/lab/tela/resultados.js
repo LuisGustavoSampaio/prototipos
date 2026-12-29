@@ -3,7 +3,7 @@
   'use strict';
   const L = root.Lab, { Regras, Resumo, Robos, Simula, Dados } = L, G = L.Graficos, { h, n0, n1, pc, seg } = G, FASES = Object.entries(Regras.LUGARES).map(([id, l]) => [id, l.nome]);
   // As durações que estão sendo investigadas, em segundos. São hipóteses: servem de régua no gráfico, não de regra
-  const HIPOTESE = { primeira: [25, 40], normal: [40, 70], elite: [50, 90], chefe: [60, 120] };
+  const HIPOTESE = { primeira: [25, 40], normal: [40, 70], elite: [50, 90], normal2: [40, 70], elite2: [50, 90], quarta: [40, 70], chefe: [60, 120] };
   const NOTAS = [['diversao', 'Diversão'], ['mudou', 'Mudou meu jeito de jogar'], ['dificuldade', 'Dificuldade percebida'], ['satisfacao', 'Satisfação com a pontuação'], ['controle', 'Sensação de controle'], ['denovo', 'Vontade de jogar de novo']], DURACAO = ['Muito curta', 'Curta', 'Ideal', 'Longa', 'Muito longa'];
   const soma = o => Object.values(o || {}).reduce((a, b) => a + b, 0), media = l => { const v = l.filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }, parte = (o, n, f) => Object.entries(o).filter(([k]) => f(+k)).reduce((a, [, v]) => a + v, 0) / Math.max(1, n);
   const total = f => (f.tempos.reflexao + f.tempos.arrasto + f.tempos.animacao) / 1000;

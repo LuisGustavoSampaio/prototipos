@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only dark">
 <title>Vale das Peças · Protótipo 1</title>
 <meta name="description" content="Encaixe blocos, construa a ponte com a sua última jogada, escolha o caminho e monte combinações de relíquias.">
-<link rel="stylesheet" href="lab/tela/fonte.css?v=vale2">
+<link rel="stylesheet" href="lab/tela/fonte.css?v=vale3">
 <style>
 :root{color-scheme:only dark;--fp:1px;--pm:1.5px;--bg:#0f2427;--bg2:#12292d;--panel:#163236;--slot:#1f4247;--line:#061113;--ink:#f4f0e6;--mute:#a3bcba;--chips:#ffc53d;--mult:#ff6b57;--go:#34d399;--cell:40px;--gap:3px;--n:8;--m:16px;--px:3px;--mpx:2px;--font:'Jersey 10',ui-monospace,monospace}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:only dark}
@@ -40,6 +40,7 @@ header{display:flex;align-items:center;gap:8px}
 .st.boss.now i{background:var(--mult)}
 .st.boss.now{color:#ffb3a8}
 .ln{width:12px;height:3px;background:var(--slot);margin:0 2px 16px;flex:none}
+.muitos .st{font-size:0;gap:0}.muitos .st i{width:20px;height:20px;border-width:2px}.muitos .ln{width:5px;margin:0 1px}#steps.muitos{margin-right:4px}
 .ln.done{background:var(--go)}
 button.gear{flex:none;width:44px;min-height:44px;padding:0;display:grid;place-items:center}
 #goal{position:relative;z-index:2;background:var(--panel);border:3px solid var(--line);box-shadow:inset 3px 3px 0 rgba(255,255,255,.06),0 4px 0 var(--line);padding:5px 8px 8px}
@@ -1073,7 +1074,7 @@ body.aula .sbar .acts button{position:relative}
 @media(prefers-reduced-motion:reduce){.tool.chosen svg{animation:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="mapa/mapa.css?v=vale2">
+<link rel="stylesheet" href="mapa/mapa.css?v=vale3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23061113' d='M0 0h12v12H0z'/%3E%3Cpath fill='%23ffc53d' d='M1 1h10v10H1z'/%3E%3Cpath fill='%23ffe49e' d='M1 1h10v1H2v9H1z'/%3E%3Cpath fill='%23b28a2b' d='M10 2h1v9H2v-1h8z'/%3E%3Cpath fill='%232a1d00' d='M3 4h2v3H3zm4 0h2v3H7zM5 8h2v1H5z'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -1125,20 +1126,20 @@ body.aula .sbar .acts button{position:relative}
 <div id="shopv" hidden></div>
 <div id="modal" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
 
-<script src="core.js?v=vale2"></script>
-<script src="bob.js?v=vale2"></script>
-<script src="mapa/regioes.js?v=vale2"></script>
-<script src="mapa/mapa.js?v=vale2"></script>
-<script src="mapa/tinta.js?v=vale2"></script>
-<script src="mapa/vale.js?v=vale2"></script>
-<script src="mapa/cena.js?v=vale2"></script>
-<script src="mapa/sons.js?v=vale2"></script>
-<script src="mapa/tela.js?v=vale2"></script>
-<script src="lab/nucleo/regras.js?v=vale2"></script>
-<script src="lab/nucleo/registro.js?v=vale2"></script>
-<script src="lab/nucleo/robos.js?v=vale2"></script>
-<script src="lab/nucleo/simula.js?v=vale2"></script>
-<script src="lab/nucleo/resumo.js?v=vale2"></script>
+<script src="core.js?v=vale3"></script>
+<script src="bob.js?v=vale3"></script>
+<script src="mapa/regioes.js?v=vale3"></script>
+<script src="mapa/mapa.js?v=vale3"></script>
+<script src="mapa/tinta.js?v=vale3"></script>
+<script src="mapa/vale.js?v=vale3"></script>
+<script src="mapa/cena.js?v=vale3"></script>
+<script src="mapa/sons.js?v=vale3"></script>
+<script src="mapa/tela.js?v=vale3"></script>
+<script src="lab/nucleo/regras.js?v=vale3"></script>
+<script src="lab/nucleo/registro.js?v=vale3"></script>
+<script src="lab/nucleo/robos.js?v=vale3"></script>
+<script src="lab/nucleo/simula.js?v=vale3"></script>
+<script src="lab/nucleo/resumo.js?v=vale3"></script>
 <script>
 {
   // As regras são as do Protótipo 1 (core.js, sem mudar nada). A única diferença é que vencer uma fase conclui o lugar dela no mapa.
@@ -1755,7 +1756,7 @@ body.aula .sbar .acts button{position:relative}
   function desenhaBloco() {
     const el = $('bloco'), tem = !!S && !Aula.ativa && C.hasRelic(S, 'recicla') && S.bloco != null; el.hidden = !tem; $('pockets').classList.toggle('comBloco', tem); if (!tem) return;
     const cheio = S.bloco > 0 && S.status === 'play', h = cheio ? '<div class="mini" style="--m:' + Math.floor(28 / mpx) * mpx + 'px;grid-template-columns:repeat(1,var(--m))">' + pieceHTML(BLOCO).html + '</div>' : '<span class="volte">' + iconSVG('recicla') + '2 linhas</span>';
-    if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } el.classList.toggle('vazio', !cheio); el.classList.toggle('danger', !!saida && saida.bloco.length > 0);
+    if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } el.classList.toggle('vazio', !cheio); el.classList.toggle('danger', !!saida && (saida.bloco.length > 0 || !!saida.pintaBloco));
     el.setAttribute('aria-label', cheio ? 'Bloquinho da Reciclagem: arraste pro tabuleiro' : 'Bloquinho usado. Limpe 2 linhas de uma vez e ele volta');
   }
   const BLOCO = { s: 'm1', c: 0 };
@@ -1808,7 +1809,7 @@ body.aula .sbar .acts button{position:relative}
       hudKey = key; lastRest = null; lastMask = ''; lastLast = false;
       $('lvl').textContent = Mapa.regiao(S).nome;
       $('lvlof').textContent = S.mapa && S.mapa.dentro ? Mapa.nome(S, Mapa.aqui(S)) : '';
-      $('steps').innerHTML = stepsHTML();
+      $('steps').innerHTML = stepsHTML(); $('steps').classList.toggle('muitos', $('steps').children.length > 5);   // com mais de três passos, só os desenhos: o nome da fase já está ao lado
     }
     $('ph').innerHTML = boss ? '<b>Chefe: ' + boss.name + '.</b> ' + boss.desc : '';
     const voando = Pontos.ocupado();   // tem ponto a caminho: o placar espera ele pousar
@@ -2495,6 +2496,7 @@ body.aula .sbar .acts button{position:relative}
   const stepPx = () => cell + gap;
   function setTarget() { drag.tx = drag.fx - drag.pw / 2; drag.ty = drag.fy - drag.ph / 2 - drag.lift; }
   function updatePreview() {
+    if (!drag.moveu) return;   // só encostou: sem sombra e sem encaixe. A mão fica perto do tabuleiro, e um toque já mirava uma casa
     if (busy && !(assenta && drag.mode !== 'a')) return;   // linha ainda estourando: sem sombra, pra ninguém soltar numa casa que vai mudar
     const rect = E.board.getBoundingClientRect(), st = stepPx();
     const fc = (drag.tx - rect.left - inset) / st, fr = (drag.ty - rect.top - inset) / st;
@@ -2599,7 +2601,7 @@ body.aula .sbar .acts button{position:relative}
     const mode = dragMode();
     hideTip();
     E.hand.classList.add('quiet');
-    drag = { i, p, slot, mode, id: e.pointerId, pw, ph, fx: e.clientX, fy: e.clientY, lift: e.pointerType === 'mouse' ? 0 : ph / 2 + cell * LIFT, r: null, c: null, pv: null, phase: 'hold', mx: mr.left, my: mr.top, ms, vs: 0 };
+    drag = { i, p, slot, mode, id: e.pointerId, pw, ph, fx: e.clientX, fy: e.clientY, ix: e.clientX, iy: e.clientY, moveu: false, lift: e.pointerType === 'mouse' ? 0 : ph / 2 + cell * LIFT, r: null, c: null, pv: null, phase: 'hold', mx: mr.left, my: mr.top, ms, vs: 0 };
     const html = pieceHTML(p);
     E.drag.innerHTML = html.html;
     E.drag.style.gridTemplateColumns = 'repeat(' + html.cols + ',var(--cell))';
@@ -2621,6 +2623,7 @@ body.aula .sbar .acts button{position:relative}
     itemMove(e);
     if (!drag || e.pointerId !== drag.id || drag.phase !== 'hold') return;
     drag.fx = e.clientX; drag.fy = e.clientY;
+    if (!drag.moveu && Math.hypot(drag.fx - drag.ix, drag.fy - drag.iy) > 14) drag.moveu = true;
     setTarget();
     updatePreview();
     if (drag.mode === 'a') { drag.x = drag.tx; drag.y = drag.ty; paint(); }
@@ -4488,7 +4491,7 @@ body.aula .sbar .acts button{position:relative}
         else if (cor < 0) t = 'Agora escolha a cor da tinta.';
         else if (C.canPaint(S, sel.axis, sel.i, cor)) t = 'Toque em Pronto, ou na linha pra virar.';
         else t = C.gaps(S, sel.axis, sel.i).length === S.n ? 'Essa linha está vazia.' : 'Essa linha já está toda ' + COR_F[cor] + '.';
-      } else if (saida) { forte = true; t = saida.bloco.length && !S.hand.some(Boolean) ? 'Última chance: use o bloquinho!' : saida.bloco.length ? 'Nenhuma peça cabe. Use o bloquinho!' : saida.turn || saida.lines.length || saida.trade ? 'Nenhuma peça cabe. Abra a mochila!' : 'Só o Balde e o Molde juntos te salvam!'; }
+      } else if (saida) { forte = true; t = saida.pintaBloco && !(saida.turn || saida.lines.length || saida.paint || saida.trade) ? 'Pinte com o Balde e use o bloquinho!' : saida.bloco.length && !S.hand.some(Boolean) ? 'Última chance: use o bloquinho!' : saida.bloco.length ? 'Nenhuma peça cabe. Use o bloquinho!' : saida.turn || saida.lines.length || saida.trade ? (S.hand.some(Boolean) ? 'Nenhuma peça cabe. Abra a mochila!' : 'Última chance: abra a mochila!') : 'Só o Balde e o Molde juntos te salvam!'; }
       else if (S.livre && !S.hand.some(p => p && C.fits(S, p.s))) { forte = true; t = 'Gire uma peça pra ela caber!'; }
       else t = recado;
     }
@@ -4507,7 +4510,7 @@ body.aula .sbar .acts button{position:relative}
     const h = uso ? ARTE[uso] + '<span>Cancelar</span>' : aberta ? ARTE.aberta + '<span>Fechar</span>'
       : ARTE.saco + '<span>' + (it.length ? 'Mochila' : 'Vazia') + '</span>';
     if (bagBtn.dataset.h !== h) { bagBtn.dataset.h = h; bagBtn.innerHTML = h; }
-    bagBtn.className = 'tool ' + (uso ? IT[uso].cls + ' chosen' : 'pack') + (((saida && (saida.turn || saida.lines.length || saida.paint || saida.trade)) || um) && !uso && !aberta ? ' danger' : '');
+    bagBtn.className = 'tool ' + (uso ? IT[uso].cls + ' chosen' : 'pack') + (((saida && (saida.turn || saida.lines.length || saida.paint || saida.trade || saida.pintaBloco)) || um) && !uso && !aberta ? ' danger' : '');
     bagBtn.disabled = !uso && !(play && it.length);
     bagBtn.setAttribute('aria-label', uso ? 'Cancelar ' + C.ITEMS[uso].name : it.length ? 'Mochila: ' + it.map((id, k) => C.ITEMS[id].name + ', ' + nUsos(C.usesLeft(S, k))).join('; ') : 'Mochila vazia');
     okBtn.hidden = !ok; $('pockets').classList.toggle('duo', ok);
@@ -4784,7 +4787,7 @@ body.aula .sbar .acts button{position:relative}
     if (S.boss !== 'semcor') recado = 'Toda ' + COR_F[c] + '! Agora é só fechar.';
     busy = false;
     // pintar não abre espaço: se era o último jeito de escapar e não deu, a partida acaba aqui
-    if (era) { S.status = 'lost'; S.lostReason = 'espaco'; checaSaida(); if (S.status === 'lost') { dica(); return after(); } }
+    if (era) { S.status = 'lost'; S.lostReason = 'espaco'; checaSaida(); if (S.status === 'lost') { if (!S.hand.some(Boolean)) S.lostReason = 'pecas'; dica(); return after(); } }
     desenhaItens(); dica();
   }
   // O balde voa do pote até a ponta da linha, vira, e a tinta corre por cima dos blocos.
@@ -5144,10 +5147,10 @@ body.aula .sbar .acts button{position:relative}
   if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data ? hot.data : {});
 }
 </script>
-<script src="lab/tela/dados.js?v=vale2"></script>
-<script src="lab/tela/medidor.js?v=vale2"></script>
-<script src="lab/tela/graficos.js?v=vale2"></script>
-<script src="lab/tela/resultados.js?v=vale2"></script>
-<script src="lab/tela/painel.js?v=vale2"></script>
+<script src="lab/tela/dados.js?v=vale3"></script>
+<script src="lab/tela/medidor.js?v=vale3"></script>
+<script src="lab/tela/graficos.js?v=vale3"></script>
+<script src="lab/tela/resultados.js?v=vale3"></script>
+<script src="lab/tela/painel.js?v=vale3"></script>
 </body>
 </html>

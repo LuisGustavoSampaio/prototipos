@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   const T = root.Tinta, { LINHA, AMARELO, VERDE, CORES, R, entre, entra, vai, mix, claro, escuro, escala, numero, papel, folha, xy, ponto, oval, chanfro, estrela, ladrilho, letras, bloco, carimbo, halo, dado } = T;
-  const { MEIO, ALTO } = root.Vale, sen = Math.sin, abs = Math.abs;
+  const { MEIO, ALTO, corDe } = root.Vale, sen = Math.sin, abs = Math.abs;
   let g = null;   // o papel da vez, pros carimbos prontos
 
   // ==================== Peças ====================
@@ -138,9 +138,9 @@
     for (let i = 0; i < 330; i++) { const r = 6 + d() * d() * 27, ry = r * .6, cx = d() * NT, cy = d() * NT, h = .3 + d() * .7; for (let y = -Math.ceil(ry); y <= ry; y++) for (let x = -Math.ceil(r); x <= r; x++) { const q = x * x / (r * r) + y * y / (ry * ry); if (q >= 1) continue; const v = h * Math.sqrt(1 - q), k = ((R(cy + y) & 255) << 8) | (R(cx + x) & 255); if (v > z[k]) { z[k] = v; tom[k] = q > .42 && y + x * .25 < -ry * .3 ? 2 : y > ry * .42 ? 0 : 1; } } }
     return (tex = { alt: Uint8Array.from(z, v => entre(v) * 255), tom });
   }
-  const NEVOA = [[0, '#2f2658'], [110, '#3b3068'], [210, '#443f74'], [290, '#3b4f78'], [420, '#3c6283'], [530, '#4f7f98'], [ALTO, '#5f97a4']];
+  const NEVOA = [[0, '#2f2658'], [110, '#3b3068'], [210, '#443f74'], [290, '#3b4f78'], [420, '#3c6283'], [530, '#4f7f98'], [840, '#5f97a4']];   // nas alturas do mundo antigo (corDe)
   function criaNevoa() {
-    const cores = new Uint32Array(ALTO * 3 * NIVEIS); for (let y = 0; y < ALTO; y++) { const c = escala(y, NEVOA); [mix(c, '#0e1a36', .26), c, mix(c, '#dff3f2', .3)].forEach((k, j) => { const n = numero(k) & 0xffffff; for (let i = 0; i < NIVEIS; i++) cores[y * 3 * NIVEIS + j * NIVEIS + i] = (n | R(FORCA[i] * 255) << 24) >>> 0; }); }
+    const cores = new Uint32Array(ALTO * 3 * NIVEIS); for (let y = 0; y < ALTO; y++) { const c = escala(corDe(y), NEVOA); [mix(c, '#0e1a36', .26), c, mix(c, '#dff3f2', .3)].forEach((k, j) => { const n = numero(k) & 0xffffff; for (let i = 0; i < NIVEIS; i++) cores[y * 3 * NIVEIS + j * NIVEIS + i] = (n | R(FORCA[i] * 255) << 24) >>> 0; }); }
     const N = { frente: 0, rampa: 135, sopro: 0, F: null, y0: 0, feito: -1e9,
       em: y => entre((N.frente - y) / N.rampa),   // o quanto está fechada numa altura
       pinta(W, H, cam, cx, t, ja) {

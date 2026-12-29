@@ -8,7 +8,7 @@
   raiz.append(h('link', { rel: 'stylesheet', href: aqui + 'painel.css' }));
   const FRASCO = '<svg viewBox="0 0 11 12" width="11" height="12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h5v1H7v3h1v1h1v2h1v2h1v2h-1v1H1v-1H0V9h1V7h1V5h1V4h1V1H3z"/><path fill="#0f2427" d="M5 1h1v4h1v2h1v1H3V7h1V5h1z"/></svg>', icone = () => { const s = h('span', { class: 'frasco' }); s.innerHTML = FRASCO; return s; };
 
-  const E = Object.assign({ aba: 'exp', semente: '' }, Dados.le('painel', {})), painel = h('dialog', { class: 'painel', 'aria-label': 'Laboratório de balanceamento' }), fim = h('dialog', { class: 'fim', 'aria-label': 'Fim da partida' }), aba = h('button', { class: 'fixa', hidden: true, 'aria-label': 'Abrir o laboratório', onclick: () => abre() }, icone(), 'Laboratório'), pilula = h('button', { class: 'pilula', hidden: true, onclick: () => mostraFim(J.estado()) }, 'Avaliar esta aventura');
+  const E = Object.assign({ aba: 'exp', semente: '' }, Dados.le('painel', {})), painel = h('dialog', { class: 'painel', 'aria-label': 'Laboratório de balanceamento' }), fim = h('dialog', { class: 'fim', 'aria-label': 'Fim da partida' }), aba = h('button', { class: 'fixa', hidden: true, 'aria-label': 'Abrir o laboratório', title: 'Laboratório', onclick: () => abre() }, icone()), pilula = h('button', { class: 'pilula', hidden: true, onclick: () => mostraFim(J.estado()) }, 'Avaliar esta aventura');
   raiz.append(aba, pilula, painel, fim); let aviso = '';
   const lembra = () => Dados.poe('painel', { aba: E.aba, lugar: E.lugar, conjunto: E.conjunto, perfil: E.perfil });
 

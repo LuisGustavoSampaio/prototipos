@@ -27,7 +27,7 @@
   // A vitória levou o jogador até a loja, mas ele ainda não entrou: primeiro o balcão, depois a estrada
   const naPorta = S => lojaAberta(S) && !(aqui(S) in S.mapa.fez);
   // Os caminhos da próxima escolha, vistos daqui. Dá pra consultar mesmo antes de poder ir (e de dentro da loja)
-  const rotas = S => { const v = S.mapa && !acabou(S) ? lugar(S, aqui(S)).vai : []; return v.length > 1 ? v : []; };
+  const rotas = S => { const v = S.mapa && !acabou(S) ? lugar(S, aqui(S)).vai : []; return v.length > 1 ? v.slice().sort((a, b) => lugar(S, a).x - lugar(S, b).x) : []; };   // da esquerda pra direita, como no mapa
   // A loja continua aberta enquanto você está na plataforma dela: dá pra olhar o mapa e voltar pra comprar
   function lojaAberta(S) { return !S.mapa.dentro && S.status === 'shop' && tipo(S, aqui(S)).tela === 'loja'; }
   // Tudo que ainda dá pra alcançar a partir de um lugar (sem contar ele)
@@ -57,7 +57,9 @@
     S.status = 'shop'; S.level = N.nivel; S.phase = N.fase - 1;   // o núcleo monta a próxima fase a partir da loja
     C.nextPhase(S);
     if (N.pecas) S.piecesTotal = S.left = N.pecas;
-    if (N.meta) S.target = N.meta;   // laboratório
+    // a meta deste lugar, com a dificuldade e a condição do chefe por cima
+    if (N.alvo) S.target = Math.round(N.alvo * ((C.BOSSES[S.boss] || {}).targetMul || 1) * (C.CONFIG.difficulties[S.diff] || C.CONFIG.difficulties.normal).mul / 10) * 10;
+    if (N.meta) S.target = N.meta;   // laboratório: valor exato
     return S;
   }
   // Escolher um caminho é entrar nele: daqui em diante a outra ponta da bifurcação está perdida.
@@ -137,7 +139,7 @@
     if (T.tela !== 'fase') return F;
     const P = espia(S, id), B = P.boss && C.BOSSES[P.boss];
     Object.assign(F, { meta: P.target, pecas: P.piecesTotal, premio: N.premio != null ? N.premio : C.CONFIG.rewards[N.fase], extra: N.moedas || 0, fez: S.mapa.fez[id] });
-    if (N.pecas) F.menos = C.CONFIG.pieces[N.fase] - N.pecas;
+    if (N.pecas) F.menos = Math.max(0, C.CONFIG.pieces[N.fase] - N.pecas);
     if (B) Object.assign(F, { chefe: P.boss, nome: 'Chefe: ' + B.name, aviso: B.desc });
     return F;
   }
