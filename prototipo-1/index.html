@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only dark">
 <title>Vale das Peças e Minas do Eco</title>
 <meta name="description" content="Encaixe blocos, construa a ponte com a sua última jogada, escolha o caminho e monte combinações de relíquias.">
-<link rel="stylesheet" href="lab/tela/fonte.css?v=mina3">
+<link rel="stylesheet" href="lab/tela/fonte.css?v=broches1">
 <style>
 :root{color-scheme:only dark;--fp:1px;--pm:1.5px;--bg:#0f2427;--bg2:#12292d;--panel:#163236;--slot:#1f4247;--line:#061113;--ink:#f4f0e6;--mute:#a3bcba;--chips:#ffc53d;--mult:#ff6b57;--go:#34d399;--cell:40px;--gap:3px;--n:8;--m:16px;--px:3px;--mpx:2px;--font:'Jersey 10',ui-monospace,monospace}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:only dark}
@@ -1128,7 +1128,8 @@ body.aula .sbar .acts button{position:relative}
 @media(prefers-reduced-motion:reduce){.tool.chosen svg{animation:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="mapa/mapa.css?v=mina3">
+<link rel="stylesheet" href="mapa/mapa.css?v=broches1">
+<link rel="stylesheet" href="broches/broches.css?v=broches1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23061113' d='M0 0h12v12H0z'/%3E%3Cpath fill='%23ffc53d' d='M1 1h10v10H1z'/%3E%3Cpath fill='%23ffe49e' d='M1 1h10v1H2v9H1z'/%3E%3Cpath fill='%23b28a2b' d='M10 2h1v9H2v-1h8z'/%3E%3Cpath fill='%232a1d00' d='M3 4h2v3H3zm4 0h2v3H7zM5 8h2v1H5z'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -1180,23 +1181,27 @@ body.aula .sbar .acts button{position:relative}
 <div id="shopv" hidden></div>
 <div id="premiov" hidden></div>
 <div id="modal" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
+<div id="brochev" role="dialog" aria-modal="true" aria-label="Broches da mochila" hidden></div>
 
-<script src="core.js?v=mina3"></script>
-<script src="apoio.js?v=mina3"></script>
-<script src="bob.js?v=mina3"></script>
-<script src="mapa/regioes.js?v=mina3"></script>
-<script src="mapa/mapa.js?v=mina3"></script>
-<script src="mapa/tinta.js?v=mina3"></script>
-<script src="mapa/vale.js?v=mina3"></script>
-<script src="mapa/mina.js?v=mina3"></script>
-<script src="mapa/cena.js?v=mina3"></script>
-<script src="mapa/sons.js?v=mina3"></script>
-<script src="mapa/tela.js?v=mina3"></script>
-<script src="lab/nucleo/regras.js?v=mina3"></script>
-<script src="lab/nucleo/registro.js?v=mina3"></script>
-<script src="lab/nucleo/robos.js?v=mina3"></script>
-<script src="lab/nucleo/simula.js?v=mina3"></script>
-<script src="lab/nucleo/resumo.js?v=mina3"></script>
+<script src="core.js?v=broches1"></script>
+<script src="apoio.js?v=broches1"></script>
+<script src="bob.js?v=broches1"></script>
+<script src="mapa/regioes.js?v=broches1"></script>
+<script src="mapa/mapa.js?v=broches1"></script>
+<script src="mapa/tinta.js?v=broches1"></script>
+<script src="mapa/vale.js?v=broches1"></script>
+<script src="mapa/mina.js?v=broches1"></script>
+<script src="mapa/cena.js?v=broches1"></script>
+<script src="mapa/sons.js?v=broches1"></script>
+<script src="mapa/tela.js?v=broches1"></script>
+<script src="broches/broches.js?v=broches1"></script>
+<script src="broches/arte.js?v=broches1"></script>
+<script src="broches/tela.js?v=broches1"></script>
+<script src="lab/nucleo/regras.js?v=broches1"></script>
+<script src="lab/nucleo/registro.js?v=broches1"></script>
+<script src="lab/nucleo/robos.js?v=broches1"></script>
+<script src="lab/nucleo/simula.js?v=broches1"></script>
+<script src="lab/nucleo/resumo.js?v=broches1"></script>
 <script>
 {
   // As regras são as de core.js. A única diferença é que vencer uma fase conclui o lugar dela no mapa.
@@ -1366,7 +1371,7 @@ body.aula .sbar .acts button{position:relative}
     return { init, play, novos, ctx: () => ctx };
   })();
 
-  Object.assign(Sfx.novos, window.MapaSons);
+  Object.assign(Sfx.novos, window.MapaSons, window.BrocheSons);
 
   // ---------- Fogo fantasma ----------
   // Igual ao Balatro: no meio da conta, quando placar + Fichas × Mult passa da meta da fase,
@@ -2856,7 +2861,7 @@ body.aula .sbar .acts button{position:relative}
     const ev = i === 3 ? C.poeBloco(S, r, c) : C.place(S, i, r, c);
     if (!ev) return;
     joia = joiaDe(ev); if (i === 3 && !seen.bloco) markSeen('bloco');   // já descobriu sozinho
-    credita(ev);
+    credita(ev); broche.viu(S, ev);
     Pontos.despacha();
     jogou();
     Aula.jogou();
@@ -3327,9 +3332,9 @@ body.aula .sbar .acts button{position:relative}
     busy = true;
     // meta batida: comemora, mostra o placar da fase e volta pro mapa
     if (S.status === 'shop') { setTimeout(() => winSummary().then(o => voltaDaFase(o)), reduce ? 60 : 90); return; }
-    if (S.status === 'lost') { loseMoment().then(() => { busy = false; showState(); }); return; }
+    if (S.status === 'lost') { broche.terminou(S); loseMoment().then(() => { busy = false; showState(); }); return; }
     // chefe vencido: a queda dele é no mapa, e a tela de vitória vem depois
-    recordInfo();   // o recorde vale desde já, mesmo se a pessoa fechar a página no meio da comemoração
+    recordInfo(); broche.terminou(S);   // o recorde e o broche valem desde já, mesmo se a pessoa fechar a página no meio da comemoração
     setTimeout(async () => { await festa(true); Fogo.out(); voltaDaFase({ venceu: true }); }, reduce ? 60 : 90);
   }
   // o: { venceu } quando foi o chefe, ou { blocos } com a última jogada, que sai do placar e vira a ponte do mapa
@@ -3416,11 +3421,17 @@ body.aula .sbar .acts button{position:relative}
     let rec = {};
     try { rec = JSON.parse(localStorage.getItem(REC_KEY)) || {}; } catch (e) {}
     const prev = rec[S.diff] || 0, pts = S.stats.points;
-    S.recordInfo = { prev, pts, isNew: pts > prev };
-    if (pts > prev) { rec[S.diff] = pts; try { localStorage.setItem(REC_KEY, JSON.stringify(rec)); } catch (e) {} }
+    S.recordInfo = { prev, pts, isNew: pts > prev && praValer(S) };   // o que se joga no laboratório não mexe no recorde
+    if (S.recordInfo.isNew) { rec[S.diff] = pts; try { localStorage.setItem(REC_KEY, JSON.stringify(rec)); } catch (e) {} }
     return S.recordInfo;
   }
+  // No fim de um teste, no lugar do recorde: ele não conta, e a aventura da pessoa está esperando
+  function voltaHTML() {
+    if (!deTeste(S)) return '<div class="rec">Partida com atalho de teste: não conta</div>';
+    return minhaAventura() ? '<button type="button" class="bfaixa ganhou" data-a="retoma"><span class="bjoias bsaco">' + ARTE.saco + '</span><span><b>Sua aventura está guardada</b><small>Este era um teste. Toque pra voltar pra ela.</small></span></button>' : '<div class="rec">Teste do laboratório: não conta pro recorde</div>';
+  }
   function recordHTML() {
+    if (!praValer(S)) return voltaHTML();
     const R = recordInfo();
     if (R.isNew && R.prev) return '<div class="rec new">NOVO RECORDE!<small>' + num(R.pts) + ' pontos (antes: ' + num(R.prev) + ')</small></div>';
     if (R.isNew) return '<div class="rec new">PRIMEIRO RECORDE!<small>' + num(R.pts) + ' pontos no ' + diffName(S.diff) + '</small></div>';
@@ -3454,7 +3465,7 @@ body.aula .sbar .acts button{position:relative}
     // quanto cada relíquia rendeu (Juros altos rende em moedas, então não entra na disputa)
     const rende = S.relics.map(x => x.id === 'juros' ? 0 : x.pts || 0), melhor = rende.filter(Boolean).length > 1 ? Math.max(...rende) : 0;
     const R = recordInfo();
-    const rec = R.isNew && R.prev ? '<div class="rec new' + H + '" id="vrec">NOVO RECORDE!<small>' + num(R.pts) + ' pontos (antes: ' + num(R.prev) + ')</small></div>'
+    const rec = !praValer(S) ? '<div class="' + H.trim() + '" id="vrec">' + voltaHTML() + '</div>' : R.isNew && R.prev ? '<div class="rec new' + H + '" id="vrec">NOVO RECORDE!<small>' + num(R.pts) + ' pontos (antes: ' + num(R.prev) + ')</small></div>'
       : R.isNew ? '<div class="rec new' + H + '" id="vrec">PRIMEIRO RECORDE!<small>' + num(R.pts) + ' pontos no ' + diffName(S.diff) + '</small></div>'
       : '<div class="rec' + H + '" id="vrec">Seu recorde: <b>' + num(R.prev) + '</b> · faltaram ' + num(R.prev - R.pts) + '</div>';
     const acts = up
@@ -3466,21 +3477,23 @@ body.aula .sbar .acts button{position:relative}
       '<div class="pod"><div class="ped' + H + '" id="vped">' + bobHTML('feliz', true) + '<span class="stand">CAMPEÃO</span></div><div class="tt"><div class="vt' + H + '" id="vt">AVENTURA VENCIDA!</div><div class="vs' + H + '" id="vs">Vale e Minas do Eco no <b>' + diffName(S.diff) + '</b>' + (escolhas() ? ' · rota <b>' + escolhas() + '</b>' : '') + '</div></div></div>' +
       '<div class="build' + H + '" id="vbuild"><h3>COMO VOCÊ VENCEU' + (melhor ? '<small>pontos de cada relíquia</small>' : '') + '</h3><div class="rels">' +
       (S.relics.length ? S.relics.map((x, i) => '<div class="rcard' + (melhor && rende[i] === melhor ? ' melhor' : '') + H + '" id="vr' + i + '" data-raridade="' + C.RELICS[x.id].rarity + '"><i>' + iconSVG(x.id) + '</i><small>' + esc(C.RELICS[x.id].name) + '</small>' + (x.pts ? x.id === 'juros' ? '<span class="coin">' + num(x.pts) + '</span>' : '<b class="kf">+' + num(x.pts) + '</b>' : '') + '</div>').join('') : '<p>Nenhuma relíquia: venceu no braço!</p>') + '</div>' +
-      (ups.length ? '<div class="ups">' + ups.map(([nm, lv], i) => '<span class="' + H + '" id="vu' + i + '">' + esc(nm) + ' <b>nv' + lv + '</b></span>').join('') + '</div>' : '') + '</div>' +
+      (ups.length || Broches.existe(S.broche) ? '<div class="ups">' + (Broches.existe(S.broche) ? '<span class="doBroche">' + broche.mini(S.broche) + 'Broche <b>' + broche.nome(S.broche) + '</b></span>' : '') + ups.map(([nm, lv], i) => '<span class="' + H + '" id="vu' + i + '">' + esc(nm) + ' <b>nv' + lv + '</b></span>').join('') + '</div>' : '') + '</div>' +
       '<div class="score">' + rows.map(([k, val, pre], i) => '<div class="srow' + H + '" id="vs' + i + '"><small>' + k + '</small><i></i><b id="vv' + i + '">' + (animate ? '0' : pre + num(val)) + '</b></div>').join('') +
       '<div class="srow total' + H + '" id="vtot"><small>Pontos na partida</small><i></i><b id="vpts">' + (animate ? '0' : num(st.points)) + '</b></div></div>' +
-      rec + '<div class="vacts' + H + '" id="vacts"><p class="fimProt">O caminho continua, mas por enquanto a aventura termina no Guardião.</p>' + acts + '</div>' +
+      rec + '<div class="bfim' + H + '" id="vbro">' + broche.faixa(S) + '</div><div class="vacts' + H + '" id="vacts"><p class="fimProt">O caminho continua, mas por enquanto a aventura termina no Guardião.</p>' + acts + '</div>' +
       '<details class="' + H + '" id="vdet"><summary>Detalhes da partida</summary>' + statsHTML() + '</details></div>';
     document.body.appendChild(v);
     v.addEventListener('pointerdown', e => { if (!e.target.closest('button,summary,details')) vicSkip = true; });
     v.addEventListener('click', e => {
+      if (e.target.closest('[data-a=retoma]')) return largaTeste();
+      if (e.target.closest('[data-a=broches]')) { Sfx.init(); Music.start(); Sfx.play('pick'); return partir(); }
       const b = e.target.closest('button[data-v]'); if (!b) return;
       Sfx.init(); Music.start(); Sfx.play('pick');
       const a = b.dataset.v;
       if (a === 'opts') { v.remove(); showOptions(); return; }
       settings.diff = a === 'up' ? up : S.diff;          // a próxima run já vem nessa dificuldade
       try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (err) {}
-      startRun();
+      partir();
     });
     if (animate) playVictory(v, id, rows, ups.length);
   }
@@ -3550,7 +3563,7 @@ body.aula .sbar .acts button{position:relative}
       Sfx.play('won'); party(rec, 30, 1.3, 0);
     }
     await w(450); if (!alive()) return;
-    show($('vacts'), 'vfade'); show($('vdet'), 'vfade');
+    show($('vbro'), 'vfade'); show($('vacts'), 'vfade'); show($('vdet'), 'vfade');
     v.querySelectorAll('.h').forEach(el => el.classList.remove('h'));
     const mb = v.querySelector('button.main'); if (mb) mb.focus({ preventScroll: true });
   }
@@ -3564,7 +3577,7 @@ body.aula .sbar .acts button{position:relative}
       '<div class="sub">' + why + ' Faltaram <b>' + num(falta) + '</b> pontos' + (joias ? ' ou <b>' + joias + '</b> ' + (joias > 1 ? 'cristais' : 'cristal') : '') + '.</div>' +
       '<div class="qbar"><i class="fill" id="qfill"></i><i class="gap" style="width:' + ((1 - pct) * 100) + '%"></i><i class="seg"></i><span class="now">' + num(S.score) + '</span><span class="flag">' + num(S.target) + '</span></div>' +
       '<div class="sub" style="font-size:17px">' + ondeParou() + ' · ' + num(S.stats.points) + ' pontos na aventura</div>' +
-      recordHTML() + '</div>' +
+      recordHTML() + '<div class="bfim">' + broche.faixa(S) + '</div></div>' +
       '<div class="acts"><button class="main" data-a="new" type="button">Nova aventura</button><div class="row2"><button data-a="same" type="button">Repetir esta</button><button data-a="opts" type="button">Opções</button></div></div>' +
       '<details><summary>Detalhes da partida e dificuldade</summary>' + statsHTML() + diffPicker() + '</details>';
   }
@@ -3579,6 +3592,7 @@ body.aula .sbar .acts button{position:relative}
     ];
     if (S.colorsOn) items.push(['Linhas de uma cor', st.mono]);
     if (escolhas()) items.push(['Rota', escolhas()]);
+    if (Broches.existe(S.broche)) items.push(['Broche', broche.nome(S.broche)]);
     items.push(['Pontos na partida', num(st.points)]);
     items.push(['Moedas ganhas', st.coins]);
     items.push(['Melhorias', st.ups || 0]);
@@ -3618,7 +3632,7 @@ body.aula .sbar .acts button{position:relative}
         '<div class="acts"><button class="main" data-a="aula" type="button">Aprender jogando</button><button data-a="jasei" type="button">Já sei jogar</button></div>');
       return modal('<h2>Vale e Minas do Eco</h2>' +
         bobRow('feliz', Aula.acabou ? 'Pronto, agora é pra valer! O resto eu explico quando aparecer.' : 'Vença as fases, construa as pontes e atravesse o vale até o chefe!') +
-        '<h3>Dificuldade</h3>' + diffPicker() +
+        '<h3>Dificuldade</h3>' + diffPicker() + '<div class="bfim">' + broche.faixa(null) + '</div>' +
         '<div class="acts"><button class="main" data-a="go" type="button">Começar aventura</button><div class="row2"><button data-a="aula" type="button">Como jogar</button><button data-a="opts" type="button">Opções</button></div></div>');
     }
     if (noMapa()) { E.shopv.hidden = $('premiov').hidden = true; closeModal(); if (!mapa.on) mapa.mostra()(); return; }
@@ -4223,7 +4237,8 @@ body.aula .sbar .acts button{position:relative}
     if (a === 'back') pickCard(null);
     else if (a === 'mochila') {   // aqui ela só mostra o que tem; usar é na partida
       Sfx.play('pick'); buzz(8); amassa(b.firstElementChild);
-      keeperSay('normal', (S.items || []).length ? 'Toque num item pra ver o que ele faz. Na partida, é só abrir a mochila!' : 'Cabem ' + C.CONFIG.bagSize + ' itens aí. Na partida, é só abrir a mochila e usar!');
+      if (Broches.existe(S.broche) && (falouBroche = !falouBroche)) keeperSay('feliz', 'Bonito o broche <b>' + broche.nome(S.broche) + '</b>! Você começou com ' + Broches.comeco(S.broche) + '.');
+      else keeperSay('normal', (S.items || []).length ? 'Toque num item pra ver o que ele faz. Na partida, é só abrir a mochila!' : 'Cabem ' + C.CONFIG.bagSize + ' itens aí. Na partida, é só abrir a mochila e usar!');
     }
     else if (a === 'buy') buySel();
     else if (a === 'reroll') {
@@ -4303,9 +4318,10 @@ body.aula .sbar .acts button{position:relative}
       '<li><b>Dificuldade</b>: Fácil, Normal, Difícil e Brutal mudam só o tamanho das metas.</li>' +
       '<li><b>Melhorias de jogada</b>: cada nível soma Fichas e Mult no seu tipo de jogada (linha deitada, linha em pé, dupla, tripla+, cruz ou linha de cor).</li>' +
       '<li><b>Mochila</b>: cabem ' + C.CONFIG.bagSize + ' itens, comprados na loja, e cada um funciona ' + C.CONFIG.itemUses + ' vezes. O Giro deixa girar a mão toda, o Molde completa uma linha em que faltam até ' + C.CONFIG.moldMax + ' blocos e o Balde pinta uma linha ou coluna inteira.</li>' +
+      '<li><b>Broches</b>: prêmios que ficam com você de uma aventura pra outra. Antes de sair, prenda um na mochila: ele muda o seu começo.</li>' +
       '<li><b>Mapa</b>: as linhas da jogada que vence a fase viram a ponte do rio. Toque num lugar pra ver o que tem lá; quem confirma é sempre o botão. Numa bifurcação só dá pra seguir por um lado.</li>' +
       '<li><b>Moedas</b>: ' + C.CONFIG.rewards[0] + ' na fase inicial e ' + C.CONFIG.rewards[1] + ' na seguinte (o elite paga um bônus), +1 por peça que sobrou (até ' + C.CONFIG.leftoverCap + ') e juros de +1 a cada 5 guardadas (até ' + C.CONFIG.interestCap + ').</li></ul></details>' +
-      (TESTE ? '<h3>Atalhos de teste</h3><p class="small">Com eles, a partida deixa de contar no laboratório.</p><div class="row tight" style="margin-bottom:14px"><button data-a="t-vence" type="button">Quase vencendo</button><button data-a="t-perde" type="button">Quase perdendo</button><button data-a="t-moedas" type="button">+10 moedas</button></div>' : '') +
+      (TESTE && !deTeste(S) ? '<h3>Atalhos de teste</h3><p class="small">Eles só funcionam numa partida começada pelo laboratório, pra nunca mexer na sua aventura.</p>' : TESTE ? '<h3>Atalhos de teste</h3><p class="small">Com eles, a partida deixa de contar no laboratório.</p><div class="row tight" style="margin-bottom:14px"><button data-a="t-vence" type="button">Quase vencendo</button><button data-a="t-perde" type="button">Quase perdendo</button><button data-a="t-moedas" type="button">+10 moedas</button></div>' : '') +
       '<div class="pe"><button class="main" data-a="back" type="button">' + (emAndamento(S) ? 'Voltar pro jogo' : 'Voltar') + '</button></div>');
     E.card.dataset.tela = 'opcoes';
   }
@@ -4314,8 +4330,8 @@ body.aula .sbar .acts button{position:relative}
   // pra experimentar o mapa sem jogar tudo de novo
   const TESTE = location.hash === '#teste';
   function quaseLa(vence) {
-    if (!S || S.status !== 'play' || !S.mapa) return;
-    if (S.lab) S.lab.atalho = true;   // laboratório: não entra nos resultados
+    if (!deTeste(S) || S.status !== 'play' || !S.mapa) return;   // a aventura da pessoa não aceita atalho, venha o pedido de onde vier
+    S.lab.atalho = true;   // não entra nos resultados
     const n = S.n; S.board.fill(-1); S.pid.fill(0); S.combo = S.since = 0;
     if (vence) { for (let c = 1; c < n; c++) { S.board[(n - 1) * n + c] = c % S.numColors; S.pid[(n - 1) * n + c] = 9000 + c; } S.hand = [{ s: 'm1', c: 1 }, { s: 'o2', c: 3 }, null]; S.score = S.target - 10; }
     else { S.hand = [{ s: 'm1', c: 1 }, null, null]; S.left = 0; S.items = []; S.uses = []; }
@@ -4324,15 +4340,29 @@ body.aula .sbar .acts button{position:relative}
 
   function startRun(seed) {
     if (mapa.trocando) return;   // dois toques seguidos: a primeira aventura já está a caminho
-    S = (Lab.outra && Lab.outra(S, seed)) || Mapa.comeca(C.newRun({ seed, colorsOn: settings.colorsOn, numColors: settings.numColors, diff: settings.diff }));
+    S = (Lab.outra && Lab.outra(S, seed)) || Broches.veste(Mapa.comeca(C.newRun({ seed, colorsOn: settings.colorsOn, numColors: settings.numColors, diff: settings.diff })), broche.usa);
+    if (!deTeste(S)) Broches.marca(S);   // é por ela que uma conquista conta uma vez só por aventura
     guarda();
     // tudo que estava na tela some atrás da cortina, e o mapa aparece
     mapa.volta({ novo: true, cor: '#ffc53d' }, () => {
       const vv = $('vicv'); if (vv) vv.remove();
       $('app').classList.remove('gray'); E.board.classList.remove('lose');
       zeraItens(); shopKey = -1; shopSel = null; E.shopv.hidden = $('premiov').hidden = true; busy = false;
-      resetCalc(); renderAll(); closeModal(); hideTip();
-    });
+      resetCalc(); renderAll(); closeModal(); hideTip(); if (broche.aberta) broche.fecha();
+    }).then(() => broche.comecou(S));
+  }
+  // Quem já tem broche escolhe qual leva antes de sair. As aventuras do laboratório repetem o experimento e vão direto
+  function partir(seed) {
+    if (mapa.trocando || broche.aberta) return;
+    const repete = Lab.repetiria && Lab.repetiria(S, seed);
+    if (!repete && deTeste(S) && minhaAventura()) return largaTeste();   // saindo do laboratório com uma aventura esperando: volta pra ela, em vez de começar outra por cima
+    if (!broche.tem || repete) return startRun(seed);
+    abreBroches({ parte: () => startRun(seed) });
+  }
+  // O cartão que estava na frente continua atrás dela. A tela de vitória fica numa camada mais alta, então espera escondida
+  function abreBroches(op) {
+    const v = $('vicv'); hideTip(); vicSkip = true; if (v) v.style.visibility = 'hidden';
+    broche.abre({ ...op, volta() { if (v) v.style.visibility = ''; const f = (v || E.card).querySelector('.bfim'); if (f) f.innerHTML = broche.faixa(S, true); const b = (v || E.card).querySelector('button.main'); if (b) b.focus({ preventScroll: true }); } });
   }
 
   // ---------- Forja e Baú ----------
@@ -4398,7 +4428,7 @@ body.aula .sbar .acts button{position:relative}
   // quando ela abre. Um tipo novo de encontro ganha uma linha aqui; o resto é com mapa/regioes.js.
   const TELAS = {
     fase: {
-      entra() { E.shopv.hidden = true; joiaDeAgora(); zeraItens(); resetCalc(); renderAll(); E.hand.style.visibility = 'hidden'; },
+      entra() { broche.viu(S); E.shopv.hidden = true; joiaDeAgora(); zeraItens(); resetCalc(); renderAll(); E.hand.style.visibility = 'hidden'; },
       abre() {
         E.hand.style.visibility = ''; renderHand(true); Sfx.play('deal'); dica(); coachFirst();
         const id = Apoio.dica(S, seen); if (id) coach(id, ...DICAS_DA_FASE[id]());   // uma só: a regra do chefe, a da região ou o que a pessoa carrega, nessa ordem
@@ -4416,12 +4446,30 @@ body.aula .sbar .acts button{position:relative}
   const mapa = window.MapaTela($('mapav'), {
     estado: () => S, guarda, num, vibra: vibe, reduz: reduce,
     liga() { Sfx.init(); Music.start(); }, som: Sfx.play,
-    entrou: tela => TELAS[tela].entra(), abriu: tela => TELAS[tela].abre(),
+    entrou: tela => { broche.recolhe(); TELAS[tela].entra(); }, abriu: tela => TELAS[tela].abre(),
     fim: () => showVictory(), opcoes: () => showOptions(), balcao: sobeBalcao,
     viagens: () => viagens, viajou() { viagens++; try { localStorage.setItem(VIAGENS, viagens); } catch (e) {} },
-    coberto: () => !E.modal.hidden || !E.coach.hidden || !!$('vicv') || !!Lab.aberto || !$('premiov').hidden,
+    coberto: () => !E.modal.hidden || !E.coach.hidden || !!$('vicv') || !!Lab.aberto || !$('premiov').hidden || broche.aberta,
     dica: (id, cara, texto, onde) => coach(id, cara, texto, null, onde) ? new Promise(r => { aoFecharDica = r; }) : Promise.resolve(),
   });
+
+  // ---------- Broches da mochila ----------
+  // O que foi ganho mora neste aparelho, fora da partida: vale pra todas as próximas aventuras. As regras e a tela estão em broches/
+  const BROCHES_KEY = 'minas-do-eco-2-broches', Broches = window.Broches;
+  const broche = window.BrochesTela($('brochev'), {
+    le() { try { return JSON.parse(localStorage.getItem(BROCHES_KEY)); } catch (e) { return null; } },
+    poe(d) { try { localStorage.setItem(BROCHES_KEY, JSON.stringify(d)); } catch (e) {} },
+    veterano() { try { return !!localStorage.getItem(REC_KEY); } catch (e) { return false; } },
+    bob: bobHTML, som: Sfx.play, vibra: vibe, faiscas: burst, amassa, reduz: reduce,
+    // a fita espera a vez dela: nada na frente, nenhuma conta correndo e nenhuma cena do mapa tocando
+    livre() {
+      if (document.hidden || !E.modal.hidden || !E.coach.hidden || !E.shopv.hidden || !$('premiov').hidden || $('sumv') || $('vicv') || Lab.aberto || broche.aberta || document.querySelector('.mcortina')) return false;
+      if (mapa.on) { const m = mapa.espia(); return !m.ocupado && !m.tocando; } return !busy && !!S && S.status === 'play';
+    },
+    mochila: () => mapa.on ? null : bagBtn,
+  });
+  // a mochilinha com o broche preso nela
+  const comPino = svg => S && Broches.existe(S.broche) ? '<i class="comPino">' + svg + broche.mini(S.broche) + '</i>' : svg;
 
   E.card.addEventListener('click', e => {
     const gBtn = e.target.closest('button[data-g]');
@@ -4446,8 +4494,9 @@ body.aula .sbar .acts button{position:relative}
     const a = b.dataset.a;
     Sfx.init();
     Music.start();
-    if (a === 'go' || a === 'new') startRun();
-    else if (a === 'same') startRun(S.seed);
+    if (a === 'go' || a === 'new' || a === 'broches') partir();
+    else if (a === 'same') partir(S.seed);
+    else if (a === 'retoma') largaTeste();
     else if (a === 'nextsong') { Music.next(); }
     else if (a === 'clearsongs') { MusicDB.clear().then(() => Music.load()).then(() => { if (!E.modal.hidden && $('optMusic')) showOptions(); }); }
     else if (a === 'resettips') {
@@ -4460,13 +4509,13 @@ body.aula .sbar .acts button{position:relative}
     else if (a === 'aula') Aula.comeca();
     else if (a === 'jasei') { sabeJogar(); showState(); }
     else if (a === 'back') showState();
-    else if (a === 't-moedas') { if (S) { if (S.lab) S.lab.atalho = true; S.coins += 10; guarda(); renderHUD(); if (mapa.on) mapa.mostra()(); showState(); } }
+    else if (a === 't-moedas') { if (deTeste(S)) { S.lab.atalho = true; S.coins += 10; guarda(); renderHUD(); if (mapa.on) mapa.mostra()(); showState(); } }
     else if (a === 't-vence' || a === 't-perde') { quaseLa(a === 't-vence'); showState(); }
     else if (a === 'apply') {
       // já tem partida em andamento: o primeiro toque só pergunta
       if (emAndamento(S) && !b.dataset.certeza) { b.dataset.certeza = 1; b.classList.add('perigo'); b.textContent = 'Apagar a atual? Toque de novo'; Sfx.play('miss'); return; }
       const seed = parseInt($('optSeed').value.replace(/\D/g, ''), 10);
-      startRun(seed > 0 ? seed : undefined);
+      partir(seed > 0 ? seed : undefined);
     }
   });
   E.modal.addEventListener('click', e => { if (e.target === E.modal && E.card.dataset.tela === 'opcoes') showState(); });   // tocar fora das Opções volta
@@ -4664,26 +4713,27 @@ body.aula .sbar .acts button{position:relative}
         else t = C.gaps(S, sel.axis, sel.i).length === S.n ? 'Essa linha está vazia.' : 'Essa linha já está toda ' + COR_F[cor] + '.';
       } else if (saida) { forte = true; t = saida.pintaBloco && !(saida.turn || saida.lines.length || saida.paint || saida.trade) ? 'Pinte com o Balde e use o bloquinho!' : saida.bloco.length && !S.hand.some(Boolean) ? 'Última chance: use o bloquinho!' : saida.bloco.length ? 'Nenhuma peça cabe. Use o bloquinho!' : saida.turn || saida.lines.length || saida.trade ? (S.hand.some(Boolean) ? 'Nenhuma peça cabe. Abra a mochila!' : 'Última chance: abra a mochila!') : 'Só o Balde e o Molde juntos te salvam!'; }
       else if (S.livre && !S.hand.some(p => p && C.fits(S, p.s))) { forte = true; t = 'Gire uma peça pra ela caber!'; }
-      else t = ensina ? 'Cada item vale ' + C.CONFIG.itemUses + ' usos. Toque num pra usar.' : recado;
+      else t = ensina ? 'Cada item vale ' + C.CONFIG.itemUses + ' usos. Toque num pra usar.' : !bagMenu.hidden && Broches.existe(S.broche) ? doBroche() : recado;
     }
     diz(t, forte);
   }
   function avisaItem(t) { clearTimeout(avisoT); diz(t, true); Sfx.play('miss'); avisoT = setTimeout(dica, 1500); }
 
   // ---------- Botão da mochila e menu ----------
-  function fechaMochila() { bagMenu.hidden = true; bagBtn.setAttribute('aria-expanded', 'false'); if (ensina) { ensina = false; dica(); } }
+  function fechaMochila() { bagMenu.hidden = true; bagBtn.setAttribute('aria-expanded', 'false'); ensina = false; dica(); }
+  const doBroche = () => 'Broche ' + broche.nome(S.broche) + ': ' + Broches.resumo(S.broche);
+  function contaBroche() { if (!Broches.existe(S.broche)) return; clearTimeout(avisoT); diz(doBroche()); Sfx.play('pick'); buzz(8); balanca(); avisoT = setTimeout(dica, 2200); }
   const pronto = () => uso === 'troca' || !!sel && (uso === 'molde' || (uso === 'balde' && cor >= 0 && C.canPaint(S, sel.axis, sel.i, cor)));
   function desenhaItens() {
     if (!S) return;
     desenhaBloco();
     const it = S.items || [], play = S.status === 'play', aberta = !bagMenu.hidden, um = ultimaMao(), gira = girando(), ok = pronto();
     // o botão: a mochila fechada, sem mostrar os itens; aberta com o menu aberto; "Cancelar" com um item na mão
-    const h = uso ? ARTE[uso] + '<span>Cancelar</span>' : aberta ? ARTE.aberta + '<span>Fechar</span>'
-      : ARTE.saco + '<span>' + (it.length ? 'Mochila' : 'Vazia') + '</span>';
+    const h = uso ? ARTE[uso] + '<span>Cancelar</span>' : comPino(aberta ? ARTE.aberta : ARTE.saco) + '<span>' + (aberta ? 'Fechar' : it.length ? 'Mochila' : 'Vazia') + '</span>', pino = Broches.existe(S.broche);
     if (bagBtn.dataset.h !== h) { bagBtn.dataset.h = h; bagBtn.innerHTML = h; }
-    bagBtn.className = 'tool ' + (uso ? IT[uso].cls + ' chosen' : 'pack') + (((saida && (saida.turn || saida.lines.length || saida.paint || saida.trade || saida.pintaBloco)) || um) && !uso && !aberta ? ' danger' : '');
-    bagBtn.disabled = !uso && !(play && it.length);
-    bagBtn.setAttribute('aria-label', uso ? 'Cancelar ' + C.ITEMS[uso].name : it.length ? 'Mochila: ' + it.map((id, k) => C.ITEMS[id].name + ', ' + nUsos(C.usesLeft(S, k))).join('; ') : 'Mochila vazia');
+    bagBtn.className = 'tool ' + (uso ? IT[uso].cls + ' chosen' : 'pack') + (((saida && (saida.turn || saida.lines.length || saida.paint || saida.trade || saida.pintaBloco)) || um) && !uso && !aberta ? ' danger' : '') + (pino && !uso && !it.length ? ' soPino' : '');
+    bagBtn.disabled = !uso && !(play && (it.length || pino));   // vazia, mas com broche: o toque conta o que ele deu
+    bagBtn.setAttribute('aria-label', uso ? 'Cancelar ' + C.ITEMS[uso].name : it.length ? 'Mochila: ' + it.map((id, k) => C.ITEMS[id].name + ', ' + nUsos(C.usesLeft(S, k))).join('; ') : 'Mochila vazia' + (pino ? ', com o broche ' + broche.nome(S.broche) : ''));
     okBtn.hidden = !ok; $('pockets').classList.toggle('duo', ok);
     if (ok) okBtn.querySelector('span').textContent = uso === 'troca' ? 'Trocar' : 'Pronto';
     if (ok) okBtn.setAttribute('aria-label', uso === 'troca' ? 'Trocar a mão' : uso === 'molde' ? 'Pronto: completar a linha' : 'Pronto: pintar a linha de ' + COR[cor]);
@@ -4707,13 +4757,14 @@ body.aula .sbar .acts button{position:relative}
     Sfx.init(); hideTip();
     if (uso) { larga(); Sfx.play('back'); renderHand(); dica(); return; }
     if (!bagMenu.hidden) { fechaMochila(); Sfx.play('back'); desenhaItens(); balanca(); return; }
-    const it = S.items || [], n = C.CONFIG.bagSize;
+    const it = S.items || [], n = C.CONFIG.bagSize; if (!it.length) return contaBroche();
     bagMenu.innerHTML = Array.from({ length: n }, (_, k) => {
       const st = ' style="--d:' + (n - 1 - k) * 35 + 'ms;--dx:' + (n - k) * 70 + '%"', id = it[k];
       return id ? '<button type="button" class="tool ' + IT[id].cls + '" data-item="' + id + '" aria-label="' + C.ITEMS[id].name + ', ' + nUsos(C.usesLeft(S, k)) + '"' + st + '>' + ARTE[id] + '<span>' + C.ITEMS[id].name + '</span>' + pinos(C.usesLeft(S, k)) + '</button>' : '<button type="button" class="tool vazio" disabled' + st + '>Vazio</button>';
     }).join('');
     bagMenu.hidden = false; bagBtn.setAttribute('aria-expanded', 'true');
-    if (settings.tips && !seen.mochila) { markSeen('mochila'); ensina = true; dica(); }   // primeiro contato: o recado fica na linha das contas, sem abrir outra janela
+    if (settings.tips && !seen.mochila) { markSeen('mochila'); ensina = true; }   // primeiro contato: o recado fica na linha das contas, sem abrir outra janela
+    dica();
     Sfx.play('abre', { n: it.length }); buzz(8); desenhaItens(); balanca();
   });
   bagMenu.addEventListener('click', e => { const b = e.target.closest('[data-item]'); if (!b) return; fechaMochila(); pegaItem(b.dataset.item); });
@@ -4883,7 +4934,7 @@ body.aula .sbar .acts button{position:relative}
     const { axis, i } = sel, antes = S.score, ks = C.gaps(S, axis, i), c = C.moldColor(S, axis, i), de = bagBtn.getBoundingClientRect();
     busy = true; clearTimeout(avisoT);
     const l = sel, ev = C.mold(S, axis, i);
-    credita(ev);
+    credita(ev); broche.viu(S, ev);
     hideForecast(true);
     uso = null; sel = null; saida = null; diz('');
     E.hand.classList.add('quiet'); desenhaItens(); faisca('molde');
@@ -5043,13 +5094,14 @@ body.aula .sbar .acts button{position:relative}
   // Com um item escolhido, ela se abre e ele aparece apagado no lugar em que vai entrar
   function malaHTML() {
     const it = S.items || [], novo = shopSel && shopSel.kind === 'g' && C.canBuyItem(S, shopSel.k) ? shopSel.k : '', max = C.CONFIG.bagSize;
-    return '<button type="button" class="mochi pack" data-s="mochila" aria-label="Sua mochila: ' + it.length + ' de ' + max + ' itens">' + (novo ? ARTE.aberta : ARTE.saco) + '</button>' + Array.from({ length: max }, (_, k) => {
+    return '<button type="button" class="mochi pack" data-s="mochila" aria-label="Sua mochila: ' + it.length + ' de ' + max + ' itens">' + comPino(novo ? ARTE.aberta : ARTE.saco) + '</button>' + Array.from({ length: max }, (_, k) => {
       const tem = k < it.length, id = tem ? it[k] : k === it.length ? novo : '';
       if (!id) return '<span class="eslot" aria-hidden="true"></span>';
       return tem ? '<button type="button" class="bolso ' + IT[id].cls + '" data-bolso="' + k + '" aria-label="' + C.ITEMS[id].name + ', ' + nUsos(C.usesLeft(S, k)) + '. Ver detalhes">' + MINI[id] + '<em>' + C.ITEMS[id].name + '</em>' + pinos(C.usesLeft(S, k)) + '</button>'
         : '<span class="bolso vaga ' + IT[id].cls + '" aria-hidden="true">' + MINI[id] + '<em>' + C.ITEMS[id].name + '</em>' + pinos(C.CONFIG.itemUses) + '</span>';
     }).join('');
   }
+  let falouBroche = false;   // tocar na mochila da loja reveza: o broche, depois como se usa um item
   const mochilaHTML = () => '<div class="malas"><p class="cap"><span>Sua mochila</span><b' + (cheia() ? ' class="cheio"' : '') + '>' + (S.items || []).length + ' de ' + C.CONFIG.bagSize + '</b></p><div class="mala">' + malaHTML() + '</div></div>';
   const vendaHTML = () => '<div class="venda" role="group" aria-label="Itens à venda">' + Object.keys(C.ITEMS).filter(id => !C.ITEMS[id].needsColors || S.colorsOn).map(id => {
     const v = C.ITEMS[id];
@@ -5260,13 +5312,29 @@ body.aula .sbar .acts button{position:relative}
 
   // ---------- Partida guardada ----------
   // Fica só neste aparelho. Se a página recarregar (ou o celular fechar a aba), a partida volta de onde parou.
-  const SAVE_KEY = 'minas-do-eco-2-partida';
+  // As do laboratório têm uma gaveta só delas: testar alguma coisa nunca apaga a aventura da pessoa, que fica esperando na outra
+  const SAVE_KEY = 'minas-do-eco-2-partida', LAB_KEY = 'minas-do-eco-2-partida-lab';
   const emAndamento = T => !!T && T.status !== 'lost' && T.status !== 'victory';
+  function deTeste(T) { return !!T && !!T.lab && !!T.lab.cfg && T.lab.cfg.id !== 'jogo'; }
+  function praValer(T) { return !!T && !deTeste(T) && !(T.lab && T.lab.atalho); }   // conta pro recorde. A mesma regra vale pros broches (vale, em broches.js)
+  const boa = T => !!T && T.v === 3 && emAndamento(T) && Mapa.serve(T), lida = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  let saindo = false;   // a página vai recarregar pra largar o teste: ele não pode voltar pra gaveta na saída
   function guarda() {
-    if (Aula.ativa) return;   // a partida de verdade já está guardada
-    try { if (emAndamento(S)) localStorage.setItem(SAVE_KEY, JSON.stringify(S)); else localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    if (Aula.ativa || saindo) return;   // a partida de verdade já está guardada
+    // Acabou: o recorde e o broche são contados no mesmo instante em que ela sai da gaveta. Fechar a página no meio da conta dos pontos não perde nada
+    if (S && !emAndamento(S)) { recordInfo(); broche.terminou(S); }
+    const k = deTeste(S) ? LAB_KEY : SAVE_KEY;
+    try { if (emAndamento(S)) localStorage.setItem(k, JSON.stringify(S)); else localStorage.removeItem(k); } catch (e) {}
   }
-  function guardada() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return null; } }
+  // Um teste aberto no meio volta primeiro. Acabou o teste, quem volta é a aventura da pessoa
+  function guardada() {
+    let T = lida(SAVE_KEY), L = lida(LAB_KEY);
+    if (deTeste(T)) { L = L || T; T = null; try { localStorage.setItem(LAB_KEY, JSON.stringify(L)); localStorage.removeItem(SAVE_KEY); } catch (e) {} }   // de quando as duas dividiam a mesma gaveta
+    return boa(L) && !L.lab.fim ? L : T;
+  }
+  // A aventura da pessoa que está esperando enquanto a tela é do laboratório, ou null. E o caminho de volta pra ela
+  function minhaAventura() { if (S && !deTeste(S)) return null; const T = lida(SAVE_KEY); return boa(T) && !deTeste(T) ? T : null; }
+  function largaTeste() { saindo = true; try { localStorage.removeItem(LAB_KEY); } catch (e) {} location.reload(); }
   addEventListener('pagehide', guarda);
   document.addEventListener('visibilitychange', () => { if (document.hidden) guarda(); });
 
@@ -5283,6 +5351,7 @@ body.aula .sbar .acts button{position:relative}
       // partida aberta de quando cabiam 3: o que sobra volta em moedas
       while (S.items.length > C.CONFIG.bagSize) S.coins += C.ITEMS[S.items.pop()].price;
       if (S.uses) S.uses = S.uses.slice(0, S.items.length);
+      if (!deTeste(S)) Broches.marca(S);   // partida guardada de antes de existir a marca
       checaSaida();   // voltou bem na hora em que nenhuma peça cabia: a mochila ainda pode salvar
       Mapa.confere(S);   // só por garantia: o que já foi pago não é pago de novo
     }
@@ -5297,9 +5366,13 @@ body.aula .sbar .acts button{position:relative}
   window.Jogo = {
     estado: () => S, guarda, cores: COLORS, reduz: reduce, som: Sfx.play, liga() { Sfx.init(); }, base: document.getElementById('app'),
     ocupado: () => busy, arrastando: () => !!drag, tutorial: () => Aula.ativa, teste: quaseLa, pausa: () => { if (drag) endDrag(); hideTip(); closeCoach(); },
+    // o que este aparelho já ganhou, e a cena de ganhar só pra ver (nada fica guardado)
+    broches: { dados: () => broche.dados(), progresso: id => broche.progresso(id), avanca: id => broche.avanca(id), troca: id => broche.troca(id), zera: () => broche.zera(), cena: ids => abreBroches({ demo: ids }) },
+    minha: () => minhaAventura(), largaTeste,
     redesenha() { joiaDeAgora(); checaSaida(); renderAll(true); dica(); },
     // o que está na frente da pessoa agora, pra saber de quem é o tempo que passa
     onde() {
+      if (broche.aberta) return 'broches';
       if (!E.modal.hidden) return 'pausa'; if (!E.coach.hidden) return 'dicas'; if (document.querySelector('.mcortina')) return 'transicao'; if ($('sumv')) return 'placar'; if ($('vicv')) return 'fim';
       if (!$('premiov').hidden) return 'loja';
       if (mapa.on) { const m = mapa.espia(); return m.espiando ? 'loja' : m.ocupado || m.tocando ? 'transicao' : 'mapa'; } if (!E.shopv.hidden) return 'loja';
@@ -5307,23 +5380,24 @@ body.aula .sbar .acts button{position:relative}
     },
     // troca a partida por uma que o laboratório montou: abre o tabuleiro (fase isolada) ou o mapa (aventura)
     joga(T) {
-      if (mapa.trocando) return false; vicRun++; closeCoach(); hideTip(); S = T; guarda();
+      if (mapa.trocando || !deTeste(T)) return false;   // por esta porta só entra teste
+      broche.some(); if (broche.aberta) broche.fecha(); vicRun++; closeCoach(); hideTip(); S = T; guarda();
       const limpa = () => { for (const id of ['vicv', 'sumv']) { const v = $(id); if (v) v.remove(); } $('app').classList.remove('gray'); E.board.classList.remove('lose'); $('bar').classList.remove('full', 'near'); Fogo.out(true); zeraItens(); shopKey = -1; shopSel = null; E.shopv.hidden = $('premiov').hidden = true; E.shopv.classList.remove('baixa'); E.shopv.inert = false; busy = false; hudKey = ''; resetCalc(); renderAll(); closeModal(); };
       if (S.mapa.dentro) mapa.cortina(innerWidth / 2, innerHeight / 2, '#34d399', () => { mapa.some(); limpa(); TELAS.fase.entra(); }).then(() => {
         TELAS.fase.abre(); if (S !== T) return;
         if (S.status === 'lost') return after();   // nenhuma peça da primeira mão cabe e não há item que salve
         checaSaida(); if (saida) { renderHand(); dica(); }
-      }); else mapa.volta({ novo: true, cor: '#ffc53d' }, limpa);
+      }); else mapa.volta({ novo: true, cor: '#ffc53d' }, limpa).then(() => { if (S === T && S.mapa.trilha.length === 1 && !S.mapa.r) broche.comecou(S); });
       return true;
     },
   };
   if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data ? hot.data : {});
 }
 </script>
-<script src="lab/tela/dados.js?v=mina3"></script>
-<script src="lab/tela/medidor.js?v=mina3"></script>
-<script src="lab/tela/graficos.js?v=mina3"></script>
-<script src="lab/tela/resultados.js?v=mina3"></script>
-<script src="lab/tela/painel.js?v=mina3"></script>
+<script src="lab/tela/dados.js?v=broches1"></script>
+<script src="lab/tela/medidor.js?v=broches1"></script>
+<script src="lab/tela/graficos.js?v=broches1"></script>
+<script src="lab/tela/resultados.js?v=broches1"></script>
+<script src="lab/tela/painel.js?v=broches1"></script>
 </body>
 </html>

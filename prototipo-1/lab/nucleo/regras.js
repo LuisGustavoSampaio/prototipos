@@ -4,7 +4,7 @@
 // O jogo nunca é editado: os valores são trocados na memória enquanto o experimento vale (aplica) e voltam depois (restaura).
 (function (root) {
   'use strict';
-  const node = typeof module !== 'undefined' && module.exports, M = node ? require('../../mapa/mapa.js') : root.Mapa, C = M.nucleo;
+  const node = typeof module !== 'undefined' && module.exports, M = node ? require('../../mapa/mapa.js') : root.Mapa, C = M.nucleo, B = node ? require('../../broches/broches.js') : root.Broches;
   const copia = x => JSON.parse(JSON.stringify(x)), ONDE = {}, NOS = {};   // em que região cada lugar está, e os valores originais dele
   M.REGIOES.forEach((R, r) => { for (const id in R.nos) if (!(id in ONDE)) { ONDE[id] = r; NOS[id] = copia(R.nos[id]); } }); const noDe = l => M.REGIOES[ONDE[l]].nos[l];
 
@@ -41,6 +41,8 @@
     { id: 'reliquias', onde: 'partida', grupo: 'Build', rotulo: 'Relíquias', tipo: 'lista', opcoes: nomes(C.RELICS), max: C.CONFIG.maxRelics, original: [], poe: (S, v) => { S.relics = v.map(id => ({ id, x: 0 })); } },
     { id: 'itens', onde: 'partida', grupo: 'Build', rotulo: 'Consumíveis', tipo: 'lista', opcoes: nomes(C.ITEMS), max: C.CONFIG.bagSize, repete: true, original: [], poe: (S, v) => { S.items = v.slice(); S.uses = v.map(() => C.CONFIG.itemUses); } },
     { id: 'niveis', onde: 'partida', grupo: 'Build', rotulo: 'Melhorias de jogada', tipo: 'niveis', opcoes: nomes(C.PLAYS), max: 9, original: {}, poe: (S, v) => { for (const k in v) S.levels[k] = v[k]; } },
+    // por último, pra somar com o que veio antes. Não depende do que a pessoa já ganhou no jogo
+    { id: 'broche', onde: 'partida', grupo: 'Partida', rotulo: 'Broche', tipo: 'escolha', opcoes: { '': 'Nenhum', ...nomes(B.BROCHES, 'nome') }, original: '', poe: (S, v) => { B.veste(S, v); } },
   ];
   // Um tabuleiro já cheio: sobram as duas linhas de cima e uns buracos estreitos. Nenhuma linha está pronta
   const APERTADO = ['........', '........', 'A.BB.C.D', 'AE.F.CCD', '.EE.FF.D', 'GG.HH.II', 'J.KK.LL.', 'JJK.MM.L'];
@@ -120,8 +122,10 @@
     carta('so-folego', 'Só Fôlego', '', { reliquias: ['folego'] }), carta('so-fragil', 'Só Fragilidade', '', { reliquias: ['fragil'] }), carta('so-avalanche', 'Só Avalanche', '', { reliquias: ['avalanche'] }),
     carta('so-recicla', 'Só Reciclagem', '', { reliquias: ['recicla'] }), carta('so-pacto', 'Só Pacto', '', { reliquias: ['pacto'] }), carta('so-troca', 'Só Troca', '', { itens: ['troca'] }),
   ];
+  // Uma aventura com cada broche, ganho ou não
+  const COM_BROCHE = B.ORDEM.map(id => nova({ id: 'br-' + id, nome: 'Broche ' + B.BROCHES[id].nome, nota: B.detalhe(id), modo: 'aventura', broche: id }));
   const AVENTURA = [nova({ id: 'aventura', nome: 'Aventura', nota: 'O caminho inteiro. As cartas novas podem aparecer nas lojas do Bob.', modo: 'aventura' })];
 
-  const Regras = { PARAMS, LUGARES, PRONTAS, SOLO, AVENTURA, nova, limpa, assinatura, aplica, restaura, com, monta, valores, semente, buildAleatoria, get valendo() { return valendo; } };
+  const Regras = { PARAMS, LUGARES, PRONTAS, SOLO, COM_BROCHE, AVENTURA, nova, limpa, assinatura, aplica, restaura, com, monta, valores, semente, buildAleatoria, get valendo() { return valendo; } };
   if (node) module.exports = Regras; else (root.Lab = root.Lab || {}).Regras = Regras;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

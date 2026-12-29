@@ -1,0 +1,177 @@
+/* A tela dos broches, a fita que avisa e a faixa do fim da aventura.
+   As cores, as fontes, o balcão, a placa e o balão do Bob são os da loja (index.html). Roxo é a cor da mochila.
+   --u, --v e --g: quantos px vale um pixel da arte na mochila, na prateleira e na cena de ganhar (quem calcula é tela.js) */
+#brochev{--u:3px;--v:2.5px;--g:7px;position:fixed;inset:0;z-index:20;display:flex;align-items:center;overflow:hidden;background:var(--bg) repeating-conic-gradient(var(--bg) 0 25%,var(--bg2) 0 50%) 0 0/32px 32px}
+#brochev[hidden],.brevela[hidden],#bfita[hidden]{display:none}
+.bvista{flex:1;height:min(100%,1000px);max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.bpino,.bmini,.bmochila{display:block;flex:none}
+
+/* ---------- A cena: o Bob, a mochila em cima do balcão e o broche na aba ---------- */
+.bcena{position:relative;flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:10px 10px 0;background:#1b3539 repeating-linear-gradient(0deg,transparent 0 38px,rgba(0,0,0,.18) 38px 41px);border:4px solid var(--line);box-shadow:0 6px 0 var(--line);overflow:hidden}
+.bcena .say{flex:none;margin:0;z-index:4;font-size:20px;line-height:1.15;min-height:36px;display:grid;align-items:center;padding:6px 10px 7px}
+.bcena .say::after{left:40px;bottom:-14px;width:14px;height:14px;background:var(--ink);border:0;clip-path:polygon(0 0,100% 0,100% 25%,75% 25%,75% 50%,50% 50%,50% 75%,25% 75%,25% 100%,0 100%)}
+.bpalco{position:relative;flex:1 1 0;min-height:0;display:flex;align-items:flex-end;justify-content:center}
+.bluz{position:absolute;left:calc(50% + 23px - var(--u)*38);bottom:calc(var(--u)*-13);width:calc(var(--u)*76);height:calc(var(--u)*76)}
+.bquem{position:absolute;left:-2px;bottom:-12px;z-index:4}
+.bquem .bob{width:clamp(72px,12.5vh,104px);height:clamp(72px,12.5vh,104px)}
+#brochev .bmala{position:relative;z-index:3;margin:0 0 -13px 46px;padding:0;min-height:0;line-height:0;background:none;border:0;box-shadow:none;transform-origin:50% 100%}
+#brochev .bmala:active:not(:disabled){transform:translateY(2px)}
+#brochev .bmala:disabled{opacity:1;filter:none}
+.bmala::before{content:'';position:absolute;left:5%;right:5%;bottom:calc(var(--u)*-1);height:calc(var(--u)*4);background:rgba(6,17,19,.4);clip-path:polygon(4% 0,96% 0,96% 25%,100% 25%,100% 75%,96% 75%,96% 100%,4% 100%,4% 75%,0 75%,0 25%,4% 25%)}
+.bmochila{position:relative;width:calc(var(--u)*var(--c));height:calc(var(--u)*var(--l))}
+/* o meio da aba: 28 colunas e 18 linhas a partir do canto (LUGAR, em arte.js) */
+.bpreso .bpino,.bvago{position:absolute;left:calc(var(--u)*28);top:calc(var(--u)*18)}
+.bpreso .bpino{width:calc(var(--u)*var(--c));height:calc(var(--u)*var(--l));margin:calc(var(--u)*var(--l)/-2) 0 0 calc(var(--u)*var(--c)/-2);filter:drop-shadow(0 var(--u) 0 rgba(67,50,127,.75))}
+.bvago{display:none;width:calc(var(--u)*16);height:calc(var(--u)*16);margin:calc(var(--u)*-8) 0 0 calc(var(--u)*-8);border:var(--u) dashed rgba(239,232,255,.6)}
+.semBroche .bvago{display:block;animation:bvago 1.2s steps(2) infinite}
+@keyframes bvago{50%{opacity:.45}}
+.bcena .counter{flex:none;height:32px;margin:0 -10px}
+.bcena .sign{bottom:1px}
+
+/* ---------- A ficha: o que ele faz, ou como se ganha ---------- */
+.bficha{flex:none;display:grid;align-content:start;gap:5px;min-height:118px;padding:9px 12px 10px;background:var(--panel);border:3px solid var(--line);box-shadow:inset 3px 3px 0 rgba(255,255,255,.06),0 4px 0 var(--line)}
+.bficha p{margin:0;font-size:20px;line-height:1.1}
+.bficha p b{font-weight:400;color:var(--chips)}
+.bficha .mais{font-size:17px;line-height:1.12;color:var(--mute)}
+.bnome{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:27px}
+.bnome>b{font:400 28px/1 var(--font)}
+.bnome .rar{background:#a98bff}
+.bnome .rar.falta{background:var(--slot);color:var(--mute);font-weight:400}
+
+/* ---------- O progresso: um quadradinho por aventura, verde como as fases vencidas ---------- */
+.bpassos{flex:none;display:inline-flex;align-items:center;gap:5px;padding:2px}
+.bpassos i{display:block;width:12px;height:12px;background:#0a1a1d;box-shadow:inset 0 0 0 2px #2b4d50,0 0 0 2px var(--line)}
+.bpassos i.foi{background:var(--go);box-shadow:inset 2px 2px 0 rgba(255,255,255,.5),inset -2px -2px 0 rgba(0,0,0,.28),0 0 0 2px var(--line)}
+.bpassos i.agora{animation:bencaixa .38s cubic-bezier(.25,1.5,.5,1) .34s backwards}
+@keyframes bencaixa{0%{transform:translateY(-15px) scale(1.7);opacity:0}55%{transform:scale(1.25,.7);opacity:1;filter:brightness(2.4)}100%{transform:none}}
+.bconta{flex:none;display:inline-flex;align-items:center;gap:8px}
+.bconta em,.blinha em,.bfaixa.fina em{font-style:normal;font-size:18px;line-height:1;color:var(--mute);white-space:nowrap}
+/* o broche que ainda falta vai ganhando cor de baixo pra cima. --f: onde o corte está; --a: onde estava antes desta aventura */
+.benche{display:block;clip-path:inset(var(--f) 0 0 0)}
+.benche.agora{animation:benche .5s steps(6) .5s backwards}
+@keyframes benche{from{clip-path:inset(var(--a) 0 0 0)}}
+.bjoias>i{display:grid;font-style:normal}
+.bjoias>i>*{grid-area:1/1}
+
+/* ---------- A prateleira ---------- */
+.bprat{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;height:clamp(88px,15.5vh,122px)}
+#brochev .bvaga{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;padding:5px 2px 6px;min-height:0;background:linear-gradient(#0d2023,#14302f);border:3px solid var(--line);box-shadow:inset 0 -3px 0 #a98bff,inset 2px 2px 0 rgba(255,255,255,.07),0 4px 0 var(--line);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.bvaga>i{display:grid;place-items:center;font-style:normal}
+.bvaga .bpino{width:calc(var(--v)*var(--c));height:calc(var(--v)*var(--l));filter:drop-shadow(0 3px 0 rgba(6,17,19,.6))}
+.bvaga b{font:400 18px/1 var(--font)}
+/* o broche está na mochila: ele continua aqui, com um visto, pra não parecer trancado */
+.bfeito{position:absolute;right:4px;top:4px;width:21px;height:21px;background:var(--go);border:2px solid var(--line);box-shadow:inset 2px 2px 0 rgba(255,255,255,.4);animation:okIn .22s cubic-bezier(.25,1.8,.5,1)}
+.bfeito::after{content:'';position:absolute;left:3px;top:3px;width:11px;height:11px;background:#06251a;clip-path:polygon(0 45%,18% 45%,18% 63%,36% 63%,36% 45%,54% 45%,54% 27%,72% 27%,72% 9%,100% 9%,100% 36%,82% 36%,82% 54%,64% 54%,64% 72%,46% 72%,46% 91%,27% 91%,27% 73%,0 73%)}
+#brochev .bvaga.posto{background:#2a2348;box-shadow:inset 0 0 0 2px #a98bff,inset 0 -5px 0 #a98bff,0 4px 0 var(--line)}
+.bvaga.falta .bpino{filter:none}
+.bvaga.posto b{color:#e9e0ff}
+#brochev .bvaga.falta{background:#0c1e21;box-shadow:inset 0 -3px 0 #28494b,0 4px 0 var(--line);color:#7f9d9c}
+.bvaga.falta>i::after{content:'?';grid-area:1/1;font:700 calc(var(--v)*9)/1 var(--font);color:#4b7275}
+.bvaga>i>*{grid-area:1/1}
+.bvaga.andando>i::after{content:none}
+#brochev .bvaga.andando{color:#b9cfce}
+#brochev .bvaga.falta.olha{box-shadow:inset 0 0 0 2px #7f9d9c,inset 0 -5px 0 #7f9d9c,0 4px 0 var(--line)}
+.bacts{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:8px}
+.bacts button{min-height:56px}
+.bacts .main{font-size:27px}
+/* o broche no caminho entre a prateleira e a mochila */
+.bvoa{position:fixed;z-index:30;pointer-events:none;will-change:transform}
+.bvoa .bpino{width:100%;height:100%;filter:drop-shadow(0 6px 0 rgba(6,17,19,.45))}
+
+/* ---------- A cena de ganhar ---------- */
+.brevela{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:12px;background:rgba(9,8,22,.95);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;animation:bvem .16s steps(3)}
+@keyframes bvem{from{opacity:0}}
+.bnovo{display:grid;justify-items:center;text-align:center;gap:8px;max-width:340px}
+.bnovo p{margin:0}
+.btit{font-size:clamp(42px,14vw,58px);line-height:1;color:var(--chips);white-space:nowrap;text-shadow:3px 3px 0 var(--line),-3px 3px 0 var(--line),3px -3px 0 var(--line),-3px -3px 0 var(--line),0 7px 0 var(--line);animation:bbate .34s cubic-bezier(.2,1.6,.4,1) .3s both}
+.bgrande{position:relative;display:grid;place-items:center;width:calc(var(--g)*28);height:calc(var(--g)*25)}
+.bgrande .bpino{position:relative;width:calc(var(--g)*var(--c));height:calc(var(--g)*var(--l));filter:drop-shadow(0 var(--g) 0 rgba(6,17,19,.7));animation:bcai .5s linear both}
+.braio{position:absolute;left:50%;top:50%;width:calc(var(--g)*44);height:calc(var(--g)*44);margin:calc(var(--g)*-22) 0 0 calc(var(--g)*-22);background:repeating-conic-gradient(rgba(255,197,61,.3) 0 12deg,transparent 12deg 30deg);-webkit-mask:radial-gradient(circle,#000 0 34%,rgba(0,0,0,.55) 34% 47%,rgba(0,0,0,.25) 47% 60%,transparent 60%);mask:radial-gradient(circle,#000 0 34%,rgba(0,0,0,.55) 34% 47%,rgba(0,0,0,.25) 47% 60%,transparent 60%);animation:bgira 9s steps(60) infinite,bvem .3s steps(4) .28s both}
+@keyframes bgira{to{rotate:360deg}}
+/* cai, amassa no chão, clareia e assenta */
+@keyframes bcai{0%{transform:translateY(-62vh) scale(.8,1.2)}52%{transform:translateY(0) scale(.92,1.1)}60%{transform:translateY(5%) scale(1.22,.76);filter:brightness(2.2)}76%{transform:translateY(-7%) scale(.94,1.09);filter:brightness(1.5)}90%{transform:scale(1.04,.96)}100%{transform:none}}
+@keyframes bbate{from{transform:scale(1.9);opacity:0}}
+.bnovo>b{font:400 40px/1 var(--font);animation:bsobe .2s steps(4) .44s both}
+.bpor{font-size:19px;line-height:1.1;color:#c9b6ff;animation:bsobe .2s steps(4) .52s both}
+.befe{font-size:23px;line-height:1.15;animation:bsobe .2s steps(4) .6s both}
+.befe b{font-weight:400;color:var(--chips)}
+.bnovo small{margin-top:10px;font-size:18px;color:var(--mute);animation:bsobe .2s steps(4) .8s both,bchama 1.2s steps(2) 1.2s infinite}
+@keyframes bsobe{from{transform:translateY(10px);opacity:0}}
+@keyframes bchama{50%{opacity:.45}}
+
+/* ---------- A fita: avisa sem parar o jogo e nunca pega toque ---------- */
+#bfita{position:fixed;left:50%;top:calc(max(9px,env(safe-area-inset-top)) + 54px);z-index:19;translate:-50% 0;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 16px);padding:4px 11px 6px 7px;background:#3a2f5e;color:#efe8ff;border:3px solid var(--line);box-shadow:inset 0 0 0 2px #a98bff,0 4px 0 rgba(6,17,19,.55);font-size:19px;line-height:1;white-space:nowrap;pointer-events:none}
+#bfita .bmini{width:21px;height:21px}
+#bfita .bpassos i{width:13px;height:13px}
+#bfita b{font-weight:400;color:var(--chips)}
+#bfita.porCima{z-index:45}
+#bfita.naMala{left:auto;top:auto;translate:none;transform-origin:92% 100%}
+#bfita.naMala::after{content:'';position:absolute;right:22px;bottom:-9px;width:12px;height:9px;background:var(--line);clip-path:polygon(0 0,100% 0,100% 34%,75% 34%,75% 67%,60% 67%,60% 100%,40% 100%,40% 67%,25% 67%,25% 34%,0 34%)}
+#bfita.vai{animation:bfita 2.7s linear both}
+@keyframes bfita{0%{transform:translateY(12px) scale(.6);opacity:0}5%{transform:translateY(-3px) scale(1.06);opacity:1}8%,92%{transform:none;opacity:1}100%{transform:translateY(10px) scale(.7);opacity:0}}
+
+/* ---------- A faixa do fim da aventura ---------- */
+.bfim{display:grid;width:100%}
+.bfim:empty{display:none}
+.bfaixa.quieta{animation:none!important}
+.bfaixa{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:11px;margin-top:6px;padding:7px 10px 8px;border:3px dashed var(--slot);text-align:left;font:400 19px/1.1 var(--font);animation:recin .3s cubic-bezier(.25,1.6,.5,1)}
+.bfaixa b{display:block;font-weight:400}
+.bfaixa small{display:block;margin-top:2px;font-size:17px;line-height:1.1;color:var(--mute)}
+.bfaixa small b{display:inline;color:var(--chips)}
+.blinha{display:flex;align-items:center;gap:9px}
+.blinha em{margin-left:auto}
+/* embaixo de um broche novo, o próximo objetivo numa linha */
+.bfaixa.fina{grid-template-columns:auto auto minmax(0,1fr);gap:10px;margin-top:6px;padding:4px 10px 6px;font-size:18px}
+.bfaixa.fina em{text-align:right}
+.bjoias{display:flex}
+.bjoias .bpino{width:36px;height:auto}
+.bjoias .bpino+.bpino{margin-left:-13px}
+.bjoias.bsaco svg{display:block;width:40px;height:auto}
+button.bfaixa.ganhou{min-height:0;border:3px solid var(--line);background:#3a2f5e;color:var(--ink);box-shadow:inset 0 0 0 2px #a98bff,inset 0 -5px 0 #231b3d,0 4px 0 var(--line);animation:newrec .45s cubic-bezier(.2,1.6,.4,1) .95s both,glowr .4s steps(2) 4 1.4s}
+.bfaixa.ganhou>span>b{font-size:22px;color:var(--chips)}
+.bfaixa.ganhou small{color:#d9ccff}
+.bfaixa.ganhou .bjoias .bpino{width:45px}
+/* na vitória ela divide a tela com muita coisa: mais baixa, e da largura do resto */
+#vbro,#vicv #vrec{width:100%}
+#vicv .bfaixa{margin-top:7px;padding:4px 10px 6px}
+#vicv .bfaixa .bjoias .bpino{width:36px}
+
+#card:has(.bfaixa){overflow-x:hidden}   /* a faixa chega maior que o cartão: sem isto, piscava uma barra de rolagem */
+
+/* ---------- O broche na mochilinha da partida e da loja ----------
+   A mochilinha tem 16 × 15 e o broche 7 × 7, no canto de baixo. Mochila vazia fica apagada, mas o broche não */
+.comPino{position:relative;display:inline-grid;line-height:0}
+.comPino>.bmini{position:absolute;left:56.25%;top:53.3%;width:43.75%!important;height:46.7%!important;filter:none}
+.tool.soPino{background:#10292c;box-shadow:inset 0 0 0 2px #28494b;color:#97b3b4}
+.tool.soPino svg:not(.bmini){opacity:.33;filter:grayscale(1)}
+#vicv .ups .doBroche{display:inline-flex;align-items:center;gap:5px}
+#vicv .ups .doBroche .bmini{width:14px;height:14px}
+
+/* ---------- Telas baixas e estreitas ---------- */
+@media(max-height:700px){
+ .bvista{gap:9px}
+ .bcena .say{font-size:18px;min-height:32px;padding:4px 9px 5px}
+ .bcena .counter{height:25px}
+ .bcena .sign{font-size:17px;padding:2px 17px 3px}
+ .bficha{min-height:104px;padding:7px 10px 8px;gap:3px}
+ .bnome{min-height:24px}
+ .bnome>b{font-size:25px}
+ .bficha p{font-size:18px}
+ .bficha .mais{font-size:16px}
+ .bacts button{min-height:50px}
+}
+@media(max-width:345px){.blinha{gap:7px}.blinha em{display:none}.bvaga b{font-size:17px}#bfita{font-size:18px}.bfaixa{gap:9px}.bfaixa small{font-size:16px}.bfaixa.ganhou>span>b{font-size:19px}.bfaixa.ganhou .bjoias .bpino{width:36px}}
+/* derrota em tela baixa: o Bob cede o lugar da faixa, e o botão de jogar de novo continua à vista */
+@media(max-height:700px){.qa:has(.bfaixa) .bob{width:76px;height:76px}.qa:has(.bfaixa) .rec{margin-top:3px;padding:4px}.qa .bfaixa{margin-top:3px}#card:has(.bfaixa) .acts{margin-top:11px}
+ #card:has(>.bfim .bfaixa) .bobrow{margin-bottom:0}#card:has(>.bfim .bfaixa) .bobrow .bob{width:66px;height:66px}#card:has(>.bfim .bfaixa) .say{margin-bottom:12px;font-size:17px;line-height:1.2;padding:6px 9px}#card:has(>.bfim .bfaixa) h3{margin:10px 0 6px}#card:has(>.bfim .bfaixa)>.small{margin-bottom:4px}#card:has(>.bfim .bfaixa)>h2{font-size:36px;margin-bottom:8px}}
+/* a tela mais baixa com tudo ao mesmo tempo: recorde novo, broche novo e progresso */
+@media(max-height:600px){.qa:has(.fina) .bob{width:52px;height:52px}.qa:has(.fina) .rec.new{font-size:24px}.qa:has(.fina) .rec.new small{font-size:17px}}
+/* celular deitado: a cena de um lado, as escolhas do outro */
+@media(orientation:landscape) and (max-height:520px){
+ .bvista{max-width:900px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;column-gap:12px}
+ .bcena{grid-row:1/4}
+ .bficha{min-height:0}
+ .bnovo{grid-template-columns:auto auto;max-width:none;column-gap:22px;justify-items:start;text-align:left}
+ .bgrande{grid-row:1/6}
+}
+@media(prefers-reduced-motion:reduce){.bvoa{display:none}}
