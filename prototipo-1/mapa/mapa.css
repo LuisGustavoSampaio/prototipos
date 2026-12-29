@@ -87,6 +87,18 @@
 .rota b{font:400 24px/1 var(--font)}
 .rota span{display:flex;align-items:center;gap:8px;font-size:19px;line-height:1;color:var(--ink);white-space:nowrap}
 .rota em{font-style:normal}
+/* Forja ou Baú: em vez de peças e moedas, o que cada um dá */
+.rota small{font-size:18px;line-height:1;color:var(--ink);text-wrap:balance}
+#mapav .rota.forja{--rc:#ffb35c;background:#4a3026}
+#mapav .rota.forja[aria-pressed=true]{background:#714528}
+#mapav .rota.bau{--rc:#5ff0e4;background:#173f49}
+#mapav .rota.bau[aria-pressed=true]{background:#1d606b}
+/* o nome da região, ao chegar. Não segura ninguém */
+.mtitulo{position:absolute;left:0;right:0;top:63%;display:grid;justify-items:center;pointer-events:none;text-align:center;text-shadow:3px 3px 0 var(--line),-3px 3px 0 var(--line),3px -3px 0 var(--line),-3px -3px 0 var(--line);animation:mtitulo 2.5s ease-out both}
+.mtitulo small{font-size:24px;line-height:1;color:#5ff0e4}
+.mtitulo b{font:400 46px/1 var(--font);color:#fff}
+@keyframes mtitulo{0%{opacity:0;transform:translateY(10px)}12%,74%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.mtitulo{animation:none}}
 .rota em.ruim{color:#ffb3a3}
 .rota .coin{font:400 19px/1 var(--font);gap:4px;color:var(--chips)}
 .rota .coin::before{width:13px;height:13px}

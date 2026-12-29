@@ -7,6 +7,8 @@
   // A travessia, em milésimos, contados de quando o mapa aparece. É a vitória virando caminho:
   // os blocos da última jogada voam pro rio e viram tábuas, o jogador corre por cima e a névoa abre do outro lado.
   // Um toque na tela acelera tudo (nada é cortado). Quem já viu duas vezes vê mais depressa.
+  // O portão: o chefe cai, os blocos da última jogada acendem os oito cristais do arco e as portas se abrem. Um toque acelera do mesmo jeito.
+  const ABERTURA = { cai: 420, voa: 820, cada: 62, voo: 430, abre: 1830, porta: 620, fim: 2560 };
   const TRAVESSIA = { voa: 110, cada: 58, voo: 350, bandeira: 430, corre: 470, corrida: 1030, camera: 400, nevoa: 800, abre: 950, fim: 1590 }, PRESSA = 5, REPETIDA = 1.3;
 
   // J, o que o jogo empresta:
@@ -20,10 +22,11 @@
     el.innerHTML = '<canvas class="mmundo" aria-hidden="true"></canvas><div class="mnos"></div>' +
       '<div class="mtopo"><span class="coin" id="mapaMoedas" aria-label="Moedas">0</span><button type="button" class="mprog" data-m="chefe"></button><button type="button" class="gear" data-m="opcoes" aria-label="Opções">' + document.getElementById('optBtn').innerHTML + '</button></div>' +
       '<button type="button" class="mvai" data-m="eu" aria-label="Voltar pra onde estou" hidden></button><section class="mpainel" aria-live="polite"></section>';
+    const chefao = () => lista.find(v => v.no.tipo === 'chefe'), MUNDOS = { mina: root.Mina };   // sem `mundo` na região, é o Vale
     const $ = s => el.querySelector(s), tela = $('.mmundo'), ctx = tela.getContext('2d'), nosEl = $('.mnos'), P = $('.mpainel'), moedas = $('#mapaMoedas'), prog = $('.mprog'), aMim = $('.mvai');
     const som = (n, a) => J.som(n, a || {}), tabuleiro = document.getElementById('app'), nevoa = A.criaNevoa();
 
-    let on = false, vez = 0, ocupado = false, tocando = false, espiando = false, reg = null, mundo = null, sel = null, rota = null, altoPainel = 0;
+    let on = false, vez = 0, ocupado = false, tocando = false, espiando = false, reg = null, mundo = null, portal = null, sel = null, rota = null, altoPainel = 0;
     let U = 2, d = 1, W = 0, H = 0, cx = 0, dx = 0, alt = V.ALTO;   // U: quantos px da tela vale um pixel da arte
     let nos = {}, lista = [], pontes = {}, andados = [], po = [], raf = 0, ultimo = 0, conta = 0, suja = true, tremor = 0, sopra = false;
     const cam = { y: 0, para: null, v: 0, solta: false };       // para: aonde ela vai sozinha. v: embalo do dedo. solta: quem manda é o jogador
@@ -46,8 +49,8 @@
     }
     function mede() {
       if (!el.clientWidth) return; const r = M.regiao(partida()), antes = [U, W, H, dx].join(); escala();
-      if (reg !== r) { reg = r; mundo = null; monta(); } if (!mundo || mundo.w < W + 6) mundo = V.cria(reg, W);
-      if (antes === [U, W, H, dx].join() && tela.width === W) return;
+      const outra = reg !== r; if (outra) { reg = r; mundo = null; monta(); } if (!mundo || mundo.w < W + 6) { mundo = (MUNDOS[reg.mundo] || V).cria(reg, W); nevoa.mundo(mundo); }
+      if (!outra && antes === [U, W, H, dx].join() && tela.width === W) return;
       tela.width = W; tela.height = H + 1; ctx.imageSmoothingEnabled = false; tela.style.width = W * U + 'px'; tela.style.height = (H + 1) * U + 'px'; tela.style.left = dx + 'px'; alt = mundo.alto;
       for (const v of lista) { const L = A.lugar(v.no.tipo), s = v.b.style; s.left = dx + (cx + v.x - MEIO - L.largo / 2 - 2) * U + 'px'; s.top = (v.y - L.alto - 2) * U + 'px'; s.width = (L.largo + 4) * U + 'px'; s.height = (L.alto + 16) * U + 'px'; }
       suja = true;
@@ -71,17 +74,21 @@
       const S = partida(), aqui = M.aqui(S), estou = ondeEstou(S), frente = M.adiante(S, aqui), t = S.mapa.trilha, livres = M.livres(S), viva = !!J.estado();
       for (const v of lista) {
         const e = M.estado(S, v.id), foi = v.id in S.mapa.fez, fase = M.tipo(S, v.id).tela === 'fase';
-        Object.assign(v, { visual: e, modo: e === 'perdido' ? 'perdido' : foi && fase ? 'feito' : 'vivo', comigo: fase && v.id === estou, bandeira: 1, foco: false, seta: viva && !espiando && livres.includes(v.id) && v.id !== estou, cara: '', pula: 0, treme: 0, acordado: true, parado: J.reduz });
-        if (v.no.tipo === 'chefe') { v.chefe = viva ? M.ficha(S, v.id).chefe : 'ninguem'; v.cor = (A.CHEFES[v.chefe] || A.CHEFES.ninguem).cor; v.vencido = S.status === 'victory'; }
-        v.b.disabled = !viva; v.b.setAttribute('aria-label', rotulo(S, v, e, estou));
+        Object.assign(v, { visual: e, modo: e === 'perdido' ? 'perdido' : foi && (fase || M.TIPOS[v.no.tipo].gratis) ? 'feito' : 'vivo', comigo: fase && v.id === estou, bandeira: 1, foco: false, seta: viva && !espiando && livres.includes(v.id) && v.id !== estou, cara: '', pula: 0, treme: 0, acordado: true, parado: J.reduz });
+        if (v.no.tipo === 'chefe') { v.chefe = viva ? M.ficha(S, v.id).chefe : 'ninguem'; v.cor = (A.CHEFES[v.chefe] || A.CHEFES.ninguem).cor; v.vencido = foi; v.aoLado = v.no.vai.length > 0; }   // com um portão atrás, a bandeira fica do lado da passagem
+        if (v.no.tipo === 'portao') v.portao = arco(M.aqui(S) === 'chefe' && viva && S.mapa.fez.chefe != null ? S.mapa.pontes : null);
+        v.b.disabled = !viva; v.b.hidden = v.no.tipo === 'portao' && !livres.includes(v.id); v.b.setAttribute('aria-label', rotulo(S, v, e, estou));   // com o chefe de pé na frente, quem responde ao toque é ele
       }
       // O Bob está sempre na loja que vem a seguir. Ninguém sabe como ele chega antes
       const lojas = lista.filter(v => v.no.tipo === 'loja'), bob = lojas.find(v => v.id === aqui) || lojas.filter(v => frente.has(v.id)).pop() || lojas.find(v => v.id in S.mapa.fez); if (bob) bob.cara = 'normal';
       pontes = {}; for (const k of reg.constroi || []) if (mundo.cruza[k]) { const l = A.tabuas(mundo.cruza[k], (S.mapa.pontes || {})[k] || [[0, 1, 2, 3, 4, 0, 1, 2]]); pontes[k] = { c: mundo.cruza[k], l, n: l[l.length - 1].i + 1, prontas: (S.mapa.pontes || {})[k] ? 99 : 0, afunda: [], brilho: 0 }; }
       andados = (nos[aqui] ? t : [...t, estou]).slice(1).map((id, i) => [t[i] + '>' + id, 1]);
       const [x, y] = pe(estou); Object.assign(eu, { no: estou, x, y, vis: true, anda: false, lado: 0, salto: 0, estica: 0, cara: '', seta: viva && aqui !== estou });
+      portal = arco((S.mapa.antes[S.mapa.antes.length - 1] || {}).pontes);   // o portão por onde se entrou nesta região, com as cores daquela jogada
       nevoa.frente = frenteDe(S); nevoa.sopro = 0; nevoa.feito = -1e9; sopra = false; moedas.textContent = J.num(S.coins); po = []; tremor = 0; passos(S); suja = true;
     }
+    // O arco com as cores da última limpeza: um cristal por bloco. Sem ela, apagado e fechado
+    function arco(pontes) { const l = pontes && pontes['chefe>portao']; return l ? { cores: Array.from({ length: 8 }, (_, i) => T.CORES[l[0][i % l[0].length]] || AMARELO), acesos: 8, abre: 1, brilho: 0 } : { cores: [AMARELO], acesos: 0, abre: 0, brilho: 0 }; }
     function rotulo(S, v, e, estou) {
       const F = M.ficha(S, v.id), onde = v.id === estou ? 'você está aqui' : { aqui: 'você está aqui', feito: 'concluído', livre: 'dá pra ir agora', longe: 'mais à frente', perdido: 'caminho abandonado' }[e];
       return F.nome + ', ' + onde + (F.meta && e !== 'feito' ? '. Meta ' + F.meta + ', ' + F.pecas + ' peças' + (F.tipo === 'chefe' ? '' : ', ' + (F.premio + F.extra) + ' moedas') : '');
@@ -91,13 +98,13 @@
       const l = M.passos(S), falta = M.faltam(S), prox = l.findIndex(p => !p.foi); prog.hidden = !J.estado();
       prog.innerHTML = l.map((p, i) => p.chefe ? '' : '<i class="' + (p.foi ? 'foi' : i === prox ? 'agoraVai' : '') + '"></i>').join('') + '<span class="cav' + (l[prox] && l[prox].chefe ? ' agoraVai' : '') + '"></span>';
       prog.setAttribute('aria-label', (falta ? (falta > 1 ? 'Faltam ' + falta + ' fases' : 'Falta 1 fase') + ' até o chefe' : 'O chefe é a próxima fase') + '. Ver o chefe');
-      const Q = A.CHEFES[(lista.find(v => v.no.tipo === 'chefe') || {}).chefe] || A.CHEFES.ninguem, F = folha(11, 9), antes = papel(F.g); letras(0, 0, ['.kkkkkkkkk.', 'kwwwwwwwwwk', 'kwwwwwwwwwk', 'kwkkwwwkkwk', 'kweewwweewk', 'kwwwwkwwwwk', '.kwwwwwwwk.', '.kwkwkwkwk.', '.kkkkkkkkk.'], { k: LINHA, w: Q.cor, e: Q.olho }); papel(antes); A.usa(ctx); prog.querySelector('.cav').appendChild(F.c);
+      const Q = A.CHEFES[(chefao() || {}).chefe] || A.CHEFES.ninguem, F = folha(11, 9), antes = papel(F.g); letras(0, 0, ['.kkkkkkkkk.', 'kwwwwwwwwwk', 'kwwwwwwwwwk', 'kwkkwwwkkwk', 'kweewwweewk', 'kwwwwkwwwwk', '.kwwwwwwwk.', '.kwkwkwkwk.', '.kkkkkkkkk.'], { k: LINHA, w: Q.cor, e: Q.olho }); papel(antes); A.usa(ctx); prog.querySelector('.cav').appendChild(F.c);
     }
 
     // ==================== Câmera ====================
     const limita = y => entre(y, 0, Math.max(0, alt - H + altoPainel / U));
     // O enquadramento de cada parada: de onde eu vim até pra onde posso ir, tudo em cima do painel
-    function quadroDe(id, painel = altoPainel) { const [a, b] = reg.nos[id].quadro, livre = H - painel / U, m = entre((livre - (b - a)) * .6, 12, 46); return entre(a - m, 0, Math.max(0, alt - H + painel / U)); }
+    function quadroDe(id, painel = altoPainel) { const N = reg.nos[id], [a, b] = N.depois && id in partida().mapa.fez ? N.depois : N.quadro, livre = H - painel / U, m = entre((livre - (b - a)) * .6, 12, 46); return entre(a - m, 0, Math.max(0, alt - H + painel / U)); }
     const repouso = () => quadroDe(M.aqui(partida()));
     function foco() {
       if (!sel || sel === 'rotas' || sel === eu.no) return cam.solta && !altoPainel ? limita(cam.y) : repouso();
@@ -123,11 +130,11 @@
     }
     let espiao = null;   // onde estão os olhos do chefe na tela, pra dar pra tocar neles
     function desenha(t) {
-      if (!mundo || tela.width !== W) return; const S = J.estado(), px = v => R(v * U * d) / d, treme = tremor > .3 ? R((Math.random() * 2 - 1) * tremor) : 0, y0 = Math.floor(cam.y), ch = lista[0];
+      if (!mundo || tela.width !== W) return; const S = J.estado(), px = v => R(v * U * d) / d, treme = tremor > .3 ? R((Math.random() * 2 - 1) * tremor) : 0, y0 = Math.floor(cam.y), ch = chefao();
       tela.style.transform = 'translate3d(0,' + -px(cam.y - y0) + 'px,0)'; nosEl.style.transform = 'translate3d(0,' + px(-cam.y) + 'px,0)';
       // enquanto o chefe está fora da tela, os olhos dele aparecem na névoa: do lado do caminho no começo, entre as duas rotas mais adiante
       const yE = 38, longe = entre((cam.y - 150) / 70) * entre(nevoa.em(y0 + yE) * 1.6 - .25), xE = R(50 * entre((cam.y - 300) / 70)); espiao = longe > .3 && S ? naTela(MEIO + xE, cam.y + yE) : null;
-      A.pinta({ ctx, W, H: H + 1, cam: y0 + treme, cx, M: mundo, nos: lista, pontes: Object.values(pontes), andados, aceso: rota && !tocando ? M.aqui(partida()) + '>' + rota : null, eu, sel: rota || sel, po, N: nevoa, sopra, espreita: ch && ch.vencido ? 0 : longe, espiaX: xE, espiaY: yE, chefe: ch && ch.chefe, reduz: J.reduz }, t);
+      A.pinta({ ctx, W, H: H + 1, cam: y0 + treme, cx, M: mundo, nos: lista, pontes: Object.values(pontes), andados, aceso: rota && !tocando ? M.aqui(partida()) + '>' + rota : null, eu, sel: rota || sel, po, N: nevoa, sopra, espreita: ch && ch.vencido ? 0 : longe, espiaX: xE, espiaY: yE, chefe: ch && ch.chefe, porta: portal, reduz: J.reduz }, t);
       const longeDeMim = eu.y - 6 > cam.y + H - altoPainel / U || eu.y - 30 < cam.y; if (aMim.hidden === (!!S && !ocupado && longeDeMim)) aMim.hidden = !aMim.hidden;
     }
 
@@ -164,7 +171,7 @@
       if (id === 'rotas') return painelRotas(S);
       const F = M.ficha(S, id), vou = podeIr(id), foi = id in S.mapa.fez, perdido = F.estado === 'perdido', porta = M.naPorta(S) && id === M.aqui(S);
       const aviso = perdido ? 'Esse caminho ficou pra trás.' : foi && F.tela === 'fase' ? 'Vencida com <b>' + J.num(F.fez || 0) + ' pontos</b>.' : foi ? (vou ? 'Continua aberta até você seguir caminho.' : 'Você já passou por aqui.') : F.aviso;
-      const nums = F.tela === 'fase' && !foi && !perdido ? '<div class="tnum"><div><small>Meta</small><b>' + J.num(F.meta) + '</b></div><div><small>Peças</small><b>' + F.pecas + '</b></div>' + (F.tipo === 'chefe' ? '' : '<div><small>Prêmio</small>' + moeda(F.premio + F.extra) + '</div>') + '</div>' : '';
+      const nums = F.tela === 'fase' && !foi && !perdido ? '<div class="tnum"><div><small>Meta</small><b>' + J.num(F.meta) + '</b></div><div><small>Peças</small><b>' + F.pecas + '</b></div>' + (F.final ? '' : '<div><small>Prêmio</small>' + moeda(F.premio + F.extra) + '</div>') + '</div>' : '';
       const acao = vou ? (porta && M.rotas(S).length ? botao('rotas', 'Ver caminhos', 'leve') : '') + botao('vai', foi ? 'Voltar pra loja' : F.botao) : botao('volta', 'Voltar', 'leve');
       if (F.tela !== 'fase' && !perdido) return '<div class="mpr"><div><b>' + F.nome + '</b><small>' + aviso + '</small></div></div><div class="mpl so">' + acao + '</div>';
       return '<div class="mpt"><b>' + F.nome + '</b>' + (F.perigo && !foi && !perdido ? '<span class="perigo p' + F.perigo + '" role="img" aria-label="Dificuldade ' + F.perigo + ' de 4">' + [1, 2, 3, 4].map(i => '<i' + (i <= F.perigo ? ' class="on"' : '') + '></i>').join('') + '</span>' : '') + '</div>' + (aviso ? '<p>' + aviso + '</p>' : '') + '<div class="mpl' + (nums ? '' : ' so') + '">' + nums + acao + '</div>';
@@ -172,6 +179,8 @@
     // As duas rotas de uma vez, com o que muda entre elas. Na porta da loja (ou de dentro dela) é só consulta
     function painelRotas(S) {
       const l = M.rotas(S).map(id => M.ficha(S, id)), escolhe = !espiando && M.livres(S).length > 1, mesma = l.every(F => F.meta === l[0].meta);
+      if (l.every(F => M.TIPOS[F.tipo].gratis)) return '<div class="mpr"><div><b>Escolha a rota</b><small>Um prêmio grátis. A outra se fecha.</small></div>' + (rota ? botao('vai', 'Seguir') : '') + '</div><div class="rotas">' +
+        l.map(F => '<button type="button" class="rota ' + F.tipo + '" data-m="rota" data-id="' + F.id + '" aria-pressed="' + (rota === F.id) + '"><b>' + F.nome + '</b><small>' + F.aviso + '</small></button>').join('') + '</div>';
       return '<div class="mpr"><div><b>' + (escolhe ? 'Escolha a rota' : 'Depois da loja') + '</b><small>' + (mesma ? 'Meta de ' + J.num(l[0].meta) + ' nas duas' : 'Metas diferentes') + '</small></div>' +
         (espiando ? botao('balcao', 'Voltar pra loja') : !escolhe ? botao('porta', 'Voltar') : rota ? botao('vai', 'Seguir') : '') + '</div><div class="rotas">' +
         l.map(F => '<button type="button" class="rota ' + F.tipo + '" data-m="rota" data-id="' + F.id + '" aria-pressed="' + (rota === F.id) + '"><b>' + M.curto(S, F.id) + '</b><span><em' + (F.menos ? ' class="ruim"' : '') + '>' + F.pecas + ' peças</em>' + moeda(F.premio + F.extra) + '</span></button>').join('') + '</div>';
@@ -194,7 +203,8 @@
       if (minha !== vez) return; chega(v); await dorme(150); if (minha !== vez) return;
       // a escolha vale a partir daqui, e já fica guardada antes de a tela trocar
       const t = M.entra(S, id); J.guarda(); if (!t) { ocupado = tocando = false; le(); oferece(); return; }
-      const c = naTela(v.x, v.y - 10); await cortina(c.x, c.y, v.cor, () => { some(); J.entrou(t, id); }); J.abriu(t, id);
+      const c = naTela(v.x, v.y - 10); if (t === 'portao') { J.entrou(t, id); let toca; await cortina(c.x, c.y, v.cor, () => { toca = mostra({ novo: true }); }); return toca(); }
+      await cortina(c.x, c.y, v.cor, () => { some(); J.entrou(t, id); }); J.abriu(t, id);
     }
     function chega(v) {
       const [x, y] = pe(v.id); Object.assign(eu, { no: v.id, x, y, anda: false, lado: 0, salto: 0 }); if (M.TIPOS[v.no.tipo].tela === 'fase') v.comigo = true; tremor = J.reduz ? 0 : 1.6; suja = true;
@@ -210,9 +220,9 @@
     function mostra(o = {}) {
       const S = J.estado(), minha = ++vez, chave = S && S.mapa.travessia; el.hidden = false; on = tabuleiro.inert = true; vel = 1; ocupado = tocando = false; espiando = !!o.espia; dedo = null; filme = null; fila = [];
       recolhe(); el.classList.toggle('vitrine', !S); mede(); le(); cam.solta = false; cam.v = 0;
-      if (chave) { S.mapa.travessia = null; J.guarda(); }   // a partir daqui ela já foi vista: recarregar no meio mostra a ponte pronta
+      const abriu = S && S.mapa.abre; if (chave || abriu) { S.mapa.travessia = null; S.mapa.abre = false; J.guarda(); }   // a partir daqui a cena já foi vista: recarregar no meio mostra a ponte pronta, ou o portão aberto
       const anima = !J.reduz && S; let toca = null;
-      if (anima && o.novo) toca = estreia(minha); else if (anima && chave) toca = travessia(chave, minha, o); else if (anima && o.concluiu) toca = conclusao(o.concluiu); else if (S && o.venceu) toca = queda(minha);
+      if (anima && o.novo) toca = estreia(minha); else if (anima && chave) toca = travessia(chave, minha, o); else if (anima && abriu) toca = abertura(minha, o); else if (anima && o.concluiu) toca = conclusao(o.concluiu); else if (S && o.venceu) toca = queda(minha);
       if (S && !filme && !o.novo && !o.venceu) { oferece({ parada: true, sozinho: false }); vaiCam(repouso(), true); if (chave) brilha(pontes[chave]); } else if (!S) vaiCam(repouso(), true);
       A.usa(ctx); desenha(performance.now()); ultimo = 0; if (!raf) raf = requestAnimationFrame(quadro);
       return async () => {
@@ -221,17 +231,40 @@
       };
     }
     function some() { vez++; on = tabuleiro.inert = false; el.hidden = true; fila = []; po = []; filme = null; dedo = null; ocupado = tocando = espiando = false; recolhe(); }
-    async function conselho(S) { if (S.mapa.trilha.length === 1) await J.dica('mapa', 'feliz', 'Vença a fase pra atravessar o rio! A caveira lá em cima mostra quanto falta pro chefe.', 'bottom'); else if (M.livres(S).length > 1) await J.dica('bifurca', 'lambendo', 'Dois caminhos, e só dá pra ir por um. O de elite paga mais, mas tem menos peças!', 'bottom'); }
+    async function conselho(S) { if (S.mapa.trilha.length === 1 && !S.mapa.r) await J.dica('mapa', 'feliz', 'Vença a fase pra atravessar o rio! A caveira lá em cima mostra quanto falta pro chefe.', 'bottom'); else if (M.livres(S).length > 1 && M.TIPOS[M.lugar(S, M.livres(S)[0]).tipo].gratis) await J.dica('premios', 'lambendo', 'Só dá pra levar um! A Forja fortalece o que você já faz. O Baú traz uma relíquia nova.', 'bottom'); else if (M.livres(S).length > 1) await J.dica('bifurca', 'lambendo', 'Dois caminhos, e só dá pra ir por um. O de elite paga mais, mas tem menos peças!', 'bottom'); }
 
     // Aventura nova: a câmera desce do chefe até a primeira parada, e o jogador chega andando pela estrada
     function estreia(minha) {
-      const curta = J.viagens() > 1, k = 'inicio>primeira', c1 = repouso(), ch = lista[0], id = eu.no; ocupado = true; ch.acordado = false; nos[id].comigo = false; eu.seta = false; eu.no = null; eu.vis = false; andados = [];
+      const S = J.estado(), curta = J.viagens() > 1 || S.mapa.r > 0, k = 'inicio>' + reg.nos.inicio.vai[0], c1 = repouso(), ch = chefao(), id = eu.no; if (S.mapa.r) titulo(); ocupado = true; ch.acordado = false; nos[id].comigo = false; eu.seta = false; eu.no = null; eu.vis = false; andados = [];
       vaiCam(curta ? c1 : 0, true);
       return async () => {
         if (!curta) { await dorme(200); if (minha !== vez) return; ch.acordado = true; ch.treme = 1; som('mRonco'); J.vibra([30, 40, 50]); await dorme(420); ch.treme = 0; if (minha !== vez) return; leva(1150, q => { cam.y = leva1(0, c1, entra(q)); }); await dorme(620); }
-        ch.acordado = true; if (minha !== vez) return; eu.vis = eu.anda = true; const n = mundo.trilhas[k].length, [x0, y0] = mundo.trilhas[k][0]; let foot = -1; pof(x0, y0 - 8, '#46b56a', 22, 1.3); pof(x0, y0 - 14, '#1a8c69', 12, 1);   // numa tela larga dá pra ver: ele sai do meio da mata
+        ch.acordado = true; if (minha !== vez) return; eu.vis = eu.anda = true; const n = mundo.trilhas[k].length, [x0, y0] = mundo.trilhas[k][0]; let foot = -1; if (!mundo.frente) { pof(x0, y0 - 8, '#46b56a', 22, 1.3); pof(x0, y0 - 14, '#1a8c69', 12, 1); }   // numa tela larga dá pra ver: ele sai do meio da mata
         await leva(760, q => { const f = q * (2 - q), i = Math.floor(f * n / 22); naTrilha(k, f); andados = [[k, f]]; if (i !== foot && q < 1) { foot = i; som('mPasso', { i }); pof(eu.x, eu.y, '#e9c27a', 2, .4); } }); if (minha !== vez) return;
         andados = [[k, 1]]; chega(nos[id]); eu.seta = true; await dorme(180);
+      };
+    }
+
+    // O nome da região, uma vez, por cima do mapa. Some sozinho e não segura ninguém
+    function titulo() { const e = document.createElement('div'); e.className = 'mtitulo'; e.setAttribute('role', 'status'); e.innerHTML = '<small>Região ' + (M.REGIOES.indexOf(reg) + 1) + '</small><b>' + reg.nome + '</b>'; el.appendChild(e); setTimeout(() => e.remove(), 2600); }
+
+    // ---------- O portão ----------
+    function abertura(minha, o) {
+      const S = J.estado(), v = chefao(), p = nos.portao, l = S.mapa.pontes['chefe>portao'], TR = ABERTURA, G = p.portao, PEDRAS = A.cristalDoArco; Object.assign(v, { vencido: false, comigo: true, bandeira: 0 }); Object.assign(G, { acesos: 0, abre: 0 }); p.seta = false; eu.cara = 'susto';
+      P.innerHTML = painel(S, 'portao'); const c1 = quadroDe('chefe', P.offsetHeight); ocupado = true; vel = J.viagens() > 3 ? REPETIDA : 1; vaiCam(c1, true); nevoa.frente = -90;
+      const blocos = l.flatMap((f, j) => f.map((cor, i) => ({ i, f: j, cor: T.CORES[cor] || AMARELO, x: MEIO, w: 9, h: 9 }))), voam = partidaDosBlocos(blocos, o.blocos), F = filme = { t: 0, voam, fim: false };
+      // os blocos esperam o chefe cair; depois cada um sobe até a sua pedra do arco
+      F.pinta = g => { let sobrou = false; const antes = papel(g); for (const q of voam) { const f = (F.t - TR.voa - q.i * TR.cada - q.f * 40) / TR.voo; if (f >= 1) continue; sobrou = true; const e = entre(f), m = e * e * (3 - 2 * e), [a, b] = PEDRAS(q.i % 8), s = leva1(q.s, 6, m), X = leva1(q.X, cx + p.x + a - MEIO - 3, m), Y = leva1(q.Y, p.y + b - 3 - Math.floor(cam.y), m) - Math.sin(Math.PI * m) * 18 - (e ? 0 : 1.5 * Math.sin(F.t / 170 + q.i)); bloco(X, Y, s, s, q.cor); } papel(antes); return sobrou; };
+      if (!o.blocos) veu(g => F.pinta(g) && !F.fim).solta();
+      return async () => {
+        const feito = {}, uma = (nome, quando, f) => { if (F.t >= quando && !feito[nome]) { feito[nome] = 1; f(); } }, n = Math.min(8, l[0].length);
+        await leva(TR.fim, z => {
+          const t = F.t = z * TR.fim; if (t < TR.cai) { v.treme = t > 60 ? 1 + t / 210 : 0; tremor = Math.max(tremor, t > 60 ? 1.2 : 0); } uma('ronca', 60, () => { som('mRonco', { alto: 1 }); J.vibra([40, 30, 60]); });
+          uma('cai', TR.cai, () => { desfaz(v); }); if (feito.cai) v.bandeira = entre((t - TR.cai - 120) / 420);
+          for (let i = 0; i < 8; i++) uma('c' + i, TR.voa + TR.voo + Math.min(i, n - 1) * TR.cada + (i >= n ? 60 : 0), () => { G.acesos = i + 1; som('mAcende', { i }); J.vibra(7); const [a, b] = PEDRAS(i); pof(p.x + a, p.y + b, G.cores[i], 5, .7); });
+          uma('abre', TR.abre, () => { som('mPonte'); som('mRonco'); J.vibra([30, 20, 50]); tremor = 2.2; leva(420, k => { G.brilho = k < 1 ? 1 - k : 0; }); for (const s of [-1, 1]) pof(p.x + s * 20, p.y - 2, '#8f7fb0', 10, .9, 120); eu.cara = 'feliz'; }); G.abre = entra((t - TR.abre) / TR.porta);
+        });
+        F.fim = true; filme = null; if (minha !== vez) return; Object.assign(G, { acesos: 8, abre: 1, brilho: 0 }); p.seta = v.vencido = true; v.bandeira = 1; cam.y = c1; pulinho(11, 300); som('mFeito');
       };
     }
 
@@ -272,13 +305,15 @@
     // Encontro vencido (ou loja visitada): a névoa recua e mostra o que vem depois
     function conclusao(id) { const v = nos[id], S = J.estado(), no = reg.nos[id]; if (!v) return null; nevoa.frente = no.ve[0]; eu.cara = 'feliz'; const loja = v.no.tipo === 'loja'; return async () => { abreNevoa(no.ve[1]); som(loja ? 'mLiga' : 'mFeito'); if (!loja) { J.vibra([12, 20, 24]); pof(eu.x, eu.y - 20, VERDE, 14, 1.2); if (v.no.tipo === 'elite') pof(v.x + 20, v.y, AMARELO, 12, 1.1); } pulinho(loja ? 6 : 11, 300); await dorme(loja ? 160 : 340); }; }
     // O chefe caiu: treme, racha e se desfaz em blocos. A bandeira sobe no lugar dele
+    function desfaz(v) {
+      v.vencido = true; v.treme = 0; tremor = J.reduz ? 0 : 5; som('mQueda'); J.vibra([60, 40, 90]);
+      if (!J.reduz) for (let i = 0; i < 7; i++) for (let j = 0; j < 6; j++) for (let k = 0; k < 2; k++) po.push({ x: v.x + (i - 3) * 9, y: v.y - 50 + j * 9, vx: (i - 3) * 15 + (Math.random() - .5) * 70, vy: -60 - Math.random() * 100, g: 260, c: k ? v.cor : claro(v.cor, .4), s: k ? 5 : 3, vida: .8 + Math.random() * .7, t: 0 });
+    }
     function queda(minha) {
-      const v = lista[0]; ocupado = true; Object.assign(v, { vencido: false, comigo: true, bandeira: 0 }); eu.cara = 'susto'; vaiCam(repouso(), true);
+      const v = chefao(); ocupado = true; Object.assign(v, { vencido: false, comigo: true, bandeira: 0 }); eu.cara = 'susto'; vaiCam(repouso(), true);
       return async () => {
         await dorme(320); v.treme = 1; som('mRonco'); await dorme(420); v.treme = 2.6; tremor = 2; som('mRonco', { alto: 1 }); J.vibra([40, 30, 60]); await dorme(420); if (minha !== vez) return;
-        v.vencido = true; v.treme = 0; tremor = J.reduz ? 0 : 5; som('mQueda'); J.vibra([60, 40, 90]);
-        if (!J.reduz) for (let i = 0; i < 7; i++) for (let j = 0; j < 6; j++) for (let k = 0; k < 2; k++) po.push({ x: v.x + (i - 3) * 9, y: v.y - 50 + j * 9, vx: (i - 3) * 15 + (Math.random() - .5) * 70, vy: -60 - Math.random() * 100, g: 260, c: k ? v.cor : claro(v.cor, .4), s: k ? 5 : 3, vida: .8 + Math.random() * .7, t: 0 });
-        eu.cara = 'feliz'; pulinho(13, 340); await dorme(260); if (minha !== vez) return; som('mFeito'); await leva(460, k => { v.bandeira = k; }); if (minha !== vez) return; for (let i = 0; i < 4; i++) { pulinho(9, 260); som('mAcende', { i: i * 2 }); await dorme(270); if (minha !== vez) return; } await dorme(300); if (minha !== vez) return; J.fim();
+        desfaz(v); eu.cara = 'feliz'; pulinho(13, 340); await dorme(260); if (minha !== vez) return; som('mFeito'); await leva(460, k => { v.bandeira = k; }); if (minha !== vez) return; for (let i = 0; i < 4; i++) { pulinho(9, 260); som('mAcende', { i: i * 2 }); await dorme(270); if (minha !== vez) return; } await dorme(300); if (minha !== vez) return; J.fim();
       };
     }
 
@@ -306,7 +341,7 @@
     // no lugar da tela em que eles estão. Eles atravessam a cortina e viram a ponte
     let trocando = false;
     async function volta(o, antes) {
-      let toca; trocando = true; const S = J.estado(), viva = o.blocos && o.blocos.length && S.mapa.travessia, t = performance.now();
+      let toca; trocando = true; const S = J.estado(), viva = o.blocos && o.blocos.length && (S.mapa.travessia || S.mapa.abre), t = performance.now();
       const pega = (g, abrindo) => { if (abrindo) return filme ? filme.pinta(g) : false; const e = entre((performance.now() - t) / 160), an = papel(g); for (const b of o.blocos) { const s = b.s / U; bloco((b.x - dx) / U, b.y / U - 3 * entra(e), s, s, b.cor); } papel(an); return true; };
       await cortina(o.x || innerWidth / 2, o.y || innerHeight * .6, viva ? o.blocos.map(b => b.cor) : o.cor || VERDE, () => { trocando = false; antes(); toca = mostra(o); }, viva ? { sobre: pega, relogio: () => filme ? filme.t : 1e4 } : {}); if (toca) toca();
     }
@@ -314,7 +349,10 @@
     // ==================== Dedo e teclado ====================
     // Os botões respondem ao soltar o dedo, sem esperar o clique: em dois toques rápidos o navegador acha que é zoom e engole o
     // segundo clique. O clique continua valendo pro teclado e pros leitores de tela
-    let dedo = null, aperto = null;
+    let dedo = null, aperto = null, cala = 0;
+    // Com movimento reduzido a tela troca na hora, sem cortina: o clique que o navegador entrega depois do toque cairia no botão que
+    // apareceu embaixo do dedo (a Mochila mora onde estava o Jogar)
+    document.addEventListener('click', e => { if (e.detail && performance.now() < cala && !el.contains(e.target)) { e.stopPropagation(); e.preventDefault(); } }, true);
     el.addEventListener('pointerdown', e => {
       const bt = e.target.closest('button'); if (tocando && !J.reduz) { if (!filme || filme.t > 150) apressa(); if (ocupado) { aperto = null; return; } }   // no meio de uma animação, qualquer toque só acelera (menos o segundo toque de quem apertou duas vezes o botão)
       if (bt && !bt.dataset.no) { aperto = { id: e.pointerId, b: bt }; return; } if (e.target.closest('.mpainel') || dedo) return;
@@ -327,10 +365,10 @@
       const dt = Math.max(1, e.timeStamp - dedo.ut); dedo.v = dedo.v * .6 + (dedo.uy - e.clientY) / U / dt * 1000 * .4; dedo.uy = e.clientY; dedo.ut = e.timeStamp;
     });
     const solta = e => {
-      if (aperto && aperto.id === e.pointerId) { const b = aperto.b, em = document.elementFromPoint(e.clientX, e.clientY); aperto = null; if (e.type === 'pointerup' && em && b.contains(em)) aciona(b); return; }
+      if (aperto && aperto.id === e.pointerId) { const b = aperto.b, em = document.elementFromPoint(e.clientX, e.clientY); aperto = null; if (e.type === 'pointerup' && em && b.contains(em)) { cala = performance.now() + 350; aciona(b); } return; }
       if (!dedo || dedo.id !== e.pointerId) return; const q = dedo; dedo = null;
       if (q.andou) { cam.v = e.timeStamp - q.ut < 80 ? entre(q.v, -900, 900) : 0; return; } if (e.type !== 'pointerup' || ocupado || !J.estado()) return;
-      if (q.no) return toque(q.no); if (espiao && Math.hypot(e.clientX - espiao.x, e.clientY - espiao.y) < 34) return toque(lista[0].id);
+      if (q.no) return toque(q.no); if (espiao && Math.hypot(e.clientX - espiao.x, e.clientY - espiao.y) < 34) return toque(chefao().id);
       if (!principal()) { som('mFecha'); oferece({ sozinho: false }); }   // tocou no vazio: o painel volta pro próximo passo
     };
     // (sem ouvir lostpointercapture: ao arrastar a partir de um lugar, o toque troca de dono e ele dispararia no meio)
@@ -347,7 +385,7 @@
       J.liga(); if (b.dataset.no) return toque(b.dataset.no); if (ocupado && b.dataset.m !== 'opcoes') return;
       const a = b.dataset.m; if (a === 'vai' && sel) { som('pick'); vai(sel === 'rotas' ? rota : sel); }
       else if (a === 'rota') toque(b.dataset.id); else if (a === 'rotas') { som('mAbre'); abre('rotas'); } else if (a === 'porta' || a === 'volta') { som('mFecha'); oferece({ sozinho: false }); }
-      else if (a === 'balcao') { som('mFecha'); J.balcao(); } else if (a === 'opcoes') { if (!ocupado) J.opcoes(); } else if (a === 'chefe') toque(lista[0].id);
+      else if (a === 'balcao') { som('mFecha'); J.balcao(); } else if (a === 'opcoes') { if (!ocupado) J.opcoes(); } else if (a === 'chefe') toque(chefao().id);
       else if (a === 'eu') { som('mFecha'); cam.solta = false; oferece({ sozinho: false }); }
     }
     // Teclado: setas escolhem a rota, Enter vai, Esc volta

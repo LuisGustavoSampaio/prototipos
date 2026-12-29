@@ -6,7 +6,7 @@
 // O teste em simulacao/testes.js troca o futuro inteiro da partida e confere que nenhuma decisão muda.
 (function (root) {
   'use strict';
-  const node = typeof module !== 'undefined' && module.exports, C = node ? require('../../core.js') : root.Core, J = (node ? require('../../mapa/mapa.js') : root.Mapa).nucleo;
+  const node = typeof module !== 'undefined' && module.exports, C = node ? require('../../core.js') : root.Core, M = node ? require('../../mapa/mapa.js') : root.Mapa, J = M.nucleo;
   const { DIMS, BAG, TURNS, CONFIG, RELICS, ITEMS } = C;
 
   // sorte própria dos robôs, com semente: a mesma partida sai igual toda vez
@@ -14,7 +14,7 @@
 
   // ==================== Pensar sem espiar ====================
   const SEGURA = { s: 'm1', c: 0 };   // a peça de mentira
-  const imagina = S => ({ ...S, board: S.board.slice(), pid: S.pid.slice(), hand: [S.hand[0] || null, S.hand[1] || null, S.hand[2] || null, SEGURA], pile: [], rng: 7, seed: 7, relics: S.relics.map(r => ({ ...r })), items: S.items.slice(), uses: S.uses.slice(), stats: { ...S.stats }, shop: null, mapa: null, lastReward: null });
+  const imagina = S => ({ ...S, board: S.board.slice(), pid: S.pid.slice(), hand: [S.hand[0] || null, S.hand[1] || null, S.hand[2] || null, SEGURA], pile: [], rng: 7, seed: 7, relics: S.relics.map(r => ({ ...r })), items: S.items.slice(), uses: S.uses.slice(), stats: { ...S.stats }, shop: null, mapa: null, lastReward: null, cristais: [] });   // onde nasce o próximo cristal do Guardião ninguém sabe
   const copia = T => ({ ...T, board: T.board.slice(), pid: T.pid.slice(), hand: T.hand.slice(), relics: T.relics.map(r => ({ ...r })), items: T.items.slice(), uses: T.uses.slice(), stats: { ...T.stats } });
   const naMao = T => (T.hand[0] ? 1 : 0) + (T.hand[1] ? 1 : 0) + (T.hand[2] ? 1 : 0);
   const venceu = T => T.status === 'shop' || T.status === 'victory';
@@ -170,7 +170,8 @@
   // Quanto a build rende numa limpeza comum: o núcleo pontua um punhado de jogadas típicas com ela
   const TIPICAS = (() => { const l = [], s = sorteio(99); for (let k = 0; k < 14; k++) l.push({ cor: Array.from({ length: 64 }, () => Math.floor(s() * 4)), eixo: k % 7 < 3 ? 'r' : k % 7 < 6 ? 'c' : 'rr', combo: k % 3, ultima: k % 7 === 0 }); return l; })();
   function poder(S) {
-    let soma = 0; for (const q of TIPICAS) { const T = imagina(S); T.n = 8; T.boss = null; T.status = 'play'; T.score = 0; T.target = 1e9; T.board = new Array(64).fill(-1); T.pid = new Array(64).fill(0); T.combo = q.combo; T.since = 0; T.left = q.ultima ? 0 : 9; T.hand = [{ s: q.eixo === 'rr' ? 'd2v' : 'm1', c: q.cor[0] }, null, null, SEGURA];
+    let soma = 0; for (const q of TIPICAS) { const T = imagina(S); T.n = 8; T.boss = null; T.cristal = null;   // o cristal que sobrou da fase não entra na comparação
+      T.status = 'play'; T.score = 0; T.target = 1e9; T.board = new Array(64).fill(-1); T.pid = new Array(64).fill(0); T.combo = q.combo; T.since = 0; T.left = q.ultima ? 0 : 9; T.hand = [{ s: q.eixo === 'rr' ? 'd2v' : 'm1', c: q.cor[0] }, null, null, SEGURA];
       for (let i = 1; i < 8; i++) { if (q.eixo !== 'c') T.board[56 + i] = q.cor[i]; else T.board[i * 8] = q.cor[i]; if (q.eixo === 'rr') T.board[48 + i] = q.cor[8 + i]; } T.pid = T.board.map((v, k) => v < 0 ? 0 : 500 + k); C.place(T, 0, q.eixo === 'rr' ? 6 : q.eixo === 'r' ? 7 : 0, 0); soma += T.score; } return soma / TIPICAS.length;
   }
   function compra(S, perfil, sorte) {
@@ -186,6 +187,15 @@
     return S;
   }
 
-  const Robos = { PERFIS, PESO, fase, compra, sorteio, imagina, poder, forma, planos };
+  // ==================== Forja e Baú ====================
+  // Iniciante e Casual vão no palpite. Do Intermediário pra cima fica o que mais aumenta uma limpeza típica, e o Baú é recusado se nada melhora
+  function premio(S, perfil, sorte) {
+    const p = M.premio(S), bom = PERFIS[perfil].ordem > 2, um = l => l[Math.floor(sorte() * l.length)]; if (!p) return false; const forja = M.tipo(S, M.aqui(S)).tela === 'forja', cheia = M.cheia(S);
+    if (!bom) return forja || !cheia ? M.aceita(S, um(p.ofertas)) : sorte() < .5 ? M.aceita(S, um(p.ofertas), Math.floor(sorte() * S.relics.length)) : M.aceita(S, null);
+    let v = forja ? -1 : poder(S) * 1.02, m = [null]; for (const id of p.ofertas) for (const j of forja || !cheia ? [-1] : S.relics.keys()) { const T = imagina(S); if (forja) { T.levels = { ...S.levels, [id]: S.levels[id] + 1 }; } else T.relics.splice(j < 0 ? T.relics.length : j, j < 0 ? 0 : 1, { id, x: id === 'domino' ? 2 : 0 }); const q = poder(T); if (q > v) { v = q; m = [id, j]; } }
+    return M.aceita(S, ...m);
+  }
+
+  const Robos = { PERFIS, PESO, premio, fase, compra, sorteio, imagina, poder, forma, planos };
   if (node) module.exports = Robos; else (root.Lab = root.Lab || {}).Robos = Robos;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -13,6 +13,8 @@
   const MAIS = 446, corDe = y => y <= 218 ? y : y >= 423 + MAIS ? y - MAIS : 218 + (y - 218) * 205 / (205 + MAIS);
   const LARGO = 224, MEIO = 112, ALTO0 = 710 + MAIS, ALTO = 840 + MAIS, sen = Math.sin, cos = Math.cos, abs = Math.abs;
 
+  const NEVOA = [[0, '#2f2658'], [110, '#3b3068'], [210, '#443f74'], [290, '#3b4f78'], [420, '#3c6283'], [530, '#4f7f98'], [840, '#5f97a4']];   // a cor da névoa, nas alturas do mundo antigo (corDe)
+
   // ==================== Rios e caminhos ====================
   const rioY = (i, x) => i === 0 ? 522 + MAIS + R(7 * sen(x * .032 + 1.8) + 4 * sen(x * .06)) : i === 1 ? 281 + MAIS + R(7 * sen(x * .027) + 4 * sen(x * .053 + 1)) : 486 + R(6 * sen(x * .03 + 4) + 4 * sen(x * .05 + 2));   // de baixo pra cima
   const doRio = (x, y) => Math.min(...[0, 1, 2].map(i => abs(rioY(i, x) - y)));
@@ -89,7 +91,7 @@
     const trilhas = {}, cruza = {}; for (const k in reg.caminhos) { trilhas[k] = trilha(reg.caminhos[k]); const c = cruzamento(trilhas[k]); if (c) cruza[k] = c; }
     // numa tela larga a estrada do começo continua até sumir na mata
     const [ax, ay] = trilhas['inicio>primeira'][0], fora = []; for (let x = ax; x > X0 - 12; x--) fora.push([x, ay + 7 * sen((ax - x) * .022)]);
-    const estradas = [...Object.entries(trilhas), ['fora', fora]], constroi = new Set(reg.constroi || []);
+    const estradas = [...Object.entries(trilhas).filter(([k]) => reg.nos[k.split('>')[1]].tipo !== 'portao'), ['fora', fora]], constroi = new Set(reg.constroi || []);   // a subida até o portão não é estrada
     const brilhos = [], quedas = [], lampioes = [], faiscas = [], brasas = [];
 
     // distância até a estrada mais próxima, pra árvore nenhuma nascer no caminho
@@ -205,7 +207,7 @@
     for (const k in cruza) { const c = cruza[k]; if (constroi.has(k)) { for (let i = 0; i < 9; i++) { const x = vai(c.de[0], c.ate[0], (i + .5) / 9), y = vai(c.de[1], c.ate[1], (i + .5) / 9); if (i > 1 && i < 7) { oval(x, y + 1, 9, 2, i & 1 ? '#17709033' : '#1061a02b'); } } } else pinguela(c); ancoradouro(c.de); ancoradouro(c.ate); }
 
     // ---------- Árvores, pedras, ruínas ----------
-    const lugares = Object.values(reg.nos).filter(n => n.tipo !== 'inicio');
+    const lugares = Object.values(reg.nos).filter(n => n.tipo !== 'inicio' && n.tipo !== 'portao');
     function livre(x, y, s) {
       if (daEstrada(x, y) < 10 * s + 9 || daEstrada(x, y - 18 * s) < 11 * s + 9 || doRio(x, y) < 16 || doRio(x, y - 16 * s) < 14) return false;
       if (quedas.some(([qx, qy, w]) => x > qx - 26 && x < qx + w + 6 && y > qy - 76 && y < qy)) return false;   // as cachoeiras
@@ -238,8 +240,8 @@
     for (let i = 0; i < vezes(86); i++) { const x = D.rola(0, LARGO), y = D.rola(79, ALTO0 - 29); if (daEstrada(x, y) > 15) faiscas.push([x, y, D() * 7]); } for (let i = 0; i < vezes(86) * parte; i++) { const [x, y] = novo(); if (daEstrada(x, y) > 15) faiscas.push([x, y, E() * 7]); }
 
     g.setTransform(1, 0, 0, 1, 0, 0); papel(antes);
-    return { c: F.c, ox, w: W, alto: ALTO, trilhas, cruza, brilhos, quedas, lampioes, faiscas, brasas };
+    return { c: F.c, ox, w: W, alto: ALTO, trilhas, cruza, brilhos, quedas, lampioes, faiscas, brasas, nevoa: NEVOA, corDe };
   }
 
-  root.Vale = { cria, corDe, rioY, trilha, LARGO, MEIO, ALTO };
+  root.Vale = { cria, corDe, rioY, trilha, pedra, arvore, lampiao, LARGO, MEIO, ALTO };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1,10 +1,10 @@
-// Tudo que se mexe no vale: o jogador, o Bob, as fases, o chefe, a ponte, a névoa e as luzes.
-// Não sabe de regras nem de toques: recebe o que mostrar (V, montado em tela.js) e pinta. A paisagem parada é de vale.js.
+// Tudo que se mexe nos mapas: o jogador, o Bob, as fases, os chefes, a ponte, o portão, a Forja, o Baú, a névoa e as luzes.
+// Não sabe de regras nem de toques: recebe o que mostrar (V, montado em tela.js) e pinta. A paisagem parada é de vale.js e mina.js.
 // O jogador, a barraca, os emblemas, as bases e a bandeira vieram da prévia; o Bob e os chefes são os do jogo.
 (function (root) {
   'use strict';
   const T = root.Tinta, { LINHA, AMARELO, VERDE, CORES, R, entre, entra, vai, mix, claro, escuro, escala, numero, papel, folha, xy, ponto, oval, chanfro, estrela, ladrilho, letras, bloco, carimbo, halo, dado } = T;
-  const { MEIO, ALTO, corDe } = root.Vale, sen = Math.sin, abs = Math.abs;
+  const { MEIO } = root.Vale, { lasca, AGUA } = root.Mina, sen = Math.sin, abs = Math.abs;
   let g = null;   // o papel da vez, pros carimbos prontos
 
   // ==================== Peças ====================
@@ -61,7 +61,7 @@
   // ==================== Chefe ====================
   // A caveira que o jogo já usa pro chefe, montada com blocos de verdade. Cada chefe se mexe do jeito da regra dele
   const CRANIO = ['.XXXXX.', 'XXXXXXX', 'X..X..X', 'XXXXXXX', '.XX.XX.', '.X.X.X.'], CS = 9;
-  const CHEFES = { encolhe: { cor: '#b48cff', olho: '#aef4ff' }, pressa: { cor: '#ff6b57', olho: '#fff1b8' }, semcor: { cor: '#8ea3a4', olho: '#ffffff' }, ninguem: { cor: '#b48cff', olho: '#ffc53d' } };
+  const CHEFES = { encolhe: { cor: '#b48cff', olho: '#aef4ff' }, pressa: { cor: '#ff6b57', olho: '#fff1b8' }, semcor: { cor: '#8ea3a4', olho: '#ffffff' }, guardiao: { cor: '#8fdde8', olho: '#ffd66b' }, ninguem: { cor: '#b48cff', olho: '#ffc53d' } };
   function cranio(x, y, quem, t, o) {   // x = meio, y = chão. o: { olha: [x, y] de quem ele segue, acordado, treme, parado }
     const Q = CHEFES[quem] || CHEFES.ninguem, vivo = !o.parado, sobe = vivo ? R(sen(t / 900) * 1.4) : 0, bate = quem === 'pressa' && vivo ? (Math.floor(t / 110) % 6 < 4 ? Math.floor(t / 110) & 1 : 0) : 0;
     // Encolhe: aperta e solta. Os blocos se espremem pro meio
@@ -81,6 +81,66 @@
       xy(m - 4, n + 1, 8, 5, Q.olho); xy(m - 3, n, 6, 7, Q.olho); xy(m - 1, n + 2, 3, 4, '#0b0716');
       for (let q = 0; q < w; q++) { const f = i === 1 ? q / w : 1 - q / w; xy(X + q, Y, 1, 1 + R(f * 4.4), '#0b0716'); if (q > 1 && q < w - 1) xy(X + q, Y + R(f * 4.4), 1, 1, escuro(Q.cor, .35)); }   // a pálpebra desce na direção do nariz
     }
+  }
+  // O Guardião de Quartzo: a mesma caveira de blocos, agora com ombros e peito de armadura. Os três cristais ficam no ombro esquerdo, no peito e no direito
+  const GOLEM = ['...QQQQQ...', '..QQQQQQQ..', '..Q..Q..Q..', '.AQQQQQQQA.', 'AAA.Q.Q.AAA', 'AAAAAAAAAAA', 'AA.AAAAA.AA', '...AA.AA...'], GS = 9, JOIAS = [[-41, -25], [0, -20], [41, -25]];
+  // joias: quantos cristais ainda estão inteiros. Quebra da esquerda pra direita, e o lugar vazio fica à vista
+  function golem(x, y, t, o) {
+    const Q = CHEFES.guardiao, vivo = !o.parado, sobe = vivo ? R(sen(t / 1100)) : 0, tr = o.treme ? R((Math.random() * 2 - 1) * o.treme) : 0, px = i => x + (i - 5) * GS - 4, py = j => y - 3 - (8 - j) * GS - (j < 6 ? sobe : 0) + tr;
+    oval(x, y, 44, 7, '#06182899'); xy(px(2), py(1), GS * 7, GS * 3, '#0b1226'); xy(px(0) + 4, py(5), GS * 10, GS * 2, '#0b1226');
+    GOLEM.forEach((l, j) => [...l].forEach((ch, i) => { if (ch === '.') return; const h = (i * 5 + j * 3) % 7; carimbo(px(i), py(j), ch === 'Q' ? (h === 1 ? '#e3f8fb' : h === 4 ? '#a3d3e6' : '#c3e9f2') : (h === 2 ? '#5f7fb8' : h === 5 ? '#3f5890' : '#4d6aa3'), GS); }));
+    const fecha = !o.acordado || (vivo && t % 5200 < 110);
+    for (const i of [3, 6]) { const X = px(i), Y = py(2), w = GS * 2; xy(X, Y, w, GS, '#0b1226'); if (fecha) { xy(X + 4, Y + 5, w - 8, 1, mix(Q.olho, '#0b1226', .5)); continue; }
+      const [ax, ay] = o.olha || [x, y + 60], m = R(X + w / 2 + entre(R((ax - X - w / 2) / 14), -4, 4)), n = Y + 2 + entre(R((ay - Y) / 60), -1, 1); xy(m - 4, n + 1, 8, 5, Q.olho); xy(m - 3, n, 6, 7, Q.olho); xy(m - 1, n + 2, 3, 4, '#0b1226'); for (let q = 0; q < w; q++) xy(X + q, Y, 1, 1 + R((i === 3 ? q / w : 1 - q / w) * 4), '#0b1226'); }
+    JOIAS.forEach(([a, b], i) => joia(x + a, y + b - sobe + tr, 11, 17, i < 3 - (o.joias == null ? 3 : o.joias)));
+  }
+  // um cristal lapidado. quebrada: só o encaixe escuro, com uma rachadura
+  function joia(x, y, w, h, quebrada) {
+    const p = quebrada ? ['#0b1226', '#1c2747', '#253358', '#33457a', '#33457a'] : AGUA, m = w >> 1, k = Math.round(h * .3);
+    for (const c of [1, 0]) for (let j = 0; j < h; j++) { const u = j < k ? R(m * (j + 1) / k) : j >= h - k ? R(m * (h - j) / k) : m; if (c) { xy(x - u - 1, y - (h >> 1) + j - 1, u * 2 + 3, 3, p[0]); continue; } xy(x - u, y - (h >> 1) + j, u * 2 + 1, 1, p[2]); xy(x + 1, y - (h >> 1) + j, u, 1, p[1]); if (j >= k && j < h - k) xy(x - u, y - (h >> 1) + j, 2, 1, p[3]); }
+    if (quebrada) { for (const [a, b] of [[-2, -4], [-1, -3], [0, -1], [-1, 0], [1, 1], [2, 3]]) ponto(x + a, y + b, '#0b1226'); return; } xy(x - 1, y - (h >> 1) + 2, 2, 3, p[4]); ponto(x - m + 1, y - 1, p[4]);
+  }
+  // ==================== O portão da mina ====================
+  // Um arco de oito pedras, cada uma com um cristal. A última limpeza acende um por bloco, da esquerda pra direita, na cor dele.
+  // o: { cores: [8 cores], acesos: quantos já acenderam, abre: de 0 (fechado) a 1, brilho: de 0 a 1 }
+  const ARCO = [[-32, -31], [-29, -45], [-20, -55], [-7, -60], [7, -60], [20, -55], [29, -45], [32, -31]], PEDRA = ['#1f1b3a', '#4a3a6e', '#6d5794', '#a68fcb'], VAO = 25;
+  const cristalDoArco = i => ARCO[i];
+  function portao(x, y, t, o) {
+    const abre = entre(o.abre || 0), alto = i => 30 + R(22 * Math.sqrt(Math.max(0, 1 - (i / VAO) ** 2)));   // a altura do vão a cada passo do meio pra fora
+    oval(x, y + 1, 42, 5, '#0d0b2266'); for (let i = -VAO; i <= VAO; i++) xy(x + i, y - alto(i), 1, alto(i), '#0c0a20');
+    if (abre > 0) {   // o que tem atrás: o clarão turquesa e os trilhos sumindo no escuro
+      g.globalAlpha = abre; for (let i = -VAO + 2; i <= VAO - 2; i++) for (let k = 0; k < 4; k++) { const h = R(alto(i) * [.92, .7, .5, .3][k]); xy(x + i, y - h, 1, h, ['#123049', '#15506a', '#1a7c8c', '#2bb3b4'][k] + 'a8'); }
+      for (const s of [-1, 1]) for (let k = 0; k < 22; k++) xy(x + s * (6 - k * .17) - 1, y - k, 2, 1, k % 5 ? '#c3d6ee' : '#7a4a3a'); for (let k = 0; k < 20; k += 5) xy(x - 8 + k * .22, y - k - 1, 16 - k * .44, 2, '#7a4a3a'); g.globalAlpha = 1;
+    }
+    for (const s of [-1, 1]) for (let i = R(VAO * abre); i <= VAO; i++) { const k = i - R(VAO * abre), X = x + s * i, h = alto(i) - 1; xy(X, y - h, 1, h, k % 7 === 6 ? '#2a1a2e' : k % 7 === 0 ? '#a8623f' : '#7d4a37'); for (const f of [8, 27]) if (h > f) { xy(X, y - f - 3, 1, 4, '#262345'); ponto(X, y - f - 3, '#7f8fb8'); } if (k < 5 && h > 16) xy(X, y - 21 + k, 1, 9 - k * 2, k < 2 ? '#2f8c98' : '#1b4f66'); }
+    for (const s of [-1, 1]) for (let j = 0; j < 2; j++) ladrilho(x + s * 32 - 7, y - 12 - j * 12, 14, PEDRA);   // os pés do arco
+    ARCO.forEach(([a, b], i) => { const liga = i < (o.acesos == null ? 0 : o.acesos), c = liga ? o.cores[i % o.cores.length] : null; ladrilho(x + a - 7, y + b - 7, 14, PEDRA); if (c) halo(x + a, y + b, 11, c + '80'); losango(x + a, y + b, c); });
+    if (o.brilho > 0) { g.globalAlpha = o.brilho * .8; for (const [a, b] of ARCO) xy(x + a - 6, y + b - 6, 12, 12, '#ffffff'); g.globalAlpha = 1; }
+  }
+  // o cristalzinho cravado em cada pedra. Sem cor = apagado
+  function losango(x, y, c) { const p = c ? [LINHA, escuro(c, .22), c, claro(c, .62)] : ['#1b1838', '#332e58', '#453f70', '#6f69a0']; for (let j = -5; j <= 5; j++) { const u = 4 - Math.max(0, abs(j) - 1); if (u < 0) continue; xy(x - u - 1, y + j, u * 2 + 3, 1, p[0]); } for (let j = -4; j <= 4; j++) { const u = 3 - Math.max(0, abs(j) - 1); if (u < 0) continue; xy(x - u, y + j, u * 2 + 1, 1, p[2]); xy(x + 1, y + j, u, 1, p[1]); } xy(x - 1, y - 3, 1, 3, p[3]); ponto(x - 2, y - 1, p[3]); }
+
+  // ==================== Forja e Baú ====================
+  // Dois vultos que ninguém confunde: a fornalha alta com a bigorna na frente, e a arca larga e baixa
+  function forja(x, y, t, n) {
+    const viva = n.modo === 'vivo'; oval(x, y + 2, 31, 6, '#0a102466');
+    xy(x - 23, y - 47, 14, 24, '#1a1830'); xy(x - 22, y - 46, 12, 23, '#5a5480'); xy(x - 22, y - 46, 3, 23, '#7f79a8'); xy(x - 25, y - 50, 18, 5, '#1a1830'); xy(x - 24, y - 49, 16, 3, '#8e88b8');   // a chaminé
+    chanfro(x - 27, y - 32, 40, 34, 4, '#1a1830'); chanfro(x - 26, y - 31, 38, 32, 4, '#4b4672'); for (const [a, b, w] of [[-24, -29, 9], [-14, -30, 12], [0, -29, 10], [-25, -21, 7], [5, -21, 6], [-25, -12, 6], [6, -12, 5], [-25, -5, 7], [5, -5, 6]]) { chanfro(x + a, y + b, w, 7, 1, '#625c8c'); xy(x + a + 1, y + b, w - 2, 1, '#8e88b8'); }
+    for (let i = -10; i <= 10; i++) { const h = 10 + R(9 * Math.sqrt(1 - (i / 10.5) ** 2)); xy(x - 7 + i, y - h, 1, h, '#160d1c'); if (abs(i) < 9 && viva) { const q = h - 3 - abs(i % 5 - 2); xy(x - 7 + i, y - q, 1, q, '#d5482f'); xy(x - 7 + i, y - R(q * .7), 1, R(q * .7), '#ff8a2b'); if (abs(i) < 7) xy(x - 7 + i, y - R(q * .42), 1, R(q * .42), '#ffd35a'); if (abs(i) < 4) xy(x - 7 + i, y - R(q * .2), 1, R(q * .2), '#fff6c2'); } }
+    if (!viva) xy(x - 13, y - 3, 12, 2, '#5a3230');
+    xy(x + 14, y - 6, 14, 8, '#23172a'); xy(x + 15, y - 5, 12, 6, '#7d4a37'); xy(x + 15, y - 5, 12, 1, '#c08250');   // o cepo e a bigorna
+    letras(x + 8, y - 18, ['.....kkkkkkkkkkkkkkkk.', 'kkkkkkhhhhhhhhhhhhhhk.', 'kmmmmmmmmmmmmmmmmmmdk.', '.kkmmmmmmmmmmmmmmmddk.', '...kkkkmmmmmmmmddkkk..', '......kkmmmmmmdkk.....', '.......kmmmmmmdk......', '......kkmmmmmmdkk.....', '.....kmmmmmmmmmmdk....', '.....kddddddddddddk...', '.....kkkkkkkkkkkkkk...'], { k: '#15142c', h: '#e4edfb', m: '#8d9cc4', d: '#56628e' });
+    xy(x + 20, y - 24, 9, 6, '#15142c'); xy(x + 21, y - 23, 7, 4, '#c9d5ec'); xy(x + 21, y - 23, 7, 1, '#ffffff'); for (let i = 0; i < 8; i++) { xy(x + 13 - i + 6, y - 22 - (i >> 2), 2, 3, '#15142c'); xy(x + 13 - i + 6, y - 21 - (i >> 2), 1, 1, '#c08250'); }   // o martelo descansa em cima
+  }
+  function bau(x, y, t, n) {
+    const viva = n.modo === 'vivo', aberto = n.modo === 'feito', M = ['#1d1230', '#6b3b3f', '#a3603f', '#d8934f'], O = ['#5c3417', '#c9781c', '#ffc337', '#fff3b0']; oval(x, y + 2, 32, 6, '#0a102466');
+    chanfro(x - 31, y - 4, 62, 8, 2, '#1a1830'); chanfro(x - 30, y - 4, 60, 6, 2, '#5a5480'); xy(x - 28, y - 4, 56, 1, '#9a94c4');   // a laje
+    xy(x - 26, y - 23, 52, 20, M[0]); xy(x - 25, y - 22, 50, 18, M[1]); for (let i = 0; i < 4; i++) { xy(x - 25, y - 21 + i * 5, 50, 3, M[2]); xy(x - 25, y - 21 + i * 5, 50, 1, M[3]); }
+    if (aberto) { chanfro(x - 28, y - 47, 56, 20, 6, M[0]); chanfro(x - 27, y - 46, 54, 18, 6, M[1]); xy(x - 22, y - 46, 44, 2, M[3]); chanfro(x - 23, y - 42, 46, 12, 3, '#3a1d30'); xy(x - 20, y - 41, 40, 1, '#5b2f3c'); xy(x - 26, y - 29, 52, 7, '#120c20'); xy(x - 24, y - 26, 48, 3, '#1f1530'); }
+    else { chanfro(x - 28, y - 40, 56, 19, 6, M[0]); chanfro(x - 27, y - 39, 54, 17, 6, M[1]); xy(x - 22, y - 38, 44, 3, M[3]); xy(x - 25, y - 34, 50, 4, M[2]); xy(x - 25, y - 34, 50, 1, M[3]); xy(x - 25, y - 28, 50, 4, M[2]); }
+    for (const a of [-22, 15]) { const c = aberto ? -23 : -39; if (aberto) { xy(x + a - 1, y - 47, 9, 6, O[0]); xy(x + a, y - 46, 7, 4, O[1]); xy(x + a, y - 46, 5, 4, O[2]); } xy(x + a - 1, y + c, 9, 36 + (aberto ? -16 : 0), O[0]); xy(x + a, y + c + 1, 7, 34 + (aberto ? -16 : 0), O[1]); xy(x + a, y + c + 1, 5, 34 + (aberto ? -16 : 0), O[2]); xy(x + a, y + c + 1, 1, 34 + (aberto ? -16 : 0), O[3]); }
+    xy(x - 27, y - 23, 54, 4, O[0]); xy(x - 26, y - 22, 52, 2, O[2]); xy(x - 26, y - 22, 52, 1, O[3]);
+    if (!aberto) { chanfro(x - 8, y - 28, 16, 17, 2, O[0]); chanfro(x - 7, y - 27, 14, 15, 2, O[2]); xy(x - 6, y - 27, 12, 1, O[3]); losango(x, y - 20, viva ? '#2fe0d2' : null); }
   }
   const planalto = (x, y) => { oval(x, y, 35, 10, '#3d2852'); oval(x, y - 2, 34, 9, '#97749a'); oval(x, y - 4, 32, 8, '#4b3d68'); };
 
@@ -138,10 +198,9 @@
     for (let i = 0; i < 330; i++) { const r = 6 + d() * d() * 27, ry = r * .6, cx = d() * NT, cy = d() * NT, h = .3 + d() * .7; for (let y = -Math.ceil(ry); y <= ry; y++) for (let x = -Math.ceil(r); x <= r; x++) { const q = x * x / (r * r) + y * y / (ry * ry); if (q >= 1) continue; const v = h * Math.sqrt(1 - q), k = ((R(cy + y) & 255) << 8) | (R(cx + x) & 255); if (v > z[k]) { z[k] = v; tom[k] = q > .42 && y + x * .25 < -ry * .3 ? 2 : y > ry * .42 ? 0 : 1; } } }
     return (tex = { alt: Uint8Array.from(z, v => entre(v) * 255), tom });
   }
-  const NEVOA = [[0, '#2f2658'], [110, '#3b3068'], [210, '#443f74'], [290, '#3b4f78'], [420, '#3c6283'], [530, '#4f7f98'], [840, '#5f97a4']];   // nas alturas do mundo antigo (corDe)
   function criaNevoa() {
-    const cores = new Uint32Array(ALTO * 3 * NIVEIS); for (let y = 0; y < ALTO; y++) { const c = escala(corDe(y), NEVOA); [mix(c, '#0e1a36', .26), c, mix(c, '#dff3f2', .3)].forEach((k, j) => { const n = numero(k) & 0xffffff; for (let i = 0; i < NIVEIS; i++) cores[y * 3 * NIVEIS + j * NIVEIS + i] = (n | R(FORCA[i] * 255) << 24) >>> 0; }); }
-    const N = { frente: 0, rampa: 135, sopro: 0, F: null, y0: 0, feito: -1e9,
+    let cores = null, ALTO = 0; const doMundo = M => { ALTO = M.alto; cores = new Uint32Array(ALTO * 3 * NIVEIS); for (let y = 0; y < ALTO; y++) { const c = escala(M.corDe(y), M.nevoa); [mix(c, '#0e1a36', .26), c, mix(c, '#dff3f2', .3)].forEach((k, j) => { const n = numero(k) & 0xffffff; for (let i = 0; i < NIVEIS; i++) cores[y * 3 * NIVEIS + j * NIVEIS + i] = (n | R(FORCA[i] * 255) << 24) >>> 0; }); } N.feito = -1e9; };
+    const N = { mundo: doMundo, frente: 0, rampa: 135, sopro: 0, F: null, y0: 0, feito: -1e9,
       em: y => entre((N.frente - y) / N.rampa),   // o quanto está fechada numa altura
       pinta(W, H, cam, cx, t, ja) {
         const h = H + 48; if (!N.F || N.F.w !== W || N.F.h !== h) { N.F = folha(W, h); N.im = N.F.g.createImageData(W, h); N.px = new Uint32Array(N.im.data.buffer); ja = true; }
@@ -182,9 +241,25 @@
       desenha(x, y, n, t) { barraca(x, y - 10, t, n); },
       brilha(x, y, n, t, f) { y -= 10; for (const k of [-1, 1]) { halo(x + k * 27, y - 16, 8 + f * 7, f > .1 ? '#ffb02e90' : '#ffa5105e'); if (f > .1) { xy(x + k * 27 - 1, y - 18, 2, 4, '#fff489'); } } if (n.cara && f > .1) { halo(x, y - 16, 24 + sen(t / 400) * 1.5, '#ffbb4a55'); } },
     },
+    forja: {
+      alto: 54, largo: 62, pe: [0, 20],
+      desenha(x, y, n, t) { if (n.modo === 'perdido') g.globalAlpha = .42; forja(x, y, t, n); g.globalAlpha = 1; },
+      brilha(x, y, n, t, f) { if (n.modo !== 'vivo') return; halo(x - 7, y - 10, 30 + f * 8, '#ff8a2b' + (f > .1 ? '78' : '60')); if (f > .3) { xy(x - 12, y - 9, 10, 6, '#ff8a2b'); xy(x - 10, y - 7, 6, 4, '#ffd35a'); } },
+    },
+    bau: {
+      alto: 46, largo: 62, pe: [0, 20],
+      desenha(x, y, n, t) { if (n.modo === 'perdido') g.globalAlpha = .42; bau(x, y, t, n); g.globalAlpha = 1; },
+      brilha(x, y, n, t, f) { if (n.modo !== 'vivo') return; halo(x, y - 20, 26 + f * 8, '#3fe0d0' + (f > .1 ? '78' : '55')); if (f > .3) losango(x, y - 20, '#2fe0d2'); },
+    },
+    // fechado e apagado atrás do chefe; aceso e aberto depois. n.portao: { cores, acesos, abre, brilho }
+    portao: {
+      alto: 44, largo: 60, pe: [0, 5],
+      desenha(x, y, n, t) { portao(x, y, t, n.portao || { cores: [AMARELO], acesos: 0, abre: 0 }); },
+      brilha(x, y, n) { const o = n.portao; if (o && o.abre > 0) { halo(x, y - 20, 34, '#3fe0d0' + ('0' + R(110 * o.abre).toString(16)).slice(-2)); } },
+    },
     chefe: {
       alto: 62, largo: 78, pe: [20, 37],
-      desenha(x, y, n, t) { planalto(x, y); if (n.vencido) bandeira(x - 9, y + 3, t, n.bandeira); else cranio(x, y + 1, n.chefe, t, n); if (n.comigo) { base(x + 20, y + 39, n.vencido ? MENTA : OURO); halo(x + 20, y + 20, 28, '#fff46770'); } },
+      desenha(x, y, n, t) { planalto(x, y); if (n.vencido) bandeira(x - (n.aoLado ? 32 : 9), y + 3, t, n.bandeira); else if (n.chefe === 'guardiao') golem(x, y + 1, t, n); else cranio(x, y + 1, n.chefe, t, n); if (n.comigo) { base(x + 20, y + 39, n.vencido ? MENTA : OURO); halo(x + 20, y + 20, 28, '#fff46770'); } },
       brilha(x, y, n, t, f) {
         if (n.vencido || f < .05) return; const Q = CHEFES[n.chefe] || CHEFES.ninguem; halo(x, y - 26, 44 + R(sen(t / 420) * 2), Q.cor + '59'); if (!n.acordado || (!n.parado && t % 4300 < 110)) return;
         g.globalAlpha = Math.min(1, f * 1.5); olhos(x, y - 32, Q.olho, 13, 1); g.globalAlpha = 1;
@@ -193,7 +268,7 @@
   };
   // dois olhos brilhando no escuro: separa = distância do meio até cada um
   // a sombra do chefe na névoa: só a forma, um pouco mais escura que o ar, e os olhos acesos
-  const SOMBRA = 6; function sombra(x, y, cor) { CRANIO.forEach((l, j) => [...l].forEach((ch, i) => { if (ch === 'X') xy(x + (i - 3.5) * SOMBRA, y + (j - 3) * SOMBRA, SOMBRA, SOMBRA, '#1b1c45'); })); }
+  const SOMBRA = 6; function sombra(x, y, quem) { const l = quem === 'guardiao' ? GOLEM : CRANIO, s = quem === 'guardiao' ? 5 : SOMBRA; l.forEach((f, j) => [...f].forEach((ch, i) => { if (ch !== '.') xy(x + (i - f.length / 2) * s, y + (j - 3) * s, s, s, '#1b1c45'); })); }
   function olhos(x, y, cor, separa, grande) { for (const s of [-1, 1]) { const X = R(x + s * separa); halo(X, y, 13, cor + '8a'); if (grande) { xy(X - 4, y - 1, 8, 4, cor); xy(X - 3, y - 2, 6, 6, cor); xy(X - 1, y - 1, 2, 4, '#0b0716'); for (let q = -4; q < 5; q++) xy(X + q, y - 3, 1, 1 + R((4 - q * s) / 3), '#1a1236'); } else { xy(X - 3, y, 6, 2, cor); xy(X - 2, y - 1, 5, 4, cor); xy(X, y, 1, 3, '#0b0716'); for (let q = -3; q < 4; q++) xy(X + q, y - 2, 1, 1 + R((3 - q * s) / 3), '#221a48'); } } }
   const lugar = t => LUGARES[t] || LUGARES.fase;
 
@@ -210,6 +285,7 @@
     if (V.aceso) aceso(M.trilhas[V.aceso], M.cruza[V.aceso], t0, V.reduz);
     for (const v of V.nos) if (vejo(v.y, 80)) lugar(v.no.tipo).desenha(v.x, v.y, v, t0);
     if (eu.vis) jogador(eu.x, eu.y, t0, eu);
+    if (M.frente && vejo(M.frente.y + 40, 60)) { g.drawImage(M.frente.c, -M.ox, M.frente.y); portao(M.porta[0], M.porta[1], t0, V.porta); halo(M.porta[0], M.porta[1] - 20, 34, '#3fe0d06e'); }
     for (const p of V.po) xy(p.x, p.y, p.t > p.vida * .7 ? Math.max(1, p.s - 1) : p.s, p.t > p.vida * .7 ? Math.max(1, p.s - 1) : p.s, p.c);
 
     // névoa, e por cima dela só o que tem luz própria
@@ -220,12 +296,12 @@
     for (const v of V.nos) if (vejo(v.y, 80) && lugar(v.no.tipo).brilha) lugar(v.no.tipo).brilha(v.x, v.y, v, t0, N.em(v.y));
 
     // pra onde dá pra ir, e quem está escolhido
-    const pulo = V.reduz ? 0 : R(sen(t0 / 246) * 1.6); for (const v of V.nos) if (v.seta && vejo(v.y, 90)) seta(v.x, v.y - lugar(v.no.tipo).alto - 4 + pulo, V.sel === v.id ? '#ffe27a' : '#fffdf0');
+    const pulo = V.reduz ? 0 : R(sen(t0 / 246) * 1.6); for (const v of V.nos) if (v.seta && vejo(v.y, 90)) seta(v.x, v.y - (v.chefe === 'guardiao' ? 82 : lugar(v.no.tipo).alto) - 4 + pulo, V.sel === v.id ? '#ffe27a' : '#fffdf0');
     if (eu.vis && eu.seta) seta(eu.x, eu.y - 34 + pulo);
     // o chefe espia de longe, no alto da tela, até você chegar perto
-    if (V.espreita > .02) { const Q = CHEFES[V.chefe] || CHEFES.ninguem; const X = MEIO + V.espiaX, Y = cam + V.espiaY + R(sen(t0 / 1300)); g.globalAlpha = V.espreita * .42; sombra(X, Y, Q.cor); if (V.reduz || t0 % 5100 > 150) { g.globalAlpha = V.espreita; olhos(X, Y - 3, Q.olho, 9, 0); } g.globalAlpha = 1; }
+    if (V.espreita > .02) { const Q = CHEFES[V.chefe] || CHEFES.ninguem; const X = MEIO + V.espiaX, Y = cam + V.espiaY + R(sen(t0 / 1300)); g.globalAlpha = V.espreita * .42; sombra(X, Y, V.chefe); if (V.reduz || t0 % 5100 > 150) { g.globalAlpha = V.espreita; olhos(X, Y - 3, Q.olho, 9, 0); } g.globalAlpha = 1; }
     g.setTransform(1, 0, 0, 1, 0, 0);
   }
 
-  root.Cena = { pinta, criaNevoa, tabuas, lugar, CHEFES, bobDe, jogador, cranio, barraca, base, emblema, usa(ctx) { g = ctx; papel(ctx); } };
+  root.Cena = { pinta, criaNevoa, tabuas, lugar, cristalDoArco, joia, CHEFES, bobDe, jogador, cranio, barraca, base, emblema, usa(ctx) { g = ctx; papel(ctx); } };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

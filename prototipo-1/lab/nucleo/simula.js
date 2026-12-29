@@ -7,19 +7,29 @@
   function umaFase(S, perfil, sorte) {
     const F = L.Registro.abre(S, M.aqui(S)); L.Robos.fase(S, perfil, sorte, { peca: ev => L.Registro.jogada(F, S, ev), item: (id, ev) => { L.Registro.item(F, id); if (ev) L.Registro.jogada(F, S, ev, false); } }); return L.Registro.fecha(F, S);
   }
+  // Anda pelo mapa de verdade, de onde a partida está até vencer, perder ou chegar em `para`. Nas bifurcações segue cfg.rota ('normal', 'elite'
+  // ou 'mista', que sorteia cada uma) e cfg.premio ('forja', 'bau' ou '', que sorteia)
+  function anda(S, cfg, perfil, sorte, out, para) {
+    const um = l => l[Math.floor(sorte() * l.length)], qual = l => l.length < 2 ? l[0] : M.tipo(S, l[0]).gratis ? cfg.premio || um(l) : cfg.rota === 'mista' ? um(l) : l.find(id => M.lugar(S, id).tipo === (cfg.rota === 'elite' ? 'elite' : 'fase'));
+    while (!M.acabou(S)) {
+      const id = M.naPorta(S) ? M.aqui(S) : qual(M.livres(S)); if (!id || id === para) return; const antes = S.coins, tela = M.entra(S, id);
+      if (tela === 'loja') { L.Robos.compra(S, perfil, sorte); out.lojas.push({ chegou: antes, saiu: S.coins, reliquias: S.relics.length, itens: S.items.length, melhorias: S.stats.ups }); M.sai(S); }
+      else if (tela === 'fase') { const F = umaFase(S, perfil, sorte); out.fases.push(F); if (F.resultado !== 'vitoria') { out.parou = id; return; } if (id === 'chefe') out.vale = true; }
+      else if (tela !== 'portao') { L.Robos.premio(S, perfil, sorte); const p = S.mapa.premios[id]; out.premio = { lugar: id, escolheu: p.escolheu, saiu: p.saiu }; }
+    }
+  }
+  // Uma chegada na mina feita por robô: ele joga o Vale inteiro, com as regras e as lojas de sempre, até vencer. Devolve a partida na entrada, ou null se perdeu
+  function chegada(cfg, semente, perfil) {
+    return L.Regras.com(cfg, () => { const S = L.Regras.monta(cfg, semente), sorte = L.Robos.sorteio(semente * 31 + 7), out = { fases: [], lojas: [] }; anda(S, cfg, perfil, sorte, out, 'portao'); return out.vale && M.entra(S, 'portao') ? S : null; });
+  }
   // cfg: configuração (regras.js). i: número da semente do experimento. rep: outra "sorte" do mesmo perfil com as mesmas peças
   function partida(cfg, i, perfil, rep = 0) {
     return L.Regras.com(cfg, () => {
       const semente = L.Regras.semente(i), sorte = L.Robos.sorteio(semente * 31 + L.Robos.PERFIS[perfil].ordem * 7 + rep * 104729), S = L.Regras.monta(cfg, semente), out = { perfil, i, semente, rep, fases: [], venceu: false };
       if (cfg.modo === 'fase') { const F = umaFase(S, perfil, sorte); out.fases.push(F); out.venceu = F.resultado === 'vitoria'; return out; }
-      const via = cfg.rota; out.lojas = [];
-      for (const id of ['primeira', 'loja1', via, 'loja2', via + '2', 'loja3', 'quarta', 'loja4', 'chefe']) {
-        if (M.tipo(S, id).tela === 'loja') { const antes = S.coins; M.entra(S, id); L.Robos.compra(S, perfil, sorte); out.lojas.push({ chegou: antes, saiu: S.coins, reliquias: S.relics.length, itens: S.items.length, melhorias: S.stats.ups }); M.sai(S); continue; }
-        M.entra(S, id); const F = umaFase(S, perfil, sorte); out.fases.push(F); if (F.resultado !== 'vitoria') { out.parou = id; return out; }
-      }
-      out.venceu = true; out.build = S.relics.map(r => r.id); return out;
+      out.lojas = []; out.vale = false; anda(S, cfg, perfil, sorte, out); out.rota = M.escolhas(S).map(e => e.id); out.venceu = S.status === 'victory'; out.build = S.relics.map(r => r.id); return out;   // vale: passou da primeira região
     });
   }
-  const Simula = { partida, umaFase };
+  const Simula = { partida, umaFase, anda, chegada };
   if (node) module.exports = Simula; else (root.Lab = root.Lab || {}).Simula = Simula;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

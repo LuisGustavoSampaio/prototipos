@@ -24,6 +24,12 @@
     // grave demais some no alto-falante do celular: por isso o ronco tem uma camada mais alta
     mRonco: ({ tone, sweep }, t, a) => { const v = a.alto ? 1.4 : 1; tone(74, t, 0.5, 'sawtooth', 0.32 * v, 44); tone(148, t + 0.02, 0.4, 'sawtooth', 0.15 * v, 82); tone(222, t + 0.03, 0.3, 'square', 0.05 * v, 118); sweep(t, 0.42, 0.5 * v, 'bandpass', 420, 160, 1.2); },
     mQueda: ({ tone, noise, sweep, semi }, t) => { tone(96, t, 0.55, 'triangle', 1, 30); noise(t, 0.45, 0.9, 900); sweep(t + 0.05, 0.6, 0.35, 'highpass', 3200, 900, 0.7); [0, 7, 12, 16, 19].forEach((n, i) => tone(semi(392, n), t + 0.12 + i * 0.06, 0.3, 'square', 0.12)); },
+    // o cristal: quebra numa nota limpa e o eco dela volta duas vezes, cada vez mais longe
+    mEco: ({ tone, sweep, semi }, t) => { [0, 0.11, 0.22].forEach((d, i) => { const v = [0.34, 0.17, 0.08][i]; tone(semi(1046.5, 0), t + d, 0.16, 'triangle', v); tone(semi(1046.5, 7), t + d + 0.03, 0.14, 'triangle', v * 0.7); }); sweep(t, 0.09, 0.2, 'highpass', 5200, 3400, 0.8); },
+    mCristal: ({ tone, semi }, t) => [0, 5, 12].forEach((n, i) => tone(semi(880, n), t + i * 0.05, 0.12, 'triangle', 0.2)),
+    // a bigorna: três marteladas que sobem, e o ferro cantando
+    mForja: ({ tone, noise, semi }, t) => [0, 0.15, 0.3].forEach((d, i) => { noise(t + d, 0.05, 0.4, 3200); tone(semi(622, i * 4), t + d, 0.22, 'square', 0.1); tone(semi(1244, i * 4), t + d, 0.3, 'triangle', 0.2); }),
+    mBau: ({ tone, sweep, semi }, t) => { tone(110, t, 0.16, 'sawtooth', 0.18, 165); [0, 4, 7, 12, 16].forEach((n, i) => tone(semi(523.25, n), t + 0.1 + i * 0.05, 0.16, 'triangle', 0.24)); sweep(t + 0.08, 0.3, 0.12, 'highpass', 2600, 5600, 0.7); },
     mCortina: ({ sweep }, t, a) => sweep(t, 0.26, 0.2, 'bandpass', a.abre ? 2400 : 480, a.abre ? 560 : 2600, 1.1),
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

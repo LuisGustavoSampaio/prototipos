@@ -207,3 +207,6 @@ table{border-collapse:separate;border-spacing:0;font-size:14px;font-variant-nume
 @media(max-width:380px){.numeros{grid-template-columns:repeat(2,1fr)}.pergunta{gap:6px;font-size:14px}.pergunta button{width:37px}.barra,.eixo{gap:7px;grid-template-columns:minmax(80px,27%) 1fr 42px}.abas button{font-size:18px;padding-inline:3px}}
 @media(max-height:660px){.miolo{padding-top:11px}.perguntas{gap:5px;margin-top:8px}.pergunta button{min-height:37px}.fim h2{font-size:27px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* chegadas na mina */
+.mina .cartoes{margin-top:14px}
+.mina .semente{margin-top:12px}

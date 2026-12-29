@@ -5,7 +5,8 @@
 (function (root) {
   'use strict';
   const node = typeof module !== 'undefined' && module.exports, M = node ? require('../../mapa/mapa.js') : root.Mapa, C = M.nucleo;
-  const REG = M.REGIOES[0], copia = x => JSON.parse(JSON.stringify(x)), NOS = copia(REG.nos);   // os valores originais dos lugares
+  const copia = x => JSON.parse(JSON.stringify(x)), ONDE = {}, NOS = {};   // em que região cada lugar está, e os valores originais dele
+  M.REGIOES.forEach((R, r) => { for (const id in R.nos) if (!(id in ONDE)) { ONDE[id] = r; NOS[id] = copia(R.nos[id]); } }); const noDe = l => M.REGIOES[ONDE[l]].nos[l];
 
   // Os lugares que dá pra testar sozinhos, e por onde a pessoa teria passado pra chegar neles
   const LUGARES = {
@@ -16,6 +17,10 @@
     elite2: { nome: 'Segundo elite', caminho: ['inicio', 'primeira', 'loja1', 'normal', 'loja2'] },
     quarta: { nome: 'Última fase', caminho: ['inicio', 'primeira', 'loja1', 'normal', 'loja2', 'normal2', 'loja3'] },
     chefe: { nome: 'Chefe', caminho: ['inicio', 'primeira', 'loja1', 'normal', 'loja2', 'normal2', 'loja3', 'quarta', 'loja4'] },
+    // Região 2. Sozinhas, elas começam sem build: pra testar de verdade, use uma chegada de quem venceu o Vale
+    galeria: { nome: 'Galeria', caminho: ['inicio'] },
+    camara: { nome: 'Câmara', caminho: ['inicio', 'galeria', 'forja'] },
+    guardiao: { nome: 'Guardião', caminho: ['inicio', 'galeria', 'forja', 'camara', 'loja5'] },
   };
 
   // ==================== Parâmetros ====================
@@ -30,7 +35,7 @@
     { id: 'pecas', onde: 'lugar', grupo: 'Fase', rotulo: 'Peças', tipo: 'numero', min: 3, max: 36, passo: 1 },
     { id: 'premio', onde: 'lugar', grupo: 'Fase', rotulo: 'Recompensa-base', tipo: 'numero', min: 0, max: 50, passo: 1 },
     { id: 'diff', onde: 'partida', grupo: 'Partida', rotulo: 'Dificuldade', tipo: 'escolha', opcoes: nomes(C.CONFIG.difficulties), original: 'normal' },   // entra no newRun
-    { id: 'chefe', onde: 'partida', grupo: 'Partida', rotulo: 'Chefe', tipo: 'escolha', opcoes: { '': 'Sorteado', ...nomes(C.BOSSES) }, original: '', poe: (S, v) => { if (v) S.bosses = S.bosses.map(() => v); } },
+    { id: 'chefe', onde: 'partida', grupo: 'Partida', rotulo: 'Chefe', tipo: 'escolha', opcoes: { '': 'Sorteado', ...nomes(Object.fromEntries(Object.entries(C.BOSSES).filter(([, b]) => !b.fixo))) }, original: '', poe: (S, v) => { if (v) S.bosses = S.bosses.map(() => v); } },
     { id: 'tabuleiro', onde: 'partida', grupo: 'Partida', rotulo: 'Tabuleiro', tipo: 'escolha', opcoes: { '': 'Vazio', apertado: 'Apertado' }, original: '', naFase: (S, v) => { if (v) aperta(S); } },   // só na fase isolada
     { id: 'moedas', onde: 'partida', grupo: 'Partida', rotulo: 'Moedas iniciais', tipo: 'numero', min: 0, max: 99, passo: 1, original: 0, poe: (S, v) => { S.coins = v; } },
     { id: 'reliquias', onde: 'partida', grupo: 'Build', rotulo: 'Relíquias', tipo: 'lista', opcoes: nomes(C.RELICS), max: C.CONFIG.maxRelics, original: [], poe: (S, v) => { S.relics = v.map(id => ({ id, x: 0 })); } },
@@ -45,10 +50,10 @@
   const daPartida = PARAMS.filter(p => p.onde === 'partida'), doLugar = PARAMS.filter(p => p.onde === 'lugar');
 
   // ==================== Configuração ====================
-  // { id, nome, nota, modo: 'fase' | 'aventura', lugar, rota: 'normal' | 'elite' (só pros robôs), fases: { primeira: { meta, pecas, premio }, ... }, diff, chefe, moedas, reliquias, itens, niveis }
+  // { id, nome, nota, modo: 'fase' | 'aventura', lugar, rota: 'normal' | 'elite' | 'mista' e premio: 'forja' | 'bau' | '' (só pros robôs: '' sorteia), fases: { primeira: { meta, pecas, premio }, ... }, diff, chefe, moedas, reliquias, itens, niveis }
   // Só guarda o que muda: o que falta é o valor original
   function nova(o = {}) {
-    const c = { id: o.id || 'x' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), nome: o.nome || 'Sem nome', nota: o.nota || '', modo: o.modo === 'aventura' ? 'aventura' : 'fase', lugar: LUGARES[o.lugar] ? o.lugar : 'primeira', rota: o.rota === 'elite' ? 'elite' : 'normal', fases: {} };
+    const c = { id: o.id || 'x' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), nome: o.nome || 'Sem nome', nota: o.nota || '', modo: o.modo === 'aventura' ? 'aventura' : 'fase', lugar: LUGARES[o.lugar] ? o.lugar : 'primeira', rota: ['elite', 'mista'].includes(o.rota) ? o.rota : 'normal', premio: ['forja', 'bau'].includes(o.premio) ? o.premio : '', fases: {} };
     for (const l in LUGARES) { const f = {}; for (const p of doLugar) { const v = o.fases && o.fases[l] && o.fases[l][p.id]; if (v != null && v !== '' && Number.isFinite(+v)) f[p.id] = Math.max(p.min, Math.min(p.max, Math.round(+v))); } if (Object.keys(f).length) c.fases[l] = f; }
     for (const p of daPartida) c[p.id] = limpa(p, o[p.id]);
     return c;
@@ -62,31 +67,33 @@
     const o = {}; for (const k in p.opcoes) { const n = Math.round(+(v[k] || 1)); if (n > 1) o[k] = Math.min(p.max, n); } return o;
   }
   // Duas configurações com a mesma assinatura são o mesmo experimento, tenham o nome que tiverem
-  const assinatura = c => { const { id, nome, nota, ...r } = nova(c); if (r.modo === 'fase') { r.fases = r.fases[r.lugar] ? { [r.lugar]: r.fases[r.lugar] } : {}; r.rota = ''; if (r.lugar !== 'chefe') r.chefe = ''; } return JSON.stringify(r); };
+  const assinatura = c => { const { id, nome, nota, ...r } = nova(c); if (r.modo === 'fase') { r.fases = r.fases[r.lugar] ? { [r.lugar]: r.fases[r.lugar] } : {}; r.rota = r.premio = ''; if (r.lugar !== 'chefe') r.chefe = ''; } return JSON.stringify(r); };
 
   // ==================== Trocar os valores do jogo ====================
   let valendo = null;
   function aplica(c) {
     restaura(); valendo = c || null; if (!c) return;
-    for (const l in c.fases) if (c.modo === 'aventura' || l === c.lugar) for (const p of doLugar) if (c.fases[l][p.id] != null) REG.nos[l][p.id] = c.fases[l][p.id];
+    for (const l in c.fases) if (c.modo === 'aventura' || l === c.lugar) for (const p of doLugar) if (c.fases[l][p.id] != null) noDe(l)[p.id] = c.fases[l][p.id];
   }
-  function restaura() { for (const l in NOS) for (const p of doLugar) if (p.id in NOS[l]) REG.nos[l][p.id] = NOS[l][p.id]; else delete REG.nos[l][p.id]; valendo = null; }
+  function restaura() { for (const l in NOS) for (const p of doLugar) if (p.id in NOS[l]) noDe(l)[p.id] = NOS[l][p.id]; else delete noDe(l)[p.id]; valendo = null; }
   // Faz algo com os valores de uma configuração e devolve os que estavam (robôs rodando enquanto alguém joga outra coisa)
   function com(c, f) { const antes = valendo; aplica(c); try { return f(); } finally { if (antes) aplica(antes); else restaura(); } }
 
   // ==================== Começar ====================
+  // Põe uma partida na entrada da mina, como se o Vale tivesse ficado pra trás
+  const LINHA = [[0, 1, 2, 3, 0, 1, 2, 3]], naMina = S => { S.mapa.antes = [{ r: 0, trilha: [...LUGARES.chefe.caminho, 'chefe', 'portao'], fez: {}, pontes: { 'primeira>loja1': LINHA, 'chefe>portao': LINHA }, premios: {} }]; S.mapa.r = 1; return S; };
   // Uma partida pronta: no modo fase, já com a primeira mão; no modo aventura, parada no começo do mapa.
   // A mesma semente dá as mesmas peças em qualquer configuração: mudar a meta ou o número de peças não muda a sequência
   function monta(c, semente) {
     const S = M.comeca(C.newRun({ seed: semente, colorsOn: true, numColors: 4, diff: c.diff }));
     for (const p of daPartida) if (p.poe) p.poe(S, copia(c[p.id]));
-    if (c.modo === 'fase') { S.mapa.trilha = LUGARES[c.lugar].caminho.slice(); for (const id of S.mapa.trilha.slice(1)) S.mapa.fez[id] = 0; if (S.mapa.trilha.includes('loja1')) S.mapa.pontes = { 'primeira>loja1': [[0, 1, 2, 3, 0, 1, 2, 3]] }; S.status = 'shop'; M.entra(S, c.lugar); if (S.n === 8) for (const p of daPartida) if (p.naFase) p.naFase(S, c[p.id]);
+    if (c.modo === 'fase') { if (ONDE[c.lugar]) naMina(S); S.mapa.trilha = LUGARES[c.lugar].caminho.slice(); for (const id of S.mapa.trilha.slice(1)) S.mapa.fez[id] = 0; if (S.mapa.trilha.includes('loja1')) S.mapa.pontes = { 'primeira>loja1': [[0, 1, 2, 3, 0, 1, 2, 3]] }; S.status = 'shop'; M.entra(S, c.lugar); if (S.n === 8) for (const p of daPartida) if (p.naFase) p.naFase(S, c[p.id]);
       // a primeira mão segue a mesma regra das outras: sem encaixe e sem item que salve, a fase já está perdida
       if (S.status === 'play' && !C.anyFits(S) && !C.escapes(S)) { S.status = 'lost'; S.lostReason = 'espaco'; } }
     return S;
   }
   // Os valores que valem em cada lugar, já com a dificuldade e o chefe: { meta, pecas, premio, extra, chefe }
-  function valores(c, semente = 1) { return com(c, () => { const S = monta({ ...c, modo: 'aventura' }, semente), out = {}; for (const l in LUGARES) { const F = M.ficha(S, l); out[l] = { meta: F.meta, pecas: F.pecas, premio: F.premio, extra: F.extra, chefe: F.chefe || null }; } return out; }); }
+  function valores(c, semente = 1) { return com(c, () => { const de = [0, 1].map(r => { const S = monta({ ...c, modo: 'aventura' }, semente); return r ? naMina(S) : S; }), out = {}; for (const l in LUGARES) { const F = M.ficha(de[ONDE[l]], l); out[l] = { meta: F.meta, pecas: F.pecas, premio: F.premio, extra: F.extra, chefe: F.chefe || null }; } return out; }); }
 
   // As sementes dos experimentos: sempre as mesmas, na mesma ordem, em qualquer configuração
   const semente = i => i * 7919 % 999983 + 1;

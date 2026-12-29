@@ -20,6 +20,7 @@
       limpezas: numeros(F.map(f => f.limpezas)), limpezasV: numeros(V.map(f => f.limpezas)), distLimpezas: conta(V.map(f => f.limpezas)), linhas: numeros(F.map(f => f.linhas)),
       primeira: numeros(F.filter(f => f.primeira).map(f => f.primeira)), depois: numeros(V.map(f => f.jogadas - f.primeira)),   // peças entre a primeira limpeza e a vitória
       combos: numeros(F.map(f => f.combos)), maiorCombo: numeros(F.map(f => f.maiorCombo)), distCombo: conta(F.map(f => f.maiorCombo)), maiorJogada: numeros(F.map(f => f.maiorJogada)), ocupMax: numeros(F.map(f => f.ocupMax)),
+      cristais: numeros(F.map(f => f.cristais || 0)), eco: numeros(F.map(f => f.eco || 0)), temCristal: F.some(f => f.cristaisTem),
       moedas: numeros(moedas.map(m => m.total)), sobra: numeros(moedas.map(m => m.sobra)), sobraCheia: moedas.length ? moedas.filter(m => m.sobra >= 3).length / moedas.length : null,
       itens: numeros(F.map(f => Object.values(f.itens).reduce((a, b) => a + b, 0))), reliquias: numeros(F.map(f => Object.values(f.reliquias).reduce((a, b) => a + b, 0))),
     };

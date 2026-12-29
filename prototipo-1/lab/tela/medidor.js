@@ -12,7 +12,7 @@
   const zero = () => ({ reflexao: 0, arrasto: 0, animacao: 0, desfecho: 0, placar: 0, transicao: 0, mapa: 0, loja: 0, dicas: 0, pausa: 0 }), DA_FASE = ['reflexao', 'arrasto', 'animacao'];
 
   // A ficha da partida viaja dentro dela (S.lab): se a página recarregar, a medição continua de onde parou
-  const ficha = (cfg, semente, o = {}) => ({ id: Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), quando: new Date().toISOString(), cfg: Regras.nova(cfg), semente, cego: !!o.cego, toque: matchMedia('(pointer:coarse)').matches, tempos: zero(), fases: [], folha: null, fim: false });
+  const ficha = (cfg, semente, o = {}) => ({ id: Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), quando: new Date().toISOString(), cfg: Regras.nova(cfg), semente, cego: !!o.cego, toque: matchMedia('(pointer:coarse)').matches, tempos: zero(), fases: [], folha: null, fim: false, chegada: o.chegada || null, chegadaDe: o.chegadaDe || null });
   const relogio = F => DA_FASE.reduce((a, k) => a + F.tempos[k], 0);
   function abre(S) { const X = S.lab; X.folha = Object.assign(Registro.abre(S, M.aqui(S)), { tempos: { reflexao: 0, arrasto: 0, animacao: 0, desfecho: 0 }, entre: [], ultima: 0 }); return X.folha; }
   // entre: quanto tempo passou de uma jogada até a outra, em milésimos
@@ -25,12 +25,19 @@
 
   // Uma partida vira registro assim que a fase termina, e é completada depois (placar, loja, avaliação)
   // Quem usou um atalho de teste (X.atalho) não jogou de verdade: a partida sai dos resultados
-  function registra(S, resultado) { const X = S.lab; if (X.atalho) { Dados.apagaPartida(X.id); return null; } const arred = t => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, R(v)])); return Dados.guarda({ id: X.id, quando: X.quando, cfg: X.cfg, semente: X.semente, cego: X.cego, toque: X.toque, resultado, tempos: arred(X.tempos), fases: X.fases.map(({ ultima, ...f }) => ({ ...f, tempos: arred(f.tempos), ocupMax: R(f.ocupMax * 1000) / 1000 })), avaliacao: (Dados.partidas.find(p => p.id === X.id) || {}).avaliacao || null }); }
+  function registra(S, resultado) { const X = S.lab; if (X.atalho) { Dados.apagaPartida(X.id); return null; } const arred = t => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, R(v)])); return Dados.guarda({ id: X.id, quando: X.quando, cfg: X.cfg, semente: X.semente, cego: X.cego, toque: X.toque, resultado, tempos: arred(X.tempos), fases: X.fases.map(({ ultima, ...f }) => ({ ...f, tempos: arred(f.tempos), ocupMax: R(f.ocupMax * 1000) / 1000 })), avaliacao: (Dados.partidas.find(p => p.id === X.id) || {}).avaliacao || null, ...caminho(S) }); }
+  // por onde a partida passou, o que a Forja ou o Baú deram, e de que chegada ela saiu
+  function caminho(S) { const m = S.mapa.r ? S.mapa.premios : {}, lugar = Object.keys(m)[0], p = lugar && m[lugar]; return { rota: M.escolhas(S).map(e => e.id), premio: p && S.mapa.fez[lugar] != null ? { lugar, escolheu: p.escolheu, saiu: p.saiu, ofertas: p.ofertas } : null, chegada: S.lab.chegada || null, chegadaDe: S.lab.chegadaDe || null }; }
   function fechaFase(S) {
-    const X = S.lab, F = Registro.fecha(X.folha, S); X.fases.push(F); X.folha = null; if (X.cfg.modo === 'fase') S.mapa.travessia = null;   // sem mapa depois, a última jogada não vira ponte
+    const X = S.lab, F = Registro.fecha(X.folha, S); X.fases.push(F); X.folha = null; if (X.cfg.modo === 'fase') { S.mapa.travessia = null; S.mapa.abre = false; }   // sem mapa depois, a última jogada não vira ponte nem acende portão
+    if (F.lugar === 'galeria' && F.resultado === 'vitoria' && X.chegada && !X.atalho) { const c = Dados.chegada(X.chegada); if (c && !c.bifurca) { c.bifurca = foto(S); Dados.guardaChegada(c); } }
     const acabou = X.cfg.modo === 'fase' || F.resultado === 'derrota' || S.status === 'victory'; if (acabou) X.fim = true;
     registra(S, F.resultado === 'derrota' ? 'derrota' : acabou ? 'vitoria' : 'andamento'); if (S.status === 'shop') J.guarda();
   }
+  // A partida como ela está, sem a ficha de quem jogou: serve pra repetir dali
+  const foto = S => { const { lab, ...T } = S; return JSON.parse(JSON.stringify(T)); };
+  // Atravessou o portão de verdade: a chegada fica guardada e a partida lembra de qual saiu. Com atalho de teste não vale
+  function chegou(S) { const X = S.lab; if (!X || X.atalho || X.chegada) return; X.chegada = X.id; X.chegadaDe = 'pessoa'; Dados.guardaChegada({ id: X.id, quando: new Date().toISOString(), de: 'pessoa', semente: S.seed, diff: S.diff, rota: M.escolhas(S).map(e => e.id), S: foto(S) }); }
   // Largou no meio: vira abandono, se chegou a jogar alguma peça
   function larga(S) { const X = S && S.lab; if (!X || X.fim) return; if (X.folha && X.folha.jogadas) { Registro.fecha(X.folha, S, true); X.fases.push(X.folha); X.folha = null; } X.fim = true; if (X.fases.length) registra(S, 'abandono'); }
 
@@ -48,5 +55,5 @@
   document.addEventListener('visibilitychange', () => { ultimo = null; }); requestAnimationFrame(passo);
 
   // fim(f): avisa quando uma partida acabou e a pessoa já viu o resultado dela
-  L.Medidor = { ficha, larga, registra, relogio, agora, fim(f) { ouvinte = f; }, atualiza(S) { if (S.lab && S.lab.fases.length) return registra(S, S.lab.fases[S.lab.fases.length - 1].resultado === 'derrota' ? 'derrota' : 'vitoria'); } };
+  L.chegou = chegou; L.Medidor = { ficha, foto, larga, registra, relogio, agora, fim(f) { ouvinte = f; }, atualiza(S) { if (S.lab && S.lab.fases.length) return registra(S, S.lab.fases[S.lab.fases.length - 1].resultado === 'derrota' ? 'derrota' : 'vitoria'); } };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

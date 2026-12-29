@@ -5,6 +5,7 @@
   // ---------- Tipos de encontro ----------
   // nome: como o painel chama. curto: o mesmo nome no alto do tabuleiro. tela: quem cuida quando o jogador entra ('fase' = o tabuleiro, 'loja' = a loja do Bob).
   // cor: a luz do lugar. botao: o verbo do painel. aviso: uma frase curta no painel. perigo: de 1 a 4 bloquinhos de dificuldade.
+  // gratis: um prêmio à escolha, sem gastar moedas (as ofertas e a entrega ficam em mapa.js, em PREMIOS).
   //
   // Pra criar um tipo novo (cofre, tesouro, ferreiro, evento, santuário, ponte quebrada, caminho secreto):
   //   1. escreva o tipo aqui, com uma `tela` só dele;
@@ -18,15 +19,22 @@
     elite: { nome: 'Fase de elite', curto: 'Elite', tela: 'fase', cor: '#ff6b57', botao: 'Encarar', perigo: 3 },
     loja: { nome: 'Loja do Bob', curto: 'Loja', tela: 'loja', cor: '#ffc53d', botao: 'Entrar', aviso: 'Relíquias, melhorias e itens' },
     chefe: { nome: 'Chefe', tela: 'fase', cor: '#b48cff', botao: 'Enfrentar', perigo: 4 },
+    forja: { nome: 'Forja', tela: 'forja', cor: '#ff9a3d', botao: 'Entrar', aviso: 'Melhore uma jogada', gratis: true },
+    bau: { nome: 'Baú', tela: 'bau', cor: '#3fe0d0', botao: 'Abrir', aviso: 'Escolha 1 de 3 relíquias', gratis: true },
+    // o fim de uma região que tem outra depois. Atravessar é trocar de região (atravessa, em mapa.js)
+    portao: { nome: 'Portão da mina', tela: 'portao', cor: '#3fe0d0', botao: 'Entrar na mina', aviso: 'Sua última jogada acendeu os cristais.' },
   };
 
   // ---------- Regiões ----------
-  // Medidas em pixels da arte, no mundo que vale.js desenha: x = 0 na esquerda da coluna do meio (que tem 224), y do alto até o chão.
+  // Medidas em pixels da arte, no mundo que vale.js (ou mina.js, pelo campo `mundo`) desenha: x = 0 na esquerda da coluna do meio (que tem 224), y do alto até o chão.
   // vai: pra onde dá pra seguir. Dois destinos = bifurcação, e quem não for escolhido fica pra trás.
   // nivel e fase apontam pra uma fase que já existe no core.js (nível 0 a 3; fase 0 pequena, 1 grande, 2 chefe):
   // a meta, as peças, a recompensa e a condição do chefe vêm de lá. O lugar pode mudar só o que é dele:
   //   pecas: quantas peças a fase tem. moedas: prêmio a mais por vencer.
-  // Na tela: quadro é o que precisa aparecer junto quando o jogador está ali [de que altura, até que altura], e ve é até onde a
+  //   chefe: um chefe só deste lugar, fora do sorteio. cristais: quantas casas marcadas a fase tem, uma por vez (só na mina).
+  // Só o chefe da última região acaba a aventura. Nas outras, o caminho segue até o portão e a próxima região começa.
+  // Na tela: quadro é o que precisa aparecer junto quando o jogador está ali [de que altura, até que altura] (depois: o mesmo, já com o
+  //   lugar concluído, se o que interessa muda), e ve é até onde a
   //   névoa deixa enxergar [antes de concluir o lugar, depois].
   // constroi: os trechos em que a vitória faz a ponte com a última jogada e leva o jogador até o outro lado.
   //   Neste teste é só o primeiro. Pra levar a ideia ao segundo rio, basta pôr 'normal>loja2' e 'elite>loja2' na lista.
@@ -49,7 +57,8 @@
         loja3: { tipo: 'loja', x: 84, y: 423, vai: ['quarta'], quadro: [262, 470], ve: [366, 255] },
         quarta: { tipo: 'fase', nome: 'Última fase', curto: 'Última', perigo: 3, nivel: 1, fase: 1, alvo: 3000, x: 140, y: 323, vai: ['loja4'], quadro: [135, 345], ve: [240, 160] },
         loja4: { tipo: 'loja', x: 93, y: 218, vai: ['chefe'], quadro: [44, 250], ve: [150, 60] },
-        chefe: { tipo: 'chefe', nivel: 1, fase: 2, alvo: 6000, x: 112, y: 110, vai: [], quadro: [44, 250], ve: [-90, -90] },   // a condição do chefe ainda multiplica (Encolhe ×1,4, Pressa ×0,25)
+        chefe: { tipo: 'chefe', nivel: 1, fase: 2, alvo: 6000, x: 112, y: 110, vai: ['portao'], quadro: [44, 250], ve: [-90, -90] },   // a condição do chefe ainda multiplica (Encolhe ×1,4, Pressa ×0,25)
+        portao: { tipo: 'portao', x: 112, y: 93, vai: [], quadro: [0, 206], ve: [-90, -90] },
       },
       // O traçado de cada trecho: curva de Bézier [começo, dois puxões, fim]
       caminhos: {
@@ -66,8 +75,31 @@
         'loja3>quarta': [[84, 423], [152, 416], [168, 366], [140, 323]],
         'quarta>loja4': [[140, 323], [118, 275], [48, 266], [93, 218]],
         'loja4>chefe': [[93, 218], [171, 211], [147, 132], [112, 110]],
+        'chefe>portao': [[132, 147], [130, 128], [112, 122], [112, 97]],   // por cima do planalto: não é estrada (vale.js não pinta)
       },
       constroi: ['primeira>loja1'],
+    },
+    {
+      id: 'mina', nome: 'Minas do Eco', mundo: 'mina',
+      // As metas e as peças são a terceira linha do core.js (5.360 com 18, 8.090 com 21, 11.310 com 18): hipótese de teste, no Normal
+      nos: {
+        inicio: { tipo: 'inicio', x: 112, y: 762, vai: ['galeria'], quadro: [596, 812], ve: [560, 560] },   // atrás do portão
+        galeria: { tipo: 'fase', nome: 'Galeria', curto: 'Galeria', perigo: 2, nivel: 2, fase: 0, cristais: 1, x: 78, y: 654, vai: ['forja', 'bau'], quadro: [596, 812], depois: [456, 676], ve: [560, 448] },
+        forja: { tipo: 'forja', x: 54, y: 520, vai: ['camara'], quadro: [330, 536], ve: [448, 330] },
+        bau: { tipo: 'bau', x: 170, y: 520, vai: ['camara'], quadro: [330, 536], ve: [448, 330] },
+        camara: { tipo: 'fase', nome: 'Câmara Profunda', curto: 'Câmara', perigo: 3, nivel: 2, fase: 1, cristais: 1, x: 122, y: 390, vai: ['loja5'], quadro: [204, 408], ve: [330, 200] },
+        loja5: { tipo: 'loja', x: 82, y: 262, vai: ['guardiao'], quadro: [44, 288], ve: [190, 60] },
+        guardiao: { tipo: 'chefe', nome: 'Guardião', curto: 'Guardião', nivel: 2, fase: 2, chefe: 'guardiao', cristais: 3, x: 112, y: 124, vai: [], quadro: [44, 262], ve: [-90, -90] },
+      },
+      caminhos: {
+        'inicio>galeria': [[112, 762], [112, 700], [66, 704], [78, 654]],
+        'galeria>forja': [[78, 654], [92, 604], [42, 590], [54, 520]],
+        'galeria>bau': [[78, 654], [98, 606], [178, 616], [170, 520]],
+        'forja>camara': [[54, 520], [46, 452], [74, 416], [122, 390]],
+        'bau>camara': [[170, 520], [184, 456], [170, 410], [122, 390]],
+        'camara>loja5': [[122, 390], [178, 366], [160, 296], [82, 262]],
+        'loja5>guardiao': [[82, 262], [34, 238], [58, 160], [112, 124]],
+      },
     },
   ];
 

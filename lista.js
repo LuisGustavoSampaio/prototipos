@@ -12,7 +12,7 @@ const PROTOTIPOS = [
     pasta: 'prototipo-1',
     nome: 'Vale das Peças',
     tipo: 'Dá pra jogar',
-    ideia: 'A aventura num mapa: a última jogada vira ponte, você escolhe o caminho e monta combinações de relíquias.',
+    ideia: 'A aventura num mapa: a última jogada vira ponte, você monta combinações de relíquias e, depois do chefe, entra nas Minas do Eco.',
     capa: 'capas/prototipo-1.png',
   },
   {

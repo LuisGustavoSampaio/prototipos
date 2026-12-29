@@ -52,6 +52,8 @@
     encolhe: { name: 'Encolhe', desc: 'O tabuleiro perde uma linha e uma coluna: fica 7×7.', size: 7, targetMul: 1.4 },
     pressa: { name: 'Pressa', desc: 'Só 11 peças em vez de 18.', pieces: 11, targetMul: 0.25 },
     semcor: { name: 'Sem cor', desc: 'Linhas de uma cor só não dão Mult.', needsColors: true, targetMul: 1 },
+    // só da mina: quem chama é o lugar dele no mapa (regioes.js). fixo = nunca entra no sorteio dos outros
+    guardiao: { name: 'Guardião de Quartzo', desc: 'Vença pela meta. Cada cristal limpo dá +50%.', targetMul: 1, fixo: true },
   };
 
   // ---------- Relíquias ----------
@@ -326,7 +328,7 @@
     if (T.status !== 'lost') return true;
     // acabaram os ensaios: na dúvida não é derrota. Sem peças na mão só os pontos salvam, então vale se a busca chegou perto da meta
     if (b.resta <= 0) return T.hand.some(Boolean) || b.melhor >= T.target * .85;
-    const key = T.board.join() + '|' + T.score + '|' + T.items.join() + T.uses.join() + '|' + (T.bloco || 0);
+    const key = T.board.join() + '|' + T.score + '|' + T.items.join() + T.uses.join() + '|' + (T.bloco || 0) + '|' + T.cristal + '/' + (T.cristais || []).length;
     if (!b.vistos.has(key)) b.vistos.set(key, !!escapes(T, b));
     return b.vistos.get(key);
   }
@@ -387,6 +389,8 @@
     for (const x of [S.level + 1, S.phase + 1, qual]) { h = Math.imul(h ^ Math.imul(x, 0x9E3779B1), 0x85EBCA77); h ^= h >>> 15; }
     S.rng = h >>> 0;
   }
+  // Um sorteio à parte, da mesma semente: não gasta nem muda o das peças e o das lojas. qual: 3 = cristais, 4 = baú
+  function aParte(S, qual) { const D = { seed: S.seed, level: S.level, phase: S.phase, rng: 0 }; sorteio(D, qual); return D; }
   function pick(S, arr) { return arr[Math.floor(rand(S) * arr.length)]; }
   function shuffle(S, arr) {
     for (let i = arr.length - 1; i > 0; i--) {
@@ -412,7 +416,7 @@
       levels: { deitada: 1, empe: 1, dupla: 1, tripla: 1, cruz: 1, cor: 1 },
       stats: { best: 0, points: 0, lines: 0, mono: 0, placed: 0, maxCombo: 0, coins: 0, ups: 0 },
     };
-    const pool = Object.keys(BOSSES).filter(id => S.colorsOn || !BOSSES[id].needsColors);
+    const pool = Object.keys(BOSSES).filter(id => !BOSSES[id].fixo && (S.colorsOn || !BOSSES[id].needsColors));
     for (let i = 0; i < CONFIG.levels; i++) {
       const options = pool.filter(id => id !== S.bosses[i - 1]);
       S.bosses.push(pick(S, options));
@@ -437,7 +441,19 @@
     S.pile = [];
     S.score = 0; S.combo = 0; S.since = 0;
     S.bloco = hasRelic(S, 'recicla') ? 1 : 0;
+    S.cristal = null; S.cristais = []; S.quebrados = 0; S.eco = 0;   // só a mina põe cristais (poeCristais)
     S.status = 'intro'; S.lostReason = null;
+  }
+
+  // ---------- Cristal da mina ----------
+  // Uma casa marcada do tabuleiro. É só uma marca: não ocupa espaço e continua lá com um bloco por cima. A etapa que limpa a casa
+  // ganha o Eco (metade dos pontos dela) e o cristal quebra. Se houver outro, ele só aparece depois da jogada inteira.
+  //   S.cristal: a casa de agora (null = nenhuma)   S.cristais: as que ainda vêm   S.quebrados, S.eco: a conta desta fase
+  // q: quantos a fase tem. Cada um nasce num quarto do tabuleiro diferente, nunca na borda
+  function poeCristais(S, q) {
+    const D = aParte(S, 3), n = S.n, meio = n >> 1, faixa = [[1, meio - 1], [meio, n - 2]], casa = ([a, b]) => a + Math.floor(rand(D) * (b - a + 1));
+    const casas = shuffle(D, [[0, 0], [0, 1], [1, 0], [1, 1]]).slice(0, q).map(([y, x]) => casa(faixa[y]) * n + casa(faixa[x]));
+    S.cristal = casas.length ? casas[0] : null; S.cristais = casas.slice(1); S.quebrados = 0; S.eco = 0;
   }
 
   function startPhase(S) {
@@ -574,6 +590,12 @@
     st.chips = chips;
     st.mult = mult;
     st.points = chips * mult;
+    // Cristal: a etapa que limpa a casa dele rende metade a mais, uma vez só, depois da conta toda. points já é o total com o Eco
+    st.eco = 0; st.cristal = -1;
+    if (S.cristal != null && cleared.has(S.cristal)) {
+      st.eco = Math.floor(st.points / 2); st.points += st.eco; st.cristal = S.cristal;
+      S.cristal = null; S.quebrados++; S.eco += st.eco;
+    }
     st.combo = S.combo;
     st.before = b.slice();                     // tabuleiro com as linhas cheias (pra animar o estouro)
     // Fragilidade: o que sobrou de cada peça cortada pela linha se solta, e cada bloco vira uma peça só dele
@@ -682,7 +704,10 @@
     ev.placed = placed; ev.color = color;
     ev.steps = steps;
     ev.chain = steps.length;
-    ev.points = steps.reduce((a, x) => a + x.points, 0);   // total da jogada (todas as etapas)
+    ev.points = steps.reduce((a, x) => a + x.points, 0);   // total da jogada (todas as etapas, com o Eco)
+    ev.eco = steps.reduce((a, x) => a + x.eco, 0);
+    ev.nasceu = -1;                                        // a casa do próximo cristal do Guardião, se um novo apareceu agora
+    if (S.cristal == null && S.cristais && S.cristais.length && S.score < S.target) { ev.nasceu = S.cristal = S.cristais[0]; S.cristais = S.cristais.slice(1); }
     ev.combo = S.combo;
     ev.comboLost = false;
     if (steps.length) S.stats.best = Math.max(S.stats.best, ev.points);
@@ -741,9 +766,11 @@
   }
 
   function upItems(S) {
-    const pool = Object.keys(PLAYS).filter(id => S.colorsOn || !PLAYS[id].needsColors);
-    return shuffle(S, pool).slice(0, CONFIG.upSlots);
+    return shuffle(S, jogadasValidas(S)).slice(0, CONFIG.upSlots);
   }
+
+  // Três relíquias que a pessoa não tem, pro Baú: a mesma regra e os mesmos pesos da loja, num sorteio só dele
+  const doBau = S => shopItems(Object.assign({}, S, { rng: aParte(S, 4).rng }));
 
   function openShop(S) {
     sorteio(S, 2);
@@ -756,12 +783,15 @@
     return !!id && S.coins >= CONFIG.upPrice;
   }
 
+  // Uma jogada sobe um nível até o fim da aventura: comprada na loja ou ganha na Forja
+  function sobeNivel(S, id) { S.levels[id]++; S.stats.ups++; }
+  const jogadasValidas = S => Object.keys(PLAYS).filter(id => S.colorsOn || !PLAYS[id].needsColors);
+
   function buyUp(S, k) {
     if (S.status !== 'shop' || !canBuyUp(S, k)) return false;
     const id = S.shop.ups[k];
     S.coins -= CONFIG.upPrice;
-    S.levels[id]++;
-    S.stats.ups++;
+    sobeNivel(S, id);
     S.shop.ups[k] = null;
     return true;
   }
@@ -825,6 +855,7 @@
   function comboLeft(S) { return S.combo > 0 ? graca(S) - S.since : 0; }
 
   const Core = {
+    poeCristais, doBau, sobeNivel, jogadasValidas,
     graca, maoDe, trade, prendeVenda, corDoBloco, poeBloco, blocoFecha, blocoSalva, pintaBloco, ITEMS, TURNS, countItem, hasItem, useItem, usesLeft, nextItem, canBuyItem, buyItem, canSwapItem, swapItem, lineKs, spin, turn, canPaint, paintLine, gaps, canMold, moldLines, moldColor, mold, escapes,
     CONFIG, BOSSES, RELICS, RARITY, PLAYS, SHAPES, CELLS, DIMS, BAG,
     newRun, startPhase, clearStep, canPlace, fits, anyFits, preview, place, nextPhase, remaining, comboLeft, fullLines,

@@ -17,6 +17,7 @@
     combos: 0,         // limpezas feitas com o combo já em ×2 ou mais
     maiorCombo: 0, maiorJogada: 0, pontos: 0,
     ocupMax: 0,        // a maior ocupação do tabuleiro na hora de decidir a próxima jogada (0 a 1)
+    cristais: 0, cristaisTem: S.cristal == null ? 0 : 1 + (S.cristais || []).length, eco: 0,   // mina: cristais quebrados, quantos a fase tinha e os pontos que o Eco deu
     reliquias: {},     // quantas vezes cada uma contou numa limpeza
     itens: {},         // usos de cada consumível
     resultado: null, motivo: null, restantes: 0, moedas: null,
@@ -29,7 +30,7 @@
       const maior = Math.max(...ev.steps.map(s => s.combo)); F.maiorCombo = Math.max(F.maiorCombo, maior); if (maior >= 2) F.combos++; F.maiorJogada = Math.max(F.maiorJogada, ev.points);
       for (const s of ev.steps) for (const p of s.parts) if (p.relic != null && S.relics[p.relic]) { const id = S.relics[p.relic].id; F.reliquias[id] = (F.reliquias[id] || 0) + 1; }
       for (const s of ev.steps) { F.soltos += s.quebrou.length; for (const id of s.ativou) if (id !== 'recicla') F.reliquias[id] = (F.reliquias[id] || 0) + 1; }   // as que não somam pontos
-      if (ev.reciclou) F.devolvidas++;
+      if (ev.reciclou) F.devolvidas++; F.cristais += ev.steps.filter(s => s.cristal >= 0).length; F.eco += ev.eco || 0;
     }
     F.pontos = S.score; if (S.status === 'play') F.ocupMax = Math.max(F.ocupMax, cheias(S)); return F;
   }
