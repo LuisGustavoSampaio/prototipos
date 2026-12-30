@@ -1,0 +1,213 @@
+/* Caixa de Peças. As texturas (--tx-*, --br-*) vêm de caixa/arte.js */
+:root{--areia:#e8b45a;--espelho:#cfeeff;--semente:#a8e860}
+
+/* ---------- Os materiais ---------- */
+/* a textura é um fundo a mais por cima da cor do bloco: não usa ::before nem ::after, que já são do pouso, do Balde e do brilho */
+.b.mt{background-repeat:no-repeat;background-position:center;background-size:calc(var(--u)*11) calc(var(--u)*11);image-rendering:pixelated}
+.mini .b.mt{background-size:calc(var(--u)*5) calc(var(--u)*5)}
+.b.mt.areia{background-image:var(--tx-areia);box-shadow:inset 0 var(--u) 0 rgba(255,255,255,.32),inset 0 calc(var(--u)*-1) 0 rgba(0,0,0,.3),0 0 0 1px var(--line)}
+.c.b.mt.areia{background-image:var(--tx-areiaB)}
+.b.mt.areia::after{display:none}
+.mini .b.mt.areia{background-image:var(--tx-areiaP);box-shadow:inset 0 var(--u) 0 rgba(255,255,255,.32),inset 0 calc(var(--u)*-1) 0 rgba(0,0,0,.3),0 0 0 1px var(--line),0 calc(var(--u)*2) 0 rgba(0,0,0,.45)}
+.b.mt.espelho{background-image:var(--tx-espelho)}
+.b.mt.espelho::after{display:none}
+.mini .b.mt.espelho{background-image:var(--tx-espelhoP)}
+.b.mt.caule{background-image:var(--tx-caule)}
+.mini .b.mt.caule{background-image:var(--tx-cauleP)}
+/* o broto sai pra fora do bloco, em cima da casa onde vai crescer */
+.broto{position:absolute;left:50%;bottom:100%;width:calc(var(--u)*11);height:calc(var(--u)*9);margin:0 0 calc(var(--u)*-1) calc(var(--u)*-5.5);background:no-repeat center/100% 100%;image-rendering:pixelated;pointer-events:none;z-index:3}
+.mini .broto{width:calc(var(--u)*5);height:calc(var(--u)*4);margin-left:calc(var(--u)*-2.5)}
+.b3>.broto{background-image:var(--br-3)}.b2>.broto{background-image:var(--br-2)}.b1>.broto{background-image:var(--br-1)}.b0>.broto{background-image:var(--br-0)}
+.mini .b3>.broto{background-image:var(--brp-3)}.mini .b2>.broto{background-image:var(--brp-2)}.mini .b1>.broto{background-image:var(--brp-1)}.mini .b0>.broto{background-image:var(--brp-0)}
+
+/* ---------- Na mão ---------- */
+/* a moldura de uma peça sua tem a cor do material; o resto da mão continua igual */
+.slot.esp{border-color:var(--rc);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 -4px 0 color-mix(in srgb,var(--rc) 26%,transparent)}
+.slot.esp-areia{--rc:#b98f49}.slot.esp-espelho{--rc:#8fb9cc}.slot.esp-semente{--rc:#7fae4a}
+.slot.esp.no{border-color:color-mix(in srgb,var(--rc) 45%,#162d31)}
+.slot.esp.acende{animation:cxacende .7s steps(7)}
+@keyframes cxacende{0%,100%{background:rgba(0,0,0,.12)}25%{background:color-mix(in srgb,var(--rc) 55%,transparent);border-color:#fff}60%{background:color-mix(in srgb,var(--rc) 20%,transparent)}}
+
+/* a peça da aventura passada, na primeira vez que aparece */
+.cxveio{position:absolute;left:50%;bottom:calc(100% - 7px);z-index:5;transform:translateX(-50%);padding:1px 8px 2px;background:var(--ink);color:#0b1416;border:3px solid var(--line);box-shadow:0 3px 0 var(--line);font:18px/1.1 var(--font);white-space:nowrap;pointer-events:none;animation:cxveio 2.6s linear both}
+@keyframes cxveio{0%{transform:translate(-50%,10px) scale(.5);opacity:0}6%{transform:translate(-50%,-2px) scale(1.08);opacity:1}10%{transform:translateX(-50%)}90%{transform:translateX(-50%);opacity:1}100%{transform:translate(-50%,-6px);opacity:0}}
+.slot:first-child .cxveio{left:0;transform:none;animation:cxveioE 2.6s linear both}
+@keyframes cxveioE{0%{transform:translateY(10px) scale(.5);opacity:0}6%{transform:translateY(-2px) scale(1.08);opacity:1}10%{transform:none}90%{transform:none;opacity:1}100%{transform:translateY(-6px);opacity:0}}
+
+/* ---------- No tabuleiro ---------- */
+/* prévia: onde a planta vai chegar (cada vez mais fraco), por onde a areia passa, e onde a cópia não coube */
+.c.fut{background:var(--slot);box-shadow:inset 0 0 0 var(--px) var(--k)}
+.c.fut.f1{opacity:.85}.c.fut.f2{opacity:.55}.c.fut.f3{opacity:.32}
+.c.via:not(.b)::after{content:'';position:absolute;left:50%;top:0;width:var(--px);height:100%;margin-left:calc(var(--px)*-.5);background:repeating-linear-gradient(0deg,var(--areia) 0 var(--px),transparent var(--px) calc(var(--px)*3));opacity:.75}
+.c.bar:not(.b){box-shadow:inset 0 0 0 var(--px) rgba(207,238,255,.28)}
+.c.bar.b{filter:brightness(.72)}
+.c.g.nasce{opacity:.8;animation:cxnasce .5s steps(3) infinite alternate}
+@keyframes cxnasce{to{opacity:.45}}
+.cxeixo{position:absolute;z-index:4;pointer-events:none;background:#eafaff;animation:cxeixo .28s steps(5) forwards}
+@keyframes cxeixo{0%{transform:scaleY(.1);opacity:1}40%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+#drag2{position:fixed;left:0;top:0;display:grid;gap:var(--gap);pointer-events:none;z-index:9;transform-origin:0 0;opacity:.62}
+#drag2[hidden]{display:none}
+#drag2 i{width:var(--cell);height:var(--cell);--u:var(--px)}
+#drag2 i.e{visibility:hidden}
+/* a planta que vai esperar já aparece quieta na prévia; depois de soltar, ela cochila */
+.c.dorme .broto{opacity:.42}
+.cxz{position:absolute;z-index:6;line-height:0;pointer-events:none;animation:cxz .95s linear both}
+@keyframes cxz{0%{transform:translateY(5px) scale(.4);opacity:0}18%{transform:none;opacity:1}70%{opacity:1}100%{transform:translate(3px,-13px);opacity:0}}
+/* quanto a peça rendeu: no canto oposto ao do combo */
+.cxcredito{position:absolute;z-index:7;pointer-events:none;display:flex;gap:4px;animation:cxcred 1.9s linear both}
+.cxcredito span{display:flex;align-items:center;gap:4px;padding:0 7px 0 3px;background:var(--panel);border:3px solid var(--line);box-shadow:inset 0 0 0 2px var(--rc),0 3px 0 var(--line);font:21px/1 var(--font);color:#fff}
+.cxcredito b{font-weight:400;text-shadow:0 2px 0 var(--line)}
+.cxcredito svg{display:block}
+@keyframes cxcred{0%{transform:scale(.3);opacity:0}5%{transform:scale(1.18);opacity:1}9%{transform:none}86%{transform:none;opacity:1}100%{transform:translateY(-10px);opacity:0}}
+
+/* ---------- O contador de peças abre a sua Caixa ---------- */
+#pcs.cxabre{cursor:pointer}
+#pcs.cxabre::before{content:'';position:absolute;inset:-9px -4px}   /* alvo de toque maior que a fileira */
+.cxmarca{display:flex;align-items:center;gap:3px;flex:none;margin-left:-2px}
+.cxmarca svg{display:block}
+.cxmarca b{font-weight:400;font-size:18px;line-height:1;color:#f3c98a}
+#tip .cxcab{display:flex;align-items:center;gap:10px;margin:2px 2px 0;padding:10px 12px 9px;background:linear-gradient(#3a2a18,var(--panel))}
+#tip .cxcab small,#tip .cxforma{display:block;color:var(--mute);font-size:17px;line-height:1.05}
+#tip .cxcab .tn{margin-bottom:2px}
+#tip .cxart{width:70px;height:70px;padding:0}
+#tip .cxart svg{width:auto;height:auto}
+.cxgrade{display:flex;flex-wrap:wrap;gap:6px}
+.cxi{position:relative;display:grid;place-items:center;align-content:center;gap:2px;min-height:52px;min-width:54px;padding:4px 5px;background:var(--bg);border:3px solid var(--line);box-shadow:inset 0 0 0 2px var(--rc);font:15px/1 var(--font);color:var(--mute)}
+.cxi small{font-size:14px;line-height:1}
+.cxi.naMao{background:#24443a;color:#cfeedd}
+.cxi.saiu svg{opacity:.38}
+.cxi.on{outline:3px solid #fff;background:#2a4a50}
+.cxrende{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.cxrende span{display:inline-flex;align-items:center;gap:4px;color:var(--chips)}
+.cxrende small{color:var(--mute);font-size:16px}
+.cxdemo{display:block;width:162px;height:122px;image-rendering:pixelated;border:3px solid var(--line);background:#0d2023}
+#tip>.cxdemo{justify-self:center}
+
+/* a Caixa em cima do balcão, na loja e no Baú */
+.cxver{position:absolute;left:clamp(86px,28%,122px);bottom:0;z-index:4;display:flex;align-items:flex-end;gap:4px;min-height:44px;padding:0 8px 7px;background:none;border:0;box-shadow:none}
+.cxver:active{transform:translateY(2px);box-shadow:none}
+.cxver svg{display:block;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+.cxver b{font:400 19px/1 var(--font);color:#ffe7b0;text-shadow:0 2px 0 #3b2213}
+@media (max-height:600px){.cxver{left:70px;padding-bottom:3px;min-height:40px}.cxver svg{width:26px;height:20px}}
+
+/* ---------- A escolha ---------- */
+/* O miolo (.cxcorpo: cartas, palco e Caixa) mora dentro do placar da fase (.smc.cx) */
+.cxcorpo{flex:1 1 auto;display:flex;flex-direction:column;gap:13px;min-height:0;margin-top:23px}
+.cxcorpo.lock,.acts.lock{pointer-events:none}
+/* Pular ocupa só a palavra dele: sobra lugar pra dizer, numa linha, quantas peças mudam, e o botão principal fica maior */
+.acts.cxacts button[data-a=pula]{flex:0 0 auto;min-width:72px;padding:0 13px}
+.acts.cxacts button[data-a=pega]{white-space:nowrap}
+/* quem responde ao toque é o próprio desenho (o botão afunda, a carta acende), não a mancha azul do navegador */
+.cxcorpo button,.cxacts button,.cxleva button{-webkit-tap-highlight-color:transparent}
+/* na transformação, só as peças e a Caixa ficam acesas */
+.cxacts button,.cxpalco,.cxcarta .cxdemo{transition:opacity .12s}
+.cxacts.indo button,.indo .cxpalco,.indo .cxcarta .cxdemo{opacity:.35}
+
+/* cada carta: um vão por peça. Com duas cartas, a demonstração mora dentro delas */
+.cxmesa{flex:none;gap:8px}
+.duas .cxmesa{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cxcarta{align-content:start;gap:6px;min-height:0;padding:15px 5px 8px}
+.cxcarta .cond{white-space:normal;margin:0;min-height:2em;text-wrap:balance;display:grid;align-content:center}
+.duas .cxcarta{gap:8px;padding:9px 4px 9px}
+.duas .cxcarta .nm{display:flex;align-items:center;gap:7px;font-size:22px}
+.duas .cxcarta .cond{font-size:18px;min-height:0}
+.cxcorpo .cxdemo{border:0;box-shadow:0 0 0 2px var(--line)}
+.cxcarta .cxdemo{width:121.5px;height:91.5px}
+.cxcarta.fora{opacity:.58}
+.cxmesa.chega .cxcarta{animation:cxchega .3s cubic-bezier(.2,.85,.3,1.25) backwards;animation-delay:var(--d)}
+@keyframes cxchega{from{transform:translateY(-30px) scale(.75);opacity:0}}
+.cxcorpo.indo .cxcarta{transition:opacity .12s;opacity:.22}
+.cxcorpo.indo .cxcarta.escolhida{opacity:1;transform:translateY(-6px)}
+.cxpar{display:grid;gap:4px;width:100%;height:92px}
+.cxpar.linhas{grid-template-rows:repeat(2,minmax(0,1fr))}
+.cxpar.colunas{grid-template-columns:repeat(2,minmax(0,1fr))}
+.duas .cxpar{height:78px}
+.cxvao{display:grid;place-items:center;min-width:0;min-height:0;background:var(--bg);border:3px solid var(--line);box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--rc) 40%,transparent)}
+.cxvao.emCena{background:color-mix(in srgb,var(--rc) 15%,var(--bg));box-shadow:inset 0 0 0 2px var(--rc)}
+.cxvao.virando{background:#24474d}
+.cxfig{position:relative;display:block;line-height:0}
+.cxfig svg{display:block}
+.cxbase{position:absolute;left:0;bottom:0}
+.cxnova{position:relative}
+.cxpo #fxc{z-index:59}   /* o pó da transformação passa na frente do painel */
+.cxfig.voando{position:fixed;z-index:60;pointer-events:none;filter:drop-shadow(0 5px 0 rgba(0,0,0,.35))}
+.cxlaco{position:absolute;top:-14px;left:50%;z-index:1;transform:translateX(-50%);display:inline-flex;align-items:center;gap:4px;font:700 16px/1 var(--font);color:#0b1416;background:var(--chips);border:3px solid var(--line);padding:2px 6px 2px 3px;white-space:nowrap}
+.cxlaco svg{width:16px;height:16px}
+.cxlaco.nova{background:var(--rc);padding-left:4px}
+/* o palco: com três cartas, a demonstração fica embaixo delas e ocupa o que sobrar da tela */
+.cxpalco{flex:1 1 0;min-height:176px;max-height:352px;display:grid;place-items:center;align-content:center;gap:10px;padding:10px 12px;background:var(--panel);border:3px solid var(--line);box-shadow:inset 3px 3px 0 rgba(255,255,255,.05)}
+.cxpalco p{margin:0;min-height:2.3em;font-size:19px;line-height:1.15;text-align:center;text-wrap:balance;display:grid;align-content:center}
+
+/* a sua Caixa: as 29 peças, uma por quadradinho */
+.cxbox{flex:none;display:flex;align-items:center;justify-content:center;gap:11px;padding:7px 10px;background:var(--panel);border:3px solid var(--line)}
+.cxbox svg{flex:none;display:block;transform-origin:50% 100%}
+.cxbox b{min-width:15px;font:400 21px/1 var(--font);color:#f3c98a;text-align:right}
+.cxtira{display:grid;grid-template-columns:repeat(15,8px);gap:2px}
+.cxtira i{height:8px;background:#2b4b50;box-shadow:inset 0 -2px 0 rgba(0,0,0,.28)}
+.cxtira i.minha{background:var(--rc);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),0 0 0 1px var(--line)}
+
+/* ---------- A escolha dentro do placar ---------- */
+/* a conta se dobra numa faixa: título, ponte e moedas numa linha só. O resto do painel é o miolo de cima */
+#sumv .smc.cx{display:flex;flex-direction:column;max-width:430px;max-height:calc(100dvh - 20px);overflow:auto;padding:10px 12px 12px}
+#sumv .smc.cx .smtop{align-items:flex-end;gap:12px;margin:0;order:-1}
+#sumv .smc.cx .cxbob .bob{width:58px;height:58px}
+#sumv .smc.cx .say{margin:0 0 5px;padding:6px 10px 7px;font-size:19px;line-height:1.12;min-height:calc(2.24em + 19px);display:grid;align-content:center}
+.smdobra{display:flex;align-items:center;gap:9px;margin-top:7px;padding:5px 9px;background:#2a2410;border:2px solid var(--chips);animation:srow .25s cubic-bezier(.25,1.6,.5,1)}
+.smdobra b{flex:1 1 auto;font:400 clamp(17px,5vw,20px)/1 var(--font);color:var(--go);white-space:nowrap}
+.boss .smdobra b{color:var(--mult)}
+.smdobra .coin{font-size:23px}
+#sumv .smc.cx .smponte{display:block;margin:0;padding:0;background:none;border:0;animation:none}
+#sumv .smc.cx .smponte small{display:none}
+#sumv .smc.cx .smponte .smfx{gap:2px}#sumv .smc.cx .smponte .smfx div{gap:2px}
+#sumv .smc.cx .smponte i{width:clamp(8px,2.8vw,11px);height:clamp(8px,2.8vw,11px);border-width:1px;box-shadow:inset 1px 1px 0 rgba(255,255,255,.45);animation:none}
+#sumv .smc.cx .cxcorpo{flex:none;gap:10px;margin-top:21px}
+#sumv .smc.cx .cxcorpo.duas{margin-top:10px}
+#sumv .smc.cx .cxpalco{flex:none;height:274px;max-height:none;min-height:0}
+#sumv .smc.cx .acts{display:flex;gap:10px;margin-top:11px}
+#sumv .smc.cx .acts button[data-a=pega]{flex:1 1 0;padding:0 10px}
+
+/* ---------- Herança ---------- */
+.cxleva{margin:12px 0 0;padding:9px 11px 11px;background:var(--bg);border:3px solid var(--line);box-shadow:inset 0 3px 0 rgba(0,0,0,.25);text-align:center}
+#card .cxleva h3,#vicv .cxleva h3{margin:0 0 7px;font:700 20px/1.1 var(--font)}
+.cxleva .cxgrade{justify-content:center}
+#card .cxleva .cxdiz,.cxleva .cxdiz{margin:8px 0 0;font-size:18px;line-height:1.15;color:#d3e2e0}
+.cxleva .cxdiz>span,.cxleva .cxdiz>small{display:block}
+.cxleva .cxdiz>span{min-height:28px}
+.cxleva .cxdiz small{font-size:16px;color:var(--mute);margin-top:2px}
+.cxleva .cxdiz small.mudou{color:var(--chips)}
+#card .cxvai{display:flex;align-items:center;gap:12px;margin:0 0 6px;padding:7px 11px;background:var(--bg);border:3px solid var(--line)}
+#card .cxvai b{color:var(--chips);font-weight:400}
+
+@media (max-height:830px){.smc.cx .cxpalco{height:212px}}
+/* tela baixa: o palco deita, com o tabuleirinho de um lado e a frase do outro */
+@media (max-height:760px){
+ .cxcorpo{gap:11px}.cxpalco{grid-auto-flow:column;grid-template-columns:auto minmax(0,1fr);place-items:center start;gap:13px;min-height:118px;max-height:176px;padding:8px 11px}.cxpalco p{font-size:19px;text-align:left;min-height:0}#sumv .smc.cx .cxpalco{height:142px}
+}
+@media (max-height:690px){.cxcorpo{margin-top:19px;gap:10px}.cxcorpo.duas{margin-top:12px}.cxbox{padding:5px 9px}.duas .cxpar{height:66px}.cxpalco p{font-size:18px}}
+@media (max-height:620px){
+ .cxcorpo{margin-top:16px;gap:7px}.cxcorpo.duas{margin-top:9px}
+ .cxmesa{gap:6px}.cxcarta{padding:12px 3px 6px;gap:4px}.duas .cxmesa{gap:7px}.duas .cxcarta{padding:6px 2px 6px;gap:5px}.duas .cxpar{padding:0 2px}.duas .cxcarta .nm{font-size:20px}.duas .cxcarta .cond{font-size:17px}
+ .duas .cxpar{height:54px}.cxpalco{min-height:110px;max-height:122px;gap:10px;padding:3px 9px}.cxpalco p{font-size:17px}
+ #sumv:has(.smc.cx){padding:6px}#sumv .smc.cx{padding:6px 8px 8px}#sumv .smc.cx .cxbob .bob{width:46px;height:46px}#sumv .smc.cx .say{font-size:17px;padding:3px 9px 4px;min-height:calc(2.24em + 13px)}.smdobra{margin-top:4px;padding:2px 8px}#sumv .smc.cx .cxcorpo{margin-top:17px;gap:7px}#sumv .smc.cx .cxcorpo.duas{margin-top:8px}#sumv .smc.cx .cxpalco{height:110px}#sumv .smc.cx .cxbox{padding:4px 9px}#sumv .smc.cx .acts{margin-top:7px}
+}
+@media (prefers-reduced-motion:reduce){.cxveio,.slot:first-child .cxveio,.slot.esp.acende,.c.g.nasce,.cxcredito,.cxmesa.chega .cxcarta,.smdobra{animation:none}}
+
+/* Com a escolha da herança (ou o começo) numa tela baixa, o botão principal fica sempre à mão: o resto rola por trás dele */
+#card .acts.gruda{position:sticky;bottom:-22px;z-index:2;margin:12px -22px -22px;padding:10px 22px 18px;background:var(--panel);border-top:3px solid var(--line)}
+#card .acts.gruda+details{margin-top:34px}
+@media (max-height:620px){#card .acts.gruda .main{min-height:50px;font-size:24px}#card .acts.gruda button{min-height:44px}}
+.qa .cxleva{width:100%}
+/* O fim da aventura junta o placar, a torre, a herança, o recorde e o broche. Em tela média o Bob encolhe e tudo cabe sem rolar; em tela baixa ele sai, e a
+   herança inteira fica acima dos botões. O que passar por baixo deles some aos poucos, em degraus: dá pra ver que tem mais */
+@media (max-height:900px){.qa:has(.cxleva) .bob{width:76px;height:76px}}
+@media (max-height:700px){.qa:has(.cxleva) .bob{display:none}#card .qa:has(.cxleva) h2{font-size:38px}.qa:has(.cxleva) .cxleva{margin-top:4px}
+ #card:has(>.cxleva):has(>.cxleva) h2{font-size:31px;margin-bottom:6px}#card:has(>.cxleva) .bobrow{margin-bottom:4px}#card:has(>.cxleva) .bobrow .say{font-size:17px;line-height:1.1;margin-bottom:8px;padding:5px 8px}
+ .qa:has(.cxleva) .rec:not(.new){margin-top:0;padding:2px 4px 4px;font-size:18px}.qa:has(.cxleva) .bfaixa{margin-top:0;padding:4px 9px 5px;font-size:18px}.qa:has(.cxleva) .bfaixa small{font-size:16px}}
+#card .acts.gruda::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:15px;margin-bottom:3px;pointer-events:none;background:linear-gradient(to top,rgba(22,50,54,.9) 0 5px,rgba(22,50,54,.6) 5px 10px,rgba(22,50,54,.3) 10px 15px)}
+@media (max-height:620px){.cxleva .cxdiz small:not(.mudou){display:none}.cxleva .cxdiz>span{min-height:0}#card .acts.gruda .row2 button{padding:0 4px;font-size:18px;white-space:nowrap}}
+@media (max-height:620px){
+ #card:has(>.cxleva):has(>.cxleva) h2{font-size:27px;margin-bottom:6px}
+ #card:has(.cxleva) .bobrow{margin-bottom:6px}#card:has(.cxleva) .bobrow .bob{width:60px;height:60px}#card:has(.cxleva) .bobrow .say{font-size:17px;line-height:1.1;margin-bottom:8px;padding:5px 8px}
+ #card .qa:has(.cxleva) h2{font-size:34px}.qa:has(.cxleva) .sub{font-size:17px}
+ .cxleva{margin-top:4px;padding:7px 8px 8px}.cxleva .cxi{min-height:44px;min-width:46px;padding:2px 3px}
+}

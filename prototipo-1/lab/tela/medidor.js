@@ -9,7 +9,7 @@
 (function (root) {
   'use strict';
   const L = root.Lab, M = root.Mapa, C = M.nucleo, B = root.Broches, { Regras, Registro, Dados } = L, J = root.Jogo, R = Math.round;
-  const zero = () => ({ reflexao: 0, arrasto: 0, animacao: 0, desfecho: 0, placar: 0, transicao: 0, mapa: 0, loja: 0, dicas: 0, pausa: 0 }), DA_FASE = ['reflexao', 'arrasto', 'animacao'];
+  const zero = () => ({ reflexao: 0, arrasto: 0, animacao: 0, desfecho: 0, placar: 0, caixa: 0, transicao: 0, mapa: 0, loja: 0, dicas: 0, pausa: 0 }), DA_FASE = ['reflexao', 'arrasto', 'animacao'];
 
   // A ficha da partida viaja dentro dela (S.lab): se a página recarregar, a medição continua de onde parou
   const ficha = (cfg, semente, o = {}) => ({ id: Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), quando: new Date().toISOString(), cfg: Regras.nova(cfg), semente, cego: !!o.cego, toque: matchMedia('(pointer:coarse)').matches, tempos: zero(), fases: [], folha: null, fim: false, chegada: o.chegada || null, chegadaDe: o.chegadaDe || null });
@@ -44,7 +44,7 @@
   let ultimo = null, ouvinte = null; const agora = () => { const S = J.estado(); return S && S.lab; };
   function passo(t) {
     requestAnimationFrame(passo); const dt = ultimo == null ? 0 : Math.min(250, t - ultimo); ultimo = t; const S = J.estado(); if (!S || !S.mapa || J.tutorial()) return;
-    if (!S.lab) S.lab = ficha({ id: 'jogo', nome: 'Original · aventura' + (B.existe(S.broche) ? ' · ' + B.BROCHES[S.broche].nome : ''), modo: 'aventura', diff: S.diff, broche: S.broche }, S.seed);   // começou pelos botões do próprio jogo
+    if (!S.lab) S.lab = ficha({ id: 'jogo', nome: (S.caixa ? 'Com a Caixa' : 'Original') + ' · aventura' + (B.existe(S.broche) ? ' · ' + B.BROCHES[S.broche].nome : ''), modo: 'aventura', diff: S.diff, broche: S.broche, caixa: S.caixa ? 'sim' : '' }, S.seed);   // começou pelos botões do próprio jogo
     if (S.status === 'lost' && S.mapa.dentro && !S.lab.folha && !S.lab.fases.length && !S.lab.fim) abre(S);   // perdida antes da primeira jogada: também vira registro
     const X = S.lab, onde = L.aberto ? 'pausa' : J.onde(); if (X.folha && S.status !== 'play') fechaFase(S);
     if (X.fim && X.fases.length && onde !== 'desfecho' && onde !== 'placar' && onde !== 'transicao') { if (ouvinte && !X.avisou) { X.avisou = true; ouvinte(S); } return; }

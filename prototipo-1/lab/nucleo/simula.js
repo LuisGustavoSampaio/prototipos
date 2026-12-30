@@ -14,7 +14,7 @@
     while (!M.acabou(S)) {
       const id = M.naPorta(S) ? M.aqui(S) : qual(M.livres(S)); if (!id || id === para) return; const antes = S.coins, tela = M.entra(S, id);
       if (tela === 'loja') { L.Robos.compra(S, perfil, sorte); out.lojas.push({ chegou: antes, saiu: S.coins, reliquias: S.relics.length, itens: S.items.length, melhorias: S.stats.ups }); M.sai(S); }
-      else if (tela === 'fase') { const F = umaFase(S, perfil, sorte); out.fases.push(F); if (F.resultado !== 'vitoria') { out.parou = id; return; } if (id === 'chefe') out.vale = true; }
+      else if (tela === 'fase') { const F = umaFase(S, perfil, sorte); out.fases.push(F); if (F.resultado !== 'vitoria') { out.parou = id; return; } if (id === 'chefe') out.vale = true; if (S.caixa && S.caixa.oferta) L.Robos.caixa(S, perfil, sorte); }
       else if (tela !== 'portao') { L.Robos.premio(S, perfil, sorte); const p = S.mapa.premios[id]; out.premio = { lugar: id, escolheu: p.escolheu, saiu: p.saiu }; }
     }
   }
@@ -27,7 +27,7 @@
     return L.Regras.com(cfg, () => {
       const semente = L.Regras.semente(i), sorte = L.Robos.sorteio(semente * 31 + L.Robos.PERFIS[perfil].ordem * 7 + rep * 104729), S = L.Regras.monta(cfg, semente), out = { perfil, i, semente, rep, fases: [], venceu: false };
       if (cfg.modo === 'fase') { const F = umaFase(S, perfil, sorte); out.fases.push(F); out.venceu = F.resultado === 'vitoria'; return out; }
-      out.lojas = []; out.vale = false; anda(S, cfg, perfil, sorte, out); out.rota = M.escolhas(S).map(e => e.id); out.venceu = S.status === 'victory'; out.build = S.relics.map(r => r.id); return out;   // vale: passou da primeira região
+      out.lojas = []; out.vale = false; anda(S, cfg, perfil, sorte, out); out.rota = M.escolhas(S).map(e => e.id); out.venceu = S.status === 'victory'; out.build = S.relics.map(r => r.id); if (S.caixa) out.caixa = { pecas: S.caixa.pecas, feitas: S.caixa.feitas, rendeu: S.caixa.rendeu }; return out;   // vale: passou da primeira região
     });
   }
   const Simula = { partida, umaFase, anda, chegada };

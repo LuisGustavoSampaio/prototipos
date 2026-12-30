@@ -4,7 +4,7 @@
 // O jogo nunca é editado: os valores são trocados na memória enquanto o experimento vale (aplica) e voltam depois (restaura).
 (function (root) {
   'use strict';
-  const node = typeof module !== 'undefined' && module.exports, M = node ? require('../../mapa/mapa.js') : root.Mapa, C = M.nucleo, B = node ? require('../../broches/broches.js') : root.Broches;
+  const node = typeof module !== 'undefined' && module.exports, M = node ? require('../../mapa/mapa.js') : root.Mapa, C = M.nucleo, B = node ? require('../../broches/broches.js') : root.Broches, K = node ? require('../../caixa/caixa.js') : root.Caixa;
   const copia = x => JSON.parse(JSON.stringify(x)), ONDE = {}, NOS = {};   // em que região cada lugar está, e os valores originais dele
   M.REGIOES.forEach((R, r) => { for (const id in R.nos) if (!(id in ONDE)) { ONDE[id] = r; NOS[id] = copia(R.nos[id]); } }); const noDe = l => M.REGIOES[ONDE[l]].nos[l];
 
@@ -44,6 +44,8 @@
     { id: 'niveis', onde: 'partida', grupo: 'Build', rotulo: 'Melhorias de jogada', tipo: 'niveis', opcoes: nomes(C.PLAYS), max: 9, original: {}, poe: (S, v) => { for (const k in v) S.levels[k] = v[k]; } },
     // só aparece com a luz do Farol acesa. O preço de verdade é o `custo` da ponte, em regioes.js
     { id: 'ponte', onde: 'partida', grupo: 'Partida', rotulo: 'Peças que a ponte leva', tipo: 'numero', min: 0, max: 12, passo: 1, original: PRECO, poe: (S, v) => { if (v !== PRECO) S.precoDaPonte = v; } },
+    // sem ela, a aventura é como era antes da Caixa de Peças: é o que os experimentos antigos mediam
+    { id: 'caixa', onde: 'partida', grupo: 'Partida', rotulo: 'Caixa de Peças', tipo: 'escolha', opcoes: { '': 'Sem a Caixa', sim: 'Com a Caixa, como no jogo' }, original: '', poe: (S, v) => { if (v) K.comeca(S); } },
     // por último, pra somar com o que veio antes. Não depende do que a pessoa já ganhou no jogo
     { id: 'broche', onde: 'partida', grupo: 'Partida', rotulo: 'Broche', tipo: 'escolha', opcoes: { '': 'Nenhum', ...nomes(B.BROCHES, 'nome') }, original: '', poe: (S, v) => { B.veste(S, v); } },
   ];
@@ -133,8 +135,8 @@
     carta('so-recicla', 'Só Reciclagem', '', { reliquias: ['recicla'] }), carta('so-pacto', 'Só Pacto', '', { reliquias: ['pacto'] }), carta('so-troca', 'Só Troca', '', { itens: ['troca'] }),
   ];
   // Uma aventura com cada broche, ganho ou não
-  const COM_BROCHE = B.ORDEM.map(id => nova({ id: 'br-' + id, nome: 'Broche ' + B.BROCHES[id].nome, nota: B.detalhe(id), modo: 'aventura', broche: id }));
-  const AVENTURA = [nova({ id: 'aventura', nome: 'Aventura', nota: 'O caminho inteiro. As cartas novas podem aparecer nas lojas do Bob.', modo: 'aventura' })];
+  const COM_BROCHE = B.ORDEM.map(id => nova({ id: 'br-' + id, nome: 'Broche ' + B.BROCHES[id].nome, nota: B.detalhe(id), modo: 'aventura', broche: id, caixa: 'sim' }));
+  const AVENTURA = [nova({ id: 'aventura', nome: 'Aventura', nota: 'O caminho inteiro. As cartas novas podem aparecer nas lojas do Bob.', modo: 'aventura', caixa: 'sim' })];
 
   const Regras = { PARAMS, LUGARES, PRONTAS, SOLO, COM_BROCHE, AVENTURA, nova, limpa, assinatura, aplica, restaura, com, monta, naMargem, valores, semente, buildAleatoria, get valendo() { return valendo; } };
   if (node) module.exports = Regras; else (root.Lab = root.Lab || {}).Regras = Regras;

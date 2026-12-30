@@ -14,8 +14,9 @@
 
   // ==================== Pensar sem espiar ====================
   const SEGURA = { s: 'm1', c: 0 };   // a peça de mentira
-  const imagina = S => ({ ...S, board: S.board.slice(), pid: S.pid.slice(), hand: [S.hand[0] || null, S.hand[1] || null, S.hand[2] || null, SEGURA], pile: [], rng: 7, seed: 7, relics: S.relics.map(r => ({ ...r })), items: S.items.slice(), uses: S.uses.slice(), stats: { ...S.stats }, shop: null, mapa: null, lastReward: null, cristais: [] });   // onde nasce o próximo cristal do Guardião ninguém sabe
-  const copia = T => ({ ...T, board: T.board.slice(), pid: T.pid.slice(), hand: T.hand.slice(), relics: T.relics.map(r => ({ ...r })), items: T.items.slice(), uses: T.uses.slice(), stats: { ...T.stats } });
+  const comMat = S => S.mat ? { mat: S.mat.slice() } : null;   // Caixa de Peças: o material de cada bloco vai junto na cópia
+  const imagina = S => ({ ...S, board: S.board.slice(), pid: S.pid.slice(), ...comMat(S), hand: [S.hand[0] || null, S.hand[1] || null, S.hand[2] || null, SEGURA], pile: [], rng: 7, seed: 7, relics: S.relics.map(r => ({ ...r })), items: S.items.slice(), uses: S.uses.slice(), stats: { ...S.stats }, shop: null, mapa: null, lastReward: null, cristais: [] });   // onde nasce o próximo cristal do Guardião ninguém sabe
+  const copia = T => ({ ...T, board: T.board.slice(), pid: T.pid.slice(), ...comMat(T), hand: T.hand.slice(), relics: T.relics.map(r => ({ ...r })), items: T.items.slice(), uses: T.uses.slice(), stats: { ...T.stats } });
   const naMao = T => (T.hand[0] ? 1 : 0) + (T.hand[1] ? 1 : 0) + (T.hand[2] ? 1 : 0);
   const venceu = T => T.status === 'shop' || T.status === 'victory';
   function lugares(T, s) { const d = DIMS[s], out = []; for (let r = 0; r <= T.n - d.h; r++) for (let c = 0; c <= T.n - d.w; c++) if (C.canPlace(T, s, r, c)) out.push([r, c]); return out; }
@@ -45,16 +46,19 @@
     return { lados: lados / meus.length, linha };
   }
 
+  // Quantas linhas a prévia acende. Peça comum: a conta de sempre. Peça especial, ou planta pra crescer: o que a tela mostra é a jogada inteira, já resolvida
+  const crescendo = S => !!S.mat && S.mat.some(C.Mat.cresceAinda), acende = (S, i, r, c) => S.mat && (S.hand[i].m || crescendo(S)) ? C.prever(S, i, r, c).steps.reduce((a, s) => a + s.lines, 0) : C.preview(S, S.hand[i].s, r, c).cleared.length;
+
   // ==================== Uma peça por vez ====================
   // Iniciante: pega uma peça qualquer. Só repara numa limpeza pronta em metade das vezes, e uma em cada sete jogadas é a esmo.
   function iniciante(S, sorte) {
     const i = qualquer(S, sorte), s = S.hand[i].s, l = lugares(S, s); if (sorte() < .15) return [i, ...l[Math.floor(sorte() * l.length)]];
-    if (sorte() < .5) { let m = null, v = 0; for (const [r, c] of l) { const q = C.preview(S, s, r, c).cleared.length; if (q > v) { v = q; m = [i, r, c]; } } if (m) return m; }
+    if (sorte() < .5) { let m = null, v = 0; for (const [r, c] of l) { const q = acende(S, i, r, c); if (q > v) { v = q; m = [i, r, c]; } } if (m) return m; }
     let m = null, v = -1e9; for (let q = 0; q < 6; q++) { const [r, c] = l[Math.floor(sorte() * l.length)], e = encaixe(S, s, r, c), x = e.lados * 3 + e.linha * .3 + sorte() * 2; if (x > v) { v = x; m = [i, r, c]; } } return m;
   }
   // Casual: procura nas três peças uma limpeza evidente e quase sempre acha. Se não tem, encosta uma peça onde ela combina, meio no olho.
   function casual(S, sorte) {
-    let m = null, v = 0; for (let i = 0; i < 3; i++) if (S.hand[i]) for (const [r, c] of lugares(S, S.hand[i].s)) { const q = C.preview(S, S.hand[i].s, r, c).cleared.length; if (q && sorte() < .9 && q + sorte() > v) { v = q + sorte(); m = [i, r, c]; } } if (m) return m;
+    let m = null, v = 0; for (let i = 0; i < 3; i++) if (S.hand[i]) for (const [r, c] of lugares(S, S.hand[i].s)) { const q = acende(S, i, r, c); if (q && sorte() < .9 && q + sorte() > v) { v = q + sorte(); m = [i, r, c]; } } if (m) return m;
     const i = qualquer(S, sorte), s = S.hand[i].s; v = -1e9; for (const [r, c] of lugares(S, s)) { const e = encaixe(S, s, r, c), x = e.lados * 3.2 + e.linha * 1.3 + sorte() * 3; if (x > v) { v = x; m = [i, r, c]; } } return m;
   }
   const qualquer = (S, sorte) => { const l = [0, 1, 2].filter(i => S.hand[i] && C.fits(S, S.hand[i].s)); return l[Math.floor(sorte() * l.length)]; };
@@ -82,7 +86,7 @@
     for (let q = naMao(T0); q > 0; q--) {
       const prox = [], vistos = new Set();
       for (const f of feixe) for (let i = 0; i < 3; i++) if (f.T.hand[i]) for (const s of giro ? TURNS[f.T.hand[i].s] : [f.T.hand[i].s]) for (const [r, c] of lugares(f.T, s)) {
-        const T = copia(f.T); T.hand[i] = { s, c: f.T.hand[i].c }; C.place(T, i, r, c); const v = valor(T, S, linha), p = { T, js: [...f.js, [i, r, c, s]], v }; if (venceu(T) || q === 1) { fim.push(p); continue; }
+        const T = copia(f.T); T.hand[i] = { ...f.T.hand[i], s }; C.place(T, i, r, c); const v = valor(T, S, linha), p = { T, js: [...f.js, [i, r, c, s]], v }; if (venceu(T) || q === 1) { fim.push(p); continue; }
         const k = i + '|' + T.board.join(''); if (vistos.has(k)) continue; vistos.add(k); prox.push(p);   // ordens diferentes que dão no mesmo tabuleiro contam uma vez
       }
       prox.sort((a, b) => b.v - a.v); if (!prox.length) { if (!fim.length) fim.push(...feixe.filter(f => f.js.length)); break; } feixe = prox.slice(0, largura); if (q > 1 && !fim.length && prox.every(p => p.v < -1e5)) break;
@@ -112,7 +116,7 @@
     return null;
   }
   const melhorMolde = S => { let m = null, v = 0; for (const l of C.moldLines(S)) { const T = imagina(S); C.mold(T, l.axis, l.i); const g = venceu(T) ? 1e6 : T.score - S.score; if (g > v) { v = g; m = l; } } return m && { l: m, ganho: v }; };
-  const temLimpeza = S => S.hand.some(p => p && lugares(S, p.s).some(([r, c]) => C.preview(S, p.s, r, c).cleared.length));
+  const temLimpeza = S => S.hand.some((p, i) => p && lugares(S, p.s).some(([r, c]) => acende(S, i, r, c)));
 
   // ==================== Perfis ====================
   // decide(S, sorte): devolve a próxima ação, ou um plano. item: quando pega um consumível por vontade própria
@@ -171,7 +175,7 @@
   const TIPICAS = (() => { const l = [], s = sorteio(99); for (let k = 0; k < 14; k++) l.push({ cor: Array.from({ length: 64 }, () => Math.floor(s() * 4)), eixo: k % 7 < 3 ? 'r' : k % 7 < 6 ? 'c' : 'rr', combo: k % 3, ultima: k % 7 === 0 }); return l; })();
   function poder(S) {
     let soma = 0; for (const q of TIPICAS) { const T = imagina(S); T.n = 8; T.boss = null; T.cristal = null;   // o cristal que sobrou da fase não entra na comparação
-      T.status = 'play'; T.score = 0; T.target = 1e9; T.board = new Array(64).fill(-1); T.pid = new Array(64).fill(0); T.combo = q.combo; T.since = 0; T.left = q.ultima ? 0 : 9; T.hand = [{ s: q.eixo === 'rr' ? 'd2v' : 'm1', c: q.cor[0] }, null, null, SEGURA];
+      T.status = 'play'; T.score = 0; T.target = 1e9; T.board = new Array(64).fill(-1); T.pid = new Array(64).fill(0); T.mat = null; T.combo = q.combo; T.since = 0; T.left = q.ultima ? 0 : 9; T.hand = [{ s: q.eixo === 'rr' ? 'd2v' : 'm1', c: q.cor[0] }, null, null, SEGURA];
       for (let i = 1; i < 8; i++) { if (q.eixo !== 'c') T.board[56 + i] = q.cor[i]; else T.board[i * 8] = q.cor[i]; if (q.eixo === 'rr') T.board[48 + i] = q.cor[8 + i]; } T.pid = T.board.map((v, k) => v < 0 ? 0 : 500 + k); C.place(T, 0, q.eixo === 'rr' ? 6 : q.eixo === 'r' ? 7 : 0, 0); soma += T.score; } return soma / TIPICAS.length;
   }
   function compra(S, perfil, sorte) {
@@ -196,6 +200,13 @@
     return M.aceita(S, ...m);
   }
 
-  const Robos = { PERFIS, PESO, premio, fase, compra, sorteio, imagina, poder, forma, planos };
+  // ==================== A Caixa de Peças ====================
+  // Nenhum robô sabe o que é divertido. Iniciante e Casual pegam qualquer carta (e às vezes pulam); os outros ficam com a que combina, se houver
+  function caixa(S, perfil, sorte) {
+    const K = node ? require('../../caixa/caixa.js') : root.Caixa, o = K.oferta(S), l = o.cartas, bom = PERFIS[perfil].ordem > 2; if (!bom && sorte() < .1) return K.escolhe(S, null);
+    const j = bom ? l.findIndex(c => c.laco) : -1; return K.escolhe(S, j >= 0 ? j : Math.floor(sorte() * l.length));
+  }
+
+  const Robos = { caixa, PERFIS, PESO, premio, fase, compra, sorteio, imagina, poder, forma, planos };
   if (node) module.exports = Robos; else (root.Lab = root.Lab || {}).Robos = Robos;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

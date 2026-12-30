@@ -10,7 +10,7 @@
     lugar, chefe: S.boss || null, meta: S.target, pecas: S.piecesTotal,
     jogadas: 0,        // peças encaixadas
     limpezas: 0,       // jogadas que limparam pelo menos uma linha (o Molde conta)
-    linhas: 0, cadeias: 0,   // cadeias: jogadas em que uma queda fechou outra linha
+    linhas: 0, cadeias: 0, brotos: 0,   // cadeias: jogadas em que uma queda fechou outra linha. brotos: em que uma planta fechou linha (não é queda)
     semEncaixe: !C.anyFits(S),   // nenhuma peça da primeira mão cabia (só acontece no tabuleiro apertado)
     soltos: 0, bloquinhos: 0, devolvidas: 0,   // blocos soltos pela Fragilidade; bloquinhos da Reciclagem usados e quantos voltaram
     primeira: 0,       // em que peça veio a primeira limpeza (0 = não veio)
@@ -26,7 +26,7 @@
   function jogada(F, S, ev, peca = true) {
     if (!ev) return F; if (peca) F.jogadas++;
     if (ev.steps.length) {
-      F.limpezas++; if (!F.primeira) F.primeira = F.jogadas; F.linhas += ev.steps.reduce((a, s) => a + s.lines, 0); if (ev.steps.length > 1) F.cadeias++;
+      F.limpezas++; if (!F.primeira) F.primeira = F.jogadas; F.linhas += ev.steps.reduce((a, s) => a + s.lines, 0); if (ev.steps.some((s, i) => i && s.causa === 'queda')) F.cadeias++; if (ev.steps.some(s => s.causa === 'broto')) F.brotos++;
       const maior = Math.max(...ev.steps.map(s => s.combo)); F.maiorCombo = Math.max(F.maiorCombo, maior); if (maior >= 2) F.combos++; F.maiorJogada = Math.max(F.maiorJogada, ev.points);
       for (const s of ev.steps) for (const p of s.parts) if (p.relic != null && S.relics[p.relic]) { const id = S.relics[p.relic].id; F.reliquias[id] = (F.reliquias[id] || 0) + 1; }
       for (const s of ev.steps) { F.soltos += s.quebrou.length; for (const id of s.ativou) if (id !== 'recicla') F.reliquias[id] = (F.reliquias[id] || 0) + 1; }   // as que não somam pontos

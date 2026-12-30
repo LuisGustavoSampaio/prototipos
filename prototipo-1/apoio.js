@@ -23,7 +23,7 @@
   function jogada(T, o = {}) {
     if (o.chain > 1) return queda(T);
     const n = T.n = C.CONFIG.size, cs = o.colors || [0, 1, 2]; let p = 900;
-    T.board = new Array(n * n).fill(-1); T.pid = new Array(n * n).fill(0); T.combo = 0; T.since = 0; T.boss = null; T.cristal = null; T.cristais = [];
+    T.board = new Array(n * n).fill(-1); T.pid = new Array(n * n).fill(0); T.mat = null; T.combo = 0; T.since = 0; T.boss = null; T.cristal = null; T.cristais = [];
     for (const r of o.rows || []) for (let c = 0; c < n; c++) { T.board[r * n + c] = cs[c % cs.length]; T.pid[r * n + c] = p++; }
     for (const c of o.cols || []) for (let r = 0; r < n; r++) { T.board[r * n + c] = cs[r % cs.length]; T.pid[r * n + c] = p++; }
     return C.clearStep(T, !!o.last, 1);
@@ -32,7 +32,7 @@
   // Devolve a segunda limpeza, a que a queda causou, com o combo e o Dominó do jeito que o motor deixa nela. Parte sem combo, sem chefe e sem cristal
   function queda(T) {
     const n = C.CONFIG.size, poe = (r, c, pid) => { T.board[r * n + c] = c % 3; T.pid[r * n + c] = pid; };
-    Object.assign(T, { n, board: new Array(n * n).fill(-1), pid: new Array(n * n).fill(0), nextPid: 5000, boss: null, cristal: null, cristais: [], combo: 0, since: 0, score: 0, target: 1e12, status: 'play', lostReason: null, livre: false, hand: [{ s: 'm1', c: 1 }, null, null], left: 9, mapa: null, lab: null });
+    Object.assign(T, { n, board: new Array(n * n).fill(-1), pid: new Array(n * n).fill(0), nextPid: 5000, mat: null, boss: null, cristal: null, cristais: [], combo: 0, since: 0, score: 0, target: 1e12, status: 'play', lostReason: null, livre: false, hand: [{ s: 'm1', c: 1 }, null, null], left: 9, mapa: null, lab: null });
     for (let c = 0; c < n; c++) { if (c < n - 1) poe(n - 1, c, 900 + c); poe(c === 2 ? n - 4 : n - 2, c, 950 + c); }   // a casa livre é a do canto; o bloco da coluna 2 está mais alto, então só a queda completa a segunda fileira
     return C.place(T, 0, n - 1, n - 1).steps[1];
   }

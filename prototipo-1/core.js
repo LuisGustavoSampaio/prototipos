@@ -105,7 +105,7 @@
     ultima: a => a.lastHand ? { k: 'xmult', v: 3 } : null,
     rubi: gem, topazio: gem, esmeralda: gem, safira: gem, ametista: gem,
     arcoiris: a => a.few && a.S.colorsOn ? { k: 'xmult', v: 3 } : null,
-    avalanche: a => a.chain > 1 ? { k: 'xmult', v: 2 } : null,   // dobra só esta etapa, nunca o que já foi somado
+    avalanche: a => a.queda ? { k: 'xmult', v: 2 } : null,   // dobra só esta etapa, nunca o que já foi somado
     pacto: () => ({ k: 'xmult', v: 2 }),
   };
 
@@ -156,6 +156,12 @@
     'l4a', 'l4d', 'l4e', 'l4h',
     't4a', 't4c', 's4a', 's4c', 'c5a', 'c5d',
   ];
+
+  // ---------- Caixa de Peças ----------
+  // S.caixa só existe na aventura que usa a Caixa: { pecas: 29 lugares, na ordem de BAG: { s: a forma, m: o material, se for especial, ... } }.
+  // S.mat acompanha o tabuleiro: o material de cada bloco, ou 0. Sem S.caixa, nada daqui roda e o jogo é o original, sorteio por sorteio.
+  // O que cada material faz está em caixa/materiais.js
+  const Mat = typeof module !== 'undefined' && module.exports ? require('./caixa/materiais.js') : root.Materiais;
 
   const CELLS = {};
   const DIMS = {};
@@ -320,7 +326,7 @@
   // Uma cópia leve. simula: dentro dela ninguém procura saída por conta própria (quem procura é segue)
   function ensaia(S, b) {
     b.resta--;
-    return Object.assign({}, S, { status: 'play', lostReason: null, simula: true, lab: null, mapa: null, shop: null, board: S.board.slice(), pid: S.pid.slice(), pile: S.pile.slice(), hand: S.hand.map(p => p && { ...p }), relics: S.relics.map(r => ({ ...r })), items: (S.items || []).slice(), uses: (S.uses || []).slice(), stats: { ...S.stats } });
+    return Object.assign({}, S, { status: 'play', lostReason: null, simula: true, lab: null, mapa: null, shop: null, board: S.board.slice(), pid: S.pid.slice(), ...(S.mat ? { mat: S.mat.slice() } : null), pile: S.pile.slice(), hand: S.hand.map(p => p && { ...p }), relics: S.relics.map(r => ({ ...r })), items: (S.items || []).slice(), uses: (S.uses || []).slice(), stats: { ...S.stats } });
   }
   // Depois da jogada ensaiada, a partida continua?
   function segue(T, b) {
@@ -432,6 +438,7 @@
     S.n = def.size || CONFIG.size;
     S.board = new Array(S.n * S.n).fill(-1);
     S.pid = new Array(S.n * S.n).fill(0);   // de qual peça é cada bloco (pra peça cair inteira)
+    if (S.caixa) S.mat = new Array(S.n * S.n).fill(0);   // de que material é cada bloco
     S.piecesTotal = def.pieces || CONFIG.pieces[S.phase];
     const dm = (CONFIG.difficulties[S.diff] || CONFIG.difficulties.normal).mul;
     S.target = Math.round(CONFIG.targets[S.level][S.phase] * (def.targetMul || 1) * dm / 10) * 10;
@@ -467,8 +474,10 @@
   }
 
   function draw(S) {
-    if (!S.pile.length) S.pile = shuffle(S, BAG.slice());
-    return { s: S.pile.pop(), c: Math.floor(rand(S) * S.numColors) };
+    const K = S.caixa;
+    if (!S.pile.length) { S.pile = shuffle(S, K ? K.pecas.map((_, k) => k) : BAG.slice()); if (K) { const D = aParte(S, 5); Mat.garante(S, () => rand(D), maoDe(S)); } }
+    const q = S.pile.pop(), c = Math.floor(rand(S) * S.numColors);
+    return K ? Object.assign({ s: K.pecas[q].s, c, k: q }, K.pecas[q].m ? { m: K.pecas[q].m } : null) : { s: q, c };
   }
 
   function deal(S) {
@@ -534,7 +543,8 @@
   // Ordem da pontuação: soma todas as Fichas, soma todo o Mult, depois aplica os ×Mult.
   // Pontua as linhas que estiverem completas agora: é uma etapa da jogada. A primeira é a linha que a
   // peça fechou; se a queda fechar outra linha, vem mais uma etapa (cadeia), e assim por diante.
-  function clearStep(S, lastHand, chain) {
+  // causa: o que fechou a linha: '' a peça encaixada, 'areia' a peça que escorreu, 'queda' uma peça que caiu, 'broto' uma planta que cresceu
+  function clearStep(S, lastHand, chain, causa = chain > 1 ? 'queda' : '') {
     const n = S.n, b = S.board;
     const { rows, cols } = fullLines(b, n);
     const lines = rows.length + cols.length;
@@ -548,6 +558,7 @@
       if (cs.size === 1) mono++;
       if (cs.size <= 2) few++;        // Arco-íris: linha com até 2 cores
     }
+    st.causa = causa;
     if (S.combo > 0 && S.since >= CONFIG.comboGrace) st.ativou.push('folego');   // sem o Fôlego este combo já tinha acabado
     if (lines > 1 && hasRelic(S, 'recicla') && !S.bloco) st.ativou.push('recicla');
     S.combo++; S.since = 0;
@@ -560,7 +571,7 @@
     const parts = [{ t: cleared.size + ' blocos', v: CONFIG.chipsPerBlock * cleared.size, k: 'chips', base: true }, { t: 'Base', v: 1, k: 'mult' }];
     if (lines > 1) parts.push({ t: lines + ' linhas de uma vez', v: lines - 1, k: 'mult' });
     if (S.combo > 1) parts.push({ t: 'Combo ×' + S.combo, v: S.combo - 1, k: 'mult' });
-    if (chain > 1) parts.push({ t: 'Cadeia ×' + chain, v: chain - 1, k: 'mult' });
+    if (chain > 1) parts.push({ t: (causa === 'broto' ? 'Broto ×' : 'Cadeia ×') + chain, v: chain - 1, k: 'mult' });   // cadeia é sempre queda. O que uma planta fecha rende igual, com o nome dela
     if (S.colorsOn && mono) {
       const label = mono > 1 ? mono + ' linhas de uma cor' : 'Linha de uma cor';
       parts.push({ t: colorOk ? label : label + ' (Sem cor)', v: colorOk ? CONFIG.monoMult * mono : 0, k: 'mult' });
@@ -575,7 +586,7 @@
     }
     S.relics.forEach((R, j) => {
       const fx = RELIC_FX[R.id];
-      const out = fx && fx({ S, R, lines, mono, few, colorOk, lastHand, cleared, b, chain });
+      const out = fx && fx({ S, R, lines, mono, few, colorOk, lastHand, cleared, b, chain, queda: causa === 'queda' || causa === 'areia' });
       if (out) { parts.push({ t: RELICS[R.id].name, v: out.v, k: out.k, relic: j }); st.fired.push(j); }
     });
 
@@ -608,9 +619,10 @@
       for (let k = 0; k < n * n; k++) if (b[k] !== -1 && !cleared.has(k) && cortadas.has(S.pid[k])) st.quebrou.push(k);
       if (st.quebrou.length) { st.ativou.push('fragil'); for (const k of st.quebrou) S.pid[k] = S.nextPid = (S.nextPid || 0) + 1; }
     }
-    for (const k of cleared) { b[k] = -1; S.pid[k] = 0; }
+    if (S.mat) st.beforeMat = S.mat.slice();
+    for (const k of cleared) { b[k] = -1; S.pid[k] = 0; if (S.mat) S.mat[k] = 0; }
     st.falls = gravity(S, rows);               // quem caiu, pra onde e quantas casas
-    st.after = b.slice();
+    st.after = b.slice(); if (S.mat) st.afterMat = S.mat.slice();
     S.score += st.points;
     const sx = S.stats;
     sx.points += st.points; sx.lines += lines; sx.mono += mono;
@@ -657,7 +669,7 @@
     }
     if (CONFIG.fall !== 'pecas') return falls;
     // peças inteiras: desce uma casa de cada vez o corpo que não tem apoio, até tudo assentar
-    const mv = new Array(n * n).fill(0);
+    const mv = new Array(n * n).fill(0), mat = S.mat || null;
     let moved = true, guard = 0;
     while (moved && guard++ < n * 4) {
       moved = false;
@@ -665,9 +677,9 @@
       for (const comp of comps) {
         const set = new Set(comp);
         if (!comp.every(k => k + n < n * n && (b[k + n] === -1 || set.has(k + n)))) continue;
-        const vals = comp.map(k => [b[k], pid[k], mv[k]]);
-        comp.forEach(k => { b[k] = -1; pid[k] = 0; mv[k] = 0; });
-        comp.forEach((k, j) => { b[k + n] = vals[j][0]; pid[k + n] = vals[j][1]; mv[k + n] = vals[j][2] + 1; });
+        const vals = comp.map(k => [b[k], pid[k], mv[k], mat ? mat[k] : 0]);
+        comp.forEach(k => { b[k] = -1; pid[k] = 0; mv[k] = 0; if (mat) mat[k] = 0; });
+        comp.forEach((k, j) => { b[k + n] = vals[j][0]; pid[k + n] = vals[j][1]; mv[k + n] = vals[j][2] + 1; if (mat) mat[k + n] = vals[j][3]; });
         moved = true;
       }
     }
@@ -679,54 +691,105 @@
     const p = S.hand[i];
     if (S.status !== 'play' || !p || !canPlace(S, p.s, r, c)) return null;
     const placed = CELLS[p.s].map(([dr, dc]) => (r + dr) * S.n + c + dc);
-    put(S, placed, p.c);
+    put(S, placed, p.c, p.m);
     S.hand[i] = null;
     S.stats.placed++;
-    return resolve(S, placed, p.c);
+    // o que o material faz ao encaixar: a Areia escorre, e a jogada segue de onde os blocos pararam
+    const X = p.m && S.mat ? Mat.pousa(S, placed, p) : null;
+    return resolve(S, X ? X.ks : placed, p.c, false, { p, X, encaixe: placed });
   }
 
   // Coloca blocos no tabuleiro como uma peça só (caem juntos)
-  function put(S, ks, c) {
+  // m: o material, se a peça for especial
+  function put(S, ks, c, m) {
     if (!S.pid || S.pid.length !== S.n * S.n) S.pid = S.board.map((v, k) => v === -1 ? 0 : 1e6 + k); // jogo salvo de antes
     S.nextPid = (S.nextPid || 0) + 1;
-    for (const k of ks) { S.board[k] = c; S.pid[k] = S.nextPid; }
+    for (const k of ks) { S.board[k] = c; S.pid[k] = S.nextPid; if (S.mat) S.mat[k] = 0; }
+    if (m && S.mat) Mat.poe(S, ks, m);
   }
 
-  // Resolve a jogada (de uma peça ou do Molde): limpa, pontua, faz cair e vê se a fase acabou
-  // livre: o bloquinho da Reciclagem, que não gasta a paciência do combo
-  function resolve(S, placed, color, livre) {
-    const lastHand = S.left === 0;               // não vem mais peça: esta é a última mão da fase
+  // Um grão que andou está numa linha que ficou cheia?
+  function caiuNaLinha(S, andou) { const { rows, cols } = fullLines(S.board, S.n); return andou.some(q => q.d && (rows.includes((q.k / S.n) | 0) || cols.includes(q.k % S.n))); }
 
-    const steps = [];
-    for (let chain = 1; chain <= 30; chain++) {
-      const st = clearStep(S, lastHand, chain);
+  // Limpa enquanto houver linha cheia e junta as etapas em steps. A primeira é por `causa`; as outras, pela queda do que ficou sem apoio
+  function limpaTudo(S, steps, causa, lastHand) {
+    for (; steps.length < 30; causa = 'queda') {
+      const st = clearStep(S, lastHand, steps.length + 1, causa);
       if (!st) break;
       steps.push(st);
       if (CONFIG.fall !== 'pecas') break;   // sem queda de peças não tem como fechar linha nova
     }
+  }
+
+  // Como toda jogada termina, com as linhas já resolvidas: o próximo cristal aparece, o combo conta a jogada, o bloquinho volta e, se a mão acabou, vem
+  // outra. É uma função só, de propósito: a partida (resolve) e o ensaio da planta (quemEspera) fecham pela mesma conta. Quando eram duas, o ensaio
+  // esquecia que o combo vence, e a planta tirava a última saída da pessoa achando que ela ainda valia
+  function fechaJogada(S, steps, livre) {
+    const F = { nasceu: -1, comboLost: false, reciclou: 0, newHand: false };
+    if (S.cristal == null && S.cristais && S.cristais.length && S.score < S.target) { F.nasceu = S.cristal = S.cristais[0]; S.cristais = S.cristais.slice(1); }
+    F.meta = S.score >= S.target; F.armadura = semArmadura(S); F.venceu = F.meta || F.armadura;
+    if (!steps.length && !livre) { S.since++; if (S.since >= graca(S) && S.combo > 0) { F.comboLost = S.combo > 1; S.combo = 0; } }
+    if (F.venceu) return F;
+    if (steps.some(x => x.ativou.includes('recicla'))) S.bloco = F.reciclou = 1;   // Reciclagem: limpou 2 linhas de uma vez, o bloquinho volta. Nunca tem mais de um
+    if (S.hand.every(x => !x) && S.left > 0) { deal(S); F.newHand = true; }
+    return F;
+  }
+
+  // A planta que espera. Nenhuma planta pode ser a culpada pelo fim da jogada: se, com ela maior, a pessoa ficasse com menos saída do que teria sem
+  // ela, ela só cresce na próxima peça. Vale pra mão que a pessoa tem e, se esta foi a última peça dela, pra mão que vem. Tudo é visto numa cópia:
+  // espiar a próxima mão não gasta sorteio nenhum. Derrota que viria do mesmo jeito sem a planta continua sendo derrota.
+  // Devolve as casas das pontas que esperam: nenhuma, uma só (quando ela sozinha resolve) ou só as que precisam
+  function quemEspera(S, etapas, lastHand) {
+    const pontas = Mat.prontas(S); if (!pontas.length) return pontas;
+    // sobra: 4 venceu a fase · 3 alguma peça cabe · 2 um item ou o bloquinho salva com certeza · 1 só a sorte da Troca · 0 acabou
+    // espera null: nenhuma planta cresce
+    const sobra = espera => {
+      const T = ensaia(S, busca()), l = etapas.slice(); if (espera) { Mat.cresce(T, espera); limpaTudo(T, l, 'broto', lastHand); }
+      if (fechaJogada(T, l).venceu) return 4; if (anyFits(T)) return 3; return salva(semTroca(T)) ? 2 : hasItem(T, 'troca') && salva(T) ? 1 : 0;
+    };
+    // a busca curta basta, menos com Balde e bloquinho juntos: só a inteira, a mesma que a tela faz depois, vê a linha pintada longe dele
+    const salva = T => !!escapes(T, busca()) || !!T.bloco && hasItem(T, 'balde') && !!escapes(T);
+    const com = sobra([]); if (com > 2) return []; const sem = sobra(null); if (com >= sem) return [];
+    const uma = pontas.find(k => sobra([k]) >= sem); if (uma != null) return [uma];
+    // nenhuma resolve sozinha: todas esperam, menos as que podem crescer sem tirar a saída
+    let l = pontas; for (let i = 0; l.length > 2 && i < l.length;) { const m = l.filter((_, q) => q !== i); if (sobra(m) >= sem) { l = m; i = 0; } else i++; } return l;
+  }
+  // A mesma partida sem a Troca na mochila: a mão que ela traz é sorte, e não vale o mesmo que uma saída que a pessoa já tem
+  function semTroca(S) { if (!hasItem(S, 'troca')) return S; const T = ensaia(S, busca()), fica = (_, j) => S.items[j] !== 'troca'; T.items = T.items.filter(fica); T.uses = T.uses.filter(fica); return T; }
+
+  // Resolve a jogada (de uma peça ou do Molde): limpa, pontua, faz cair e vê se a fase acabou
+  // livre: o bloquinho da Reciclagem, que não gasta a paciência do combo
+  // mao: { p: a peça, X: o que o material dela fez ao encaixar, encaixe: onde a pessoa soltou }, só quando a jogada veio da mão
+  //
+  // A ordem, sempre a mesma:
+  //   1. a peça encaixa, e o material dela age (a Areia escorre, o Espelho põe a cópia)
+  //   2. as linhas cheias saem e pontuam   3. o que ficou sem apoio cai, e volta pro 2 enquanto houver linha cheia
+  //   4. cada planta do tabuleiro cresce um bloco, a recém-plantada também (a que tiraria a última saída espera). Se isso fechar linha, volta pro 2
+  //   5. a conta fecha: meta, combo e mão nova
+  // O passo 4 acontece uma vez por peça e cada volta pelo 2 tira blocos do tabuleiro: não tem como se repetir sem fim
+  function resolve(S, placed, color, livre, mao) {
+    const lastHand = S.left === 0;               // não vem mais peça: esta é a última mão da fase
+
+    const steps = [], X = mao && mao.X;
+    // a linha que só fechou porque um grão caiu nela conta como queda: é o que a Avalanche dobra
+    limpaTudo(S, steps, X && X.andou.length && caiuNaLinha(S, X.andou) ? 'areia' : '', lastHand);
+    const antes = steps.length; let brotos = [], esperou = [];
+    if (mao && S.mat && S.score < S.target && !semArmadura(S)) { esperou = quemEspera(S, steps, lastHand); brotos = Mat.cresce(S, esperou); if (brotos.length) limpaTudo(S, steps, 'broto', lastHand); }
+    if (S.mat) Mat.arruma(S);
     const ev = Object.assign({ rows: [], cols: [], lines: 0, cleared: [], clearedColors: [], mono: 0, chips: 0, mult: 0, parts: [], fired: [], grew: -1, falls: [] }, steps[0] || {});
     ev.placed = placed; ev.color = color;
     ev.steps = steps;
+    if (S.mat) Object.assign(ev, { m: (mao && mao.p.m) || null, k: mao && mao.p.k != null ? mao.p.k : -1, encaixe: (mao && mao.encaixe) || placed, areia: X ? X.andou : [], reflexo: X ? X.reflexo : [], barrado: X ? X.barrado : [], brotos, esperou, brotouEm: brotos.length && steps.length > antes ? antes : -1, fim: S.board.slice(), fimMat: S.mat.slice() });   // brotouEm: qual etapa a planta fechou. fim: o tabuleiro no fim de tudo
     ev.chain = steps.length;
     ev.points = steps.reduce((a, x) => a + x.points, 0);   // total da jogada (todas as etapas, com o Eco)
     ev.eco = steps.reduce((a, x) => a + x.eco, 0);
-    ev.nasceu = -1;                                        // a casa do próximo cristal do Guardião, se um novo apareceu agora
-    if (S.cristal == null && S.cristais && S.cristais.length && S.score < S.target) { ev.nasceu = S.cristal = S.cristais[0]; S.cristais = S.cristais.slice(1); }
+    ev.combo = S.combo; if (steps.length) S.stats.best = Math.max(S.stats.best, ev.points);
     // a conta só fecha aqui, com a jogada inteira resolvida: todas as quedas já caíram e todos os pontos já entraram
-    const meta = S.score >= S.target, armadura = semArmadura(S), venceu = meta || armadura; if (venceu) S.venceuPor = meta ? armadura ? 'ambas' : 'pontos' : 'cristais';
-    ev.combo = S.combo;
-    ev.comboLost = false;
-    if (steps.length) S.stats.best = Math.max(S.stats.best, ev.points);
-    else if (!livre) {
-      S.since++;
-      if (S.since >= graca(S) && S.combo > 0) { ev.comboLost = S.combo > 1; S.combo = 0; }
-    }
-
-    // Reciclagem: limpou 2 linhas de uma vez, o bloquinho volta. Nunca tem mais de um
-    ev.reciclou = !venceu && steps.some(x => x.ativou.includes('recicla')) ? 1 : 0;
-    if (ev.reciclou) S.bloco = 1;
+    const { nasceu, comboLost, reciclou, newHand, meta, armadura, venceu } = fechaJogada(S, steps, livre);
+    Object.assign(ev, { nasceu, comboLost, reciclou }); if (newHand) ev.newHand = true;   // nasceu: a casa do próximo cristal do Guardião, se um novo apareceu agora
 
     if (venceu) {
+      S.venceuPor = meta ? armadura ? 'ambas' : 'pontos' : 'cristais';
       const last = S.level === CONFIG.levels - 1 && S.phase === 2;
       if (last) S.status = 'victory';
       else {
@@ -736,7 +799,6 @@
         openShop(S);
       }
     } else {
-      if (S.hand.every(x => !x) && S.left > 0) { deal(S); ev.newHand = true; }
       if (S.hand.every(x => !x)) { S.status = 'lost'; S.lostReason = 'pecas'; if (!S.simula && escapes(S)) { S.status = 'play'; S.lostReason = null; } }   // sem peças, o bloquinho ou um item ainda pode decidir
       else if (!anyFits(S)) { S.status = 'lost'; S.lostReason = 'espaco'; }
     }
@@ -860,7 +922,12 @@
   function remaining(S) { return S.left + S.hand.filter(Boolean).length; }
   function comboLeft(S) { return S.combo > 0 ? graca(S) - S.since : 0; }
 
+  // Tudo que esta jogada vai fazer, jogado de verdade numa cópia: a prévia da tela e o resultado saem da mesma conta, então não têm como discordar.
+  // Devolve o que place devolveria, ou null se a peça não cabe
+  function prever(S, i, r, c) { const T = ensaia(S, busca()); T.hand = S.hand.map(p => p && { ...p }); return place(T, i, r, c); }
+
   const Core = {
+    Mat, prever, rand, shuffle, aParte,
     duasMetas, semArmadura, poeCristais, doBau, sobeNivel, jogadasValidas,
     graca, maoDe, trade, prendeVenda, corDoBloco, poeBloco, blocoFecha, blocoSalva, pintaBloco, ITEMS, TURNS, countItem, hasItem, useItem, usesLeft, nextItem, canBuyItem, buyItem, canSwapItem, swapItem, lineKs, spin, turn, canPaint, paintLine, gaps, canMold, moldLines, moldColor, mold, escapes,
     CONFIG, BOSSES, RELICS, RARITY, PLAYS, SHAPES, CELLS, DIMS, BAG,

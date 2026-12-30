@@ -17,7 +17,8 @@
   //   aventuras: 1                     terminar tantas aventuras, vencendo ou perdendo
   //   jogada: 'dupla', aventuras: 3    fazer essa jogada em tantas aventuras diferentes, seguidas ou não. Conta na hora, uma vez por
   //                                    aventura, e vale mesmo que a pessoa perca depois. As jogadas são as de `niveis`, menos cor
-  //   cadeia: 2                        uma jogada com cadeia ×2 ou maior: a queda das peças fecha outra linha. Aceita `aventuras` do mesmo jeito
+  //   cadeia: 2                        uma jogada com cadeia ×2 ou maior: depois de uma limpeza, a queda das peças fecha outra linha. Só queda conta: a linha
+  //                                    que uma planta fecha rende igual, mas não é cadeia. Aceita `aventuras` do mesmo jeito
   //   chega: 'chefe'                   entrar nesse lugar do mapa (os nomes estão em mapa/regioes.js)
   // Mudar a conquista não tira o broche de ninguém: quem já ganhou continua com ele
   //
@@ -106,7 +107,10 @@
   const deJogada = g => !!(g.jogada || g.cadeia);   // acontece numa jogada. Os outros são de chegar num lugar ou de terminar aventuras
   const precisa = id => deJogada(BROCHES[id].ganha) ? BROCHES[id].ganha.aventuras || 1 : 1, passosDe = (d, id) => (d.passos[id] || []).length;
   // O feito aconteceu nesta jogada? playType é a mesma conta com que o jogo dá o bônus: o que a melhoria não melhora também não vale aqui
-  const aconteceu = (g, ev) => !!ev && (g.jogada ? ev.steps.some(s => C.playType(s.rows, s.cols) === g.jogada) : ev.steps.length >= g.cadeia);
+  // A cadeia começa em ×1, com a primeira limpeza, e sobe a cada queda que fecha mais linha. A Areia que escorre e fecha a primeira é uma queda (a
+  // Avalanche dobra), mas ainda não é cadeia: falta a segunda
+  const cadeia = ev => 1 + ev.steps.filter((s, i) => i && s.causa === 'queda').length;
+  const aconteceu = (g, ev) => !!ev && !!ev.steps.length && (g.jogada ? ev.steps.some(s => C.playType(s.rows, s.cols) === g.jogada) : cadeia(ev) >= g.cadeia);
   function cumpriu(id, S, d) {
     const g = BROCHES[id].ganha; if (deJogada(g)) return passosDe(d, id) >= precisa(id);
     return g.chega ? M.jornada(S).some(m => m.trilha.includes(g.chega)) : d.fins >= g.aventuras;

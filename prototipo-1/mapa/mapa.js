@@ -5,6 +5,7 @@
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
   const C = node ? require('../core.js') : root.Core;
+  const Caixa = node ? require('../caixa/caixa.js') : root.Caixa;   // só age quando a aventura tem S.caixa
   const { TIPOS, REGIOES } = node ? require('./regioes.js') : root.Regioes;
 
   const VERSAO = 2;   // muda quando uma partida guardada de antes não servir mais
@@ -153,6 +154,7 @@
       S.coins += N.moedas; S.stats.coins += N.moedas;
     }
     if (S.status === 'shop' && (regiao(S).constroi || []).includes(trecho)) { m.pontes[trecho] = linhasDe(ev); m.trilha.push(N.vai[0]); m.travessia = trecho; }
+    if (S.caixa) Caixa.venceu(S, id);   // a escolha de uma peça nova, se for a hora dela
     return true;
   }
   // Partida guardada de antes de os cristais também vencerem o Guardião: os que faltam passam a valer. Quem já tinha quebrado os três segue pela meta
@@ -171,10 +173,10 @@
   // Vender é no balcão da loja ou no meio de uma fase. Pro núcleo, o mapa, a Forja, o Baú e a ponte também são "entre fases", mas ali não
   // tem loja nenhuma aberta: as relíquias da pessoa são só pra olhar, ou pra trocar
   const podeVender = S => C.canSell(S) && (!S.mapa || S.status === 'play' || (S.mapa.dentro && tipo(S, aqui(S)).tela === 'loja'));
-  // O núcleo de sempre, com duas diferenças: vencer uma fase conclui o lugar dela no mapa, e só se vende onde dá pra vender
+  // O núcleo de sempre, com duas diferenças (e, com a Caixa, o que as suas peças renderam): vencer uma fase conclui o lugar dela no mapa, e só se vende onde dá pra vender
   const nucleo = Object.assign({}, C, {
     canSell: podeVender, sell: (S, j) => podeVender(S) && C.sell(S, j),
-    place(S, ...a) { const ev = C.place(S, ...a); if (ev) confere(S, ev); return ev; },
+    place(S, ...a) { const sem = S.caixa ? Caixa.sem(S, ...a) : 0, ev = C.place(S, ...a); if (ev) { if (S.caixa) { ev.rendeu = Caixa.rendeu(ev, sem); Caixa.anota(S, ev); } confere(S, ev); } return ev; },   // sem: quanto a mesma jogada daria com a peça comum
     mold(S, ...a) { const ev = C.mold(S, ...a); if (ev) confere(S, ev); return ev; },
     poeBloco(S, ...a) { const ev = C.poeBloco(S, ...a); if (ev) confere(S, ev); return ev; },
   });

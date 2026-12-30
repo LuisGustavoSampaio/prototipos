@@ -31,7 +31,7 @@ async function abre(raiz) {
     ouve.set(sessionId, d => { if (d.method === 'Runtime.exceptionThrown') erros.push((d.params.exceptionDetails.exception || {}).description || d.params.exceptionDetails.text); });
     await c('Page.enable'); await c('Runtime.enable'); await c('Emulation.setFocusEmulationEnabled', { enabled: true }); await c('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     const P = {
-      erros, casa, contexto: browserContextId,
+      erros, casa, contexto: browserContextId, cdp: c,   // cdp: qualquer comando do navegador
       async tamanho(l, a) { P.l = l; P.a = a; await c('Emulation.setDeviceMetricsOverride', { width: l, height: a, deviceScaleFactor: o.nitidez || 2, mobile: true }); },
       antes: linha => c('Page.addScriptToEvaluateOnNewDocument', { source: linha }),   // roda em toda página, antes do jogo
       calmo: liga => c('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: liga ? 'reduce' : 'no-preference' }] }),
