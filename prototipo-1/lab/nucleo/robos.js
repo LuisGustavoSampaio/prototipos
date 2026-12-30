@@ -203,7 +203,7 @@
   // ==================== A Caixa de Peças ====================
   // Nenhum robô sabe o que é divertido. Iniciante e Casual pegam qualquer carta (e às vezes pulam); os outros ficam com a que combina, se houver
   function caixa(S, perfil, sorte) {
-    const K = node ? require('../../caixa/caixa.js') : root.Caixa, o = K.oferta(S), l = o.cartas, bom = PERFIS[perfil].ordem > 2; if (!bom && sorte() < .1) return K.escolhe(S, null);
+    const K = node ? require('../../caixa/caixa.js') : root.Caixa, o = K.oferta(S), l = o.cartas, bom = PERFIS[perfil].ordem > 2; if (S.gosto && l.some(c => c.m === S.gosto)) return K.escolhe(S, l.findIndex(c => c.m === S.gosto)); if (!bom && sorte() < .1) return K.escolhe(S, null);
     const j = bom ? l.findIndex(c => c.laco) : -1; return K.escolhe(S, j >= 0 ? j : Math.floor(sorte() * l.length));
   }
 

@@ -61,7 +61,7 @@
   // ==================== Chefe ====================
   // A caveira que o jogo já usa pro chefe, montada com blocos de verdade. Cada chefe se mexe do jeito da regra dele
   const CRANIO = ['.XXXXX.', 'XXXXXXX', 'X..X..X', 'XXXXXXX', '.XX.XX.', '.X.X.X.'], CS = 9;
-  const CHEFES = { encolhe: { cor: '#b48cff', olho: '#aef4ff' }, pressa: { cor: '#ff6b57', olho: '#fff1b8' }, semcor: { cor: '#8ea3a4', olho: '#ffffff' }, guardiao: { cor: '#8fdde8', olho: '#ffd66b' }, ninguem: { cor: '#b48cff', olho: '#ffc53d' } };
+  const CHEFES = { encolhe: { cor: '#b48cff', olho: '#aef4ff' }, pressa: { cor: '#ff6b57', olho: '#fff1b8' }, semcor: { cor: '#8ea3a4', olho: '#ffffff' }, guardiao: { cor: '#8fdde8', olho: '#ffd66b' }, carregador: { cor: '#e8b98a', olho: '#ffffff' }, ninguem: { cor: '#b48cff', olho: '#ffc53d' } };
   function cranio(x, y, quem, t, o) {   // x = meio, y = chão. o: { olha: [x, y] de quem ele segue, acordado, treme, parado }
     const Q = CHEFES[quem] || CHEFES.ninguem, vivo = !o.parado, sobe = vivo ? R(sen(t / 900) * 1.4) : 0, bate = quem === 'pressa' && vivo ? (Math.floor(t / 110) % 6 < 4 ? Math.floor(t / 110) & 1 : 0) : 0;
     // Encolhe: aperta e solta. Os blocos se espremem pro meio
@@ -142,6 +142,43 @@
     for (const a of [-22, 15]) { const c = aberto ? -23 : -39; if (aberto) { xy(x + a - 1, y - 47, 9, 6, O[0]); xy(x + a, y - 46, 7, 4, O[1]); xy(x + a, y - 46, 5, 4, O[2]); } xy(x + a - 1, y + c, 9, 36 + (aberto ? -16 : 0), O[0]); xy(x + a, y + c + 1, 7, 34 + (aberto ? -16 : 0), O[1]); xy(x + a, y + c + 1, 5, 34 + (aberto ? -16 : 0), O[2]); xy(x + a, y + c + 1, 1, 34 + (aberto ? -16 : 0), O[3]); }
     xy(x - 27, y - 23, 54, 4, O[0]); xy(x - 26, y - 22, 52, 2, O[2]); xy(x - 26, y - 22, 52, 1, O[3]);
     if (!aberto) { chanfro(x - 8, y - 28, 16, 17, 2, O[0]); chanfro(x - 7, y - 27, 14, 15, 2, O[2]); xy(x - 6, y - 27, 12, 1, O[3]); losango(x, y - 20, viva ? '#2fe0d2' : null); }
+  }
+  // ==================== O Carregador ====================
+  // Um gigante cansado, de pé, com um pedaço da cidade em cima dos ombros. Feito dos mesmos blocos dos outros chefes, mas a cara dele é de sono, e não de briga.
+  // o: { lado: -1 a 1, pra que ombro ele pende · pouso: de 0 (carregando) a 1 (sentado, com a cidade no chão) · acordado, treme, parado }
+  const GIGANTE = ['AA.QQQQQ.AA', 'AAQQQQQQQAA', '.AQQQQQQQA.', '.AQQQQQQQA.', '..QQQQQQQ..', '..AAAAAAA..', '..AA...AA..'], CG = 9;
+  function gigante(x, y, t, o) {
+    const vivo = !o.parado, P = entre(o.pouso || 0), senta = entra(P * 1.25), pende = R((o.lado || 0) * 3 * (1 - senta)), folego = vivo ? R(sen(t / 1300) * 1.3 * (1 - P * .5)) : 0, tr = o.treme ? R((Math.random() * 2 - 1) * o.treme) : 0, baixa = R(senta * 13);
+    oval(x, y + 1, 46, 7, '#5a3f5e66'); const px = i => x + (i - 5) * CG - 4 + (i > 1 && i < 9 ? 0 : 0) + tr, py = j => y - 2 - (GIGANTE.length - j) * CG - (j < 5 ? folego : 0) + baixa;
+    // atrás: a laje com a cidade em cima. Ela desce devagar e encosta na ilha, ao lado dele
+    const topo = () => { const X = x + pende + tr, Y0 = py(0) - 3, Y = R(vai(Y0, y - 6, senta)), inc = i => R(i * pende * .045 * (1 - senta)); for (let i = -50; i <= 50; i++) { const h = 9 + R(3 * Math.sqrt(Math.max(0, 1 - (i / 51) ** 2))) + (abs(i * 7) % 5 === 0 ? 2 : 0); xy(X + i, Y - 7 + inc(i), 1, h, '#4b2f4a'); xy(X + i, Y - 6 + inc(i), 1, h - 2, i % 9 ? '#a8746b' : '#8a5a5c'); xy(X + i, Y - 7 + inc(i), 1, 3, i % 4 ? '#a9cf74' : '#cfe58f'); }
+      for (const [a, w, n, c] of [[-38, 13, 2, 0], [-22, 14, 3, 1], [-5, 13, 2, 2], [11, 15, 4, 3], [28, 13, 2, 0], [41, 11, 1, 1]]) predinho(X + a, Y - 7 + inc(a), w, n, c, t); };
+    if (P < .5) topo();
+    GIGANTE.forEach((l, j) => [...l].forEach((ch, i) => { if (ch === '.') return; const braco = ch === 'A' && j < 5 && (i < 2 || i > 8), h = (i * 5 + j * 3) % 7; if (braco && senta > .5) return; carimbo(px(i) + (j < 5 ? pende : 0), py(j) + (braco ? baixa * 2 : 0), ch === 'Q' ? (h === 1 ? '#f6d3a8' : h === 4 ? '#d8a375' : '#e8b98a') : (h === 2 ? '#b98a86' : h === 5 ? '#8f6472' : '#a3747a'), CG); }));
+    if (senta > .5) for (const s of [-1, 1]) for (let k = 0; k < 3; k++) carimbo(x + s * (26 + k * 3) - 4, y - 32 + baixa + k * 8, '#a3747a', CG);   // sentado, os braços descansam ao lado do corpo
+    // a cara: olheiras, pálpebras pesadas e, no fim, um sorriso
+    const X = x + pende + tr, Y = py(2), dorme = P > .6 || !o.acordado || (vivo && t % 5400 < 160);
+    for (const s of [-1, 1]) { const a = X + s * 13; if (dorme) { xy(a - 6, Y + 5, 12, 2, '#5a3440'); if (P > .6) { xy(a - 6, Y + 4, 2, 1, '#5a3440'); xy(a + 4, Y + 4, 2, 1, '#5a3440'); } continue; } const [ax] = o.olha || [x], m = entre(R((ax - a) / 16), -2, 2); chanfro(a - 7, Y - 1, 14, 10, 2, '#5a3440'); chanfro(a - 6, Y, 12, 8, 2, '#fffaf0'); xy(a - 2 + m, Y + 2, 5, 6, '#3a1f2c'); ponto(a - 1 + m, Y + 3, '#ffffff'); xy(a - 7, Y - 1, 14, 4, '#cf9a72'); xy(a - 6, Y + 3, 12, 1, '#5a3440'); xy(a - 5, Y + 11, 10, 1, '#c08a72'); }
+    if (P > .6) { for (let i = -6; i <= 6; i++) xy(X + i, Y + 17 - R(3 * (i / 6) ** 2), 1, 2, '#5a3440'); } else { xy(X - 5, Y + 17, 10, 2, '#5a3440'); ponto(X - 6, Y + 18, '#5a3440'); ponto(X + 5, Y + 18, '#5a3440'); }
+    if (P <= .4 && vivo) { const f = t % 2600 / 2600; if (f < .7) { const b = Y - 6 + R(f * 26); xy(X + 27, b, 3, 4, '#5b8fc0'); xy(X + 28, b - 2, 1, 2, '#5b8fc0'); xy(X + 28, b + 1, 1, 2, '#d8f0ff'); } }   // uma gota de suor
+    if (P >= .5) topo();
+    if (P > .8 && vivo) for (let i = 0; i < 3; i++) { const f = (t / 2400 + i / 3) % 1, a = X + 24 + f * 18, b = Y - 8 - f * 24, s = 3 + R(f * 3); g.globalAlpha = entre((1 - f) * 2); xy(a, b, s, 1, '#fffaf0'); xy(a, b + s, s, 1, '#fffaf0'); for (let k = 0; k <= s; k++) ponto(a + s - 1 - R(k * (s - 1) / s), b + k, '#fffaf0'); g.globalAlpha = 1; }
+  }
+  // uma casa das que ele carrega: blocos do jogo, com janela acesa
+  function predinho(x, y, w, n, c, t) { const cores = root.CidadeMundo.PAREDE; for (let i = 0; i < n; i++) { bloco(x - (w >> 1), y - (i + 1) * 9, w, 8, cores[(c + i) % 4]); for (const a of w > 12 ? [-4, 2] : [-1]) { xy(x + a - 1, y - (i + 1) * 9 + 2, 4, 5, '#4b2f4a'); xy(x + a, y - (i + 1) * 9 + 3, 2, 3, (t / 900 + c * 3 + i + a) % 9 < 1 ? '#7f8fb8' : '#ffe08a'); } } const b = y - n * 9; for (let j = 0; j < 5; j++) { xy(x - (w >> 1) - 2 + j * 1.6, b - j - 1, w + 4 - j * 3.2, 1, j ? '#c8503f' : '#3a1f2c'); } if (c % 2) { xy(x + (w >> 2), b - 8, 3, 6, '#7a4a4a'); xy(x + (w >> 2), b - 8, 3, 1, '#d9a58a'); } }
+
+  // ==================== As construções em miniatura ====================
+  // O tabuleiro com que a fase vai começar, bloco por bloco, nas cores de verdade. casas: 64 números, -1 = vazio. pid: de que peça é cada uma, pro contorno
+  // torta: a Casa Torta pende pro lado, um pixel por andar
+  function maquete(x, y, casas, pid, s, apagada, torta) {   // x = meio, y = chão
+    const n = 8, L = n * s, X = R(x - L / 2), pende = k => torta ? 5 - (k >> 3) : 0, y0 = y - L; for (let k = 0; k < 64; k++) { if (casas[k] < 0) continue; const x0 = X + pende(k), a = x0 + (k & 7) * s, b = y0 + (k >> 3) * s; xy(a - 1, b - 1, s + 2, s + 2, LINHA); }
+    for (let k = 0; k < 64; k++) { if (casas[k] < 0) continue; const x0 = X + pende(k), a = x0 + (k & 7) * s, b = y0 + (k >> 3) * s, c = apagada ? '#8a94a0' : CORES[casas[k]], junto = q => q >= 0 && q < 64 && pid[q] === pid[k], d = (k & 7) < 7 && junto(k + 1) ? s : s - 1, e = junto(k + 8) ? s : s - 1; xy(a, b, d, e, c); if (!junto(k - 8)) xy(a, b, d, 1, claro(c, .5)); if (!((k & 7) && junto(k - 1))) xy(a, b, 1, e, claro(c, .35)); if (!junto(k + 8)) xy(a, b + e - 1, d, 1, escuro(c, .3)); }
+  }
+  // A escada de peças que sobe da mina: um degrau por bloco da última jogada. feitos: quantos já chegaram
+  const degrau = i => [R(sen(i * .9) * 5), 6 - i * 8];
+  function escada(x, y, t, o) {
+    halo(x, y - 30, 40, '#ffe9a86e'); for (let i = 0; i < 9; i++) { g.globalAlpha = .16 + .05 * sen(t / 600 + i); xy(x - 15 - i, y - 74 + i * 9, 30 + i * 2, 9, '#fff3c4'); } g.globalAlpha = 1;
+    for (let i = 0; i < Math.min(8, o.feitos); i++) { const [a, b] = degrau(i); xy(x + a - 11, y + b + 6, 22, 2, '#0a102455'); bloco(x + a - 11, y + b, 22, 6, o.cores[i % o.cores.length]); }
   }
   // onde está cada bloco da armadura, contado do pé do golem: é de lá que os pedaços voam quando ela estoura
   const pecasDaArmadura = () => GOLEM.flatMap((l, j) => [...l].map((ch, i) => ch === 'A' ? [(i - 5) * GS, -3 - (8 - j) * GS + 4] : null)).filter(Boolean);
@@ -244,6 +281,21 @@
   });
   const LUGARES = {
     fase: fase(false), elite: fase(true),
+    // uma construção da Cidade: a miniatura do tabuleiro em cima da base. n.maquete: { casas, pid }, posta por tela.js
+    predio: {
+      alto: 46, largo: 52, pe: [0, 6],
+      desenha(x, y, n, t) {
+        const m = n.maquete, morto = n.modo === 'perdido', feito = n.modo === 'feito', p = morto ? APAGADO : n.comigo ? OURO : feito ? MENTA : ['#4b2f4a', '#a8746b', '#f0b983', '#fff0c4']; if (!morto && !feito) halo(x, y - 18, n.foco ? 40 : 28, n.foco ? '#fff0ae8c' : '#fef7c54a'); base(x, y, p);
+        if (feito) return bandeira(x - 7, y - 3, t, n.bandeira); if (m) maquete(x, y - 3 - (morto ? 0 : R(sen(t * .0022 + x) * 1.2)), m.casas, m.pid, 5, morto, m.torta); else emblema(x, y, false, t, n.foco, morto);
+      },
+      brilha(x, y, n, t, f) { if (n.modo !== 'vivo' || n.comigo || f < .05) return; halo(x, y - 16, 26 + sen(t / 500 + x) * 2, '#ffb36b7a'); if (n.maquete) { g.globalAlpha = .55 * Math.min(1, f * 1.6); maquete(x, y - 3, n.maquete.casas, n.maquete.pid, 5, false, n.maquete.torta); g.globalAlpha = 1; } },
+    },
+    // só aparece depois que o Guardião cai. n.escada: { cores, feitos }
+    subida: {
+      alto: 66, largo: 48, pe: [0, 12],
+      desenha(x, y, n, t) { if (n.escada && n.escada.feitos) escada(x, y, t, n.escada); },
+      brilha(x, y, n) { if (n.escada && n.escada.feitos > 7) halo(x, y - 34, 40, '#fff3c45a'); },
+    },
     loja: {
       alto: 54, largo: 62, pe: [0, 23],
       desenha(x, y, n, t) { barraca(x, y - 10, t, n); },
@@ -273,16 +325,16 @@
     },
     chefe: {
       alto: 62, largo: 78, pe: [20, 37],
-      desenha(x, y, n, t) { planalto(x, y); if (n.vencido) bandeira(x - (n.aoLado ? 32 : 9), y + 3, t, n.bandeira); else if (n.chefe === 'guardiao') golem(x, y + 1, t, n); else cranio(x, y + 1, n.chefe, t, n); if (n.comigo) { base(x + 20, y + 39, n.vencido ? MENTA : OURO); halo(x + 20, y + 20, 28, '#fff46770'); } },
+      desenha(x, y, n, t) { if (n.chefe !== 'carregador') planalto(x, y); if (n.vencido && n.chefe === 'carregador') gigante(x, y + 14, t, { ...n, pouso: n.pouso == null ? 1 : n.pouso, acordado: true }); else if (n.vencido) bandeira(x - (n.aoLado ? 32 : 9), y + 3, t, n.bandeira); else if (n.chefe === 'guardiao') golem(x, y + 1, t, n); else if (n.chefe === 'carregador') gigante(x, y + 14, t, n); else cranio(x, y + 1, n.chefe, t, n); if (n.comigo) { base(x + 20, y + 39, n.vencido ? MENTA : OURO); halo(x + 20, y + 20, 28, '#fff46770'); } },
       brilha(x, y, n, t, f) {
-        if (n.vencido || f < .05) return; const Q = CHEFES[n.chefe] || CHEFES.ninguem; halo(x, y - 26, 44 + R(sen(t / 420) * 2), Q.cor + '59'); if (!n.acordado || (!n.parado && t % 4300 < 110)) return;
+        if (n.vencido || f < .05) return; const Q = CHEFES[n.chefe] || CHEFES.ninguem; if (n.chefe === 'carregador') return halo(x, y - 40, 52, '#fff0b46a'); halo(x, y - 26, 44 + R(sen(t / 420) * 2), Q.cor + '59'); if (!n.acordado || (!n.parado && t % 4300 < 110)) return;
         g.globalAlpha = Math.min(1, f * 1.5); olhos(x, y - 32, Q.olho, 13, 1); g.globalAlpha = 1;
       },
     },
   };
   // dois olhos brilhando no escuro: separa = distância do meio até cada um
   // a sombra do chefe na névoa: só a forma, um pouco mais escura que o ar, e os olhos acesos
-  const SOMBRA = 6; function sombra(x, y, quem) { const l = quem === 'guardiao' ? GOLEM : CRANIO, s = quem === 'guardiao' ? 5 : SOMBRA; l.forEach((f, j) => [...f].forEach((ch, i) => { if (ch !== '.') xy(x + (i - f.length / 2) * s, y + (j - 3) * s, s, s, '#1b1c45'); })); }
+  const SOMBRA = 6; function sombra(x, y, quem) { const l = quem === 'guardiao' ? GOLEM : quem === 'carregador' ? GIGANTE : CRANIO, s = quem === 'guardiao' || quem === 'carregador' ? 5 : SOMBRA; l.forEach((f, j) => [...f].forEach((ch, i) => { if (ch !== '.') xy(x + (i - f.length / 2) * s, y + (j - 3) * s, s, s, '#1b1c45'); })); }
   function olhos(x, y, cor, separa, grande) { for (const s of [-1, 1]) { const X = R(x + s * separa); halo(X, y, 13, cor + '8a'); if (grande) { xy(X - 4, y - 1, 8, 4, cor); xy(X - 3, y - 2, 6, 6, cor); xy(X - 1, y - 1, 2, 4, '#0b0716'); for (let q = -4; q < 5; q++) xy(X + q, y - 3, 1, 1 + R((4 - q * s) / 3), '#1a1236'); } else { xy(X - 3, y, 6, 2, cor); xy(X - 2, y - 1, 5, 4, cor); xy(X, y, 1, 3, '#0b0716'); for (let q = -3; q < 4; q++) xy(X + q, y - 2, 1, 1 + R((3 - q * s) / 3), '#221a48'); } } }
   const lugar = t => LUGARES[t] || LUGARES.fase;
 
@@ -316,12 +368,12 @@
     if (V.farol) V.farol.frente(g, t0);
     if (V.clarao > 0) { g.globalAlpha = V.clarao; xy(cx * -1 + MEIO - 4, cam, W + 8, H, '#eafffb'); g.globalAlpha = 1; }
     // pra onde dá pra ir, e quem está escolhido
-    const pulo = V.reduz ? 0 : R(sen(t0 / 246) * 1.6); for (const v of V.nos) if (v.seta && vejo(v.y, 90)) seta(v.x, v.y - (v.chefe === 'guardiao' ? 82 : lugar(v.no.tipo).alto) - 4 + pulo, V.sel === v.id ? '#ffe27a' : '#fffdf0');
+    const pulo = V.reduz ? 0 : R(sen(t0 / 246) * 1.6); for (const v of V.nos) if (v.seta && vejo(v.y, 90)) seta(v.x + (v.chefe === 'carregador' ? 20 : 0), v.y - (v.chefe === 'guardiao' ? 82 : v.chefe === 'carregador' ? -8 : lugar(v.no.tipo).alto) - 4 + pulo, V.sel === v.id ? '#ffe27a' : '#fffdf0');
     if (eu.vis && eu.seta) seta(eu.x, eu.y - 34 + pulo);
     // o chefe espia de longe, no alto da tela, até você chegar perto
     if (V.espreita > .02) { const Q = CHEFES[V.chefe] || CHEFES.ninguem; const X = MEIO + V.espiaX, Y = cam + V.espiaY + R(sen(t0 / 1300)); g.globalAlpha = V.espreita * .42; sombra(X, Y, V.chefe); if (V.reduz || t0 % 5100 > 150) { g.globalAlpha = V.espreita; olhos(X, Y - 3, Q.olho, 9, 0); } g.globalAlpha = 1; }
     g.setTransform(1, 0, 0, 1, 0, 0);
   }
 
-  root.Cena = { pinta, criaNevoa, tabuas, lugar, cristalDoArco, pecasDaArmadura, joia, CHEFES, bobDe, jogador, cranio, barraca, base, emblema, usa(ctx) { g = ctx; papel(ctx); } };
+  root.Cena = { maquete, gigante, degrau, pinta, criaNevoa, tabuas, lugar, cristalDoArco, pecasDaArmadura, joia, CHEFES, bobDe, jogador, cranio, barraca, base, emblema, usa(ctx) { g = ctx; papel(ctx); } };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

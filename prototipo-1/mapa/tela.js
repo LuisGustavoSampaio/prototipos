@@ -25,7 +25,7 @@
     el.innerHTML = '<canvas class="mmundo" aria-hidden="true"></canvas><div class="mnos"></div>' +
       '<div class="mtopo"><span class="coin" id="mapaMoedas" aria-label="Moedas">0</span><button type="button" class="mprog" data-m="chefe"></button><button type="button" class="gear" data-m="opcoes" aria-label="Opções">' + document.getElementById('optBtn').innerHTML + '</button></div>' +
       '<button type="button" class="mvai" data-m="eu" aria-label="Voltar pra onde estou" hidden></button><section class="mpainel" aria-live="polite"></section><div class="mlegenda" role="status" hidden></div>';
-    const chefao = () => lista.find(v => v.no.tipo === 'chefe'), MUNDOS = { mina: root.Mina };   // sem `mundo` na região, é o Vale
+    const chefao = () => lista.find(v => v.no.tipo === 'chefe'), MUNDOS = { mina: root.Mina, cidade: root.CidadeMundo };   // sem `mundo` na região, é o Vale
     const $ = s => el.querySelector(s), tela = $('.mmundo'), ctx = tela.getContext('2d'), nosEl = $('.mnos'), P = $('.mpainel'), moedas = $('#mapaMoedas'), prog = $('.mprog'), aMim = $('.mvai');
     const som = (n, a) => J.som(n, a || {}), tabuleiro = document.getElementById('app'), nevoa = A.criaNevoa();
 
@@ -54,7 +54,8 @@
     }
     function mede() {
       if (!el.clientWidth) return; const r = M.regiao(partida()), antes = [U, W, H, dx].join(); escala();
-      const outra = reg !== r; if (outra) { reg = r; mundo = null; monta(); } if (!mundo || mundo.w < W + 6) { mundo = (MUNDOS[reg.mundo] || V).cria(reg, W); nevoa.mundo(mundo); }
+      const outra = reg !== r; if (outra) { reg = r; mundo = null; monta(); } const S0 = partida(), extras = Object.keys(reg.nos).filter(id => reg.nos[id].pede === 'cidade' && M.existe(S0, id)).join();
+      if (!mundo || mundo.w < W + 6 || mundo.extras !== extras) { mundo = (MUNDOS[reg.mundo] || V).cria(reg, W, id => M.existe(S0, id)); mundo.extras = extras; nevoa.mundo(mundo); }
       if (!outra && antes === [U, W, H, dx].join() && tela.width === W) return;
       tela.width = W; tela.height = H + 1; ctx.imageSmoothingEnabled = false; tela.style.width = W * U + 'px'; tela.style.height = (H + 1) * U + 'px'; tela.style.left = dx + 'px'; alt = mundo.alto;
       for (const v of lista) { const L = A.lugar(v.no.tipo), s = v.b.style; s.left = dx + (cx + v.x - MEIO - L.largo / 2 - 2) * U + 'px'; s.top = (v.y - L.alto - 2) * U + 'px'; s.width = (L.largo + 4) * U + 'px'; s.height = (L.alto + 16 + (L.baixo || 0)) * U + 'px'; }
@@ -82,10 +83,12 @@
       cena.le(); const S = partida(), aqui = M.aqui(S), estou = ondeEstou(S), frente = M.adiante(S, aqui), t = S.mapa.trilha, livres = M.livres(S), viva = !!J.estado();
       for (const v of lista) {
         const e = M.estado(S, v.id), foi = v.id in S.mapa.fez, fase = M.tipo(S, v.id).tela === 'fase';
-        Object.assign(v, { visual: e, modo: v.no.pede && !viva ? 'vivo' : e === 'perdido' ? 'perdido' : foi && (fase || M.TIPOS[v.no.tipo].gratis || v.no.pede) ? 'feito' : 'vivo', oculto: !!v.no.pede && !cena.vista, comigo: fase && v.id === estou, bandeira: 1, foco: false, seta: viva && !espiando && livres.includes(v.id) && v.id !== estou, cara: '', pula: 0, treme: 0, acordado: true, parado: J.reduz });
+        Object.assign(v, { visual: e, modo: v.no.pede && !viva ? 'vivo' : e === 'perdido' ? 'perdido' : foi && (fase || M.TIPOS[v.no.tipo].gratis || v.no.pede) ? 'feito' : 'vivo', oculto: v.no.pede === 'luz' ? !cena.vista : !!v.no.pede && !M.existe(S, v.id), comigo: fase && v.id === estou, bandeira: 1, foco: false, seta: viva && !espiando && livres.includes(v.id) && v.id !== estou, cara: '', pula: 0, treme: 0, acordado: true, parado: J.reduz });
         if (v.no.tipo === 'chefe') { v.chefe = viva ? M.ficha(S, v.id).chefe : 'ninguem'; v.cor = (A.CHEFES[v.chefe] || A.CHEFES.ninguem).cor; v.vencido = foi; v.aoLado = v.no.vai.length > 0; }   // com um portão atrás, a bandeira fica do lado da passagem
+        if (M.TIPOS[v.no.tipo].tela === 'fase') { const F = v.no.predio ? M.espia(S, v.id) : null; v.maquete = F && F.predio ? { casas: F.board, pid: F.pid, torta: F.predio === 'instavel' } : null; }
+        if (v.no.tipo === 'subida') { const l = (S.mapa.pontes || {})['guardiao>subida']; v.escada = { cores: l ? l[0].map(c => T.CORES[c] || AMARELO) : [AMARELO], feitos: l && viva ? 8 : 0 }; }
         if (v.no.tipo === 'portao') v.portao = arco(M.aqui(S) === 'chefe' && viva && S.mapa.fez.chefe != null ? S.mapa.pontes : null);
-        v.b.disabled = !viva; v.b.hidden = v.oculto || (v.no.tipo === 'portao' && !livres.includes(v.id)); v.b.setAttribute('aria-label', rotulo(S, v, e, estou));   // com o chefe de pé na frente, quem responde ao toque é ele
+        v.b.disabled = !viva; v.b.hidden = v.oculto || (M.TIPOS[v.no.tipo].tela === 'portao' && !livres.includes(v.id)); v.b.setAttribute('aria-label', rotulo(S, v, e, estou));   // com o chefe de pé na frente, quem responde ao toque é ele
       }
       if (marcos.obra) { const p = J.obra.placa(); marcos.obra.b.disabled = !viva; marcos.obra.b.setAttribute('aria-label', p.nome + '. ' + p.texto.replace(/<[^>]*>/g, '')); } if (marcos.nevoa) { marcos.nevoa.b.disabled = !viva; marcos.nevoa.b.hidden = cena.vista; marcos.nevoa.b.setAttribute('aria-label', 'Névoa parada'); }
       // O Bob está sempre na loja que vem a seguir. Ninguém sabe como ele chega antes
@@ -185,8 +188,13 @@
       const nums = F.tela === 'fase' && !foi && !perdido ? '<div class="tnum"><div><small>Meta</small><b>' + J.num(F.meta) + '</b></div><div><small>Peças</small><b>' + F.pecas + '</b></div>' + (F.final ? '' : '<div><small>Prêmio</small>' + moeda(F.premio + F.extra) + '</div>') + '</div>' : '';
       const acao = vou ? (porta && M.rotas(S).length ? botao('rotas', 'Ver caminhos', 'leve') : '') + botao('vai', foi ? 'Voltar pra loja' : F.botao) : botao('volta', 'Voltar', 'leve');
       if (F.tela !== 'fase' && !perdido) return '<div class="mpr"><div><b>' + F.nome + '</b><small>' + aviso + '</small></div></div><div class="mpl so">' + acao + '</div>';
+      const mini = miniDe(id); if (mini && !foi && !perdido) return '<div class="mpt comMini">' + mini + '<div><b>' + F.nome + '</b>' + (F.guarda ? '<small>' + GUARDA[F.guarda] + '</small>' : '') + perigo(F.perigo) + '</div></div>' + (F.tipo === 'chefe' ? '<p>' + aviso + '</p>' : '') + '<div class="mpl' + (nums ? '' : ' so') + '">' + nums + acao + '</div>';
       return '<div class="mpt"><b>' + F.nome + '</b>' + (F.perigo && !foi && !perdido ? '<span class="perigo p' + F.perigo + '" role="img" aria-label="Dificuldade ' + F.perigo + ' de 4">' + [1, 2, 3, 4].map(i => '<i' + (i <= F.perigo ? ' class="on"' : '') + '></i>').join('') + '</span>' : '') + '</div>' + (aviso ? '<p>' + aviso + '</p>' : '') + '<div class="mpl' + (nums ? '' : ' so') + '">' + nums + acao + '</div>';
     }
+    const GUARDA = { forja: 'Depois dela, a Forja', bau: 'Depois dela, o Baú' }, miniDe = id => { const v = nos[id]; return v && v.maquete ? root.CidadeArte.mini(v.maquete.casas, v.maquete.pid, el.clientHeight < 600 ? 1 : 1.5, { torta: v.maquete.torta }) : ''; };
+    // A Casa Torta e a Fragilidade foram feitas uma pra outra: quem tem a relíquia vê o desenho dela preso no cartão da casa. Nenhuma palavra a mais
+    const ligaDe = (S, id) => S.torta && M.predioDe(S, id) === 'instavel' && M.nucleo.hasRelic(S, 'fragil') ? '<i class="liga" role="img" aria-label="Combina com a sua Fragilidade">' + (a => a ? root.CidadeArte.pinta(a.linhas, a.cores, 1) : '')(J.arte('fragil')) + '</i>' : '';
+    const perigo = n => n ? '<span class="perigo p' + n + '" role="img" aria-label="Dificuldade ' + n + ' de 4">' + [1, 2, 3, 4].map(i => '<i' + (i <= n ? ' class="on"' : '') + '></i>').join('') + '</span>' : '';
     const cartaz = (nome, texto, botoes) => '<div class="mpr"><div><b>' + nome + '</b><small>' + texto + '</small></div></div><div class="mpl so' + (botoes.split('<button').length > 3 ? ' tres' : '') + '">' + botoes + '</div>';
     // A obra da pessoa conta quanto já foi. Pronta, ela leva até a ponte e deixa rever a luz. A névoa só faz a pergunta
     function painelMarco(S, id) {
@@ -203,6 +211,8 @@
       const l = M.rotas(S).map(id => M.ficha(S, id)), escolhe = !espiando && M.livres(S).length > 1, mesma = l.every(F => F.meta === l[0].meta);
       if (l.every(F => M.TIPOS[F.tipo].gratis)) return '<div class="mpr"><div><b>Escolha a rota</b><small>Um prêmio grátis. A outra se fecha.</small></div>' + (rota ? botao('vai', 'Seguir') : '') + '</div><div class="rotas">' +
         l.map(F => '<button type="button" class="rota ' + F.tipo + '" data-m="rota" data-id="' + F.id + '" aria-pressed="' + (rota === F.id) + '"><b>' + F.nome + '</b><small>' + F.aviso + '</small></button>').join('') + '</div>';
+      if (l.every(F => F.tipo === 'predio')) return '<div class="mpr"><div><b>Qual você derruba?</b><small>Meta de ' + J.num(l[0].meta) + ' nas duas. A outra fica de pé</small></div>' + (rota ? botao('vai', 'Entrar') : '') + '</div><div class="rotas">' +
+        l.map(F => '<button type="button" class="rota predio" data-m="rota" data-id="' + F.id + '" aria-pressed="' + (rota === F.id) + '">' + miniDe(F.id) + ligaDe(S, F.id) + '<b>' + M.curto(S, F.id) + '</b><small class="' + F.guarda + '">' + (F.guarda === 'forja' ? 'Guarda a Forja' : 'Guarda o Baú') + '</small></button>').join('') + '</div>';
       const pt = M.ponte(S); if (l.some(F => F.tipo === 'ponte')) return '<div class="mpr"><div><b>Escolha a rota</b><small' + (pt.presente ? ' class="presente"><i class="luzinha"></i>Primeira travessia grátis. <span>Depois, ' + pt.preco + ' peças.</span>' : '>' + (pt.custo ? 'A ponte leva ' + pt.custo + ' peças da próxima fase' : 'A ponte está de graça')) + '</small></div>' + (rota ? botao('vai', rota === pt.id ? 'Ver' : 'Seguir') : '') + '</div><div class="rotas">' +
         l.map(F => '<button type="button" class="rota ' + F.tipo + (F.id === pt.id && pt.presente ? ' presente' : '') + '" data-m="rota" data-id="' + F.id + '" aria-pressed="' + (rota === F.id) + '"><b>' + (F.id === pt.id ? M.curto(S, F.id) : F.nome) + '</b>' + (F.id === pt.id ? '<small>1 de 3 relíquias</small>' : '<span>Você tem' + moeda(S.coins) + '</span>') + '</button>').join('') + '</div>';
       const deve = l.some(F => F.deve); return '<div class="mpr"><div><b>' + (escolhe ? 'Escolha a rota' : 'Depois da loja') + '</b><small>' + (deve ? 'Já sem as ' + l.find(F => F.deve).deve + ' peças da ponte' : mesma ? 'Meta de ' + J.num(l[0].meta) + ' nas duas' : 'Metas diferentes') + '</small></div>' +
@@ -254,7 +264,7 @@
       recolhe(); el.classList.toggle('vitrine', !S); mede(); le(); cam.solta = false; cam.v = 0;
       const abriu = S && S.mapa.abre; if (chave || abriu) { S.mapa.travessia = null; S.mapa.abre = false; J.guarda(); }   // a partir daqui a cena já foi vista: recarregar no meio mostra a ponte pronta, ou o portão aberto
       const anima = !J.reduz && S; let toca = null;
-      if (anima && o.novo) toca = estreia(minha); else if (anima && chave) toca = travessia(chave, minha, o); else if (anima && abriu) toca = abertura(minha, o); else if (anima && o.concluiu) toca = conclusao(o.concluiu); else if (S && o.venceu) toca = queda(minha);
+      if (anima && o.novo) toca = estreia(minha); else if (anima && chave) toca = travessia(chave, minha, o); else if (anima && abriu) toca = reg.id === 'mina' ? sobeEscada(minha, o) : abertura(minha, o); else if (anima && o.concluiu) toca = conclusao(o.concluiu); else if (S && o.venceu) toca = (chefao() || {}).chefe === 'carregador' ? descanso(minha) : queda(minha);
       if (S && !filme && !o.novo && !o.venceu) { oferece({ parada: true, sozinho: false }); vaiCam(repouso(), true); if (chave) brilha(pontes[chave]); } else if (!S) vaiCam(repouso(), true);
       A.usa(ctx); desenha(performance.now()); ultimo = 0; if (!raf) raf = requestAnimationFrame(quadro);
       return async () => {
@@ -276,7 +286,7 @@
       if (S.mapa.trilha.length === 1) await J.dica('luz', 'feliz', 'Toque no Farol quando quiser: a luz mostra as três relíquias da ponte.', 'bottom');
     }
     function some() { cena.acaba(); vez++; on = tabuleiro.inert = false; el.hidden = true; fila = []; po = []; filme = null; dedo = null; ocupado = tocando = espiando = false; recolhe(); }
-    async function conselho(S) { if (S.mapa.trilha.length === 1 && !S.mapa.r) await J.dica('mapa', 'feliz', 'Vença a fase pra atravessar o rio! A caveira lá em cima mostra quanto falta pro chefe.', 'bottom'); else if (M.livres(S).includes('ponte') && M.ponte(S).custo) await J.dica('ponte', 'lambendo', 'A ponte dá uma relíquia, mas leva ' + M.ponte(S).custo + ' peças da próxima fase. Olhar as três é de graça!', 'bottom'); else if (M.livres(S).length > 1 && M.TIPOS[M.lugar(S, M.livres(S)[0]).tipo].gratis) await J.dica('premios', 'lambendo', 'Só dá pra levar um! A Forja fortalece o que você já faz. O Baú traz uma relíquia nova.', 'bottom'); else if (M.livres(S).length > 1) await J.dica('bifurca', 'lambendo', 'Dois caminhos, e só dá pra ir por um. O de elite paga mais, mas tem menos peças!', 'bottom'); }
+    async function conselho(S) { if (S.mapa.trilha.length === 1 && !S.mapa.r) await J.dica('mapa', 'feliz', 'Vença a fase pra atravessar o rio! A caveira lá em cima mostra quanto falta pro chefe.', 'bottom'); else if (M.livres(S).includes('ponte') && M.ponte(S).custo) await J.dica('ponte', 'lambendo', 'A ponte dá uma relíquia, mas leva ' + M.ponte(S).custo + ' peças da próxima fase. Olhar as três é de graça!', 'bottom'); else if (M.livres(S).length > 1 && M.lugar(S, M.livres(S)[0]).tipo === 'predio') await J.dica('predios', 'lambendo', 'Duas construções, e só dá pra derrubar uma. Olha bem onde cada uma tem buraco, e o que você tem na mochila!', 'bottom'); else if (M.livres(S).length > 1 && M.TIPOS[M.lugar(S, M.livres(S)[0]).tipo].gratis) await J.dica('premios', 'lambendo', 'Só dá pra levar um! A Forja fortalece o que você já faz. O Baú traz uma relíquia nova.', 'bottom'); else if (M.livres(S).length > 1) await J.dica('bifurca', 'lambendo', 'Dois caminhos, e só dá pra ir por um. O de elite paga mais, mas tem menos peças!', 'bottom'); }
 
     // Aventura nova: a câmera desce do chefe até a primeira parada, e o jogador chega andando pela estrada
     function estreia(minha) {
@@ -313,6 +323,32 @@
           uma('abre', TR.abre, () => { som('mPonte'); som('mRonco'); J.vibra([30, 20, 50]); tremor = 2.2; leva(420, k => { G.brilho = k < 1 ? 1 - k : 0; }); for (const s of [-1, 1]) pof(p.x + s * 20, p.y - 2, '#8f7fb0', 10, .9, 120); eu.cara = 'feliz'; }); G.abre = entra((t - TR.abre) / TR.porta);
         });
         F.fim = true; filme = null; if (minha !== vez) return; Object.assign(G, { acesos: 8, abre: 1, brilho: 0 }); p.seta = v.vencido = true; v.bandeira = 1; cam.y = c1; pulinho(11, 300); som('mFeito');
+      };
+    }
+
+    // ---------- A escada pra Cidade ----------
+    // O Guardião cai do jeito dele, e os blocos da última jogada sobem um por cima do outro, até sumir na luz. Um toque acelera
+    function sobeEscada(minha, o) {
+      const S = J.estado(), v = chefao(), p = nos.subida, E = p.escada, l = S.mapa.pontes['guardiao>subida'], duas = M.nucleo.duasMetas(S), arma = duas && S.venceuPor !== 'pontos'; Object.assign(v, { vencido: false, comigo: true, bandeira: 0, joias: duas ? S.armadura - S.quebrados : undefined, rachas: 0, nu: false }); E.feitos = 0; p.seta = false; eu.cara = 'susto';
+      P.innerHTML = painel(S, 'subida'); const c1 = quadroDe('guardiao', P.offsetHeight); ocupado = true; vel = J.viagens() > 3 ? REPETIDA : 1; vaiCam(c1, true); nevoa.frente = -90;
+      const voam = partidaDosBlocos(Array.from({ length: 8 }, (_, i) => ({ i, f: 0, cor: T.CORES[l[0][i % l[0].length]] || AMARELO, x: MEIO, w: 9, h: 9 })), o.blocos), F = filme = { t: 0, voam, fim: false }, TR = { voa: 60, cada: 120, voo: 430 };
+      F.pinta = g => { let sobrou = false; const antes = papel(g); for (const q of voam) { const f = (F.t - TR.voa - q.i * TR.cada) / TR.voo; if (f >= 1) continue; sobrou = true; const e = entre(f), m = e * e * (3 - 2 * e), [a, b] = A.degrau(q.i), w = leva1(q.s, 22, m), h = leva1(q.s, 6, m); bloco(leva1(q.X, cx + p.x + a - MEIO - 11, m), leva1(q.Y, p.y + b - Math.floor(cam.y), m) - Math.sin(Math.PI * m) * 16 - (e ? 0 : 1.5 * Math.sin(performance.now() / 170 + q.i)), w, h, q.cor); } papel(antes); return sobrou; };
+      if (!o.blocos) veu(g => F.pinta(g) && !F.fim).solta();
+      return async () => {
+        if (arma) { await rompe(v, minha); if (minha !== vez) return; } else { await dorme(160); v.treme = 1.4; tremor = 1.4; som('mRonco', { alto: 1 }); J.vibra([40, 30, 60]); await dorme(320); if (minha !== vez) return; }
+        desfaz(v); leva(420, k => { v.bandeira = k; }); await dorme(260); if (minha !== vez) return; const fim = TR.voa + 7 * TR.cada + TR.voo;
+        await leva(fim, z => { F.t = z * fim; for (let i = E.feitos; i < 8 && F.t >= TR.voa + i * TR.cada + TR.voo; i++) { E.feitos = i + 1; som('mTabua', { i, n: 8 }); J.vibra(7); const [a, b] = A.degrau(i); pof(p.x + a, p.y + b, E.cores[i % E.cores.length], 5, .7); } });
+        F.fim = true; filme = null; if (minha !== vez) return; E.feitos = 8; p.seta = v.vencido = true; v.bandeira = 1; eu.cara = 'feliz'; pulinho(11, 300); som('mPonte'); await dorme(260);
+      };
+    }
+    // ---------- O descanso do Carregador ----------
+    // Ele não cai: senta. A cidade desce dos ombros dele e encosta no chão, e as nuvens embaixo se abrem. Um toque acelera
+    function descanso(minha) {
+      const v = chefao(); ocupado = true; Object.assign(v, { vencido: false, comigo: true, pouso: 0, bandeira: 0 }); eu.cara = 'susto'; vaiCam(repouso(), true);
+      return async () => {
+        await dorme(260); v.treme = .8; som('mRonco'); J.vibra([20, 30, 20]); await dorme(420); v.treme = 0; if (minha !== vez) return; som('cdSuspiro'); eu.cara = 'feliz'; let bateu = false;
+        await leva(1700, k => { v.pouso = k; if (k > .78 && !bateu) { bateu = true; som('cdPousa'); J.vibra([50, 30, 90]); tremor = J.reduz ? 0 : 4; for (const s of [-1, 1]) for (let i = 0; i < 3; i++) pof(v.x + s * (26 + i * 14), v.y + 12, i % 2 ? '#fff0d4' : '#ffd9a0', 9, 1.1, 90); } }); if (minha !== vez) return;
+        v.vencido = true; v.pouso = 1; letreiro('O Carregador descansa', 'A cidade pousou'); for (let i = 0; i < 4; i++) { pulinho(9, 260); som('mAcende', { i: i * 2 }); pof(v.x - 40 + i * 27, v.y - 26, T.CORES[i], 9, 1.2, 120); await dorme(270); if (minha !== vez) return; } await dorme(780); if (minha !== vez) return; J.fim();
       };
     }
 

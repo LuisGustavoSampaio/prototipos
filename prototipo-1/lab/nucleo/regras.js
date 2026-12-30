@@ -21,6 +21,11 @@
     galeria: { nome: 'Galeria', caminho: ['inicio'] },
     camara: { nome: 'Câmara', caminho: ['inicio', 'galeria', 'forja'] },
     guardiao: { nome: 'Guardião', caminho: ['inicio', 'galeria', 'forja', 'camara', 'loja5'] },
+    // Região 3. As duas torres são a mesma fase, em lados diferentes da bifurcação
+    telhados: { nome: 'Os Telhados', caminho: ['inicio'] },
+    torreE: { nome: 'Construção da esquerda', caminho: ['inicio', 'telhados'] },
+    torreD: { nome: 'Construção da direita', caminho: ['inicio', 'telhados'] },
+    carregador: { nome: 'O Carregador', caminho: ['inicio', 'telhados', 'torreE', 'forja2', 'loja6'] },
   };
 
   // ==================== Parâmetros ====================
@@ -29,7 +34,7 @@
   //   onde: 'lugar' = vale pra uma fase (muda o dado dela em regioes.js, na memória); 'partida' = vale desde o começo
   //   tipo: 'numero' (min, max, passo), 'escolha' (opcoes), 'lista' (opcoes, max, repete) ou 'niveis' (opcoes, max)
   //   poe(S, valor): como o valor entra na partida (só pra onde: 'partida'). naFase(S, valor): depois que a fase isolada foi montada
-  const PRECO = M.REGIOES[0].nos.ponte.custo;
+  const PRECO = M.REGIOES[0].nos.ponte.custo, DA_CIDADE = Object.keys(M.REGIOES[2].nos).filter(l => 'predio' in M.REGIOES[2].nos[l]);   // os lugares que têm construção
   const nomes = (o, k = 'name') => Object.fromEntries(Object.entries(o).map(([id, v]) => [id, v[k]]));
   const PARAMS = [
     { id: 'meta', onde: 'lugar', grupo: 'Fase', rotulo: 'Meta de pontos', tipo: 'numero', min: 10, max: 99990, passo: 10 },
@@ -46,6 +51,17 @@
     { id: 'ponte', onde: 'partida', grupo: 'Partida', rotulo: 'Peças que a ponte leva', tipo: 'numero', min: 0, max: 12, passo: 1, original: PRECO, poe: (S, v) => { if (v !== PRECO) S.precoDaPonte = v; } },
     // sem ela, a aventura é como era antes da Caixa de Peças: é o que os experimentos antigos mediam
     { id: 'caixa', onde: 'partida', grupo: 'Partida', rotulo: 'Caixa de Peças', tipo: 'escolha', opcoes: { '': 'Sem a Caixa', sim: 'Com a Caixa, como no jogo' }, original: '', poe: (S, v) => { if (v) K.comeca(S); } },
+    // ---------- A Cidade Suspensa ----------
+    { id: 'cidade', onde: 'partida', grupo: 'Cidade', rotulo: 'Até onde a aventura vai', tipo: 'escolha', opcoes: { '': 'Vale e Minas, como era antes', sim: 'Vale, Minas e Cidade, como no jogo' }, original: '', poe: (S, v) => { if (v) S.cidade = 1; } },
+    { id: 'faixa', onde: 'partida', grupo: 'Cidade', rotulo: 'Metas da Cidade', tipo: 'escolha', opcoes: { A: 'A · iguais às das Minas', B: 'B · intermediárias', C: 'C · desafiadoras' }, original: 'A', poe: (S, v) => { if (v !== 'A') S.faixa = v; } },
+    { id: 'predio', onde: 'partida', grupo: 'Cidade', rotulo: 'Construção', tipo: 'escolha', opcoes: { '': 'A de cada lugar', ...nomes(C.Cid.PREDIOS, 'nome') }, original: '', poe: (S, v) => { if (v) S.predios = Object.fromEntries(DA_CIDADE.map(l => [l, v])); } },
+    { id: 'virada', onde: 'partida', grupo: 'Cidade', rotulo: 'Lado da construção', tipo: 'escolha', opcoes: { '': 'Sorteado', nao: 'Como foi desenhada', sim: 'De trás pra frente' }, original: '', poe: (S, v) => { if (v) S.virar = v === 'sim' ? 1 : 0; } },
+    { id: 'vazio', onde: 'partida', grupo: 'Cidade', rotulo: 'Tabuleiro da Cidade', tipo: 'escolha', opcoes: { '': 'Com a construção', sim: 'Vazio, pra comparar' }, original: '', poe: (S, v) => { if (v) S.semPredio = 1; } },
+    { id: 'ombro', onde: 'partida', grupo: 'Cidade', rotulo: 'Troca de ombro', tipo: 'escolha', opcoes: { '': 'A cada 2 mãos', 1: 'A cada mão', 3: 'A cada 3 mãos', 4: 'A cada 4 mãos', 0: 'Nunca' }, original: '', poe: (S, v) => { if (v !== '') S.cadaOmbro = +v; } },
+    // As três regras que chegaram com ela: cada uma liga e desliga sozinha
+    { id: 'fragil', onde: 'partida', grupo: 'Cidade', rotulo: 'Fragilidade', tipo: 'escolha', opcoes: { '': 'Original', B: 'Golpe: Mult quando a quebra fecha a linha', D: 'Estilhaços: cada um rende ao sair' }, original: '', poe: (S, v) => { if (v) S.fragil = v; } },
+    { id: 'torta', onde: 'partida', grupo: 'Cidade', rotulo: 'Casa Torta na bifurcação', tipo: 'escolha', opcoes: { '': 'Para todos', sim: 'Para quem tem Fragilidade' }, original: '', poe: (S, v) => { if (v) S.torta = 1; } },
+    { id: 'alivio', onde: 'partida', grupo: 'Cidade', rotulo: 'Alívio do peso', tipo: 'escolha', opcoes: { '': 'Original', so: 'Só a reação dele', peso: 'A meta diminui' }, original: '', poe: (S, v) => { if (v) S.alivio = v; } },
     // por último, pra somar com o que veio antes. Não depende do que a pessoa já ganhou no jogo
     { id: 'broche', onde: 'partida', grupo: 'Partida', rotulo: 'Broche', tipo: 'escolha', opcoes: { '': 'Nenhum', ...nomes(B.BROCHES, 'nome') }, original: '', poe: (S, v) => { B.veste(S, v); } },
   ];
@@ -57,10 +73,10 @@
   const daPartida = PARAMS.filter(p => p.onde === 'partida'), doLugar = PARAMS.filter(p => p.onde === 'lugar');
 
   // ==================== Configuração ====================
-  // { id, nome, nota, modo: 'fase' | 'aventura', lugar, rota: 'normal' | 'elite' | 'mista' e premio: 'forja' | 'bau' | '' (só pros robôs: '' sorteia), fases: { primeira: { meta, pecas, premio }, ... }, diff, chefe, moedas, reliquias, itens, niveis }
+  // { id, nome, nota, modo: 'fase' | 'aventura', lugar, rota: 'normal' | 'elite' | 'mista', premio: 'forja' | 'bau' | '' e lado: 'E' | 'D' | '' (só pros robôs: '' sorteia), fases: { primeira: { meta, pecas, premio }, ... }, diff, chefe, moedas, reliquias, itens, niveis }
   // Só guarda o que muda: o que falta é o valor original
   function nova(o = {}) {
-    const c = { id: o.id || 'x' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), nome: o.nome || 'Sem nome', nota: o.nota || '', modo: o.modo === 'aventura' ? 'aventura' : 'fase', lugar: LUGARES[o.lugar] ? o.lugar : 'primeira', rota: ['elite', 'mista'].includes(o.rota) ? o.rota : 'normal', premio: ['forja', 'bau'].includes(o.premio) ? o.premio : '', fases: {} };
+    const c = { id: o.id || 'x' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), nome: o.nome || 'Sem nome', nota: o.nota || '', modo: o.modo === 'aventura' ? 'aventura' : 'fase', lugar: LUGARES[o.lugar] ? o.lugar : 'primeira', rota: ['elite', 'mista'].includes(o.rota) ? o.rota : 'normal', premio: ['forja', 'bau'].includes(o.premio) ? o.premio : '', fases: {} }; if (['E', 'D'].includes(o.lado)) c.lado = o.lado; if (o.exp) { c.exp = o.exp; c.vem = o.vem || ''; }   // exp e vem: experiências da Cidade (cidade.js)
     for (const l in LUGARES) { const f = {}; for (const p of doLugar) { const v = o.fases && o.fases[l] && o.fases[l][p.id]; if (v != null && v !== '' && Number.isFinite(+v)) f[p.id] = Math.max(p.min, Math.min(p.max, Math.round(+v))); } if (Object.keys(f).length) c.fases[l] = f; }
     for (const p of daPartida) c[p.id] = limpa(p, o[p.id]);
     return c;
@@ -89,12 +105,14 @@
   // ==================== Começar ====================
   // Põe uma partida na entrada da mina, como se o Vale tivesse ficado pra trás
   const LINHA = [[0, 1, 2, 3, 0, 1, 2, 3]], naMina = S => { S.mapa.antes = [{ r: 0, trilha: [...LUGARES.chefe.caminho, 'chefe', 'portao'], fez: {}, pontes: { 'primeira>loja1': LINHA, 'chefe>portao': LINHA }, premios: {} }]; S.mapa.r = 1; return S; };
+  // E uma na entrada da Cidade, com as duas regiões pra trás
+  const naCidade = S => { naMina(S); S.cidade = 1; S.mapa.antes.push({ r: 1, trilha: [...LUGARES.guardiao.caminho, 'guardiao', 'subida'], fez: {}, pontes: { 'guardiao>subida': LINHA }, premios: {} }); S.mapa.r = 2; return S; }, poeNa = (S, r) => r === 2 ? naCidade(S) : r === 1 ? naMina(S) : S;
   // Uma partida pronta: no modo fase, já com a primeira mão; no modo aventura, parada no começo do mapa.
   // A mesma semente dá as mesmas peças em qualquer configuração: mudar a meta ou o número de peças não muda a sequência
   function monta(c, semente) {
     const S = M.comeca(C.newRun({ seed: semente, colorsOn: true, numColors: 4, diff: c.diff }));
     for (const p of daPartida) if (p.poe) p.poe(S, copia(c[p.id]));
-    if (c.modo === 'fase') { if (ONDE[c.lugar]) naMina(S); S.mapa.trilha = LUGARES[c.lugar].caminho.slice(); for (const id of S.mapa.trilha.slice(1)) S.mapa.fez[id] = 0; if (S.mapa.trilha.includes('loja1')) S.mapa.pontes = { 'primeira>loja1': [[0, 1, 2, 3, 0, 1, 2, 3]] }; S.status = 'shop'; M.entra(S, c.lugar); if (S.n === 8) for (const p of daPartida) if (p.naFase) p.naFase(S, c[p.id]);
+    if (c.modo === 'fase') { poeNa(S, ONDE[c.lugar]); S.mapa.trilha = LUGARES[c.lugar].caminho.slice(); for (const id of S.mapa.trilha.slice(1)) S.mapa.fez[id] = 0; if (S.mapa.trilha.includes('loja1')) S.mapa.pontes = { 'primeira>loja1': [[0, 1, 2, 3, 0, 1, 2, 3]] }; S.status = 'shop'; M.entra(S, c.lugar); if (S.n === 8) for (const p of daPartida) if (p.naFase) p.naFase(S, c[p.id]);
       // a primeira mão segue a mesma regra das outras: sem encaixe e sem item que salve, a fase já está perdida
       if (S.status === 'play' && !C.anyFits(S) && !C.escapes(S)) { S.status = 'lost'; S.lostReason = 'espaco'; } }
     return S;
@@ -107,7 +125,7 @@
     vence('primeira'); M.entra(S, 'loja1'); M.sai(S); vence(por); if (o.moedas != null) S.coins = o.moedas; if (o.reliquias) S.relics = o.reliquias.map(id => ({ id, x: 0 })); return S;
   }
   // Os valores que valem em cada lugar, já com a dificuldade e o chefe: { meta, pecas, premio, extra, chefe }
-  function valores(c, semente = 1) { return com(c, () => { const de = [0, 1].map(r => { const S = monta({ ...c, modo: 'aventura' }, semente); return r ? naMina(S) : S; }), out = {}; for (const l in LUGARES) { const F = M.ficha(de[ONDE[l]], l); out[l] = { meta: F.meta, pecas: F.pecas, premio: F.premio, extra: F.extra, chefe: F.chefe || null }; } return out; }); }
+  function valores(c, semente = 1) { return com(c, () => { const de = [0, 1, 2].map(r => poeNa(monta({ ...c, modo: 'aventura' }, semente), r)), out = {}; for (const l in LUGARES) { const F = M.ficha(de[ONDE[l]], l); out[l] = { meta: F.meta, pecas: F.pecas, premio: F.premio, extra: F.extra, chefe: F.chefe || null }; } return out; }); }
 
   // As sementes dos experimentos: sempre as mesmas, na mesma ordem, em qualquer configuração
   const semente = i => i * 7919 % 999983 + 1;
@@ -134,10 +152,12 @@
     carta('so-folego', 'Só Fôlego', '', { reliquias: ['folego'] }), carta('so-fragil', 'Só Fragilidade', '', { reliquias: ['fragil'] }), carta('so-avalanche', 'Só Avalanche', '', { reliquias: ['avalanche'] }),
     carta('so-recicla', 'Só Reciclagem', '', { reliquias: ['recicla'] }), carta('so-pacto', 'Só Pacto', '', { reliquias: ['pacto'] }), carta('so-troca', 'Só Troca', '', { itens: ['troca'] }),
   ];
+  // O caminho inteiro, com as regras de hoje (Mapa.HOJE): o mesmo que começa quando a pessoa toca em Começar aventura
+  const DE_HOJE = { modo: 'aventura', caixa: 'sim', ...Object.fromEntries(Object.entries(M.HOJE).map(([k, v]) => [k, v === 1 ? 'sim' : v])) };
   // Uma aventura com cada broche, ganho ou não
-  const COM_BROCHE = B.ORDEM.map(id => nova({ id: 'br-' + id, nome: 'Broche ' + B.BROCHES[id].nome, nota: B.detalhe(id), modo: 'aventura', broche: id, caixa: 'sim' }));
-  const AVENTURA = [nova({ id: 'aventura', nome: 'Aventura', nota: 'O caminho inteiro. As cartas novas podem aparecer nas lojas do Bob.', modo: 'aventura', caixa: 'sim' })];
+  const COM_BROCHE = B.ORDEM.map(id => nova({ id: 'br-' + id, nome: 'Broche ' + B.BROCHES[id].nome, nota: B.detalhe(id, M.HOJE.fragil), broche: id, ...DE_HOJE }));
+  const AVENTURA = [nova({ id: 'aventura', nome: 'Aventura', nota: 'O caminho inteiro. As cartas novas podem aparecer nas lojas do Bob.', ...DE_HOJE })];
 
-  const Regras = { PARAMS, LUGARES, PRONTAS, SOLO, COM_BROCHE, AVENTURA, nova, limpa, assinatura, aplica, restaura, com, monta, naMargem, valores, semente, buildAleatoria, get valendo() { return valendo; } };
+  const Regras = { PARAMS, LUGARES, PRONTAS, SOLO, COM_BROCHE, AVENTURA, DE_HOJE, nova, limpa, assinatura, aplica, restaura, com, monta, poeNa, DA_CIDADE, naMargem, valores, semente, buildAleatoria, get valendo() { return valendo; } };
   if (node) module.exports = Regras; else (root.Lab = root.Lab || {}).Regras = Regras;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

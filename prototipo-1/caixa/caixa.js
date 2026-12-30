@@ -122,10 +122,11 @@
 
   // ==================== O que as suas peças renderam ====================
   // Os pontos que uma jogada teve a mais por causa do material. sem(S, ...), antes de jogar: os pontos da mesma jogada com a peça comum, em cima da mesma
-  // partida. rendeu(ev, sem), depois: [{ m, pts }]. O que uma planta fecha é dela inteiro. anota guarda o total, que aparece na sua Caixa
-  const ateBroto = ev => ev.steps.slice(0, ev.brotouEm >= 0 ? ev.brotouEm : 99).reduce((a, x) => a + x.points, 0);
-  function sem(S, i, r, c) { const p = S.hand[i]; if (!p || (p.m !== 'areia' && p.m !== 'espelho')) return 0; const q = C.prever({ ...S, hand: S.hand.map((x, j) => j === i ? { s: x.s, c: x.c } : x) }, i, r, c); return q ? ateBroto(q) : 0; }
-  function rendeu(ev, sem) { const o = [], meu = ateBroto(ev), broto = ev.points - meu; if ((ev.m === 'areia' || ev.m === 'espelho') && meu !== sem) o.push({ m: ev.m, pts: meu - sem }); if (broto > 0) o.push({ m: 'semente', pts: broto }); return o; }
+  // partida. rendeu(ev, sem), depois: [{ m, pts }]. O que uma planta fecha é dela inteiro, com as quedas que isso causa. anota guarda o total, que aparece na sua Caixa.
+  // Na Cidade, o que a troca de ombro fecha não é da planta: as etapas dela vão de brotouEm até brotouAte, e o resto é da jogada
+  const semPlanta = ev => ev.steps.reduce((a, x, j) => a + (ev.brotouEm >= 0 && j >= ev.brotouEm && j < ev.brotouAte ? 0 : x.points), 0);
+  function sem(S, i, r, c) { const p = S.hand[i]; if (!p || (p.m !== 'areia' && p.m !== 'espelho')) return 0; const q = C.prever({ ...S, hand: S.hand.map((x, j) => j === i ? { s: x.s, c: x.c } : x) }, i, r, c); return q ? semPlanta(q) : 0; }
+  function rendeu(ev, sem) { const o = [], meu = semPlanta(ev), broto = ev.points - meu; if ((ev.m === 'areia' || ev.m === 'espelho') && meu !== sem) o.push({ m: ev.m, pts: meu - sem }); if (broto > 0) o.push({ m: 'semente', pts: broto }); return o; }
   function anota(S, ev) { const R = S.caixa.rendeu; for (const { m, pts } of ev.rendeu) R[m] = (R[m] || 0) + pts; }
 
   const Caixa = { MOMENTOS, MATERIAIS, ORDEM, LACOS, POR_CARTA, juntas, deitada, serve, forma, linhas, blocos, comeca, herda, livres, especiais, lacos, venceu, oferta, escolhe, vazia, certa, elegiveis, termina, leva, acerta, sem, rendeu, anota };

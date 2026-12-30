@@ -21,6 +21,11 @@ select{appearance:none;padding-right:30px;background:var(--line) linear-gradient
 /* só o frasco, ao lado da engrenagem: na lateral ele cobria a fase da esquerda */
 .fixa{position:fixed;top:max(9px,env(safe-area-inset-top));right:max(66px,calc(50vw - 484px));z-index:60;width:44px;min-height:44px;padding:0;background:rgba(6,17,19,.82);box-shadow:none}
 .fixa .frasco svg{width:22px;height:24px}
+.fixa b{display:none;font:21px/1 var(--j)}
+/* a aventura acabou de ser perdida: o frasco convida a contar como foi, sem tirar espaço do cartão */
+.fixa.avalia{right:max(9px,calc(50vw - 541px));width:auto;padding:0 12px 3px 9px;background:var(--ouro);color:#2a1d00;border:3px solid var(--line)}
+.fixa.avalia b{display:block}
+.fixa.avalia .frasco{color:#2a1d00}
 
 /* ---------- painel ---------- */
 .painel{position:fixed;inset:0;width:100%;height:100%;background:var(--bg)}
@@ -227,3 +232,48 @@ table{border-collapse:separate;border-spacing:0;font-size:14px;font-variant-nume
 .pino.falta svg{filter:grayscale(1) brightness(.55)}
 .broches .dupla{display:grid;grid-template-columns:1fr 1fr}
 .broches .dupla button{padding-inline:6px}
+
+/* ---------- cidade suspensa ---------- */
+.cid h2{margin:22px 0 4px}
+.cid>:first-child{margin-top:0}
+.cid h3{margin:20px 0 3px;font:23px/1.05 var(--j)}
+.modos{display:grid;gap:10px;margin-top:8px}
+.modos.dois{grid-template-columns:1.3fr 1fr}
+.modo{display:flex;flex-direction:column;gap:5px;padding:11px 12px 12px;background:var(--panel);border:3px solid var(--line)}
+.modo.grande{border-color:#6f8fd0}
+.modo h3{margin:0;font:26px/1 var(--j)}
+.modo p{flex:1;margin-bottom:5px;font-size:14px;line-height:1.35;color:var(--mute)}
+.modo button{width:100%;padding-inline:6px}
+.chegadas{margin-top:9px}
+.cid .campo{margin-top:16px}
+.cid .campo+.sub{margin-top:5px}
+.detalhe{margin-top:8px;font-size:14px;line-height:1.4}
+.plantas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.pl{flex-direction:column;justify-content:flex-start;gap:6px;padding:10px 3px 9px;background:#33507a}
+.pl b{display:grid;align-items:center;min-height:34px;font:17px/1 var(--j)}
+.pl[aria-pressed=true]{border-color:var(--ouro);background:#436596}
+.planta svg{display:block;width:80px;height:auto;image-rendering:pixelated}
+.cid .dupla{display:grid;grid-template-columns:1fr 1fr}
+.cid .dupla button{padding-inline:6px;line-height:.95}
+.mais{margin-top:22px;border-top:1px solid var(--grade);padding-top:4px}
+.mais summary{min-height:44px;padding:9px 0;font:22px/1.1 var(--j);cursor:pointer}
+.mais fieldset{margin-top:12px;padding:10px 12px 12px;background:var(--panel);border:3px solid var(--line)}
+.mais legend{float:left;width:100%;margin-bottom:7px;font:21px/1 var(--j)}
+.mais legend+*{clear:both}
+.mais .campos{grid-template-columns:1fr 1fr}
+.mais .semente{margin-top:6px}
+.lado{width:100%;margin-top:12px;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.lado th,.lado td{padding:6px 7px;border-bottom:1px solid var(--grade);text-align:right;font-weight:400}
+.lado thead th{font:20px/1 var(--j);color:var(--mute)}
+.lado tbody th{text-align:left;color:var(--mute)}
+.lado.larga{font-size:14px}
+.lado.larga thead th{font-size:17px}
+.respostas{display:grid;gap:7px;margin-top:14px;list-style:none;font-size:14px;line-height:1.35}
+.respostas b{display:block;font-weight:600}
+.rapidas{gap:11px}
+.rapidas .pergunta{grid-template-columns:1fr;gap:4px}
+.rapidas .pergunta>div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.rapidas .pergunta button{width:auto;font-size:19px;line-height:.95}
+.cidfim .acoes .forte{flex:1 1 100%}
+.cid .regras{margin:10px 0}
+.cid .regras .campo:first-of-type{margin-top:8px}

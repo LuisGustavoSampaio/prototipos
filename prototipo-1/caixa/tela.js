@@ -79,9 +79,12 @@
     // ==================== A prévia ====================
     // ev: a jogada inteira, já resolvida numa cópia (Core.prever). Devolve o que acender: { cells, cleared, futuro, barrado, trilha, brotos, ev }
     function previa(S, i, ev) {
-      const n = S.n, p = S.hand[i], X = { cells: ev.placed, cleared: ev.steps.length ? ev.steps[0].cleared : [], futuro: [], barrado: ev.barrado, trilha: [], brotos: ev.steps.length && ev.brotouEm !== 0 ? [] : ev.brotos.map(q => q.k), dorme: ev.steps.length ? [] : ev.esperou, reflexo: ev.reflexo, ev };
+      // cresceAntes: a planta cresce com o tabuleiro ainda como a pessoa vê, porque nada saiu antes disso. fim, fimMat: antes de o Carregador empurrar tudo
+      const primeira = ev.steps.length ? ev.steps[0].causa : 'nada', cresceAntes = ['nada', 'broto', 'ombro'].includes(primeira), O = ev.ombro, fim = O ? O.antes : ev.fim, fimMat = O ? O.antesMat : ev.fimMat;
+      const n = S.n, p = S.hand[i], soOmbro = !!O && O.etapa === 0, X = { cells: ev.placed, cleared: ev.steps.length && !soOmbro ? ev.steps[0].cleared : [], depois: soOmbro && ev.steps.length > 0,   // depois: quem fecha a linha é a troca de ombro, com os blocos já em outro lugar
+        futuro: [], barrado: ev.barrado, trilha: [], brotos: cresceAntes ? ev.brotos.map(q => q.k) : [], dorme: ev.steps.length ? [] : ev.esperou, reflexo: ev.reflexo, ev };
       for (const q of ev.areia) for (let k = q.de; k < q.k; k += n) if (!ev.placed.includes(k)) X.trilha.push(k);
-      if (p.m === 'semente' && !ev.steps.length) { const q = ev.brotos.find(q => ev.placed.includes(q.de)), t = q ? q.k : ev.placed.find(k => ev.fimMat[k] >= Mat.FLOR); for (let j = 1, k = t - n; t != null && j <= Mat.faltaCrescer(ev.fimMat[t]) && k >= 0 && ev.fim[k] === -1; j++, k -= n) X.futuro.push(k); }   // o que nasce agora vem em brotos; aqui, só o que ainda vai crescer
+      if (p.m === 'semente' && !ev.steps.length) { const q = ev.brotos.find(q => ev.placed.includes(q.de)), t = q ? q.k : ev.placed.find(k => fimMat[k] >= Mat.FLOR); for (let j = 1, k = t - n; t != null && j <= Mat.faltaCrescer(fimMat[t]) && k >= 0 && fim[k] === -1; j++, k -= n) X.futuro.push(k); }   // o que nasce agora vem em brotos; aqui, só o que ainda vai crescer
       return X;
     }
     // A cópia do Espelho acompanha o dedo do outro lado: a peça anda pra um lado, o reflexo anda pro outro

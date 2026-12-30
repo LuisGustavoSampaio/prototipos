@@ -25,6 +25,10 @@
     ponte: { nome: 'Ponte abandonada', curto: 'Ponte', tela: 'ponte', cor: '#3fe0d0', botao: 'Ver as três', aviso: 'Do outro lado, 1 de 3 relíquias.' },
     // o fim de uma região que tem outra depois. Atravessar é trocar de região (atravessa, em mapa.js)
     portao: { nome: 'Portão da mina', tela: 'portao', cor: '#3fe0d0', botao: 'Entrar na mina', aviso: 'Sua última jogada acendeu os cristais.' },
+    // a passagem da mina pra Cidade: a mesma coisa, com outro desenho
+    subida: { nome: 'Escada de peças', tela: 'portao', cor: '#ffd98a', botao: 'Subir', aviso: 'Sua última jogada virou degrau. Tem alguma coisa lá em cima.' },
+    // uma construção da Cidade: a fase começa com ela no tabuleiro, e o mapa mostra ela em miniatura
+    predio: { nome: 'Construção', curto: 'Construção', tela: 'fase', cor: '#ffb36b', botao: 'Entrar', perigo: 3 },
   };
 
   // ---------- Regiões ----------
@@ -40,6 +44,9 @@
   //   névoa deixa enxergar [antes de concluir o lugar, depois].
   // pede: o lugar só existe quando a partida tem isso. 'luz' = o Farol pronto, desde o começo da aventura (farol/farol.js). Sem, ninguém vê nem alcança
   // custo: quantas peças da próxima fase o lugar cobra (só na ponte).
+  // predio: a construção com que a fase começa (cidade/regras.js), ou uma lista: a semente escolhe, sem repetir entre os lugares da mesma lista.
+  // ombro: de quantas em quantas mãos o Carregador troca de ombro.   faixas: a meta em cada faixa (S.faixa), no lugar de `alvo`.
+  // guarda: o prêmio que vem logo depois, pra mostrar na escolha.
   // obra: onde fica a construção da pessoa nesta região (farol/): o meio da base, no chão.
   // constroi: os trechos em que a vitória faz a ponte com a última jogada e leva o jogador até o outro lado.
   //   Neste teste é só o primeiro. Pra levar a ideia ao segundo rio, basta pôr 'normal>loja2' e 'elite>loja2' na lista.
@@ -102,7 +109,9 @@
         bau: { tipo: 'bau', x: 170, y: 520, vai: ['camara'], quadro: [330, 536], ve: [448, 330] },
         camara: { tipo: 'fase', nome: 'Câmara Profunda', curto: 'Câmara', perigo: 3, nivel: 2, fase: 1, cristais: 1, x: 122, y: 390, vai: ['loja5'], quadro: [204, 408], ve: [330, 200] },
         loja5: { tipo: 'loja', x: 82, y: 262, vai: ['guardiao'], quadro: [44, 288], ve: [190, 60] },
-        guardiao: { tipo: 'chefe', nome: 'Guardião', curto: 'Guardião', nivel: 2, fase: 2, chefe: 'guardiao', cristais: 3, x: 112, y: 124, vai: [], quadro: [44, 262], ve: [-90, -90] },
+        guardiao: { tipo: 'chefe', nome: 'Guardião', curto: 'Guardião', nivel: 2, fase: 2, chefe: 'guardiao', cristais: 3, x: 112, y: 124, vai: ['subida'], quadro: [44, 262], ve: [-90, -90] },
+        // só existe na aventura que segue até a Cidade (S.cidade). Sem ela, o Guardião é o fim, como era antes
+        subida: { tipo: 'subida', pede: 'cidade', x: 112, y: 70, vai: [], quadro: [0, 218], ve: [-90, -90] },
       },
       caminhos: {
         'inicio>galeria': [[112, 762], [112, 700], [66, 704], [78, 654]],
@@ -112,9 +121,42 @@
         'bau>camara': [[170, 520], [184, 456], [170, 410], [122, 390]],
         'camara>loja5': [[122, 390], [178, 366], [160, 296], [82, 262]],
         'loja5>guardiao': [[82, 262], [34, 238], [58, 160], [112, 124]],
+        'guardiao>subida': [[132, 150], [138, 118], [118, 104], [112, 74]],
+      },
+    },
+    // ---------- A Cidade Suspensa ----------
+    // Em sequência, depois das Minas. pede: a região só entra na conta da aventura que tem S.cidade.
+    // Pra experimentar um dia a Cidade ao lado das Minas, e não depois, bastaria o portão do Vale ter dois destinos: atravessa(), em mapa.js, já recebe
+    // a passagem escolhida, e a região de destino é o campo `para` dela (sem ele, a próxima da lista)
+    {
+      id: 'cidade', nome: 'Cidade Suspensa', mundo: 'cidade', pede: 'cidade',
+      // As metas, em três faixas. O jogo usa a B (HOJE, em mapa.js); no laboratório dá pra escolher. A: as mesmas das Minas. B: a quarta linha de CONFIG.targets, no core.js, que nunca tinha sido usada.
+      // C: perto de quatro vezes a A. Medido com robôs: na A uma construção se resolve em 2 ou 3 peças, na B em 8 a 13, na C em 13 a 17
+      nos: {
+        inicio: { tipo: 'inicio', x: 112, y: 762, vai: ['telhados'], quadro: [596, 812], ve: [560, 560] },   // o fim da escada
+        telhados: { tipo: 'predio', nome: 'Os Telhados', curto: 'Telhados', perigo: 2, nivel: 3, fase: 0, predio: 'chamine', faixas: { A: 5360, B: 15650, C: 22500 }, x: 80, y: 654, vai: ['torreE', 'torreD'], quadro: [596, 812], depois: [456, 676], ve: [560, 448] },
+        torreE: { tipo: 'predio', nivel: 3, fase: 1, predio: null, faixas: { A: 8090, B: 23120, C: 34000 }, guarda: 'forja', x: 54, y: 524, vai: ['forja2'], quadro: [344, 556], ve: [448, 344] },
+        torreD: { tipo: 'predio', nivel: 3, fase: 1, predio: null, faixas: { A: 8090, B: 23120, C: 34000 }, guarda: 'bau', x: 170, y: 524, vai: ['bau2'], quadro: [352, 548], ve: [448, 344] },
+        forja2: { tipo: 'forja', x: 54, y: 410, vai: ['loja6'], quadro: [232, 440], ve: [344, 232] },
+        bau2: { tipo: 'bau', x: 170, y: 410, vai: ['loja6'], quadro: [232, 440], ve: [344, 232] },
+        loja6: { tipo: 'loja', x: 112, y: 300, vai: ['carregador'], quadro: [60, 324], ve: [214, 60] },
+        carregador: { tipo: 'chefe', nome: 'O Carregador', curto: 'Carregador', nivel: 3, fase: 2, chefe: 'carregador', predio: 'ombros', ombro: 2, faixas: { A: 11310, B: 31280, C: 47000 }, x: 112, y: 150, vai: [], quadro: [22, 286], ve: [-90, -90] },
+      },
+      caminhos: {
+        'inicio>telhados': [[112, 762], [112, 704], [66, 706], [80, 654]],
+        'telhados>torreE': [[80, 654], [92, 610], [42, 594], [54, 524]],
+        'telhados>torreD': [[80, 654], [102, 606], [178, 620], [170, 524]],
+        'torreE>forja2': [[54, 524], [40, 486], [46, 444], [54, 410]],
+        'torreD>bau2': [[170, 524], [184, 486], [178, 444], [170, 410]],
+        'forja2>loja6': [[54, 410], [58, 366], [72, 322], [112, 300]],
+        'bau2>loja6': [[170, 410], [166, 366], [152, 322], [112, 300]],
+        'loja6>carregador': [[112, 300], [160, 278], [146, 206], [122, 172]],
       },
     },
   ];
+
+  // os dois lados da bifurcação dividem a mesma lista de propósito: é assim que mapa.js sabe que eles não podem repetir a construção
+  { const lista = ['gemeas', 'jardins', 'instavel', 'campanario'], nos = REGIOES[2].nos; nos.torreE.predio = nos.torreD.predio = lista; }
 
   const Regioes = { TIPOS, REGIOES };
   if (typeof module !== 'undefined' && module.exports) module.exports = Regioes;

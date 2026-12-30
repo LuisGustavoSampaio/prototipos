@@ -57,11 +57,11 @@
   // Em que jogadas a melhoria vale. O nome "Linha dupla" não conta que uma Cruz, com uma linha deitada e uma em pé, é outra jogada
   const ONDE = { dupla: 'ao limpar juntas 2 linhas deitadas ou 2 em pé' };
   // O que isso muda no jeito de jogar, com os números de verdade
-  function detalhe(id) {
+  function detalhe(id, versao) {   // versao: que Fragilidade a próxima aventura usa (S.fragil)
     const { moedas = 0, niveis = {}, reliquias = [], itens = [] } = BROCHES[id].comeca, juros = Math.min(C.CONFIG.interestCap, Math.floor(moedas / 5)), l = [];
     if (moedas) l.push(juros ? 'Já rendem +' + juros + ' de juros na primeira fase.' : 'Pra comprar mais na primeira loja.');
     for (const k in niveis) { const P = C.PLAYS[k], n = niveis[k] - 1; l.push('+' + P.chips * n + ' Fichas e +' + P.mult * n + ' Mult ' + (ONDE[k] || 'em ' + P.desc) + '.'); }
-    for (const r of reliquias) l.push(C.RELICS[r].desc);
+    for (const r of reliquias) l.push(C.cartaDe(r, versao).desc);
     for (const i of itens) l.push(C.ITEMS[i].desc);
     return l.join(' ');
   }

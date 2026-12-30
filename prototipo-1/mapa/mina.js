@@ -46,7 +46,9 @@
   const CHAO = [[0, '#22536a'], [124, '#2d6378'], [262, '#2f5474'], [390, '#364b76'], [520, '#413f72'], [654, '#4b3f73'], [744, '#523f74']], PEDRA = [[0, '#2f6a80'], [262, '#3a5480'], [520, '#514881'], [744, '#64498a']], MASSA = [[0, '#0f2a3e'], [262, '#141f40'], [520, '#1b1a40'], [744, '#241b47']];
   const NEVOA = [[0, '#153a4c'], [200, '#1b3a57'], [420, '#262f5c'], [640, '#30295a'], [800, '#3b3068']];
   const SALA = { fase: [48, 34, 2], forja: [46, 42, -6], bau: [46, 42, -6], loja: [54, 44, -8], chefe: [94, 60, -8] };   // o vão em volta de cada lugar: meia largura, meia altura e quanto sobe
-  function cria(reg, largura) {
+  // tem(id): se um lugar com `pede` existe nesta aventura (a escada pra Cidade). Sem ela, a mina é desenhada exatamente como era antes
+  function cria(reg, largura, tem = () => false) {
+    reg = { ...reg, nos: Object.fromEntries(Object.entries(reg.nos).filter(([id, n]) => !n.pede || tem(id))) }; reg.caminhos = Object.fromEntries(Object.entries(reg.caminhos).filter(([k]) => k.split('>').every(id => reg.nos[id])));
     const ox = Math.max(8, Math.ceil((largura - LARGO) / 2) + 8), W = LARGO + ox * 2, F = folha(W, ALTO), g = F.g, X0 = -ox, X1 = LARGO + ox, D = dado(2718), antes = papel(g); g.setTransform(1, 0, 0, 1, ox, 0);
     const trilhas = {}; for (const k in reg.caminhos) trilhas[k] = V.trilha(reg.caminhos[k]); const nos = Object.values(reg.nos).filter(n => n.tipo !== 'inicio'), lampioes = [], brasas = [];
 
@@ -84,7 +86,7 @@
     const chefe = nos.find(n => n.tipo === 'chefe'); if (chefe) { for (const [a, w, h, k] of [[-70, 9, 26, -4], [70, 9, 27, 4], [-56, 11, 38, -4], [57, 11, 36, 4], [-41, 12, 48, -3], [42, 12, 47, 3], [-62, 7, 17, -5], [63, 7, 18, 5]]) lasca(chefe.x + a, chefe.y - 40 + abs(a) * .24, w, h, k); halo(chefe.x, chefe.y - 20, 92, '#5ff0e42e'); }
 
     // ---------- Trilhos ----------
-    for (const k in trilhas) trilhos(trilhas[k], D);
+    for (const k in trilhas) if (!k.endsWith('>subida')) trilhos(trilhas[k], D);
 
     // ---------- Coisas da mina ----------
     const ocupa = []; const vaga = (x, y, r) => dentro(x - r, y) && dentro(x + r, y) && dentro(x, y + 4) && dentro(x, y - 16) && doTrilho(x, y) > 13 + r * .5 && !doLugar(x, y, 2) && !ocupa.some(([a, b, c]) => Math.hypot(a - x, (b - y) * 1.3) < c + r + 4);

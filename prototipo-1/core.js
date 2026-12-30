@@ -54,6 +54,8 @@
     semcor: { name: 'Sem cor', desc: 'Linhas de uma cor só não dão Mult.', needsColors: true, targetMul: 1 },
     // só da mina: quem chama é o lugar dele no mapa (regioes.js). fixo = nunca entra no sorteio dos outros
     guardiao: { name: 'Guardião de Quartzo', desc: 'Bata a meta ou quebre os 3 cristais. Cada um dá +50%.', targetMul: 1, fixo: true },
+    // só da Cidade Suspensa. O que ele faz está em trocaOmbro, mais abaixo, e em cidade/regras.js
+    carregador: { name: 'O Carregador', desc: 'De tempos em tempos ele troca de ombro, e tudo desliza.', targetMul: 1, fixo: true },
   };
 
   // ---------- Relíquias ----------
@@ -96,7 +98,19 @@
   const graca = S => hasRelic(S, 'folego') ? CONFIG.comboFolego : CONFIG.comboGrace;   // quantas peças o combo espera
   const maoDe = S => hasRelic(S, 'pacto') ? CONFIG.handPacto : CONFIG.handSize;        // quantas peças vêm por mão
 
+  // ---------- Fragilidade: os estilhaços ----------
+  // O que sobra de uma peça cortada vira estilhaço, e continua sendo até sair do tabuleiro. S.fragil diz como a partida paga por isso (vazio: a regra de
+  // antes, sem bônus nenhum):
+  //   D: Fichas por estilhaço que sai numa linha, na hora ou depois
+  //   B: Mult por estilhaço que fechou a linha caindo, e só se a peça inteira não a fecharia (aQuebraFez)
+  const ESTILHACO = { D: { k: 'chips', v: 15 }, B: { k: 'mult', v: 10 } };
+  // o que a carta da Fragilidade diz em cada versão. v: S.fragil
+  const DIZ = { D: 'Peças cortadas por uma limpeza viram estilhaços e caem um a um. Cada estilhaço limpo dá +' + ESTILHACO.D.v + ' Fichas.', B: 'Peças cortadas por uma limpeza viram blocos soltos e caem um a um. Se fecharem outra linha, +' + ESTILHACO.B.v + ' Mult por bloco.' };
+  const cartaDe = (id, v) => id === 'fragil' && DIZ[v] ? { ...RELICS.fragil, desc: DIZ[v] } : RELICS[id];
+  const CACO = 1e7, ehCaco = p => p >= CACO;   // o número da peça já diz que o bloco é um estilhaço: assim ele anda junto em toda cópia da partida, sem nada a mais pra guardar
+
   const RELIC_FX = {
+    fragil: a => { const E = ESTILHACO[a.S.fragil], q = E && (a.S.fragil === 'D' ? a.cacos : a.est.length); return q ? { k: E.k, v: E.v * q } : null; },
     prumo: () => ({ k: 'mult', v: 4 }),
     pedreiro: () => ({ k: 'chips', v: 50 }),
     colecionador: a => ({ k: 'mult', v: 2 * a.S.relics.length }),
@@ -162,6 +176,7 @@
   // S.mat acompanha o tabuleiro: o material de cada bloco, ou 0. Sem S.caixa, nada daqui roda e o jogo é o original, sorteio por sorteio.
   // O que cada material faz está em caixa/materiais.js
   const Mat = typeof module !== 'undefined' && module.exports ? require('./caixa/materiais.js') : root.Materiais;
+  const Cid = typeof module !== 'undefined' && module.exports ? require('./cidade/regras.js') : root.Cidade;   // as construções e a troca de ombro
 
   const CELLS = {};
   const DIMS = {};
@@ -431,7 +446,11 @@
     return S;
   }
 
+  // Em que nível a aventura acaba: no Guardião (2) ou, na aventura que tem a Cidade Suspensa, no Carregador (3)
+  const ultimoNivel = S => S.cidade ? 3 : 2;
+
   function setupPhase(S) {
+    Cid.descarrega(S);   // a construção e o Carregador são do lugar: quem põe é o mapa (montaFase)
     const boss = S.phase === 2 ? S.bosses[S.level] : null;
     const def = boss ? BOSSES[boss] : {};
     S.boss = boss;
@@ -543,8 +562,9 @@
   // Ordem da pontuação: soma todas as Fichas, soma todo o Mult, depois aplica os ×Mult.
   // Pontua as linhas que estiverem completas agora: é uma etapa da jogada. A primeira é a linha que a
   // peça fechou; se a queda fechar outra linha, vem mais uma etapa (cadeia), e assim por diante.
-  // causa: o que fechou a linha: '' a peça encaixada, 'areia' a peça que escorreu, 'queda' uma peça que caiu, 'broto' uma planta que cresceu
-  function clearStep(S, lastHand, chain, causa = chain > 1 ? 'queda' : '') {
+  // causa: o que fechou a linha: '' a peça encaixada, 'areia' a peça que escorreu, 'queda' uma peça que caiu, 'broto' uma planta que cresceu, 'ombro' a troca de ombro do Carregador
+  // antes: a etapa que causou esta queda. É dela que vêm os estilhaços (st.soltou)
+  function clearStep(S, lastHand, chain, causa = chain > 1 ? 'queda' : '', antes = null) {
     const n = S.n, b = S.board;
     const { rows, cols } = fullLines(b, n);
     const lines = rows.length + cols.length;
@@ -568,6 +588,10 @@
     const di = S.relics.findIndex(x => x.id === 'domino');
     if (di >= 0 && S.combo % 2 === 0) { S.relics[di].x++; st.grew = di; }
 
+    // os estilhaços que fecharam estas linhas: só valem nas linhas que a peça inteira não teria fechado
+    st.est = antes && antes.soltou && causa === 'queda' ? antes.soltou.pecas.filter(q => cleared.has(q.to) && (antes.soltou.rows.includes((q.to / n) | 0) || antes.soltou.cols.includes(q.to % n))) : [];
+    st.cacos = 0; if (S.fragil) for (const k of cleared) if (ehCaco(S.pid[k])) st.cacos++;   // quantos estilhaços estão saindo
+
     const parts = [{ t: cleared.size + ' blocos', v: CONFIG.chipsPerBlock * cleared.size, k: 'chips', base: true }, { t: 'Base', v: 1, k: 'mult' }];
     if (lines > 1) parts.push({ t: lines + ' linhas de uma vez', v: lines - 1, k: 'mult' });
     if (S.combo > 1) parts.push({ t: 'Combo ×' + S.combo, v: S.combo - 1, k: 'mult' });
@@ -586,7 +610,7 @@
     }
     S.relics.forEach((R, j) => {
       const fx = RELIC_FX[R.id];
-      const out = fx && fx({ S, R, lines, mono, few, colorOk, lastHand, cleared, b, chain, queda: causa === 'queda' || causa === 'areia' });
+      const out = fx && fx({ S, R, lines, mono, few, colorOk, lastHand, cleared, b, chain, est: st.est, cacos: st.cacos, queda: causa === 'queda' || causa === 'areia' || causa === 'ombro' });
       if (out) { parts.push({ t: RELICS[R.id].name, v: out.v, k: out.k, relic: j }); st.fired.push(j); }
     });
 
@@ -612,22 +636,36 @@
       S.cristal = null; S.quebrados++; S.eco += st.eco;
     }
     st.combo = S.combo;
-    st.before = b.slice();                     // tabuleiro com as linhas cheias (pra animar o estouro)
+    st.before = foto(S);                       // tabuleiro com as linhas cheias (pra animar o estouro)
     // Fragilidade: o que sobrou de cada peça cortada pela linha se solta, e cada bloco vira uma peça só dele
+    const inteiras = S.fragil && hasRelic(S, 'fragil') ? S.pid.slice() : null;   // como as peças eram antes de quebrar
     if (hasRelic(S, 'fragil')) {
       const cortadas = new Set(st.cleared.map(k => S.pid[k]));
       for (let k = 0; k < n * n; k++) if (b[k] !== -1 && !cleared.has(k) && cortadas.has(S.pid[k])) st.quebrou.push(k);
-      if (st.quebrou.length) { st.ativou.push('fragil'); for (const k of st.quebrou) S.pid[k] = S.nextPid = (S.nextPid || 0) + 1; }
+      if (st.quebrou.length) { st.ativou.push('fragil'); for (const k of st.quebrou) { S.nextPid = (S.nextPid || 0) + 1; S.pid[k] = (S.fragil ? CACO : 0) + S.nextPid; } }
     }
     if (S.mat) st.beforeMat = S.mat.slice();
     for (const k of cleared) { b[k] = -1; S.pid[k] = 0; if (S.mat) S.mat[k] = 0; }
-    st.falls = gravity(S, rows);               // quem caiu, pra onde e quantas casas
-    st.after = b.slice(); if (S.mat) st.afterMat = S.mat.slice();
+    const limpo = inteiras && st.quebrou.length ? { n, board: b.slice(), pid: inteiras.map((p, k) => cleared.has(k) ? 0 : p) } : null, de = limpo ? new Map() : null;
+    st.falls = gravity(S, rows, de);           // quem caiu, pra onde e quantas casas
+    if (limpo) st.soltou = aQuebraFez(S, limpo, st.quebrou, de);
+    st.after = foto(S); if (S.mat) st.afterMat = S.mat.slice();
     S.score += st.points;
     const sx = S.stats;
     sx.points += st.points; sx.lines += lines; sx.mono += mono;
     sx.maxCombo = Math.max(sx.maxCombo, S.combo);
     return st;
+  }
+
+  // O tabuleiro de agora, pra tela desenhar. Com a Fragilidade nova, ele lembra quais blocos são estilhaços (cacos, que não aparece em cópias nem comparações)
+  function foto(S) { const b = S.board.slice(); if (S.fragil) Object.defineProperty(b, 'cacos', { value: S.pid.map(ehCaco) }); return b; }
+
+  // O que só aconteceu porque a peça quebrou. limpo: o mesmo tabuleiro, com as peças ainda inteiras. Ele cai à parte, e as linhas que fechariam assim mesmo não
+  // contam. Devolve { rows, cols: as linhas que são da quebra, pecas: [{ to, d }] os estilhaços que foram mais longe do que a peça inteira iria }
+  function aQuebraFez(S, limpo, quebrou, de) {
+    const n = S.n, foi = new Map(); gravity(limpo, [], foi); const q = fullLines(S.board, n), z = fullLines(limpo.board, n), cai = m => new Map([...m].map(([to, k]) => [k, to])), aqui = cai(de), la = cai(foi), pecas = [];
+    for (const k of quebrou) { const to = aqui.has(k) ? aqui.get(k) : k, inteira = la.has(k) ? la.get(k) : k; if (to > inteira) pecas.push({ to, d: (to - k) / n }); }
+    return { rows: q.rows.filter(x => !z.rows.includes(x)), cols: q.cols.filter(x => !z.cols.includes(x)), pecas };
   }
 
   // Blocos da mesma peça que se tocam formam um corpo rígido (cai inteiro)
@@ -647,8 +685,8 @@
     return out;
   }
 
-  // Queda depois de limpar. Devolve [{ to: casa final, d: quantas casas caiu }]
-  function gravity(S, rows) {
+  // Queda depois de limpar. Devolve [{ to: casa final, d: quantas casas caiu }]. origem: se vier um Map, sai com { casa final: casa de onde veio }
+  function gravity(S, rows, origem) {
     const n = S.n, b = S.board, pid = S.pid, falls = [];
     if (CONFIG.fall === 'linhas') {
       if (!rows.length) return falls;
@@ -683,7 +721,7 @@
         moved = true;
       }
     }
-    for (let k = 0; k < n * n; k++) if (b[k] !== -1 && mv[k] > 0) falls.push({ to: k, d: mv[k] });
+    for (let k = 0; k < n * n; k++) if (b[k] !== -1 && mv[k] > 0) { falls.push({ to: k, d: mv[k] }); if (origem) origem.set(k, k - mv[k] * n); }
     return falls;
   }
 
@@ -714,7 +752,7 @@
   // Limpa enquanto houver linha cheia e junta as etapas em steps. A primeira é por `causa`; as outras, pela queda do que ficou sem apoio
   function limpaTudo(S, steps, causa, lastHand) {
     for (; steps.length < 30; causa = 'queda') {
-      const st = clearStep(S, lastHand, steps.length + 1, causa);
+      const st = clearStep(S, lastHand, steps.length + 1, causa, causa === 'queda' ? steps[steps.length - 1] : null);
       if (!st) break;
       steps.push(st);
       if (CONFIG.fall !== 'pecas') break;   // sem queda de peças não tem como fechar linha nova
@@ -735,24 +773,48 @@
     return F;
   }
 
+  // Com que saída a pessoa fica se a jogada acabar agora, depois de faz(cópia, etapas): 4 venceu a fase · 3 alguma peça cabe · 2 um item ou o bloquinho
+  // salva com certeza · 1 só a sorte da Troca · 0 acabou. Tudo numa cópia: espiar a mão que vem não gasta sorteio nenhum
+  function sobraDepois(S, etapas, faz) {
+    // a busca curta basta, menos com Balde e bloquinho juntos: só a inteira, a mesma que a tela faz depois, vê a linha pintada longe dele
+    const salva = T => !!escapes(T, busca()) || !!T.bloco && hasItem(T, 'balde') && !!escapes(T);
+    const T = ensaia(S, busca()), l = etapas.slice(); if (faz) faz(T, l);
+    if (fechaJogada(T, l).venceu) return 4; if (anyFits(T)) return 3; return salva(semTroca(T)) ? 2 : hasItem(T, 'troca') && salva(T) ? 1 : 0;
+  }
   // A planta que espera. Nenhuma planta pode ser a culpada pelo fim da jogada: se, com ela maior, a pessoa ficasse com menos saída do que teria sem
   // ela, ela só cresce na próxima peça. Vale pra mão que a pessoa tem e, se esta foi a última peça dela, pra mão que vem. Tudo é visto numa cópia:
   // espiar a próxima mão não gasta sorteio nenhum. Derrota que viria do mesmo jeito sem a planta continua sendo derrota.
   // Devolve as casas das pontas que esperam: nenhuma, uma só (quando ela sozinha resolve) ou só as que precisam
   function quemEspera(S, etapas, lastHand) {
     const pontas = Mat.prontas(S); if (!pontas.length) return pontas;
-    // sobra: 4 venceu a fase · 3 alguma peça cabe · 2 um item ou o bloquinho salva com certeza · 1 só a sorte da Troca · 0 acabou
     // espera null: nenhuma planta cresce
-    const sobra = espera => {
-      const T = ensaia(S, busca()), l = etapas.slice(); if (espera) { Mat.cresce(T, espera); limpaTudo(T, l, 'broto', lastHand); }
-      if (fechaJogada(T, l).venceu) return 4; if (anyFits(T)) return 3; return salva(semTroca(T)) ? 2 : hasItem(T, 'troca') && salva(T) ? 1 : 0;
-    };
-    // a busca curta basta, menos com Balde e bloquinho juntos: só a inteira, a mesma que a tela faz depois, vê a linha pintada longe dele
-    const salva = T => !!escapes(T, busca()) || !!T.bloco && hasItem(T, 'balde') && !!escapes(T);
+    const sobra = espera => sobraDepois(S, etapas, espera && ((T, l) => { Mat.cresce(T, espera); limpaTudo(T, l, 'broto', lastHand); }));
     const com = sobra([]); if (com > 2) return []; const sem = sobra(null); if (com >= sem) return [];
     const uma = pontas.find(k => sobra([k]) >= sem); if (uma != null) return [uma];
     // nenhuma resolve sozinha: todas esperam, menos as que podem crescer sem tirar a saída
     let l = pontas; for (let i = 0; l.length > 2 && i < l.length;) { const m = l.filter((_, q) => q !== i); if (sobra(m) >= sem) { l = m; i = 0; } else i++; } return l;
+  }
+  // A troca de ombro do Carregador. De S.ombro em S.ombro mãos, quando a última peça da mão termina de resolver, tudo desliza pro lado anunciado
+  // (S.ombroLado) e a próxima vai pro outro. As colunas que fecharem contam como queda: a Avalanche dobra, a cadeia continua, o combo segue vivo.
+  // Vem antes de a conta fechar, então pode bater a meta. E ele não tira a última saída de ninguém: se, com o tabuleiro deslizado, a pessoa ficasse com
+  // menos saída do que teria sem isso (contando a mão que vem), ele segura firme e tenta de novo na mão seguinte.
+  // Devolve null se ainda não é a vez, ou { lado, etapa: em que etapa começa o que ela fechou, segurou, moveu, antes, depois } pra tela contar a história
+  // Alívio do peso (S.alivio): a meta é o peso que ele carrega. Cada linha que a troca fecha tira 10% do peso com que a luta começou (S.peso), e ele nunca
+  // fica com menos da metade. 'so': ele só reage, e a meta não muda. Vazio: a troca só desliza
+  const ALIVIO = { linha: .1, minimo: .5 };
+  const quantoAlivia = (S, linhas) => S.alivio === 'peso' && linhas ? Math.max(0, Math.min(S.target - Math.ceil(S.peso * ALIVIO.minimo / 10) * 10, Math.round(S.peso * ALIVIO.linha * linhas / 10) * 10)) : 0;
+  function alivia(S, linhas) {
+    if (!S.alivio || !linhas) return 0; S.aliviou = (S.aliviou || 0) + 1; const v = quantoAlivia(S, linhas); S.target -= v; return v;
+  }
+  const maoVazia = S => S.hand.slice(0, CONFIG.handSize).every(x => !x);
+  function trocaOmbro(S, etapas, lastHand) {
+    if (!S.ombro || !maoVazia(S)) return null; if (--S.ombroEm > 0) return null;
+    const lado = S.ombroLado, O = { lado, etapa: etapas.length, segurou: false, moveu: [], antes: foto(S), antesMat: S.mat ? S.mat.slice() : null };
+    const linhas = l => l.slice(O.etapa).reduce((a, x) => a + x.lines, 0), vai = (T, l) => { Cid.desliza(T, lado, bodies); limpaTudo(T, l, 'ombro', lastHand); alivia(T, linhas(l)); };
+    if (sobraDepois(S, etapas, vai) < sobraDepois(S, etapas, null)) { S.ombroEm = 1; O.segurou = true; return O; }
+    O.moveu = Cid.desliza(S, lado, bodies); O.depois = foto(S); O.depoisMat = S.mat ? S.mat.slice() : null; limpaTudo(S, etapas, 'ombro', lastHand);
+    O.linhas = linhas(etapas); O.alivio = alivia(S, O.linhas);   // linhas: quantas a troca fechou. alivio: quanto a meta caiu
+    S.ombroEm = S.ombro; S.ombroLado = -lado; return O;
   }
   // A mesma partida sem a Troca na mochila: a mão que ela traz é sorte, e não vale o mesmo que uma saída que a pessoa já tem
   function semTroca(S) { if (!hasItem(S, 'troca')) return S; const T = ensaia(S, busca()), fica = (_, j) => S.items[j] !== 'troca'; T.items = T.items.filter(fica); T.uses = T.uses.filter(fica); return T; }
@@ -765,7 +827,8 @@
   //   1. a peça encaixa, e o material dela age (a Areia escorre, o Espelho põe a cópia)
   //   2. as linhas cheias saem e pontuam   3. o que ficou sem apoio cai, e volta pro 2 enquanto houver linha cheia
   //   4. cada planta do tabuleiro cresce um bloco, a recém-plantada também (a que tiraria a última saída espera). Se isso fechar linha, volta pro 2
-  //   5. a conta fecha: meta, combo e mão nova
+  //   5. se a mão acabou e é a vez dele, o Carregador troca de ombro. Se isso fechar linha, volta pro 2 (só na Cidade Suspensa)
+  //   6. a conta fecha: meta, combo e mão nova
   // O passo 4 acontece uma vez por peça e cada volta pelo 2 tira blocos do tabuleiro: não tem como se repetir sem fim
   function resolve(S, placed, color, livre, mao) {
     const lastHand = S.left === 0;               // não vem mais peça: esta é a última mão da fase
@@ -775,11 +838,14 @@
     limpaTudo(S, steps, X && X.andou.length && caiuNaLinha(S, X.andou) ? 'areia' : '', lastHand);
     const antes = steps.length; let brotos = [], esperou = [];
     if (mao && S.mat && S.score < S.target && !semArmadura(S)) { esperou = quemEspera(S, steps, lastHand); brotos = Mat.cresce(S, esperou); if (brotos.length) limpaTudo(S, steps, 'broto', lastHand); }
+    const daPlanta = steps.length;   // as etapas [antes, daPlanta) são da planta. O que vier depois já é do Carregador
+    const ombro = mao && S.score < S.target && !semArmadura(S) ? trocaOmbro(S, steps, lastHand) : null;
     if (S.mat) Mat.arruma(S);
     const ev = Object.assign({ rows: [], cols: [], lines: 0, cleared: [], clearedColors: [], mono: 0, chips: 0, mult: 0, parts: [], fired: [], grew: -1, falls: [] }, steps[0] || {});
     ev.placed = placed; ev.color = color;
     ev.steps = steps;
-    if (S.mat) Object.assign(ev, { m: (mao && mao.p.m) || null, k: mao && mao.p.k != null ? mao.p.k : -1, encaixe: (mao && mao.encaixe) || placed, areia: X ? X.andou : [], reflexo: X ? X.reflexo : [], barrado: X ? X.barrado : [], brotos, esperou, brotouEm: brotos.length && steps.length > antes ? antes : -1, fim: S.board.slice(), fimMat: S.mat.slice() });   // brotouEm: qual etapa a planta fechou. fim: o tabuleiro no fim de tudo
+    if (S.mat) Object.assign(ev, { m: (mao && mao.p.m) || null, k: mao && mao.p.k != null ? mao.p.k : -1, encaixe: (mao && mao.encaixe) || placed, areia: X ? X.andou : [], reflexo: X ? X.reflexo : [], barrado: X ? X.barrado : [], brotos, esperou, brotouEm: daPlanta > antes ? antes : -1, brotouAte: daPlanta, fim: foto(S), fimMat: S.mat.slice() });   // brotouEm: a primeira etapa que a planta fechou (-1 se ela só cresceu). brotouAte: onde as etapas dela acabam. fim: o tabuleiro no fim de tudo
+    if (ombro) ev.ombro = ombro;
     ev.chain = steps.length;
     ev.points = steps.reduce((a, x) => a + x.points, 0);   // total da jogada (todas as etapas, com o Eco)
     ev.eco = steps.reduce((a, x) => a + x.eco, 0);
@@ -790,7 +856,7 @@
 
     if (venceu) {
       S.venceuPor = meta ? armadura ? 'ambas' : 'pontos' : 'cristais';
-      const last = S.level === CONFIG.levels - 1 && S.phase === 2;
+      const last = S.level === ultimoNivel(S) && S.phase === 2;
       if (last) S.status = 'victory';
       else {
         S.lastReward = reward(S);
@@ -930,7 +996,8 @@
     Mat, prever, rand, shuffle, aParte,
     duasMetas, semArmadura, poeCristais, doBau, sobeNivel, jogadasValidas,
     graca, maoDe, trade, prendeVenda, corDoBloco, poeBloco, blocoFecha, blocoSalva, pintaBloco, ITEMS, TURNS, countItem, hasItem, useItem, usesLeft, nextItem, canBuyItem, buyItem, canSwapItem, swapItem, lineKs, spin, turn, canPaint, paintLine, gaps, canMold, moldLines, moldColor, mold, escapes,
-    CONFIG, BOSSES, RELICS, RARITY, PLAYS, SHAPES, CELLS, DIMS, BAG,
+    CONFIG, BOSSES, RELICS, RARITY, PLAYS, SHAPES, CELLS, DIMS, BAG, ESTILHACO, ehCaco, cartaDe, ALIVIO, quantoAlivia,
+    ultimoNivel, bodies, Cid,
     newRun, startPhase, clearStep, canPlace, fits, anyFits, preview, place, nextPhase, remaining, comboLeft, fullLines,
     reward, canBuy, buy, sell, canSell, canBuyUp, buyUp, playType, reroll, rerollCost, sellPrice, hasRelic,
   };

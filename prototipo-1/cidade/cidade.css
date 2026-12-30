@@ -1,0 +1,101 @@
+/* A Cidade Suspensa: miniaturas no painel do mapa e o Carregador no alto do tabuleiro. Nada aqui muda o tamanho do tabuleiro */
+.mini8{display:block;flex:none;image-rendering:pixelated}
+
+/* ---------- painel do mapa ---------- */
+#mapav .rota.predio{--rc:#ffcf9a;background:#4a3344;grid-template-columns:auto minmax(0,1fr);justify-items:start;column-gap:8px;padding:6px 8px 7px 6px;text-align:left}
+#mapav .rota.predio[aria-pressed=true]{background:#6e4a55}
+#mapav .rota.predio .mini8{grid-row:1/3;align-self:center}
+#mapav .rota.predio b{align-self:end;font-size:21px;line-height:.92;text-wrap:balance}
+#mapav .rota.predio small{align-self:start;font-size:16px;color:#5ff0e4;line-height:1}
+#mapav .rota.predio small.forja{color:#ffb35c}
+.mpt.comMini{align-items:center;justify-content:flex-start}
+.mpt.comMini>div{display:grid;gap:4px;min-width:0}
+.mpt.comMini .perigo{justify-content:flex-start}
+.mpt.comMini small{font-size:17px;line-height:1;color:var(--mute)}
+
+/* ---------- o Carregador, na linha do chefe ---------- */
+#ph .ombro{display:flex;align-items:center;gap:8px;width:100%;min-height:26px;padding:0;color:#e9d9c6;background:none;border:0;box-shadow:none;font:inherit;text-align:left}
+#ph .ombro:active{transform:none;filter:brightness(1.25)}
+#ph .ombro .cara{flex:none;display:block;margin:-2px 0}
+#ph .ombro em{flex:1;font-style:normal;font-size:18px;line-height:1;color:#ffd9ae;white-space:nowrap;overflow:hidden}
+#ph .ombro .conta{flex:none;display:flex;gap:4px}
+#ph .ombro .conta i{width:11px;height:11px;background:#ffb36b;box-shadow:inset 2px 2px 0 rgba(255,255,255,.5),inset -2px -2px 0 rgba(0,0,0,.3)}
+#ph .ombro .conta i.foi{background:#3a2c34;box-shadow:none}
+#ph .ombro .setas{flex:none;fill:#ffb36b}
+#ph .ombro.chegando{color:#fff}
+#ph .ombro.chegando em{color:#fff}
+#ph .ombro.chegando .setas{fill:#ffe08a}
+#ph .ombro.chegando .s0{animation:oseta .9s steps(1) infinite}
+#ph .ombro.chegando .s1{animation:oseta .9s steps(1) .15s infinite}
+#ph .ombro.chegando .s2{animation:oseta .9s steps(1) .3s infinite}
+@keyframes oseta{0%,55%{opacity:1}56%,100%{opacity:.25}}
+#ph .ombro.chegando .cara{animation:opende .9s steps(3) infinite alternate}
+@keyframes opende{from{transform:translateX(0)}to{transform:translateX(var(--lado,2px))}}
+
+/* a borda do tabuleiro pra onde tudo vai deslizar */
+#board.vai1::after,#board.vai-1::after{content:'';position:absolute;top:0;bottom:0;width:calc(var(--px)*2);background:#ffb36b;pointer-events:none;z-index:2}
+#board.vai1,#board.vai-1{position:relative}
+#board.vai1::after{right:0}
+#board.vai-1::after{left:0}
+#board.jaVem::after{animation:oborda .7s steps(3) infinite alternate}
+@keyframes oborda{from{opacity:.45}to{opacity:1}}
+
+/* a prévia da troca: os blocos vão até onde vão parar, um pouco apagados, e voltam */
+#board.espia .c.b{z-index:1;transition:transform .26s cubic-bezier(.3,0,.2,1),opacity .12s;opacity:.72}
+#board.espia .c.b.fecha{opacity:1;outline:var(--px) solid #ffe08a;outline-offset:calc(var(--px)*-1);z-index:3}
+#board.espia .c.g:not(.b){opacity:.3}
+#wrap .espiaTexto{position:absolute;left:50%;transform:translateX(-50%);z-index:8;padding:3px 9px 5px;font-size:18px;line-height:1;white-space:nowrap;color:#fff;background:var(--line);border:2px solid #ffb36b;pointer-events:none}
+
+/* ---------- o desabamento ---------- */
+.c.tomba{animation:tomba .16s steps(3) forwards}
+@keyframes tomba{0%{transform:none}50%{transform:translate(calc(var(--tx,1)*var(--px)),0)}100%{transform:translate(calc(var(--tx,1)*var(--px)*-1),var(--px))}}
+.c.b.bateu{animation:bateu .2s steps(4)}
+@keyframes bateu{0%{transform:scale(1.14,.78) translateY(9%)}60%{transform:scale(.96,1.06)}100%{transform:none}}
+#wrap .chaoLimpo{position:absolute;pointer-events:none;z-index:2;border:var(--px) solid #ffe08a;animation:limpo .5s steps(7) forwards}
+@keyframes limpo{0%{opacity:.95;inset:46%}100%{opacity:0;inset:0}}
+#wrap .linhaDoOmbro{position:absolute;z-index:6;pointer-events:none;height:var(--px);background:rgba(255,224,160,.5)}
+
+@media (prefers-reduced-motion:reduce){#ph .ombro.chegando .setas rect,#ph .ombro.chegando .cara,#board.jaVem::after,.c.tomba,.c.b.bateu{animation:none}#board.espia .c.b{z-index:1;transition:none}}
+@media(max-width:350px){#mapav .rota.predio b{font-size:19px}#mapav .rota.predio small{font-size:15px}#ph .ombro em{font-size:16px}}
+
+/* a soma do desabamento, no canto de cima do tabuleiro */
+#wrap .desabou{--e:0;position:absolute;z-index:6;display:flex;align-items:baseline;gap:7px;translate:-50% 0;padding:3px 9px 5px;white-space:nowrap;background:var(--line);border:2px solid #ffcf9a;color:#fff;pointer-events:none;line-height:1}
+#wrap .desabou small{font-size:14px;color:#ffcf9a}
+#wrap .desabou b{font:400 calc(20px + var(--e)*3px)/1 var(--font);color:#ffe08a}
+#wrap .desabou.cresce{animation:desabou .26s steps(6)}
+@keyframes desabou{0%{transform:scale(1.35)}60%{transform:scale(.95)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){#wrap .desabou.cresce{animation:none}}
+
+/* ---------- os estilhaços da Fragilidade: o bloco continua da cor dele, rachado. O desenho tem 11 pixels, como o dos materiais da Caixa ---------- */
+:root{--rx-a:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath fill='%23061113' fill-opacity='0.58' d='M7 0h1v1h-1zM6 1h1v1h-1zM6 2h1v1h-1zM5 3h2v1h-2zM2 4h3v1h-3zM6 4h1v1h-1zM1 5h1v1h-1zM7 5h1v1h-1zM0 6h1v1h-1zM8 6h1v1h-1zM7 7h1v1h-1zM6 8h1v1h-1zM5 9h1v1h-1zM5 10h1v1h-1z'/%3E%3Cpath fill='%23ffffff' fill-opacity='0.3' d='M8 0h1v1h-1zM7 1h1v1h-1zM7 2h1v1h-1zM7 3h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM2 5h3v1h-3zM8 5h1v1h-1zM1 6h1v1h-1zM9 6h1v1h-1zM0 7h1v1h-1zM8 7h1v1h-1zM7 8h1v1h-1zM6 9h1v1h-1zM6 10h1v1h-1z'/%3E%3Cpath fill='%23061113' fill-opacity='0.9' d='M9 0h2v1h-2zM10 1h1v1h-1zM0 9h1v1h-1zM0 10h2v1h-2z'/%3E%3C/svg%3E");--rx-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffffff' fill-opacity='0.3' d='M4 0h1v1h-1zM4 1h1v1h-1zM3 2h1v1h-1zM2 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM9 4h1v1h-1zM2 5h1v1h-1zM6 5h3v1h-3zM3 6h1v1h-1zM5 6h1v1h-1zM3 7h1v1h-1zM3 8h1v1h-1zM3 9h1v1h-1zM2 10h1v1h-1z'/%3E%3Cpath fill='%23061113' fill-opacity='0.58' d='M5 0h1v1h-1zM5 1h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM10 4h1v1h-1zM3 5h1v1h-1zM9 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM4 7h2v1h-2zM4 8h1v1h-1zM4 9h1v1h-1zM3 10h1v1h-1z'/%3E%3Cpath fill='%23061113' fill-opacity='0.9' d='M9 0h2v1h-2zM10 1h1v1h-1zM0 9h1v1h-1zM0 10h2v1h-2z'/%3E%3C/svg%3E")}
+.c.b.caco{--rx:var(--rx-a);background-image:var(--rx);background-repeat:no-repeat;background-position:center;background-size:calc(var(--u)*11) calc(var(--u)*11);image-rendering:pixelated}
+.c.b.caco:nth-child(3n+1){--rx:var(--rx-b)}
+.c.b.mt.caco.areia{background-image:var(--rx),var(--tx-areiaB)}
+.c.b.mt.caco.caule{background-image:var(--rx),var(--tx-caule)}
+/* o que fechou a linha só porque a peça quebrou */
+.c.b.culpado{outline:var(--px) solid #eaffff;outline-offset:0;z-index:4}
+
+/* ---------- o alívio do peso ---------- */
+#target.leve{animation:leve .6s steps(6)}
+@keyframes leve{0%{transform:scale(1.14);color:#7df0c2}75%{transform:scale(1.06);color:#7df0c2}100%{transform:none}}
+#target.leve,#goal.alivia #target{transform-origin:0 60%}
+#goal.alivia #target{color:#7df0c2}
+#ph .ombro .cara{overflow:visible}
+#ph .ombro .laje{transform-box:view-box}
+#ph .ombro .pesa .laje{animation:pesa 1.6s steps(1) infinite}
+@keyframes pesa{0%,60%{transform:translateY(1px)}61%,100%{transform:none}}
+#ph .ombro .olho{flex:none;display:block}
+#ph .ombro.ufa{color:#fff}
+#ph .ombro.ufa em{color:#b9f5d8}
+@media (prefers-reduced-motion:reduce){#target.leve,#ph .ombro .pesa .laje{animation:none}}
+
+/* a relíquia da pessoa presa no cartão da Casa Torta */
+#mapav .rota.predio{position:relative}
+#mapav .rota.predio .liga{position:absolute;left:1px;top:1px;display:block;padding:2px;background:#2a2050;border:2px solid var(--line);box-shadow:inset 0 -2px 0 #b98cff;z-index:1;animation:liga .52s steps(5) .5s 2}
+#mapav .rota.predio .liga svg{display:block}
+@keyframes liga{0%,100%{transform:none}25%{transform:rotate(-9deg) scale(1.16)}50%{transform:rotate(8deg) scale(1.2)}75%{transform:rotate(-5deg) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){#mapav .rota.predio .liga{animation:none}}
+
+/* na espiada, os andares sem nada pra encostar na parede */
+#board.espia .c.andar{background:#5a4a2c}
+#board.espia .c.parede{outline:var(--px) dashed #ffe08a;outline-offset:calc(var(--px)*-1);z-index:2}

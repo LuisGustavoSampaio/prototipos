@@ -24,7 +24,7 @@
     if (o.chain > 1) return queda(T);
     const n = T.n = C.CONFIG.size, cs = o.colors || [0, 1, 2]; let p = 900;
     T.board = new Array(n * n).fill(-1); T.pid = new Array(n * n).fill(0); T.mat = null; T.combo = 0; T.since = 0; T.boss = null; T.cristal = null; T.cristais = [];
-    for (const r of o.rows || []) for (let c = 0; c < n; c++) { T.board[r * n + c] = cs[c % cs.length]; T.pid[r * n + c] = p++; }
+    for (const r of o.rows || []) for (let c = 0; c < n; c++) { T.board[r * n + c] = cs[c % cs.length]; T.pid[r * n + c] = p++ + (c < (o.cacos || 0) ? 1e7 : 0); }   // cacos: quantos blocos da fileira são estilhaços da Fragilidade
     for (const c of o.cols || []) for (let r = 0; r < n; r++) { T.board[r * n + c] = cs[r % cs.length]; T.pid[r * n + c] = p++; }
     return C.clearStep(T, !!o.last, 1);
   }
@@ -60,7 +60,8 @@
     else {
       const cor = C.RELICS[id].color, com = o => { faz = T => jogada(T, { ...linha, ...o }); };
       if (id === 'juros') { const v = sobra >= 5 ? sobra : 10; X.juros = { v, de: juros(v, false), para: juros(v, true) }; if (!troca) return X; }   // no lugar de outra, o que se perde também conta
-      if (['folego', 'fragil', 'recicla'].includes(id) && !troca) return null;   // não somam pontos: a descrição já diz tudo. Trocando, falta ver o que a outra dava
+      const vidro = id === 'fragil' && S.fragil === 'D'; if (vidro) { com({ cacos: 3 }); X.rotulo = '1 linha com 3 estilhaços'; }
+      if (['folego', 'fragil', 'recicla'].includes(id) && !troca && !vidro) return null;   // não somam pontos: a descrição já diz tudo. Trocando, falta ver o que a outra dava
       if (cor != null) { const o = [0, 1, 2, 3, 4].filter(c => c !== cor); com({ colors: [cor, cor, cor, o[0], o[1], o[0], o[1], o[0], o[1]] }); X.rotulo = '1 linha com 3 ' + NOMES[cor]; }
       if (id === 'avalanche') { faz = queda; X.rotulo = '1 linha fechada por uma queda'; }
       if (id === 'arcoiris') { com({ colors: [0, 1] }); X.rotulo = '1 linha com 2 cores'; }
@@ -81,7 +82,7 @@
   // ==================== Dicas ao abrir uma fase ====================
   // Uma só por fase, da mais urgente pra menos: a regra do chefe, a regra da região, e por último o que a pessoa carrega.
   // O que não coube agora aparece na fase seguinte. vistas: { id: 1 } das que já foram mostradas
-  const ordem = S => [S.boss && (S.boss === 'guardiao' ? 'armadura' : 'boss'), S.cristal != null && 'cristal', S.bloco > 0 && 'bloco', (S.items || []).length > 0 && 'mochila'].filter(Boolean);
+  const ordem = S => [S.boss && (S.boss === 'guardiao' ? 'armadura' : S.boss === 'carregador' ? S.alivio ? S.ombroEm === 1 && 'escorrega' : 'ombro' : 'boss'), S.cristal != null && 'cristal', S.predio && 'predio', S.bloco > 0 && 'bloco', (S.items || []).length > 0 && 'mochila'].filter(Boolean);
   const dica = (S, vistas) => ordem(S).find(id => !vistas[id]) || null;
 
   const Apoio = { naOrigem, altura, jogada, queda, juros, avarento, compara, ordem, dica };

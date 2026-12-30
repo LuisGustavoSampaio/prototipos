@@ -27,10 +27,11 @@ async function abre(raiz) {
   // Uma página nova, com o próprio armazenamento. o: { l, a: largura e altura, calmo: movimento reduzido, nitidez, junto: outra página, pra ser uma
   // segunda aba dela, com o mesmo armazenamento }
   async function pagina(o = {}) {
-    const browserContextId = o.junto ? o.junto.contexto : (await manda('Target.createBrowserContext')).browserContextId, { targetId } = await manda('Target.createTarget', { url: 'about:blank', browserContextId, newWindow: true }), { sessionId } = await manda('Target.attachToTarget', { targetId, flatten: true }), c = (m, q) => manda(m, q, sessionId), erros = [];
-    ouve.set(sessionId, d => { if (d.method === 'Runtime.exceptionThrown') erros.push((d.params.exceptionDetails.exception || {}).description || d.params.exceptionDetails.text); });
+    const browserContextId = o.junto ? o.junto.contexto : (await manda('Target.createBrowserContext')).browserContextId, { targetId } = await manda('Target.createTarget', { url: 'about:blank', browserContextId, newWindow: true }), { sessionId } = await manda('Target.attachToTarget', { targetId, flatten: true }), c = (m, q) => manda(m, q, sessionId), erros = [], ao = {};
+    ouve.set(sessionId, d => { if (d.method === 'Runtime.exceptionThrown') erros.push((d.params.exceptionDetails.exception || {}).description || d.params.exceptionDetails.text); if (ao[d.method]) ao[d.method](d.params); });
     await c('Page.enable'); await c('Runtime.enable'); await c('Emulation.setFocusEmulationEnabled', { enabled: true }); await c('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     const P = {
+      ao,   // { 'Page.screencastFrame': f }: ouvir um aviso do navegador
       erros, casa, contexto: browserContextId, cdp: c,   // cdp: qualquer comando do navegador
       async tamanho(l, a) { P.l = l; P.a = a; await c('Emulation.setDeviceMetricsOverride', { width: l, height: a, deviceScaleFactor: o.nitidez || 2, mobile: true }); },
       antes: linha => c('Page.addScriptToEvaluateOnNewDocument', { source: linha }),   // roda em toda página, antes do jogo
@@ -45,7 +46,8 @@ async function abre(raiz) {
       guardado: k => P.js(k => { try { return JSON.parse(localStorage.getItem('minas-do-eco-2-' + k)); } catch (e) { return null; } }, k),
       // o dedo. toca: um seletor, ou [seletor, texto], ou { x, y }. Só toca no que já parou de se mexer: um painel subindo ainda não está onde vai ficar
       async ponto(q) { if (q.x != null) return q; const [s, t] = Array.isArray(q) ? q : [q], mede = '(() => { const e = [...document.querySelectorAll(' + JSON.stringify(s) + ')].find(e => (e.offsetWidth || e.getBoundingClientRect().width) && !e.disabled && (' + JSON.stringify(t || '') + ' === "" || e.textContent.includes(' + JSON.stringify(t || '') + '))); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()'; let a = await P.espera(mede, 'aparecer ' + q, 8000);
-        const dentro = p => p.x >= 0 && p.y >= 0 && p.x < P.l && p.y < P.a; for (let i = 0; i < 60; i++) { await dorme(35); const b = await P.js(mede); if (b && dentro(b) && Math.hypot(b.x - a.x, b.y - a.y) < .6) return b; a = b || a; } if (!dentro(a)) throw new Error('fora da tela: ' + q); return a; },
+        const dentro = p => p.x >= 0 && p.y >= 0 && p.x < P.l && p.y < P.a; for (let i = 0, firme = 0; i < 60; i++) { await dorme(35); const b = await P.js(mede); firme = b && dentro(b) && Math.hypot(b.x - a.x, b.y - a.y) < .6 ? firme + 1 : 0; if (firme > 1) return b; a = b || a; }   /* parado duas vezes seguidas: uma animação em degraus fica um instante parada no meio do caminho */
+        if (!dentro(a)) throw new Error('fora da tela: ' + q); return a; },
       async aperta(x, y) { await c('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); }, async arrasta(x, y) { await c('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] }); }, async solta() { await c('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); },
       // vezes: toques seguidos. Vão todos de uma vez, como os de um dedo: ele não espera o aparelho dar conta do primeiro
       async toca(q, vezes = 1) { const { x, y } = await P.ponto(q), l = []; for (let i = 0; i < vezes; i++) l.push(P.aperta(x, y), P.solta()); await Promise.all(l); await dorme(30); },

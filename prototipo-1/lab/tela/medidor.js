@@ -44,7 +44,7 @@
   let ultimo = null, ouvinte = null; const agora = () => { const S = J.estado(); return S && S.lab; };
   function passo(t) {
     requestAnimationFrame(passo); const dt = ultimo == null ? 0 : Math.min(250, t - ultimo); ultimo = t; const S = J.estado(); if (!S || !S.mapa || J.tutorial()) return;
-    if (!S.lab) S.lab = ficha({ id: 'jogo', nome: (S.caixa ? 'Com a Caixa' : 'Original') + ' · aventura' + (B.existe(S.broche) ? ' · ' + B.BROCHES[S.broche].nome : ''), modo: 'aventura', diff: S.diff, broche: S.broche, caixa: S.caixa ? 'sim' : '' }, S.seed);   // começou pelos botões do próprio jogo
+    if (!S.lab) S.lab = ficha({ id: 'jogo', nome: (S.cidade ? 'Com a Cidade' : S.caixa ? 'Com a Caixa' : 'Original') + ' · aventura' + (B.existe(S.broche) ? ' · ' + B.BROCHES[S.broche].nome : ''), modo: 'aventura', diff: S.diff, broche: S.broche, caixa: S.caixa ? 'sim' : '', cidade: S.cidade ? 'sim' : '', faixa: S.faixa || 'A', fragil: S.fragil || '', torta: S.torta ? 'sim' : '', alivio: S.alivio || '' }, S.seed);   // começou pelos botões do próprio jogo
     if (S.status === 'lost' && S.mapa.dentro && !S.lab.folha && !S.lab.fases.length && !S.lab.fim) abre(S);   // perdida antes da primeira jogada: também vira registro
     const X = S.lab, onde = L.aberto ? 'pausa' : J.onde(); if (X.folha && S.status !== 'play') fechaFase(S);
     if (X.fim && X.fases.length && onde !== 'desfecho' && onde !== 'placar' && onde !== 'transicao') { if (ouvinte && !X.avisou) { X.avisou = true; ouvinte(S); } return; }
@@ -55,5 +55,6 @@
   document.addEventListener('visibilitychange', () => { ultimo = null; }); requestAnimationFrame(passo);
 
   // fim(f): avisa quando uma partida acabou e a pessoa já viu o resultado dela
+  L.espiou = S => { const F = S && S.lab && S.lab.folha; if (F && F.espiadas != null) F.espiadas++; };   // tocou no Carregador pra ver onde tudo vai parar
   L.chegou = chegou; L.Medidor = { ficha, foto, larga, registra, relogio, agora, fim(f) { ouvinte = f; }, atualiza(S) { if (S.lab && S.lab.fases.length) return registra(S, S.lab.fases[S.lab.fases.length - 1].resultado === 'derrota' ? 'derrota' : 'vitoria'); } };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
