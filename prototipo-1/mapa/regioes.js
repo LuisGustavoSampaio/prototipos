@@ -21,6 +21,8 @@
     chefe: { nome: 'Chefe', tela: 'fase', cor: '#b48cff', botao: 'Enfrentar', perigo: 4 },
     forja: { nome: 'Forja', tela: 'forja', cor: '#ff9a3d', botao: 'Entrar', aviso: 'Melhore uma jogada', gratis: true },
     bau: { nome: 'Baú', tela: 'bau', cor: '#3fe0d0', botao: 'Abrir', aviso: 'Escolha 1 de 3 relíquias', gratis: true },
+    // a ponte abandonada: uma relíquia, à escolha entre três, paga com peças da fase seguinte (`custo`, no lugar). Dá pra olhar antes, de graça
+    ponte: { nome: 'Ponte abandonada', curto: 'Ponte', tela: 'ponte', cor: '#3fe0d0', botao: 'Ver as três', aviso: 'Do outro lado, 1 de 3 relíquias.' },
     // o fim de uma região que tem outra depois. Atravessar é trocar de região (atravessa, em mapa.js)
     portao: { nome: 'Portão da mina', tela: 'portao', cor: '#3fe0d0', botao: 'Entrar na mina', aviso: 'Sua última jogada acendeu os cristais.' },
   };
@@ -36,6 +38,9 @@
   // Na tela: quadro é o que precisa aparecer junto quando o jogador está ali [de que altura, até que altura] (depois: o mesmo, já com o
   //   lugar concluído, se o que interessa muda), e ve é até onde a
   //   névoa deixa enxergar [antes de concluir o lugar, depois].
+  // pede: o lugar só existe quando a partida tem isso. 'luz' = o Farol pronto, desde o começo da aventura (farol/farol.js). Sem, ninguém vê nem alcança
+  // custo: quantas peças da próxima fase o lugar cobra (só na ponte).
+  // obra: onde fica a construção da pessoa nesta região (farol/): o meio da base, no chão.
   // constroi: os trechos em que a vitória faz a ponte com a última jogada e leva o jogador até o outro lado.
   //   Neste teste é só o primeiro. Pra levar a ideia ao segundo rio, basta pôr 'normal>loja2' e 'elite>loja2' na lista.
   const REGIOES = [
@@ -48,9 +53,11 @@
         inicio: { tipo: 'inicio', x: -12, y: 1114, vai: ['primeira'], quadro: [860, 1060], ve: [958, 958] },   // a estrada por onde o jogador chega
         primeira: { tipo: 'fase', nome: 'Fase inicial', curto: 'Inicial', perigo: 1, nivel: 0, fase: 0, x: 76, y: 1048, vai: ['loja1'], quadro: [860, 1060], ve: [958, 958] },
         loja1: { tipo: 'loja', x: 108, y: 905, vai: ['normal', 'elite'], quadro: [760, 1058], ve: [848, 704] },
-        normal: { tipo: 'fase', nivel: 0, fase: 1, x: 54, y: 798, vai: ['loja2'], quadro: [610, 812], ve: [704, 614] },
-        elite: { tipo: 'elite', nivel: 0, fase: 1, pecas: 12, moedas: 5, x: 170, y: 798, vai: ['loja2'], quadro: [610, 812], ve: [704, 614] },   // a mesma meta da normal, com menos peças
+        normal: { tipo: 'fase', nivel: 0, fase: 1, x: 54, y: 798, vai: ['loja2', 'ponte'], quadro: [610, 812], ve: [704, 614] },
+        elite: { tipo: 'elite', nivel: 0, fase: 1, pecas: 12, moedas: 5, x: 170, y: 798, vai: ['loja2', 'ponte'], quadro: [610, 812], ve: [704, 614] },   // a mesma meta da normal, com menos peças
         loja2: { tipo: 'loja', x: 93, y: 664, vai: ['normal2', 'elite2'], quadro: [519, 774], ve: [607, 463] },
+        // no meio do segundo rio, entre as duas pontes de sempre. Quem vai por ela não passa na loja
+        ponte: { tipo: 'ponte', pede: 'luz', custo: 6, x: 121, y: 700, vai: ['normal2', 'elite2'], quadro: [519, 774], ve: [607, 463] },
         // na segunda bifurcação os lados se invertem: o elite fica à esquerda
         normal2: { tipo: 'fase', nivel: 1, fase: 0, alvo: 1500, pecas: 21, premio: 4, x: 170, y: 557, vai: ['loja3'], quadro: [369, 571], ve: [463, 373] },
         elite2: { tipo: 'elite', nivel: 1, fase: 0, alvo: 1500, pecas: 13, premio: 4, moedas: 5, x: 54, y: 557, vai: ['loja3'], quadro: [369, 571], ve: [463, 373] },
@@ -60,7 +67,8 @@
         chefe: { tipo: 'chefe', nivel: 1, fase: 2, alvo: 6000, x: 112, y: 110, vai: ['portao'], quadro: [44, 250], ve: [-90, -90] },   // a condição do chefe ainda multiplica (Encolhe ×1,4, Pressa ×0,25)
         portao: { tipo: 'portao', x: 112, y: 93, vai: [], quadro: [0, 206], ve: [-90, -90] },
       },
-      // O traçado de cada trecho: curva de Bézier [começo, dois puxões, fim]
+      // O traçado de cada trecho: curva de Bézier [começo, dois puxões, fim]. Um trecho em pedaços é { partes: [curvas ou retas], segue: o trecho
+      // que ele alcança e acompanha até o fim }
       caminhos: {
         'inicio>primeira': [[-12, 1114], [61, 1112], [21, 1067], [76, 1048]],
         'primeira>loja1': [[76, 1048], [186, 1043], [161, 952], [108, 905]],
@@ -68,6 +76,10 @@
         'loja1>elite': [[108, 905], [166, 897], [180, 842], [170, 798]],
         'normal>loja2': [[54, 798], [50, 731], [32, 693], [93, 664]],
         'elite>loja2': [[170, 798], [181, 730], [176, 683], [93, 664]],
+        'normal>ponte': { partes: [[[54, 798], [66, 772], [112, 790], [121, 752]], [[121, 752], [121, 712]], [[121, 712], [121, 703], [110, 706], [97, 706]]] },
+        'elite>ponte': { partes: [[[170, 798], [160, 772], [130, 790], [121, 752]], [[121, 752], [121, 712]], [[121, 712], [121, 703], [110, 706], [97, 706]]] },
+        'ponte>normal2': { partes: [[[97, 706], [122, 716], [142, 700], [136, 650]]], segue: 'loja2>normal2' },
+        'ponte>elite2': { partes: [[[97, 706], [80, 706], [62, 690], [58, 644]]], segue: 'loja2>elite2' },
         'loja2>normal2': [[93, 664], [160, 656], [180, 601], [170, 557]],
         'loja2>elite2': [[93, 664], [42, 656], [44, 613], [54, 557]],
         'normal2>loja3': [[170, 557], [181, 489], [170, 440], [84, 423]],
@@ -78,6 +90,7 @@
         'chefe>portao': [[132, 147], [130, 128], [112, 122], [112, 97]],   // por cima do planalto: não é estrada (vale.js não pinta)
       },
       constroi: ['primeira>loja1'],
+      obra: { x: 102, y: 1000 },   // entre a cachoeira e a primeira ponte
     },
     {
       id: 'mina', nome: 'Minas do Eco', mundo: 'mina',

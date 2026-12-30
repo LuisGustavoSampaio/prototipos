@@ -206,18 +206,20 @@
   }
   function criaNevoa() {
     let cores = null, ALTO = 0; const doMundo = M => { ALTO = M.alto; cores = new Uint32Array(ALTO * 3 * NIVEIS); for (let y = 0; y < ALTO; y++) { const c = escala(M.corDe(y), M.nevoa); [mix(c, '#0e1a36', .26), c, mix(c, '#dff3f2', .3)].forEach((k, j) => { const n = numero(k) & 0xffffff; for (let i = 0; i < NIVEIS; i++) cores[y * 3 * NIVEIS + j * NIVEIS + i] = (n | R(FORCA[i] * 255) << 24) >>> 0; }); } N.feito = -1e9; };
-    const N = { mundo: doMundo, frente: 0, rampa: 135, sopro: 0, F: null, y0: 0, feito: -1e9,
+    // ilha: { x, y, rx, ry, f }, um pedaço de névoa que fica parado mesmo com o céu limpo em volta. f: de 1 a 0, o quanto ela ainda está lá
+    const N = { mundo: doMundo, frente: 0, rampa: 135, sopro: 0, ilha: null, F: null, y0: 0, feito: -1e9,
       em: y => entre((N.frente - y) / N.rampa),   // o quanto está fechada numa altura
       pinta(W, H, cam, cx, t, ja) {
         const h = H + 48; if (!N.F || N.F.w !== W || N.F.h !== h) { N.F = folha(W, h); N.im = N.F.g.createImageData(W, h); N.px = new Uint32Array(N.im.data.buffer); ja = true; }
         if (!ja && t - N.feito < 75 && abs(cam - 24 - N.y0) < 22) return; N.feito = t; N.y0 = cam - 24;
-        const { alt, tom } = nuvens(), px = N.px, a1 = t * .0052, a2 = -t * .0034, b1 = sen(t / 5200) * 5, meio = cx, S = N.sopro; px.fill(0);
+        const { alt, tom } = nuvens(), px = N.px, a1 = t * .0052, a2 = -t * .0034, b1 = sen(t / 5200) * 5, meio = cx, S = N.sopro, I = N.ilha && N.ilha.f > 0 ? N.ilha : null; px.fill(0);
         for (let j = 0; j < h; j++) {
-          const y = N.y0 + j; if (y < 0 || y >= ALTO) continue; const v = (N.frente - y) / N.rampa; if (v < -.32) break;   // daqui pra baixo o céu está limpo
+          const y = N.y0 + j; if (y < 0 || y >= ALTO) continue; const v = (N.frente - y) / N.rampa, di = I ? (y - I.y) / I.ry : 9, naIlha = di > -1.3 && di < 1.3; if (v < -.32 && !naIlha) { if (!I || di >= 1.3) break; continue; }   // daqui pra baixo o céu está limpo
           const l1 = ((R(y + b1) & 255) << 8), l2 = ((R(y * 1.15 + 97) & 255) << 8), T0 = y * 3 * NIVEIS, o = j * W;
           for (let x = 0; x < W; x++) {
             const u = x - meio, ab = S ? (u < 0 ? -S : S) : 0, k1 = l1 | (R(u - ab + a1) & 255), k2 = l2 | (R(u * .85 - ab * .6 + a2 + 60) & 255), h1 = alt[k1], h2 = alt[k2], topo = h1 > h2 ? h1 : h2;
-            const q = v * 1.5 + (topo / 255 - .62) * .62; if (q <= 0) continue; const n = q >= 1 ? NIVEIS - 1 : 1 + ((q * (NIVEIS - 1)) | 0); px[o + x] = cores[T0 + tom[h1 > h2 ? k1 : k2] * NIVEIS + (n > NIVEIS - 1 ? NIVEIS - 1 : n)];
+            let V = v; if (naIlha) { const dx = (u + MEIO - I.x) / I.rx, p = (I.f * 1.18 - Math.sqrt(dx * dx + di * di)) * 1.2; if (p > V) V = p; }
+            const q = V * 1.5 + (topo / 255 - .62) * .62; if (q <= 0) continue; const n = q >= 1 ? NIVEIS - 1 : 1 + ((q * (NIVEIS - 1)) | 0); px[o + x] = cores[T0 + tom[h1 > h2 ? k1 : k2] * NIVEIS + (n > NIVEIS - 1 ? NIVEIS - 1 : n)];
           }
         }
         N.F.g.putImageData(N.im, 0, 0);
@@ -257,6 +259,12 @@
       desenha(x, y, n, t) { if (n.modo === 'perdido') g.globalAlpha = .42; bau(x, y, t, n); g.globalAlpha = 1; },
       brilha(x, y, n, t, f) { if (n.modo !== 'vivo') return; halo(x, y - 20, 26 + f * 8, '#3fe0d0' + (f > .1 ? '78' : '55')); if (f > .3) losango(x, y - 20, '#2fe0d2'); },
     },
+    // o baú pequeno do outro lado da ponte abandonada. A ponte e a névoa que a esconde são da obra (farol/cenas.js). baixo: o toque também pega a ponte
+    ponte: {
+      alto: 20, largo: 34, baixo: 32, pe: [-24, 6],
+      desenha(x, y, n, t) { const viva = n.modo === 'vivo' && !n.aberto; if (viva) halo(x, y - 8, 25 + sen(t / 520) * 1.5, '#3fe0d078'); root.FarolArte.bau(xy, x, y, { aberto: n.aberto, apagado: n.modo === 'perdido' }); },   // a luz fica atrás dele: na clareira do Farol não tem névoa pra atravessar
+      brilha(x, y, n, t) { if (n.modo === 'vivo' && !n.aberto && t % 2600 < 420) estrela(x + 9, y - 15, '#dffffb', t % 2600 < 210 ? 1 : 2); },
+    },
     // fechado e apagado atrás do chefe; aceso e aberto depois. n.portao: { cores, acesos, abre, brilho }
     portao: {
       alto: 44, largo: 60, pe: [0, 5],
@@ -279,6 +287,7 @@
   const lugar = t => LUGARES[t] || LUGARES.fase;
 
   // ==================== O quadro ====================
+  // farol: a obra da pessoa, se a região tem uma: chao, meio, recorta e frente pintam cada camada dela na hora certa
   // V: { ctx, W, H, cam, cx, M: o mundo de vale.js, nos (de cima pra baixo), pontes, andados: [chaves], aceso: chave, eu, sel, po, N: névoa, espreita, reduz }
   function pinta(V, t) {
     g = V.ctx; papel(g); const { M, W, H, cam, cx, N, eu } = V, t0 = V.reduz ? 0 : t, dx = cx - MEIO, vejo = (y, m = 40) => y > cam - m && y < cam + H + m;
@@ -286,6 +295,7 @@
     // água
     if (!V.reduz) for (const [x, y, f] of M.brilhos) if (vejo(y, 4)) { const a = sen(t0 / 540 + f); if (a > -.1) xy(x + sen(t0 / 1850 + f) * 4, y, R(a * 5) + 1, 1, '#c6fff2'); }
     for (const [x, y, w] of M.quedas) if (vejo(y)) { for (let i = 0; i < 8; i++) xy(x + ((i * 7) % w), y - 23 + R((t0 / 79 + i * 5.67) % 20), 1, 3, '#e4fff9'); for (let i = 0; i < 5; i++) oval(x + i * w / 5, y - R(sen(i + t0 / 240)), 3, 1, '#c5fffa'); }
+    if (V.farol) V.farol.chao(g, t0);
     for (const P of V.pontes) ponte(P);
     for (const [k, ate] of V.andados) pegadas(M.trilhas[k], M.cruza[k], ate);
     if (V.aceso) aceso(M.trilhas[V.aceso], M.cruza[V.aceso], t0, V.reduz);
@@ -294,13 +304,16 @@
     if (M.frente && vejo(M.frente.y + 40, 60)) { g.drawImage(M.frente.c, -M.ox, M.frente.y); portao(M.porta[0], M.porta[1], t0, V.porta); halo(M.porta[0], M.porta[1] - 20, 34, '#3fe0d06e'); }
     for (const p of V.po) xy(p.x, p.y, p.t > p.vida * .7 ? Math.max(1, p.s - 1) : p.s, p.t > p.vida * .7 ? Math.max(1, p.s - 1) : p.s, p.c);
 
-    // névoa, e por cima dela só o que tem luz própria
-    if (N.frente > cam - 50) { N.pinta(W, H, cam, cx, t0, V.sopra); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(N.F.c, 0, N.y0 - cam); g.setTransform(1, 0, 0, 1, dx, -cam); }
+    if (V.farol) V.farol.meio(g, t0);
+    // névoa, e por cima dela só o que tem luz própria. Onde a luz do Farol bate, ela não entra
+    N.ilha = V.farol ? V.farol.ilha() : null;
+    if (N.frente > cam - 50 || (N.ilha && N.ilha.f > 0 && vejo(N.ilha.y, 60))) { N.pinta(W, H, cam, cx, t0, V.sopra); if (V.farol) V.farol.fura(N, dx); g.save(); if (V.farol) V.farol.recorta(g); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(N.F.c, 0, N.y0 - cam); g.restore(); }
     for (const [x, y] of M.lampioes) if (vejo(y)) { const f = N.em(y); halo(x, y, 10 + f * 5 + sen(t0 / 460 + x) * 1.4, f > .1 ? '#ffbb377a' : '#ffbb3766'); if (f > .1) xy(x - 1, y - 1, 3, 3, '#ffe98a'); }
     for (const [x, y, k] of M.brasas) if (vejo(y) && !V.reduz) { const f = (t0 / 1700 + k) % 1, a = N.em(y); if (a < .8) xy(x + sen(k * 5 + f * 5) * 3, y - f * 20, f < .6 ? 2 : 1, f < .6 ? 2 : 1, f < .35 ? '#ffd27a' : f < .7 ? '#ff7a3d' : '#a8364a'); }
     if (!V.reduz) for (const [x, y, k] of M.faiscas) if (vejo(y, 6) && sen(k * 3 + t0 / 630) > .51) { const q = x + 4 * Math.cos(k + t0 / 1860), r = y + 3 * sen(k + t0 / 740); ponto(q, r, '#fff6a4'); if (k > 5) halo(q, r, 4, '#ffe23c70'); }
     for (const v of V.nos) if (vejo(v.y, 80) && lugar(v.no.tipo).brilha) lugar(v.no.tipo).brilha(v.x, v.y, v, t0, N.em(v.y));
 
+    if (V.farol) V.farol.frente(g, t0);
     if (V.clarao > 0) { g.globalAlpha = V.clarao; xy(cx * -1 + MEIO - 4, cam, W + 8, H, '#eafffb'); g.globalAlpha = 1; }
     // pra onde dá pra ir, e quem está escolhido
     const pulo = V.reduz ? 0 : R(sen(t0 / 246) * 1.6); for (const v of V.nos) if (v.seta && vejo(v.y, 90)) seta(v.x, v.y - (v.chefe === 'guardiao' ? 82 : lugar(v.no.tipo).alto) - 4 + pulo, V.sel === v.id ? '#ffe27a' : '#fffdf0');

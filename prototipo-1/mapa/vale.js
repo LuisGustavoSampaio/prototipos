@@ -24,6 +24,11 @@
     const n = R(L[150]), out = []; for (let i = 0, j = 0; i <= n; i++) { while (j < 150 && L[j] < i * L[150] / n) j++; out.push(pts[j]); }
     out[0] = p; out[n] = z; return out;
   }
+  // um trecho em pedaços: curvas e retas, uma depois da outra. segue: no fim, continua por outro trecho, a partir do ponto mais perto
+  function emPedacos({ partes, segue }, prontas) {
+    const reta = ([p, q]) => { const n = R(Math.hypot(q[0] - p[0], q[1] - p[1])); return Array.from({ length: n + 1 }, (_, i) => [vai(p[0], q[0], i / n), vai(p[1], q[1], i / n)]); }, l = partes.flatMap((p, i) => (p.length === 2 ? reta(p) : trilha(p)).slice(i ? 1 : 0)), so = l.length;
+    if (segue) { const z = prontas[segue], [x, y] = l[so - 1]; let m = 0; z.forEach((p, i) => { if (Math.hypot(p[0] - x, p[1] - y) < Math.hypot(z[m][0] - x, z[m][1] - y)) m = i; }); l.push(...z.slice(m + 1)); } return { l, so };   // so: até onde é estrada nova
+  }
   // onde uma trilha cruza um rio: os dois ancoradouros, e em que ponto dela cada um está (0 a 1)
   const ALCANCE = [22, 19, 19];
   function cruzamento(pts) {
@@ -88,19 +93,25 @@
     const ox = Math.max(8, Math.ceil((largura - LARGO) / 2) + 8), W = LARGO + ox * 2, F = folha(W, ALTO), g = F.g, X0 = -ox, X1 = LARGO + ox, sobra = (W - LARGO) / LARGO;
     const D = dado(82), E = dado(4711);   // D: os sorteios da prévia, na mesma ordem. E: os do que é novo
     const antes = papel(g); g.setTransform(1, 0, 0, 1, ox, 0);
-    const trilhas = {}, cruza = {}; for (const k in reg.caminhos) { trilhas[k] = trilha(reg.caminhos[k]); const c = cruzamento(trilhas[k]); if (c) cruza[k] = c; }
+    // Os trechos de um lugar que só existe às vezes (pede) ficam fora da paisagem: ela nasce igual com ou sem eles, e a estrada deles é um remendo à parte
+    const extra = k => k.split('>').some(id => reg.nos[id].pede), deSempre = Object.keys(reg.caminhos).filter(k => !extra(k));
+    const trilhas = {}, cruza = {}; for (const k of deSempre) { trilhas[k] = trilha(reg.caminhos[k]); const c = cruzamento(trilhas[k]); if (c) cruza[k] = c; }
     // numa tela larga a estrada do começo continua até sumir na mata
     const [ax, ay] = trilhas['inicio>primeira'][0], fora = []; for (let x = ax; x > X0 - 12; x--) fora.push([x, ay + 7 * sen((ax - x) * .022)]);
     const estradas = [...Object.entries(trilhas).filter(([k]) => reg.nos[k.split('>')[1]].tipo !== 'portao'), ['fora', fora]], constroi = new Set(reg.constroi || []);   // a subida até o portão não é estrada
     const brilhos = [], quedas = [], lampioes = [], faiscas = [], brasas = [];
+    const novas = Object.fromEntries(Object.keys(reg.caminhos).filter(extra).map(k => [k, emPedacos(reg.caminhos[k], trilhas)])), chaoNovo = Object.values(novas).flatMap(n => n.l.slice(0, n.so).filter((p, i) => i % 3 === 0));
+    // O que ficaria na frente da obra ou em cima de uma estrada nova é sorteado do mesmo jeito, só não aparece: assim o resto da mata não muda de lugar
+    const rascunho = folha(W, 8).g, daNova = (x, y) => Math.min(99, ...chaoNovo.map(p => Math.hypot(p[0] - x, p[1] - y))), tapa = (x, y, s) => daNova(x, y) < 10 * s + 9 || daNova(x, y - 18 * s) < 11 * s + 9 || (!!reg.obra && abs(x - reg.obra.x) < 22 + 9 * s && y > reg.obra.y - 2 && y - 34 * s < reg.obra.y);
+    const seCabe = (x, y, s, f) => { if (!tapa(x, y, s)) return f(); const a = papel(rascunho); f(); papel(a); };
 
     // distância até a estrada mais próxima, pra árvore nenhuma nascer no caminho
     const dist = new Float32Array(W * ALTO).fill(99 * 99);
     for (const [, l] of estradas) for (let m = 0; m < l.length; m += 2) { const [x, y] = l[m], cx = R(x) + ox, cy = R(y); for (let i = Math.max(0, cy - 33); i <= Math.min(ALTO - 1, cy + 33); i++) for (let j = Math.max(0, cx - 33); j <= Math.min(W - 1, cx + 33); j++) { const q = (cx - j) * (cx - j) + (cy - i) * (cy - i), k = i * W + j; if (q < dist[k]) dist[k] = q; } }
     const daEstrada = (x, y) => Math.sqrt(dist[entre(R(y), 0, ALTO - 1) * W + entre(R(x) + ox, 0, W - 1)]);
     // as estradas de elite (queimadas) e as normais de uma bifurcação (floridas), com o lugar aonde cada uma chega
-    const alvoDe = k => reg.nos[k.split('>')[1]], elites = Object.keys(reg.caminhos).filter(k => alvoDe(k).tipo === 'elite').map(k => ({ l: trilhas[k], e: alvoDe(k), lado: alvoDe(k).x > MEIO ? 1 : -1 }));
-    const floridas = Object.keys(reg.caminhos).filter(k => alvoDe(k).tipo === 'fase' && reg.nos[k.split('>')[0]].vai.length > 1).map(k => trilhas[k]);
+    const alvoDe = k => reg.nos[k.split('>')[1]], elites = deSempre.filter(k => alvoDe(k).tipo === 'elite').map(k => ({ l: trilhas[k], e: alvoDe(k), lado: alvoDe(k).x > MEIO ? 1 : -1 }));
+    const floridas = deSempre.filter(k => alvoDe(k).tipo === 'fase' && reg.nos[k.split('>')[0]].vai.length > 1).map(k => trilhas[k]);
     const queimado = (x, y) => elites.some(({ l, e, lado }) => (x - MEIO) * lado > 16 && y > e.y - 30 && y < e.y + 94 && l.some(p => Math.hypot(p[0] - x, p[1] - y) < 46));
     const vezes = n => R(n * (ALTO0 - 84) / 626);   // o mundo é mais alto: a mesma quantidade de coisas por pedaço
     // um ponto qualquer da parte nova do mundo (os lados e o pé)
@@ -207,7 +218,7 @@
     for (const k in cruza) { const c = cruza[k]; if (constroi.has(k)) { for (let i = 0; i < 9; i++) { const x = vai(c.de[0], c.ate[0], (i + .5) / 9), y = vai(c.de[1], c.ate[1], (i + .5) / 9); if (i > 1 && i < 7) { oval(x, y + 1, 9, 2, i & 1 ? '#17709033' : '#1061a02b'); } } } else pinguela(c); ancoradouro(c.de); ancoradouro(c.ate); }
 
     // ---------- Árvores, pedras, ruínas ----------
-    const lugares = Object.values(reg.nos).filter(n => n.tipo !== 'inicio' && n.tipo !== 'portao');
+    const lugares = Object.values(reg.nos).filter(n => n.tipo !== 'inicio' && n.tipo !== 'portao' && !n.pede);
     function livre(x, y, s) {
       if (daEstrada(x, y) < 10 * s + 9 || daEstrada(x, y - 18 * s) < 11 * s + 9 || doRio(x, y) < 16 || doRio(x, y - 16 * s) < 14) return false;
       if (quedas.some(([qx, qy, w]) => x > qx - 26 && x < qx + w + 6 && y > qy - 76 && y < qy)) return false;   // as cachoeiras
@@ -217,7 +228,7 @@
     }
     const ts = [];
     for (let y = 100; y < 734 + MAIS; y += D.rola(11, 19)) for (let x = D.rola(-13, 2); x < 249; x += D.rola(13, 24)) { let s = D.rola(8, 14) * .1; if (x > 23 && x < LARGO - 23 && D() > .46) continue; if (Math.min(x, LARGO - x) > 25) s *= .85; ts.push([x, y + D.rola(-5, 5), s, D() > .54]); }
-    for (let i = 0; i < vezes(135); i++) { const x = D.rola(-3, LARGO + 5), y = D.rola(117, ALTO0 - 18); if (!livre(x, y, .45) || D() >= .48) continue; const s = D.rola(5, 14) * .1; if (!Object.values(cruza).some(c => [c.de, c.ate].some(p => abs(p[0] - x) < 24 && abs(p[1] - y) < 14)) && !queimado(x, y)) pedra(x, y, s); }
+    for (let i = 0; i < vezes(135); i++) { const x = D.rola(-3, LARGO + 5), y = D.rola(117, ALTO0 - 18); if (!livre(x, y, .45) || D() >= .48) continue; const s = D.rola(5, 14) * .1; if (!Object.values(cruza).some(c => [c.de, c.ate].some(p => abs(p[0] - x) < 24 && abs(p[1] - y) < 14)) && !queimado(x, y)) seCabe(x, y, .45, () => pedra(x, y, s)); }
     ts.push([18, 944, 1.3, true], [67, 936, 1, false], [200, 1025, 1.36, false], [194, 1069, 1.35, true], [24, 1029, 1.1, true], [30, 1049, 1.25, false], [99, 836, 1.2, true], [115, 831, .9, true], [118, 846, .75, false], [116, 775, 1.2, false], [172, 176, 1.26, true], [128, 1117, 1.24, false], [64, 1111, 1.2, true]);
     ts.push([108, 590, 1.1, true], [123, 598, .9, false], [113, 536, 1.1, false], [58, 330, 1.2, true], [44, 352, 1, false], [192, 350, 1.2, true], [198, 304, 1.1, false], [94, 372, 1, true]);
     for (let y = 102; y < ALTO + 26; y += E.rola(11, 18)) {   // os lados e o pé do mundo
@@ -228,10 +239,10 @@
     for (const [x, y, s, p] of ts) {
       if (!livre(x, y, s)) continue;
       const q = corDe(y), mata = q < 169 ? 5 : q < 240 ? D.pega([3, 4]) : q < 265 ? D.pega([2, 3]) : q < 324 ? D.pega([2, 0]) : D.pega([0, 0, 1, 2]);
-      if (queimado(x, y)) { if (abs(x - MEIO) > 28 || E() < .5) seca(x, y, Math.max(.95, s), E); continue; }
-      arvore(x, y, s, mata, p, D);
+      if (queimado(x, y)) { if (abs(x - MEIO) > 28 || E() < .5) seCabe(x, y, s, () => seca(x, y, Math.max(.95, s), E)); continue; }
+      seCabe(x, y, s, () => arvore(x, y, s, mata, p, D));
     }
-    for (const { l: TE, e, lado } of elites) { const n = TE.length; for (const [q, dx, dy] of [[.44, 13, 15], [.55, -21, 2], [.6, 22, 4], [.74, -22, 3], [.8, 23, 0], [.97, -29, 6]]) { const [x, y] = TE[R(n * q)]; espinhos(x + dx * lado, y + dy, E); brasas.push([x + dx * lado, y + dy - 6, E() * 7]); } for (const [dx, dy, s] of [[26, -8, 1.15], [29, 52, 1.2], [-28, 20, 1.05], [16, 84, 1]]) seca(e.x + dx * lado, e.y + dy, s, E); for (let i = 0; i < 14; i++) { const [x, y] = TE[R(n * (.45 + E() * .54))]; brasas.push([x + E.rola(-26, 26), y + E.rola(-16, 10), E() * 7]); } }
+    for (const { l: TE, e, lado } of elites) { const n = TE.length; for (const [q, dx, dy] of [[.44, 13, 15], [.55, -21, 2], [.6, 22, 4], [.74, -22, 3], [.8, 23, 0], [.97, -29, 6]]) { const [x, y] = TE[R(n * q)]; seCabe(x + dx * lado, y + dy, .5, () => espinhos(x + dx * lado, y + dy, E)); brasas.push([x + dx * lado, y + dy - 6, E() * 7]); } for (const [dx, dy, s] of [[26, -8, 1.15], [29, 52, 1.2], [-28, 20, 1.05], [16, 84, 1]]) seCabe(e.x + dx * lado, e.y + dy, s, () => seca(e.x + dx * lado, e.y + dy, s, E)); for (let i = 0; i < 14; i++) { const [x, y] = TE[R(n * (.45 + E() * .54))]; brasas.push([x + E.rola(-26, 26), y + E.rola(-16, 10), E() * 7]); } }
     for (const lado of [-1, 1]) for (let i = 0; i < 3; i++) {   // colunas em volta do chefe
       const x = MEIO + lado * (46 + i * 22), y = 112 - i * 7, n = [3, 2, 4][i], y0 = y - 12 * n; for (let j = 0; j < n; j++) ladrilho(x - 6, y - 12 * j - 11, 12, ['#242345', '#483265', '#644582', '#9278b2']);
       xy(x - 7, y0 - 1, 14, 4, '#241c42'); xy(x - 6, y0, 12, 2, '#b18fcd'); xy(x - 4, y0 + 4, 8, 7, '#44305f'); xy(x - 2, y0 + 5, 4, 4, '#cf83bf'); xy(x - 1, y0 + 6, 2, 2, '#5e3973');
@@ -239,8 +250,18 @@
     for (const [x, y] of [[66, 138], [161, 126], [29, 167], [132, 934], [43, 1072], [16, 786], [145, 700], [176, 998], [78, 878], [206, 545], [112, 640], [178, 330], [52, 404], [40, 262]]) { lampiao(x, y); lampioes.push([x, y - 13]); }
     for (let i = 0; i < vezes(86); i++) { const x = D.rola(0, LARGO), y = D.rola(79, ALTO0 - 29); if (daEstrada(x, y) > 15) faiscas.push([x, y, D() * 7]); } for (let i = 0; i < vezes(86) * parte; i++) { const [x, y] = novo(); if (daEstrada(x, y) > 15) faiscas.push([x, y, E() * 7]); }
 
+    // ---------- A estrada que só aparece com a luz do Farol ----------
+    // Um pedaço da paisagem com a estrada nova pintada por cima. Onde ela encontra uma de sempre, o miolo da antiga volta: a emenda some
+    let remendo = null; if (chaoNovo.length) {
+      const xs = chaoNovo.map(p => p[0]), ys = chaoNovo.map(p => p[1]), x0 = Math.floor(Math.min(...xs)) - 14, y0 = Math.floor(Math.min(...ys)) - 14, w = Math.ceil(Math.max(...xs)) + 15 - x0, h = Math.ceil(Math.max(...ys)) + 17 - y0, Q = folha(w, h), S = dado(121), perto = (x, y) => Math.min(...[0, 1, 2].map(i => abs(rioY(i, x) - y))) < 15;
+      Q.g.drawImage(F.c, x0 + ox, y0, w, h, 0, 0, w, h); const velho = Q.g.getImageData(0, 0, w, h); papel(Q.g); Q.g.setTransform(1, 0, 0, 1, -x0, -y0);
+      for (let k = 0; k < 5; k++) for (const [x, y] of chaoNovo) if (!perto(x, y)) { const raio = [10, 8, 8, 7, 6][k]; oval(x, y + [3, 2, 1, 0, 0][k], raio, raio, ['#29494988', '#806340', '#c58444', '#f6b953', '#ffdd84'][k]); }
+      for (const [x, y] of chaoNovo) if (!perto(x, y)) { xy(x + S.rola(-5, 4), y + S.rola(-4, 5), S.rola(1, 3), 1, S.pega(['#edb05b', '#ffe8a0'])); if (S() < .12) { const u = S.rola(-4, 1), v = S.rola(-3, 0); chanfro(x + u, y + v, 7, 5, 1, '#edb05b'); chanfro(x + u, y + v - 1, 7, 5, 1, '#ffe8a0'); } }
+      Q.g.setTransform(1, 0, 0, 1, 0, 0); const novo = Q.g.getImageData(0, 0, w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (daEstrada(x + x0, y + y0) < 7) for (let c = 0, i = (y * w + x) * 4; c < 4; c++) novo.data[i + c] = velho.data[i + c]; Q.g.putImageData(novo, 0, 0); remendo = { c: Q.c, x: x0, y: y0 };
+    }
+    for (const k in novas) { trilhas[k] = novas[k].l; const c = cruzamento(trilhas[k]); if (c) cruza[k] = c; }
     g.setTransform(1, 0, 0, 1, 0, 0); papel(antes);
-    return { c: F.c, ox, w: W, alto: ALTO, trilhas, cruza, brilhos, quedas, lampioes, faiscas, brasas, nevoa: NEVOA, corDe };
+    return { remendo, c: F.c, ox, w: W, alto: ALTO, trilhas, cruza, brilhos, quedas, lampioes, faiscas, brasas, nevoa: NEVOA, corDe };
   }
 
   root.Vale = { cria, corDe, rioY, trilha, pedra, arvore, lampiao, LARGO, MEIO, ALTO };

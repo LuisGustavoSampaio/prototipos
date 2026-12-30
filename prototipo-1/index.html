@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only dark">
 <title>Vale das Peças e Minas do Eco</title>
 <meta name="description" content="Encaixe blocos, construa a ponte com a sua última jogada, escolha o caminho e monte combinações de relíquias.">
-<link rel="stylesheet" href="lab/tela/fonte.css?v=broches1">
+<link rel="stylesheet" href="lab/tela/fonte.css?v=farol4">
 <style>
 :root{color-scheme:only dark;--fp:1px;--pm:1.5px;--bg:#0f2427;--bg2:#12292d;--panel:#163236;--slot:#1f4247;--line:#061113;--ink:#f4f0e6;--mute:#a3bcba;--chips:#ffc53d;--mult:#ff6b57;--go:#34d399;--cell:40px;--gap:3px;--n:8;--m:16px;--px:3px;--mpx:2px;--font:'Jersey 10',ui-monospace,monospace}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:only dark}
@@ -1128,8 +1128,9 @@ body.aula .sbar .acts button{position:relative}
 @media(prefers-reduced-motion:reduce){.tool.chosen svg{animation:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="mapa/mapa.css?v=broches1">
-<link rel="stylesheet" href="broches/broches.css?v=broches1">
+<link rel="stylesheet" href="mapa/mapa.css?v=farol4">
+<link rel="stylesheet" href="broches/broches.css?v=farol4">
+<link rel="stylesheet" href="farol/farol.css?v=farol4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23061113' d='M0 0h12v12H0z'/%3E%3Cpath fill='%23ffc53d' d='M1 1h10v10H1z'/%3E%3Cpath fill='%23ffe49e' d='M1 1h10v1H2v9H1z'/%3E%3Cpath fill='%23b28a2b' d='M10 2h1v9H2v-1h8z'/%3E%3Cpath fill='%232a1d00' d='M3 4h2v3H3zm4 0h2v3H7zM5 8h2v1H5z'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -1183,25 +1184,30 @@ body.aula .sbar .acts button{position:relative}
 <div id="modal" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
 <div id="brochev" role="dialog" aria-modal="true" aria-label="Broches da mochila" hidden></div>
 
-<script src="core.js?v=broches1"></script>
-<script src="apoio.js?v=broches1"></script>
-<script src="bob.js?v=broches1"></script>
-<script src="mapa/regioes.js?v=broches1"></script>
-<script src="mapa/mapa.js?v=broches1"></script>
-<script src="mapa/tinta.js?v=broches1"></script>
-<script src="mapa/vale.js?v=broches1"></script>
-<script src="mapa/mina.js?v=broches1"></script>
-<script src="mapa/cena.js?v=broches1"></script>
-<script src="mapa/sons.js?v=broches1"></script>
-<script src="mapa/tela.js?v=broches1"></script>
-<script src="broches/broches.js?v=broches1"></script>
-<script src="broches/arte.js?v=broches1"></script>
-<script src="broches/tela.js?v=broches1"></script>
-<script src="lab/nucleo/regras.js?v=broches1"></script>
-<script src="lab/nucleo/registro.js?v=broches1"></script>
-<script src="lab/nucleo/robos.js?v=broches1"></script>
-<script src="lab/nucleo/simula.js?v=broches1"></script>
-<script src="lab/nucleo/resumo.js?v=broches1"></script>
+<script src="core.js?v=farol4"></script>
+<script src="apoio.js?v=farol4"></script>
+<script src="bob.js?v=farol4"></script>
+<script src="mapa/regioes.js?v=farol4"></script>
+<script src="mapa/mapa.js?v=farol4"></script>
+<script src="mapa/tinta.js?v=farol4"></script>
+<script src="mapa/vale.js?v=farol4"></script>
+<script src="mapa/mina.js?v=farol4"></script>
+<script src="mapa/cena.js?v=farol4"></script>
+<script src="mapa/sons.js?v=farol4"></script>
+<script src="mapa/tela.js?v=farol4"></script>
+<script src="broches/broches.js?v=farol4"></script>
+<script src="broches/arte.js?v=farol4"></script>
+<script src="broches/tela.js?v=farol4"></script>
+<script src="farol/farol.js?v=farol4"></script>
+<script src="farol/arte.js?v=farol4"></script>
+<script src="farol/tela.js?v=farol4"></script>
+<script src="farol/cenas.js?v=farol4"></script>
+<script src="farol/ponte.js?v=farol4"></script>
+<script src="lab/nucleo/regras.js?v=farol4"></script>
+<script src="lab/nucleo/registro.js?v=farol4"></script>
+<script src="lab/nucleo/robos.js?v=farol4"></script>
+<script src="lab/nucleo/simula.js?v=farol4"></script>
+<script src="lab/nucleo/resumo.js?v=farol4"></script>
 <script>
 {
   // As regras são as de core.js. A única diferença é que vencer uma fase conclui o lugar dela no mapa.
@@ -1371,7 +1377,7 @@ body.aula .sbar .acts button{position:relative}
     return { init, play, novos, ctx: () => ctx };
   })();
 
-  Object.assign(Sfx.novos, window.MapaSons, window.BrocheSons);
+  Object.assign(Sfx.novos, window.MapaSons, window.BrocheSons, window.FarolSons);
 
   // ---------- Fogo fantasma ----------
   // Igual ao Balatro: no meio da conta, quando placar + Fichas × Mult passa da meta da fase,
@@ -1754,6 +1760,7 @@ body.aula .sbar .acts button{position:relative}
       start() { if (started) return; started = true; Sfx.init(); if (!cur) playNext(); },
       next() { Sfx.init(); started = true; playNext(); },
       setVolume() { if (cur) ramp(cur, level(), 0.15); Trilha.volume(level()); },
+      silencio(liga) { const v = liga ? 0 : level(); if (cur) ramp(cur, v, liga ? 0.5 : 1.2); Trilha.volume(v); },   // uma cena do mapa pede silêncio, e devolve
       toggle() {
         if (!settings.music) { Trilha.desliga(); if (cur) { const v = cur; cur = null; retire(v); } changed(); return; }
         started = true; Sfx.init(); playNext();
@@ -2098,10 +2105,13 @@ body.aula .sbar .acts button{position:relative}
     return '<div class="tc"><span class="tart">' + arte + '</span><div><b class="tn">' + nome + '</b>' + selo + '</div></div><p>' + desc + '</p>' +
       '<div class="tnum">' + nums.map(([k, v]) => '<div><small>' + k + '</small>' + v + '</div>').join('') + '</div>' + pe;
   }
+  // Vender é uma coisa da loja aberta ou da fase em andamento. Com o mapa ou a ponte na frente, mesmo que a loja esteja por trás, não.
+  // Vale na hora de mostrar o botão e de novo na hora do toque: entre uma e outra a tela pode ter mudado
+  const daPraVender = () => !!S && C.canSell(S) && !mapa.on && !ponte.aberta && !Aula.ativa;
   function relicCartao(R, j, pinned) {
-    const D = C.RELICS[R.id], v = relicVal(R), pts = R.pts || 0, moeda = R.id === 'juros', escolhendo = !!Mapa.premio(S), podeVender = C.canSell(S) && !busy && !drag && !Aula.ativa && !escolhendo;   // na Forja e no Baú ninguém vende nada
+    const D = C.RELICS[R.id], v = relicVal(R), pts = R.pts || 0, moeda = R.id === 'juros', escolhendo = !!Mapa.premio(S), aqui = daPraVender(), podeVender = aqui && !busy && !drag;
     E.tip.className = ''; E.tip.dataset.raridade = D.rarity;
-    const presa = podeVender && C.prendeVenda(S, j), pe = Aula.ativa || escolhendo ? '' : presa && pinned ? '<p class="hintx">Não dá pra vender agora: o bloquinho é a sua única saída.</p>' : !pinned ? '<p class="hintx">Clique pra vender.</p>' : podeVender ? '<button type="button" data-sell="' + j + '">Vender por<span class="coin">' + C.sellPrice(R.id) + '</span></button>' : '<p class="hintx">Dá pra vender durante a fase ou na loja.</p>';
+    const presa = podeVender && C.prendeVenda(S, j), pe = Aula.ativa || escolhendo ? '' : presa && pinned ? '<p class="hintx">Não dá pra vender agora: o bloquinho é a sua única saída.</p>' : !pinned && aqui ? '<p class="hintx">Clique pra vender.</p>' : podeVender ? '<button type="button" data-sell="' + j + '">Vender por<span class="coin">' + C.sellPrice(R.id) + '</span></button>' : '<p class="hintx">Dá pra vender durante a fase ou na loja.</p>';
     return cartao(iconSVG(R.id), D.name, rarityBadge(R.id), colorize(D.desc), [
       ['Agora', v.off ? '<span>' + v.off + '</span>' : '<b class="k' + v.k + '">' + v.t + ' ' + v.u + '</b>'],
       v.k === 't' ? null : ['Já rendeu', pts ? '<b' + (moeda ? ' class="kc"' : '') + '>' + num(pts) + (moeda ? ' moedas' : ' pontos') + '</b>' : '<span>ainda nada</span>']].filter(Boolean), pe);   // as que não somam pontos não têm o que render
@@ -2143,7 +2153,7 @@ body.aula .sbar .acts button{position:relative}
   document.addEventListener('click', e => {
     const sellBtn = e.target.closest('#tip [data-sell]');
     if (sellBtn) {
-      Sfx.init();
+      Sfx.init(); if (!daPraVender()) return hideTip();
       const de = tip.el.getBoundingClientRect(), antes = S.coins, cor = RARC[C.RELICS[S.relics[+sellBtn.dataset.sell].id].rarity];
       if (C.sell(S, +sellBtn.dataset.sell)) {
         Sfx.play('sell'); vibe(15);
@@ -2861,7 +2871,7 @@ body.aula .sbar .acts button{position:relative}
     const ev = i === 3 ? C.poeBloco(S, r, c) : C.place(S, i, r, c);
     if (!ev) return;
     joia = joiaDe(ev); if (i === 3 && !seen.bloco) markSeen('bloco');   // já descobriu sozinho
-    credita(ev); broche.viu(S, ev);
+    farol.jogada(S, ev); credita(ev); broche.viu(S, ev);   // as linhas já são da torre, haja o que houver daqui pra frente
     Pontos.despacha();
     jogou();
     Aula.jogou();
@@ -3332,9 +3342,9 @@ body.aula .sbar .acts button{position:relative}
     busy = true;
     // meta batida: comemora, mostra o placar da fase e volta pro mapa
     if (S.status === 'shop') { setTimeout(() => winSummary().then(o => voltaDaFase(o)), reduce ? 60 : 90); return; }
-    if (S.status === 'lost') { broche.terminou(S); loseMoment().then(() => { busy = false; showState(); }); return; }
+    if (S.status === 'lost') { broche.terminou(S); farol.termina(S); loseMoment().then(() => { busy = false; showState(); }); return; }
     // chefe vencido: a queda dele é no mapa, e a tela de vitória vem depois
-    recordInfo(); broche.terminou(S);   // o recorde e o broche valem desde já, mesmo se a pessoa fechar a página no meio da comemoração
+    recordInfo(); broche.terminou(S); farol.termina(S);   // o recorde e o broche valem desde já, mesmo se a pessoa fechar a página no meio da comemoração
     setTimeout(async () => { await festa(true); Fogo.out(); voltaDaFase({ venceu: true }); }, reduce ? 60 : 90);
   }
   // o: { venceu } quando foi o chefe, ou { blocos } com a última jogada, que sai do placar e vira a ponte do mapa
@@ -3480,7 +3490,7 @@ body.aula .sbar .acts button{position:relative}
       (ups.length || Broches.existe(S.broche) ? '<div class="ups">' + (Broches.existe(S.broche) ? '<span class="doBroche">' + broche.mini(S.broche) + 'Broche <b>' + broche.nome(S.broche) + '</b></span>' : '') + ups.map(([nm, lv], i) => '<span class="' + H + '" id="vu' + i + '">' + esc(nm) + ' <b>nv' + lv + '</b></span>').join('') + '</div>' : '') + '</div>' +
       '<div class="score">' + rows.map(([k, val, pre], i) => '<div class="srow' + H + '" id="vs' + i + '"><small>' + k + '</small><i></i><b id="vv' + i + '">' + (animate ? '0' : pre + num(val)) + '</b></div>').join('') +
       '<div class="srow total' + H + '" id="vtot"><small>Pontos na partida</small><i></i><b id="vpts">' + (animate ? '0' : num(st.points)) + '</b></div></div>' +
-      rec + '<div class="bfim' + H + '" id="vbro">' + broche.faixa(S) + '</div><div class="vacts' + H + '" id="vacts"><p class="fimProt">O caminho continua, mas por enquanto a aventura termina no Guardião.</p>' + acts + '</div>' +
+      rec + (daTorre() ? '<div class="tfimv' + H + '" id="vtor">' + daTorre() + '</div>' : '') + '<div class="bfim' + H + '" id="vbro">' + broche.faixa(S) + '</div><div class="vacts' + H + '" id="vacts"><p class="fimProt">O caminho continua, mas por enquanto a aventura termina no Guardião.</p>' + acts + '</div>' +
       '<details class="' + H + '" id="vdet"><summary>Detalhes da partida</summary>' + statsHTML() + '</details></div>';
     document.body.appendChild(v);
     v.addEventListener('pointerdown', e => { if (!e.target.closest('button,summary,details')) vicSkip = true; });
@@ -3563,11 +3573,27 @@ body.aula .sbar .acts button{position:relative}
       Sfx.play('won'); party(rec, 30, 1.3, 0);
     }
     await w(450); if (!alive()) return;
+    if ($('vtor')) { show($('vtor'), 'vfade'); contaTorre(v, 260); }
     show($('vbro'), 'vfade'); show($('vacts'), 'vfade'); show($('vdet'), 'vfade');
     v.querySelectorAll('.h').forEach(el => el.classList.remove('h'));
     const mb = v.querySelector('button.main'); if (mb) mb.focus({ preventScroll: true });
   }
 
+  // O que a aventura deu pra torre, numa linha. '' = nenhuma linha limpa, ou a obra já estava pronta
+  function daTorre() {
+    const f = farol.frase(S); if (!f) return ''; if (f.tom === 'presente') return '<span class="tfim presente"><i class="luzinha" aria-hidden="true"></i>' + f.texto + '</span>';
+    const nome = deTeste(S) ? 'Torre de teste' : 'Torre', conta = !reduce && !S.torreContou;
+    return '<span class="tfim ' + f.tom + (conta ? ' contando' : '') + '" role="status" aria-label="' + (f.tom === 'pronta' ? f.fim : f.ganho + '. ' + nome + ' com ' + f.foi + ' de ' + f.total + ' blocos.') + '"><span aria-hidden="true">' + (conta || f.tom !== 'pronta' ? f.ganho + ' · ' : '') + '<b>' + (conta ? nome + ' ' + f.antes + '/' + f.total : f.tom === 'conta' ? nome + ' ' + f.foi + '/' + f.total : f.fim) + '</b></span></span>';
+  }
+  // Os blocos passam da aventura pra torre na frente da pessoa: o número sobe, cada um com a nota da cor dele, e no fim vem a notícia, se houver.
+  // Uma vez por aventura, em menos de um segundo, sem segurar botão nenhum
+  function contaTorre(raiz, espera) {
+    const f = farol.frase(S), e = raiz.querySelector('.tfim.contando'), T = S; if (!f || !e || S.torreContou) return; S.torreContou = true;
+    const s = e.firstChild, b = e.querySelector('b'), nome = b.textContent.replace(/ \d+\/\d+$/, ''), salto = Math.ceil(f.n / 32), cada = Math.min(75, 720 * salto / f.n); let i = 0, tocou = 0;
+    const passo = () => { if (!e.isConnected || S !== T) return; const t = performance.now(); i = Math.min(f.n, i + salto); b.textContent = nome + ' ' + (f.antes + i) + '/' + f.total; if (t - tocou > 42) { tocou = t; const c = Farol.LETRAS.indexOf(f.linhas[i - 1]); Sfx.play('fBloco', { cor: c % 5, vidro: c > 4 }); }
+      if (i < f.n) return setTimeout(passo, cada); setTimeout(() => { if (!e.isConnected) return; e.classList.remove('contando'); if (f.tom === 'conta') return; s.innerHTML = (f.tom === 'pronta' ? '' : f.ganho + ' · ') + '<b>' + f.fim + '</b>'; e.classList.add('novidade'); Sfx.play(f.tom === 'pronta' ? 'fPronta' : 'fQuase'); vibe(f.tom === 'pronta' ? [14, 40, 22] : 10); }, f.tom === 'conta' ? 0 : 260); };
+    setTimeout(passo, espera);
+  }
   // Tela de derrota: quanto faltou (barra parando pertinho da meta), o recorde e "Mais uma" bem grande
   function lostHTML() {
     const falta = S.target - S.score, pct = Math.min(1, S.score / S.target), joias = duasMetas() ? S.armadura - S.quebrados : 0;   // no Guardião, os cristais também venceriam
@@ -3576,7 +3602,7 @@ body.aula .sbar .acts button{position:relative}
     return '<div class="qa">' + bobHTML('triste', false) + '<h2' + (pct < 0.7 && joias !== 1 ? ' class="red"' : '') + '>' + title + '</h2>' +
       '<div class="sub">' + why + ' Faltaram <b>' + num(falta) + '</b> pontos' + (joias ? ' ou <b>' + joias + '</b> ' + (joias > 1 ? 'cristais' : 'cristal') : '') + '.</div>' +
       '<div class="qbar"><i class="fill" id="qfill"></i><i class="gap" style="width:' + ((1 - pct) * 100) + '%"></i><i class="seg"></i><span class="now">' + num(S.score) + '</span><span class="flag">' + num(S.target) + '</span></div>' +
-      '<div class="sub" style="font-size:17px">' + ondeParou() + ' · ' + num(S.stats.points) + ' pontos na aventura</div>' +
+      '<div class="sub" style="font-size:17px">' + ondeParou() + ' · ' + num(S.stats.points) + ' pontos' + (daTorre() ? '<br>' + daTorre() : ' na aventura') + '</div>' +
       recordHTML() + '<div class="bfim">' + broche.faixa(S) + '</div></div>' +
       '<div class="acts"><button class="main" data-a="new" type="button">Nova aventura</button><div class="row2"><button data-a="same" type="button">Repetir esta</button><button data-a="opts" type="button">Opções</button></div></div>' +
       '<details><summary>Detalhes da partida e dificuldade</summary>' + statsHTML() + diffPicker() + '</details>';
@@ -3635,7 +3661,7 @@ body.aula .sbar .acts button{position:relative}
         '<h3>Dificuldade</h3>' + diffPicker() + '<div class="bfim">' + broche.faixa(null) + '</div>' +
         '<div class="acts"><button class="main" data-a="go" type="button">Começar aventura</button><div class="row2"><button data-a="aula" type="button">Como jogar</button><button data-a="opts" type="button">Opções</button></div></div>');
     }
-    if (noMapa()) { E.shopv.hidden = $('premiov').hidden = true; closeModal(); if (!mapa.on) mapa.mostra()(); return; }
+    if (noMapa()) { E.shopv.hidden = true; fechaPremios(); closeModal(); if (!mapa.on) mapa.mostra()(); return; }
     if (Mapa.premio(S)) { closeModal(); Premio.mostra(); return Premio.liga(); }
     if (S.status === 'play') { E.shopv.hidden = true; return closeModal(); }
     if (S.status === 'shop') return showShop();
@@ -3644,7 +3670,7 @@ body.aula .sbar .acts button{position:relative}
       if (Lab.fim && Lab.fim(S)) return closeModal();   // laboratório: fase isolada
       modal(lostHTML());
       const f = $('qfill'); if (f) setTimeout(() => { f.style.width = Math.min(100, S.score / S.target * 100) + '%'; }, reduce ? 0 : 80);
-      celebrateRecord();
+      celebrateRecord(); contaTorre(E.card, S.recordInfo && S.recordInfo.isNew ? 1150 : 620);   // depois da festa do recorde, se houver
       return;
     }
   }
@@ -3882,6 +3908,7 @@ body.aula .sbar .acts button{position:relative}
   // O balcão sobe de novo depois de espiar os caminhos
   function sobeBalcao() { E.shopv.inert = false; E.shopv.classList.remove('baixa'); lockBar(320); setTimeout(() => { if (!E.shopv.classList.contains('baixa') && !E.shopv.hidden) mapa.some(); }, reduce ? 0 : 270); }
   function showShop(opts) {
+    if (noMapa()) return showState();   // fora do balcão não tem loja pra mostrar: o que tem é o mapa
     opts = opts || {};
     if (E.shopv.classList.contains('baixa')) { E.shopv.classList.remove('baixa'); E.shopv.inert = false; mapa.some(); }   // vinha das Opções, com o balcão abaixado
     guarda();
@@ -4319,6 +4346,7 @@ body.aula .sbar .acts button{position:relative}
       '<li><b>Melhorias de jogada</b>: cada nível soma Fichas e Mult no seu tipo de jogada (linha deitada, linha em pé, dupla, tripla+, cruz ou linha de cor).</li>' +
       '<li><b>Mochila</b>: cabem ' + C.CONFIG.bagSize + ' itens, comprados na loja, e cada um funciona ' + C.CONFIG.itemUses + ' vezes. O Giro deixa girar a mão toda, o Molde completa uma linha em que faltam até ' + C.CONFIG.moldMax + ' blocos e o Balde pinta uma linha ou coluna inteira.</li>' +
       '<li><b>Broches</b>: prêmios que ficam com você de uma aventura pra outra. Antes de sair, prenda um na mochila: ele muda o seu começo.</li>' +
+      '<li><b>Torre</b>: cada linha limpa vira um bloco da torre que fica no começo do Vale. Ela é sua e não se perde, nem quando a aventura acaba mal.</li>' +
       '<li><b>Mapa</b>: as linhas da jogada que vence a fase viram a ponte do rio. Toque num lugar pra ver o que tem lá; quem confirma é sempre o botão. Numa bifurcação só dá pra seguir por um lado.</li>' +
       '<li><b>Moedas</b>: ' + C.CONFIG.rewards[0] + ' na fase inicial e ' + C.CONFIG.rewards[1] + ' na seguinte (o elite paga um bônus), +1 por peça que sobrou (até ' + C.CONFIG.leftoverCap + ') e juros de +1 a cada 5 guardadas (até ' + C.CONFIG.interestCap + ').</li></ul></details>' +
       (TESTE && !deTeste(S) ? '<h3>Atalhos de teste</h3><p class="small">Eles só funcionam numa partida começada pelo laboratório, pra nunca mexer na sua aventura.</p>' : TESTE ? '<h3>Atalhos de teste</h3><p class="small">Com eles, a partida deixa de contar no laboratório.</p><div class="row tight" style="margin-bottom:14px"><button data-a="t-vence" type="button">Quase vencendo</button><button data-a="t-perde" type="button">Quase perdendo</button><button data-a="t-moedas" type="button">+10 moedas</button></div>' : '') +
@@ -4342,12 +4370,13 @@ body.aula .sbar .acts button{position:relative}
     if (mapa.trocando) return;   // dois toques seguidos: a primeira aventura já está a caminho
     S = (Lab.outra && Lab.outra(S, seed)) || Broches.veste(Mapa.comeca(C.newRun({ seed, colorsOn: settings.colorsOn, numColors: settings.numColors, diff: settings.diff })), broche.usa);
     if (!deTeste(S)) Broches.marca(S);   // é por ela que uma conquista conta uma vez só por aventura
+    farol.comeca(S);   // com a obra pronta, a luz vale a aventura inteira
     guarda();
     // tudo que estava na tela some atrás da cortina, e o mapa aparece
     mapa.volta({ novo: true, cor: '#ffc53d' }, () => {
       const vv = $('vicv'); if (vv) vv.remove();
       $('app').classList.remove('gray'); E.board.classList.remove('lose');
-      zeraItens(); shopKey = -1; shopSel = null; E.shopv.hidden = $('premiov').hidden = true; busy = false;
+      zeraItens(); shopKey = -1; shopSel = null; E.shopv.hidden = true; fechaPremios(); busy = false;
       resetCalc(); renderAll(); closeModal(); hideTip(); if (broche.aberta) broche.fecha();
     }).then(() => broche.comecou(S));
   }
@@ -4397,7 +4426,7 @@ body.aula .sbar .acts button{position:relative}
     }
     // por um instante a barra não aceita toque: o dedo que abriu a tela não pode decidir nada nela
     function segura(ms) { const b = el.querySelector('.sbar'); if (!b) return; b.classList.add('lock'); clearTimeout(trava); trava = setTimeout(() => b.classList.remove('lock'), ms); }
-    function mostra() { sel = sai = null; indo = false; E.shopv.hidden = true; el.hidden = false; pinta(); segura(700); }
+    function mostra() { ponte.some(); sel = sai = null; indo = false; E.shopv.hidden = true; el.hidden = false; pinta(); segura(700); }
     function liga() { if (!Mapa.premio(S)) return; Sfx.play(forja() ? 'mForja' : 'mBau'); segura(420); }
     // aceitar conclui o lugar e salva na mesma hora. O segundo toque já não encontra prêmio (Mapa.aceita devolve false)
     function decide(id) {
@@ -4406,13 +4435,25 @@ body.aula .sbar .acts button{position:relative}
       setTimeout(() => mapa.volta({ concluiu: Mapa.aqui(S), cor: '#ff9a3d' }, () => { el.hidden = true; }), id && !reduce ? 330 : 0);
     }
     el.addEventListener('click', e => {
-      if (indo) return; const c = e.target.closest('.card[data-p]'), r = e.target.closest('.rel[data-j]'), b = e.target.closest('button[data-a]');
+      if (indo || ponte.aberta) return; const c = e.target.closest('.card[data-p]'), r = e.target.closest('.rel[data-j]'), b = e.target.closest('button[data-a]');
       if (c) { sel = sel === c.dataset.p ? null : c.dataset.p; sai = null; Sfx.play('pick'); pinta(); segura(320); }
       else if (r) { if (sel && cheio()) { e.stopPropagation(); hideTip(); sai = sai === +r.dataset.j ? null : +r.dataset.j; Sfx.play('pick'); pinta(); segura(320); } }   // sem uma nova escolhida, quem mostra o cartão da relíquia é o resto do jogo
       else if (b && !b.disabled && !b.closest('.lock')) { const a = b.dataset.a; if (a === 'pega') decide(sel); else if (a === 'recusa') { if (!sel) decide(null); } else if (a === 'solta') { if (sai != null) sai = null; else sel = null; Sfx.play('back'); pinta(); segura(260); } }
     });
     return { mostra, liga };
   })();
+
+  // ---------- A ponte abandonada ----------
+  // A mesma janela da Forja e do Baú, com a tela própria dela (farol/ponte.js). Aqui fica só o que ela pede ao jogo
+  const ponte = window.PonteTela($('premiov'), {
+    estado: () => S, relic: id => C.RELICS[id], face: id => FACE[id] || [C.RELICS[id].type, 'm', ''], raro: id => ({ nome: C.RARITY[C.RELICS[id].rarity].name, cor: RARC[C.RELICS[id].rarity] }), icone: iconSVG, selo: rarityBadge, colore: colorize, nichos: () => nichos(S),
+    exemplo: (id, sai) => exemploHTML('r', id, { gratis: true, sai }), quanto(id, sai) { const X = exemploSafe('r', id, { gratis: true, sai }); return X && X.pct ? { pct: X.pct, tom: X.down ? 'neg' : X.igual ? 'neu' : '', onde: X.label } : null; }, bob: cara => bobHTML(cara, true, 'keeper'), som: Sfx.play, vibra: vibe, reduz: reduce, cores: () => mapa.cores(), some: () => hideTip(), coberta: () => !E.coach.hidden || !E.modal.hidden,
+    fundo(quieto) { $('mapav').inert = quieto; },
+    // a compra inteira numa conta só, já guardada antes de qualquer animação. null = não deu, já tinha dado, ou o preço não é mais o que ela viu
+    paga(id, sai, visto) { if (atrasada()) { atualiza(); return null; } const de = Mapa.aqui(S); return farol.atravessa(S, id, sai, visto) ? de : null; }, presente: () => farol.obra.presente(),
+    passou: (de, id) => mapa.atravessa(de, id), voltou: () => mapa.foca(),
+  });
+  const fechaPremios = () => { ponte.some(); $('premiov').hidden = true; };
 
   // O que o Bob diz ao abrir uma fase. Qual delas aparece, e em que ordem, está em apoio.js
   const DICAS_DA_FASE = {
@@ -4443,6 +4484,13 @@ body.aula .sbar .acts button{position:relative}
     },
   };
   const VIAGENS = 'minas-do-eco-2-viagens'; let viagens = 0; try { viagens = +localStorage.getItem(VIAGENS) || 0; } catch (e) {}   // quantas travessias a pessoa já viu: depois de duas, elas ficam mais rápidas
+  // ---------- O Farol ----------
+  // O que a pessoa construiu mora neste aparelho, fora da partida, como os broches. As regras e as cenas estão em farol/
+  const farol = window.FarolTela({
+    estado: () => S, deTeste: T => deTeste(T),
+    le(k) { try { return JSON.parse(localStorage.getItem('minas-do-eco-2-' + k)); } catch (e) { return null; } },
+    poe(k, d) { try { localStorage.setItem('minas-do-eco-2-' + k, JSON.stringify(d)); } catch (e) {} }, guarda,
+  });
   const mapa = window.MapaTela($('mapav'), {
     estado: () => S, guarda, num, vibra: vibe, reduz: reduce,
     liga() { Sfx.init(); Music.start(); }, som: Sfx.play,
@@ -4450,6 +4498,8 @@ body.aula .sbar .acts button{position:relative}
     fim: () => showVictory(), opcoes: () => showOptions(), balcao: sobeBalcao,
     viagens: () => viagens, viajou() { viagens++; try { localStorage.setItem(VIAGENS, viagens); } catch (e) {} },
     coberto: () => !E.modal.hidden || !E.coach.hidden || !!$('vicv') || !!Lab.aberto || !$('premiov').hidden || broche.aberta,
+    limpa: () => hideTip(),   // um cartão aberto no último instante da tela anterior não fica boiando em cima do mapa
+    get obra() { return farol.obra; }, ponte: () => ponte.abre(), arte: id => ICONS[id] && { linhas: ICONS[id], cores: PAL }, bob: cara => bobHTML(cara, true), silencio: liga => Music.silencio(liga),
     dica: (id, cara, texto, onde) => coach(id, cara, texto, null, onde) ? new Promise(r => { aoFecharDica = r; }) : Promise.resolve(),
   });
 
@@ -4934,7 +4984,7 @@ body.aula .sbar .acts button{position:relative}
     const { axis, i } = sel, antes = S.score, ks = C.gaps(S, axis, i), c = C.moldColor(S, axis, i), de = bagBtn.getBoundingClientRect();
     busy = true; clearTimeout(avisoT);
     const l = sel, ev = C.mold(S, axis, i);
-    credita(ev); broche.viu(S, ev);
+    farol.jogada(S, ev); credita(ev); broche.viu(S, ev);
     hideForecast(true);
     uso = null; sel = null; saida = null; diz('');
     E.hand.classList.add('quiet'); desenhaItens(); faisca('molde');
@@ -5319,12 +5369,29 @@ body.aula .sbar .acts button{position:relative}
   function praValer(T) { return !!T && !deTeste(T) && !(T.lab && T.lab.atalho); }   // conta pro recorde. A mesma regra vale pros broches (vale, em broches.js)
   const boa = T => !!T && T.v === 3 && emAndamento(T) && Mapa.serve(T), lida = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   let saindo = false;   // a página vai recarregar pra largar o teste: ele não pode voltar pra gaveta na saída
+  // Cada aba lembra do texto que leu ou gravou por último em cada gaveta. Se o que está lá agora é outra coisa, outra aba seguiu com a aventura (ou
+  // terminou, ou começou outra) e esta ficou pra trás: ela não grava mais nada, e se atualiza assim que a pessoa volta pra ela. Sem isso, fechar uma
+  // aba esquecida desfazia o que tinha sido jogado na outra
+  const sabe = {}, gavetaDe = T => deTeste(T) ? LAB_KEY : SAVE_KEY, cru = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const cara = t => { try { const { lab, presente, ...resto } = JSON.parse(t); return JSON.stringify(resto); } catch (e) { return ''; } };   // sem o que muda sozinho numa aba parada: os tempos do laboratório e o aviso do presente
+  function atrasada() {
+    const k = gavetaDe(S), t = cru(k); if (Aula.ativa || !(k in sabe) || t === sabe[k]) return false;
+    if (t && sabe[k] && cara(t) === cara(sabe[k])) { sabe[k] = t; return false; } return true;   // a outra aba só passou por aqui, sem jogar
+  }
+  function atualiza() { saindo = true; location.reload(); }
+  // Voltou pra uma aba que ficou pra trás: ela mostra a aventura como está agora. O toque que trouxe a pessoa não vale como jogada
+  const voltou = () => { if (!saindo && !document.hidden && atrasada()) atualiza(); };
+  addEventListener('focus', voltou); addEventListener('pageshow', e => { if (e.persisted) voltou(); });
+  for (const t of ['pointerdown', 'keydown', 'click']) addEventListener(t, e => { if (saindo || atrasada()) { e.stopImmediatePropagation(); e.preventDefault(); if (!saindo) atualiza(); } }, true);
+  addEventListener('storage', () => { if (!saindo && !atrasada()) ponte.confere(); });
   function guarda() {
     if (Aula.ativa || saindo) return;   // a partida de verdade já está guardada
+    if (atrasada()) return atualiza();
     // Acabou: o recorde e o broche são contados no mesmo instante em que ela sai da gaveta. Fechar a página no meio da conta dos pontos não perde nada
-    if (S && !emAndamento(S)) { recordInfo(); broche.terminou(S); }
-    const k = deTeste(S) ? LAB_KEY : SAVE_KEY;
+    if (S && !emAndamento(S)) { recordInfo(); broche.terminou(S); farol.termina(S); }
+    const k = gavetaDe(S);
     try { if (emAndamento(S)) localStorage.setItem(k, JSON.stringify(S)); else localStorage.removeItem(k); } catch (e) {}
+    sabe[k] = cru(k);   // o que ficou lá de verdade, mesmo se não couber mais nada neste aparelho
   }
   // Um teste aberto no meio volta primeiro. Acabou o teste, quem volta é a aventura da pessoa
   function guardada() {
@@ -5335,8 +5402,9 @@ body.aula .sbar .acts button{position:relative}
   // A aventura da pessoa que está esperando enquanto a tela é do laboratório, ou null. E o caminho de volta pra ela
   function minhaAventura() { if (S && !deTeste(S)) return null; const T = lida(SAVE_KEY); return boa(T) && !deTeste(T) ? T : null; }
   function largaTeste() { saindo = true; try { localStorage.removeItem(LAB_KEY); } catch (e) {} location.reload(); }
-  addEventListener('pagehide', guarda);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) guarda(); });
+  const recolhe = () => { if (!atrasada()) guarda(); };
+  addEventListener('pagehide', recolhe);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) recolhe(); else voltou(); });
 
   // ---------- Início (e volta ao ponto certo se a página recarregar) ----------
   const hot = window.claude && window.claude.hot;
@@ -5344,6 +5412,7 @@ body.aula .sbar .acts button{position:relative}
   function boot(d) {
     d = d || {};
     if (!d.S) d = { S: guardada(), settings: d.settings };
+    for (const k of [SAVE_KEY, LAB_KEY]) sabe[k] = cru(k);
     if (d.S && d.S.lab && d.S.lab.fim) d.S = null;   // laboratório: a fase isolada já tinha acabado
     if (d.S && d.S.v === 3 && Mapa.serve(d.S)) {
       if (d.S.lab) Lab.Regras.aplica(d.S.lab.cfg);   // laboratório: a partida guardada volta com os valores do experimento dela
@@ -5352,6 +5421,7 @@ body.aula .sbar .acts button{position:relative}
       while (S.items.length > C.CONFIG.bagSize) S.coins += C.ITEMS[S.items.pop()].price;
       if (S.uses) S.uses = S.uses.slice(0, S.items.length);
       if (!deTeste(S)) Broches.marca(S);   // partida guardada de antes de existir a marca
+      farol.acerta(S);   // se a página fechou entre uma gravação e outra, nenhum bloco some nem se repete
       checaSaida();   // voltou bem na hora em que nenhuma peça cabia: a mochila ainda pode salvar
       Mapa.confere(S);   // só por garantia: o que já foi pago não é pago de novo
     }
@@ -5368,6 +5438,8 @@ body.aula .sbar .acts button{position:relative}
     ocupado: () => busy, arrastando: () => !!drag, tutorial: () => Aula.ativa, teste: quaseLa, pausa: () => { if (drag) endDrag(); hideTip(); closeCoach(); },
     // o que este aparelho já ganhou, e a cena de ganhar só pra ver (nada fica guardado)
     broches: { dados: () => broche.dados(), progresso: id => broche.progresso(id), avanca: id => broche.avanca(id), troca: id => broche.troca(id), zera: () => broche.zera(), cena: ids => abreBroches({ demo: ids }) },
+    // a torre de verdade só dá pra ver. A do laboratório é outra, e dá pra montar
+    farol: { dados: teste => farol.dados(teste), monta: d => farol.monta(d) },
     minha: () => minhaAventura(), largaTeste,
     redesenha() { joiaDeAgora(); checaSaida(); renderAll(true); dica(); },
     // o que está na frente da pessoa agora, pra saber de quem é o tempo que passa
@@ -5381,23 +5453,23 @@ body.aula .sbar .acts button{position:relative}
     // troca a partida por uma que o laboratório montou: abre o tabuleiro (fase isolada) ou o mapa (aventura)
     joga(T) {
       if (mapa.trocando || !deTeste(T)) return false;   // por esta porta só entra teste
-      broche.some(); if (broche.aberta) broche.fecha(); vicRun++; closeCoach(); hideTip(); S = T; guarda();
-      const limpa = () => { for (const id of ['vicv', 'sumv']) { const v = $(id); if (v) v.remove(); } $('app').classList.remove('gray'); E.board.classList.remove('lose'); $('bar').classList.remove('full', 'near'); Fogo.out(true); zeraItens(); shopKey = -1; shopSel = null; E.shopv.hidden = $('premiov').hidden = true; E.shopv.classList.remove('baixa'); E.shopv.inert = false; busy = false; hudKey = ''; resetCalc(); renderAll(); closeModal(); };
+      broche.some(); if (broche.aberta) broche.fecha(); vicRun++; closeCoach(); hideTip(); S = T; if (S.luz == null) farol.comeca(S); else farol.obra.presente(); guarda();
+      const limpa = () => { for (const id of ['vicv', 'sumv']) { const v = $(id); if (v) v.remove(); } $('app').classList.remove('gray'); E.board.classList.remove('lose'); $('bar').classList.remove('full', 'near'); Fogo.out(true); zeraItens(); shopKey = -1; shopSel = null; E.shopv.hidden = true; fechaPremios(); E.shopv.classList.remove('baixa'); E.shopv.inert = false; busy = false; hudKey = ''; resetCalc(); renderAll(); closeModal(); };
       if (S.mapa.dentro) mapa.cortina(innerWidth / 2, innerHeight / 2, '#34d399', () => { mapa.some(); limpa(); TELAS.fase.entra(); }).then(() => {
         TELAS.fase.abre(); if (S !== T) return;
         if (S.status === 'lost') return after();   // nenhuma peça da primeira mão cabe e não há item que salve
         checaSaida(); if (saida) { renderHand(); dica(); }
-      }); else mapa.volta({ novo: true, cor: '#ffc53d' }, limpa).then(() => { if (S === T && S.mapa.trilha.length === 1 && !S.mapa.r) broche.comecou(S); });
+      }); else mapa.volta({ novo: S.mapa.r > 0 || S.mapa.trilha.length === 1, cor: '#ffc53d' }, limpa).then(() => { if (S === T && S.mapa.trilha.length === 1 && !S.mapa.r) broche.comecou(S); });
       return true;
     },
   };
   if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data ? hot.data : {});
 }
 </script>
-<script src="lab/tela/dados.js?v=broches1"></script>
-<script src="lab/tela/medidor.js?v=broches1"></script>
-<script src="lab/tela/graficos.js?v=broches1"></script>
-<script src="lab/tela/resultados.js?v=broches1"></script>
-<script src="lab/tela/painel.js?v=broches1"></script>
+<script src="lab/tela/dados.js?v=farol4"></script>
+<script src="lab/tela/medidor.js?v=farol4"></script>
+<script src="lab/tela/graficos.js?v=farol4"></script>
+<script src="lab/tela/resultados.js?v=farol4"></script>
+<script src="lab/tela/painel.js?v=farol4"></script>
 </body>
 </html>

@@ -65,6 +65,14 @@ select{appearance:none;padding-right:30px;background:var(--line) linear-gradient
 .cartao .acoes button{flex:1 1 auto;padding-inline:10px;font-size:19px}
 .semente{margin-top:20px;max-width:340px}
 
+/* ---------- farol: a torre em cada etapa ---------- */
+.torres{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:10px 0 14px}
+.torres button{display:grid;justify-items:center;gap:4px;padding:6px 4px 7px;font-size:18px;background:#3f8a4a}
+.torres canvas{width:81px;height:159px;image-rendering:pixelated}
+.torres span{padding:1px 7px 2px;background:var(--line)}
+.doFarol h3{margin:18px 0 4px}
+.doFarol .campos{margin-top:10px}
+
 /* ---------- editor ---------- */
 .editor{display:grid;gap:14px;max-width:760px}
 .campo{display:grid;gap:4px;align-content:start}

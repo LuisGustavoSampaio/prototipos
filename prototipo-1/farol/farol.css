@@ -1,0 +1,172 @@
+/* O Farol: a escolha entre a loja e a ponte, a tela das três relíquias e as cenas. Usa as cores e o relevo do jogo (as variáveis estão no index.html). */
+
+/* ---------- O presente do Farol ---------- */
+/* o selo dele: aparece onde houver uma travessia grátis esperando, e só ali */
+.luzinha{display:inline-block;width:26px;height:22px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 11' shape-rendering='crispEdges'><rect x='0' y='0' width='1' height='1' fill='%23ffc53d'/><rect x='5' y='0' width='3' height='1' fill='%2310222a'/><rect x='12' y='0' width='1' height='1' fill='%23ffc53d'/><rect x='1' y='1' width='1' height='1' fill='%23ffc53d'/><rect x='4' y='1' width='1' height='1' fill='%2310222a'/><rect x='5' y='1' width='3' height='1' fill='%23ffc53d'/><rect x='8' y='1' width='1' height='1' fill='%2310222a'/><rect x='11' y='1' width='1' height='1' fill='%23ffc53d'/><rect x='3' y='2' width='1' height='1' fill='%2310222a'/><rect x='4' y='2' width='5' height='1' fill='%23ffc53d'/><rect x='9' y='2' width='1' height='1' fill='%2310222a'/><rect x='0' y='3' width='2' height='1' fill='%23ffc53d'/><rect x='3' y='3' width='1' height='1' fill='%2310222a'/><rect x='4' y='3' width='5' height='1' fill='%23fff6cf'/><rect x='9' y='3' width='1' height='1' fill='%2310222a'/><rect x='11' y='3' width='2' height='1' fill='%23ffc53d'/><rect x='3' y='4' width='1' height='1' fill='%2310222a'/><rect x='4' y='4' width='5' height='1' fill='%23fff6cf'/><rect x='9' y='4' width='1' height='1' fill='%2310222a'/><rect x='1' y='5' width='1' height='1' fill='%23ffc53d'/><rect x='3' y='5' width='7' height='1' fill='%2310222a'/><rect x='11' y='5' width='1' height='1' fill='%23ffc53d'/><rect x='0' y='6' width='1' height='1' fill='%23ffc53d'/><rect x='4' y='6' width='1' height='1' fill='%2310222a'/><rect x='5' y='6' width='1' height='1' fill='%23efe6cf'/><rect x='6' y='6' width='1' height='1' fill='%23ff6b57'/><rect x='7' y='6' width='1' height='1' fill='%23efe6cf'/><rect x='8' y='6' width='1' height='1' fill='%2310222a'/><rect x='12' y='6' width='1' height='1' fill='%23ffc53d'/><rect x='4' y='7' width='1' height='1' fill='%2310222a'/><rect x='5' y='7' width='1' height='1' fill='%23efe6cf'/><rect x='6' y='7' width='1' height='1' fill='%234da6ff'/><rect x='7' y='7' width='1' height='1' fill='%23efe6cf'/><rect x='8' y='7' width='1' height='1' fill='%2310222a'/><rect x='4' y='8' width='1' height='1' fill='%2310222a'/><rect x='5' y='8' width='1' height='1' fill='%23efe6cf'/><rect x='6' y='8' width='1' height='1' fill='%2334d399'/><rect x='7' y='8' width='1' height='1' fill='%23efe6cf'/><rect x='8' y='8' width='1' height='1' fill='%2310222a'/><rect x='3' y='9' width='2' height='1' fill='%2310222a'/><rect x='5' y='9' width='1' height='1' fill='%23efe6cf'/><rect x='6' y='9' width='1' height='1' fill='%23ffc53d'/><rect x='7' y='9' width='1' height='1' fill='%23efe6cf'/><rect x='8' y='9' width='2' height='1' fill='%2310222a'/><rect x='3' y='10' width='7' height='1' fill='%2310222a'/></svg>") center/100% 100% no-repeat;image-rendering:pixelated;vertical-align:-5px;margin-right:7px}
+
+/* ---------- No mapa ---------- */
+#mapav .rota.loja{--rc:#ffdf8a;background:#4a3b1d}
+#mapav .rota.loja[aria-pressed=true]{background:#6b5426}
+#mapav .rota.ponte{--rc:#5ff0e4;background:#173f49}
+#mapav .rota.ponte[aria-pressed=true]{background:#1d606b}
+.rota.ponte small{color:var(--ink)}
+#mapav .rota.ponte.presente{--rc:#ffd873;background:linear-gradient(115deg,#6a5524 0 34%,#2c5a55 34% 58%,#1d4f57 58%)}
+.mpr small .luzinha{width:19.5px;height:16.5px;vertical-align:-3px;margin-right:5px}
+.mpr small.presente{color:var(--chips)}
+/* o preço das próximas vem junto, sem disputar com o presente. Se não couber, desce inteiro */
+.mpr small.presente span{color:var(--ink);white-space:nowrap}
+#mapav .mpr>button{flex:none}   /* a frase é que se ajeita, não o botão */
+/* o texto da obra tem mais do que uma linha: o painel cresce com ele, e o número fica em destaque */
+.mpr small b{display:inline;font:inherit;color:var(--chips)}
+/* durante uma cena só existe a cena */
+.mtopo,#mapav .mvai{transition:opacity .25s}
+#mapav.cinema .mtopo,#mapav.cinema .mvai{opacity:0;pointer-events:none}
+#mapav.cinema .mtopo>*{pointer-events:none}
+/* o painel do Farol tem três botões: cabem numa linha cada, até em 320 */
+#mapav .mpl.tres button{padding-inline:2px;font-size:clamp(18px,5.6vw,21px);white-space:nowrap}
+.mlegenda{position:absolute;left:0;right:0;bottom:0;max-width:470px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:12px 16px max(16px,env(safe-area-inset-bottom));pointer-events:none;background:rgba(6,17,19,.82);border-top:4px solid var(--line);font-size:21px;line-height:1.15;text-wrap:balance;animation:mlegenda .3s ease-out}
+.mlegenda[hidden]{display:none}
+.mlegenda .bob{width:58px;height:58px}
+@keyframes mlegenda{from{opacity:0;transform:translateY(12px)}}
+
+/* ---------- As três relíquias da ponte ---------- */
+/* A tela inteira é o rio visto da ponte: a vista em cima, a água por baixo das cartas e a luz do Farol atravessando pela esquerda */
+#premiov.daPonte{background:#103f4c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 32' shape-rendering='crispEdges'%3E%3Cpath fill='%23154f5e' d='M3 4h7v1H3zM22 2h5v1h-5zM36 8h8v1h-8zM12 13h6v1h-6zM29 17h9v1h-9zM2 21h5v1H2zM19 25h7v1h-7zM40 28h6v1h-6z'/%3E%3Cpath fill='%231c6071' d='M5 5h3v1H5zM38 9h3v1h-3zM31 18h4v1h-4zM21 26h2v1h-2z'/%3E%3C/svg%3E") 50% 0/96px 64px;animation:psobe .2s ease-out}
+#premiov.daPonte::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(114deg,rgba(255,206,92,.17) 0 14%,rgba(255,206,92,.08) 14% 30%,transparent 30%)}
+#premiov.daPonte>*{position:relative}
+#premiov.daPonte.desce{animation:pdesce .2s ease-in forwards;pointer-events:none}
+@keyframes psobe{from{transform:translateY(8%);opacity:0}}
+@keyframes pdesce{to{transform:translateY(8%);opacity:0}}
+.daPonte .sv{padding-top:env(safe-area-inset-top)}
+.vista{--bob:84px;position:relative;height:122px;overflow:hidden}
+.sv>.vista{max-width:none;margin:0 -12px}
+.vista canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}
+.vista .bob{position:absolute;left:10px;bottom:33px;width:var(--bob);height:var(--bob)}
+.vista .say{position:absolute;left:calc(var(--bob) + 27px);right:12px;top:12px;margin:0;padding:7px 10px;font-size:18px;line-height:1.15}
+/* a placa pende da ponte por duas cordas. Madeira velha: cantos comidos, emendas e um prego de cada lado */
+.placa{position:relative;z-index:2;display:grid;justify-content:center;margin:-13px auto 11px;font:400 22px/1 var(--font)}
+.placa .tabua{position:relative;display:flex;align-items:baseline;gap:10px;padding:8px 22px 9px;color:#ffe7b0;background:#614632 repeating-linear-gradient(90deg,transparent 0 47px,rgba(0,0,0,.3) 47px 49px);box-shadow:inset 0 0 0 3px #281a13,inset 0 6px 0 rgba(255,231,176,.2),inset 0 -7px 0 rgba(0,0,0,.24);clip-path:polygon(0 6px,3px 6px,3px 3px,9px 3px,9px 0,calc(100% - 14px) 0,calc(100% - 14px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 9px,100% 9px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 8px) calc(100% - 3px),calc(100% - 8px) 100%,17px 100%,17px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 11px),0 calc(100% - 11px))}
+.placa .tabua::before,.placa .tabua::after{content:'';position:absolute;top:50%;width:5px;height:5px;margin-top:-2px;background:#281a13;box-shadow:inset 1px 1px 0 #a88c6a}
+.placa .tabua::before{left:9px}.placa .tabua::after{right:9px}
+.placa b{font-weight:400}
+.placa span span{font-size:19px;color:var(--chips)}
+.placa>i{position:absolute;bottom:calc(100% - 4px);width:4px;height:15px;background:repeating-linear-gradient(0deg,#d8b678 0 2px,#8a6a3a 2px 4px);box-shadow:-1px 0 0 var(--line),1px 0 0 var(--line)}
+.placa>i:first-child{left:calc(50% - 88px)}.placa>i:last-child{left:calc(50% + 84px)}
+.daPonte .shelf{margin-top:0}
+.daPonte .card{min-height:0;padding-top:10px}
+.daPonte .meus{margin-top:12px}
+.daPonte .minhas.escolhe .rel{outline:3px solid var(--chips);outline-offset:-3px}
+#premiov .minhas.escolhe .rel.vaiEmbora{outline-color:#ff8a78;background:#4a2326}
+#premiov .minhas.escolhe .rel.vaiEmbora svg{opacity:.5}
+/* a barra é a margem do rio: uma corda no lugar da borda */
+.daPonte .sbar{border-top:0;padding-top:17px;box-shadow:none}
+.daPonte .sbar::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(118deg,#d8b678 0 5px,#ab8a55 5px 8px,#6d5230 8px 10px);border:solid var(--line);border-width:3px 0}
+.daPonte .sbar p.nota{margin:0;font-size:17px;line-height:1.15;color:#d3e2e0}
+/* quem sai e quem entra, lado a lado: ninguém perde uma relíquia sem saber qual */
+.quemSai{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:7px}
+.quemSai>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:8px;row-gap:3px;padding:6px 8px 7px;background:var(--bg);border:3px solid var(--line);line-height:1.05}
+.quemSai small{grid-column:1/-1;font-size:17px;color:#7df0c2}
+/* o resultado do exemplo sem a caixa: só na tela mais baixa */
+.daPonte .exd.mini{display:none;font-size:16px;line-height:1;padding:0 5px;border-width:0}
+.quemSai small .exd.mini{float:right}
+.quemSai .perde{border-color:#8b3f38}
+.quemSai .perde small{color:#ff8a78}
+.quemSai .perde .art{opacity:.6}
+.daPonte.trocando .acts .main{padding:0 5px;font-size:17px;white-space:nowrap}
+.quemSai b{font-weight:400;font-size:20px}
+.quemSai p{grid-column:1/-1;margin:0;font-size:16px;color:#d3e2e0}
+.quemSai p em{font-style:normal}
+.quemSai>i{align-self:center;font-style:normal;font-size:22px;color:var(--mute)}
+/* o preço, com o que sobra em cada caminho. Fica junto do botão: ninguém confirma sem ver */
+.preco{display:grid;gap:6px;padding:7px 9px 8px;background:var(--bg);border:3px solid var(--line)}
+.preco p{margin:0;font-size:17px;line-height:1.1;color:#d3e2e0;text-align:center}
+.preco p b{font-weight:400;color:#ff9c84}
+.preco div{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.preco div span{display:flex;align-items:baseline;justify-content:center;gap:6px;min-width:0;padding:3px 4px 4px;font-size:19px;line-height:1;background:#173a50;color:#8fd3ff;white-space:nowrap}
+.preco div span.elite{background:#4d2c35;color:#ff9c84}
+.preco i{font-style:normal;color:var(--mute)}
+.preco em{font-style:normal;font-size:25px;color:var(--ink)}
+.preco .pouco em{color:#ff8a78}
+/* de presente: a mesma caixa, na luz do Farol */
+.preco.gratis{border-color:#c98a1c;background:linear-gradient(115deg,rgba(255,216,115,.24) 0 30%,rgba(255,216,115,.1) 30% 52%,transparent 52%),var(--bg)}
+.preco.gratis p{color:var(--ink)}
+.preco.gratis p b{color:#ffe08a}
+.preco.gratis .dono{color:var(--chips);font-size:20px;line-height:1.1}
+.preco.gratis .linha{display:block}
+.preco.gratis .pq{display:none}
+.trocando .preco.gratis .lg{display:none}   /* na troca, o espaço é de quem sai e de quem entra */
+.trocando .preco.gratis .pq,.trocando .preco.gratis .linha{display:inline}
+.preco.gratis p>.luzinha.pq{display:none}
+/* onde falta altura, a troca (e, na tela menor, qualquer escolha) fica com uma linha só: o selo e o que a pessoa ganha */
+@media(max-height:860px){.trocando .preco.gratis .dono{display:none}.trocando .preco.gratis p>.luzinha.pq{display:inline-block}}
+@media(max-height:600px){.escolheu .preco.gratis .dono{display:none}.escolheu .preco.gratis p>.luzinha.pq{display:inline-block}}
+/* só para leitor de tela */
+.soFala{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-height:780px){.vista{height:152px}.vista .bob{bottom:47px}.vista .say{top:16px}}
+@media(max-height:700px){
+ /* tela baixa: do exemplo fica o resultado, numa linha */
+ .daPonte .ex{padding:3px 5px 3px 8px}
+ .daPonte .exr,.daPonte .ex .exw{display:none}
+ .daPonte .exd{padding:0 5px;font-size:16px;border-width:0}
+ .vista{--bob:66px;height:96px}
+ .preco.gratis .lg{display:none}   /* tela baixa: a mesma notícia em duas linhas */
+ .preco.gratis .pq,.preco.gratis .linha{display:inline}
+ .preco.gratis .dono{font-size:18px;line-height:1}
+ .preco.gratis p .luzinha{width:19.5px;height:16.5px;vertical-align:-3px;margin-right:5px}
+ .vista .bob{bottom:32px}
+ .vista .say{top:7px;font-size:17px;padding:5px 9px}
+ .placa{margin-bottom:9px}
+ .daPonte .meus{margin-top:9px}
+}
+@media(max-height:660px){   /* cabe até a relíquia de texto mais comprido, sem rolar */
+ .vista{height:88px}
+ .daPonte .sbar .in{gap:7px}
+ .quemSai>div{padding:4px 7px 5px;row-gap:2px}
+ .quemSai p{font-size:15px;line-height:1}
+}
+@media(max-height:600px){
+ .daPonte .ex{display:none}
+ .daPonte .exd.mini{display:inline-block}
+ .vista{--bob:56px;height:84px}
+ .placa{font-size:20px;margin:-14px auto 8px}
+ .placa .tabua{padding:6px 20px 7px}
+ .placa span span{font-size:18px}
+ .daPonte .meus{margin-top:7px}
+ .daPonte .sbar{padding-top:15px}
+ .preco{padding:5px 7px 6px;gap:4px}
+ .preco.gratis{gap:3px;padding-bottom:5px}
+ .preco p{font-size:16px}
+ .quemSai>div{padding:3px 7px 4px;row-gap:1px}
+ .quemSai .art{--cx:28px!important}
+}
+/* no celular mais estreito o nome mais comprido (Última chance) cabe numa linha, e as três cartas ficam da mesma altura */
+@media(max-width:350px){.daPonte .card .nm{font-size:17px;letter-spacing:-.4px;white-space:nowrap}.quemSai{gap:5px}.quemSai>div{padding-inline:6px}.quemSai b{font-size:17px;letter-spacing:-.3px}}
+/* celular deitado: as cartas de um lado, a decisão do outro, e nada precisa rolar */
+@media(max-height:450px){
+ .vista,.placa>i{display:none}
+ .placa{margin-top:10px}
+}
+@media(max-height:450px) and (min-width:560px){
+ #premiov.daPonte{flex-direction:row}
+ .daPonte .sv{flex:1 1 56%}
+ .daPonte .sbar{flex:0 0 44%;display:grid;align-content:center;padding:10px 14px 10px 20px}
+ .daPonte .sbar::before{right:auto;bottom:0;width:5px;height:auto;border-width:0 3px;background:repeating-linear-gradient(28deg,#d8b678 0 5px,#ab8a55 5px 8px,#6d5230 8px 10px)}
+}
+
+/* ---------- O fim da aventura ---------- */
+/* o que a aventura deu pra torre, bem ou mal. Uma linha só, no lugar da que já existia */
+.tfim{white-space:nowrap;color:var(--chips)}
+#card .tfim{font-size:clamp(17px,5.1vw,20px)}
+.tfim.presente::before{display:none!important}
+.tfim .luzinha{width:19.5px;height:16.5px;vertical-align:-3px;margin-right:5px}
+.tfim::before{content:'';display:inline-block;width:11px;height:11px;margin:0 5px -1px 2px;background:#7db0dd;border:2px solid var(--line);box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(0,0,0,.25)}
+#vicv .tfimv{margin-top:5px;text-align:center;font-size:19px;line-height:1.1}
+.tfim>span{display:inline-block}
+.tfim b{font-weight:400;font-variant-numeric:tabular-nums}
+.tfim.conta b{color:var(--ink)}
+.tfim.contando b{color:var(--ink)}
+/* a novidade chega com um pulinho, uma vez */
+.tfim.novidade>span{animation:tnova .42s cubic-bezier(.2,1.7,.4,1)}
+@keyframes tnova{0%{transform:scale(.8)}45%{transform:scale(1.12)}100%{transform:none}}
+
+@media (prefers-reduced-motion:reduce){.mlegenda,#premiov.daPonte,#premiov.daPonte.desce{animation:none}}

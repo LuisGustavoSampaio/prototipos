@@ -29,6 +29,7 @@
   //   onde: 'lugar' = vale pra uma fase (muda o dado dela em regioes.js, na memória); 'partida' = vale desde o começo
   //   tipo: 'numero' (min, max, passo), 'escolha' (opcoes), 'lista' (opcoes, max, repete) ou 'niveis' (opcoes, max)
   //   poe(S, valor): como o valor entra na partida (só pra onde: 'partida'). naFase(S, valor): depois que a fase isolada foi montada
+  const PRECO = M.REGIOES[0].nos.ponte.custo;
   const nomes = (o, k = 'name') => Object.fromEntries(Object.entries(o).map(([id, v]) => [id, v[k]]));
   const PARAMS = [
     { id: 'meta', onde: 'lugar', grupo: 'Fase', rotulo: 'Meta de pontos', tipo: 'numero', min: 10, max: 99990, passo: 10 },
@@ -41,6 +42,8 @@
     { id: 'reliquias', onde: 'partida', grupo: 'Build', rotulo: 'Relíquias', tipo: 'lista', opcoes: nomes(C.RELICS), max: C.CONFIG.maxRelics, original: [], poe: (S, v) => { S.relics = v.map(id => ({ id, x: 0 })); } },
     { id: 'itens', onde: 'partida', grupo: 'Build', rotulo: 'Consumíveis', tipo: 'lista', opcoes: nomes(C.ITEMS), max: C.CONFIG.bagSize, repete: true, original: [], poe: (S, v) => { S.items = v.slice(); S.uses = v.map(() => C.CONFIG.itemUses); } },
     { id: 'niveis', onde: 'partida', grupo: 'Build', rotulo: 'Melhorias de jogada', tipo: 'niveis', opcoes: nomes(C.PLAYS), max: 9, original: {}, poe: (S, v) => { for (const k in v) S.levels[k] = v[k]; } },
+    // só aparece com a luz do Farol acesa. O preço de verdade é o `custo` da ponte, em regioes.js
+    { id: 'ponte', onde: 'partida', grupo: 'Partida', rotulo: 'Peças que a ponte leva', tipo: 'numero', min: 0, max: 12, passo: 1, original: PRECO, poe: (S, v) => { if (v !== PRECO) S.precoDaPonte = v; } },
     // por último, pra somar com o que veio antes. Não depende do que a pessoa já ganhou no jogo
     { id: 'broche', onde: 'partida', grupo: 'Partida', rotulo: 'Broche', tipo: 'escolha', opcoes: { '': 'Nenhum', ...nomes(B.BROCHES, 'nome') }, original: '', poe: (S, v) => { B.veste(S, v); } },
   ];
@@ -69,7 +72,7 @@
     const o = {}; for (const k in p.opcoes) { const n = Math.round(+(v[k] || 1)); if (n > 1) o[k] = Math.min(p.max, n); } return o;
   }
   // Duas configurações com a mesma assinatura são o mesmo experimento, tenham o nome que tiverem
-  const assinatura = c => { const { id, nome, nota, ...r } = nova(c); if (r.modo === 'fase') { r.fases = r.fases[r.lugar] ? { [r.lugar]: r.fases[r.lugar] } : {}; r.rota = r.premio = ''; if (r.lugar !== 'chefe') r.chefe = ''; } return JSON.stringify(r); };
+  const assinatura = c => { const { id, nome, nota, ...r } = nova(c); if (r.modo === 'fase') { r.fases = r.fases[r.lugar] ? { [r.lugar]: r.fases[r.lugar] } : {}; r.rota = r.premio = ''; r.ponte = PRECO; if (r.lugar !== 'chefe') r.chefe = ''; } return JSON.stringify(r); };
 
   // ==================== Trocar os valores do jogo ====================
   let valendo = null;
@@ -93,6 +96,13 @@
       // a primeira mão segue a mesma regra das outras: sem encaixe e sem item que salve, a fase já está perdida
       if (S.status === 'play' && !C.anyFits(S) && !C.escapes(S)) { S.status = 'lost'; S.lostReason = 'espaco'; } }
     return S;
+  }
+  // Uma aventura parada na margem do segundo rio, com a luz do Farol acesa. As duas fases são vencidas de verdade (uma linha cada), então a loja,
+  // a ponte e as peças que ainda vêm são as da semente. por: 'normal' ou 'elite'   o: { moedas, reliquias }
+  function naMargem(c, semente, por = 'normal', o = {}) {
+    const S = monta({ ...c, modo: 'aventura' }, semente); S.luz = 1;
+    const vence = id => { M.entra(S, id); S.board.fill(-1); S.pid.fill(0); for (let k = 1; k < S.n; k++) { S.board[(S.n - 1) * S.n + k] = k % S.numColors; S.pid[(S.n - 1) * S.n + k] = 900 + k; } S.hand = [{ s: 'm1', c: 1 }, null, null]; S.score = S.target - 1; C.place(S, 0, S.n - 1, 0); S.mapa.travessia = null; };
+    vence('primeira'); M.entra(S, 'loja1'); M.sai(S); vence(por); if (o.moedas != null) S.coins = o.moedas; if (o.reliquias) S.relics = o.reliquias.map(id => ({ id, x: 0 })); return S;
   }
   // Os valores que valem em cada lugar, já com a dificuldade e o chefe: { meta, pecas, premio, extra, chefe }
   function valores(c, semente = 1) { return com(c, () => { const de = [0, 1].map(r => { const S = monta({ ...c, modo: 'aventura' }, semente); return r ? naMina(S) : S; }), out = {}; for (const l in LUGARES) { const F = M.ficha(de[ONDE[l]], l); out[l] = { meta: F.meta, pecas: F.pecas, premio: F.premio, extra: F.extra, chefe: F.chefe || null }; } return out; }); }
@@ -126,6 +136,6 @@
   const COM_BROCHE = B.ORDEM.map(id => nova({ id: 'br-' + id, nome: 'Broche ' + B.BROCHES[id].nome, nota: B.detalhe(id), modo: 'aventura', broche: id }));
   const AVENTURA = [nova({ id: 'aventura', nome: 'Aventura', nota: 'O caminho inteiro. As cartas novas podem aparecer nas lojas do Bob.', modo: 'aventura' })];
 
-  const Regras = { PARAMS, LUGARES, PRONTAS, SOLO, COM_BROCHE, AVENTURA, nova, limpa, assinatura, aplica, restaura, com, monta, valores, semente, buildAleatoria, get valendo() { return valendo; } };
+  const Regras = { PARAMS, LUGARES, PRONTAS, SOLO, COM_BROCHE, AVENTURA, nova, limpa, assinatura, aplica, restaura, com, monta, naMargem, valores, semente, buildAleatoria, get valendo() { return valendo; } };
   if (node) module.exports = Regras; else (root.Lab = root.Lab || {}).Regras = Regras;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
