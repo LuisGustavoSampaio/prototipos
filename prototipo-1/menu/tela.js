@@ -38,15 +38,18 @@
     // Segurar pra confirmar. O dedo que desce num botão fica preso a ele: o navegador não avisa quando ele sai. Por isso quem decide é a posição do dedo, a
     // cada movimento. Sair do botão, soltar, outro dedo, fechar a folha, trocar de aba ou de aplicativo: tudo isso zera, e só um toque novo recomeça
     function segura(b, f) {
-      const fio = new AbortController(), o = { signal: fio.signal, capture: true }; let raf = 0, antes = 0, k = 0, soou = 0, id = null; const pinta = v => b.style.setProperty('--cheio', v);
+      const fio = new AbortController(), o = { signal: fio.signal, capture: true }, dedos = new Set(); let raf = 0, antes = 0, k = 0, soou = 0, id = null; const pinta = v => b.style.setProperty('--cheio', v);
       const para = () => { if (raf) cancelAnimationFrame(raf); raf = 0; id = null; k = 0; b.classList.remove('enchendo'); pinta(0); }, dentro = e => { const r = b.getBoundingClientRect(); return e.clientX >= r.left - 4 && e.clientX <= r.right + 4 && e.clientY >= r.top - 4 && e.clientY <= r.bottom + 4; };
       // o tempo é somado quadro a quadro: se o aparelho congelar no meio, a volta dele não vale como tempo segurando
       const anda = t => { raf = 0; if (!b.isConnected || document.hidden || indo) return para(); k = Math.min(1, k + (antes ? Math.min(50, t - antes) : 16) / SEGURA); antes = t; pinta(k); if (k - soou > .14) { soou = k; J.som('meEnche', { k }); J.vibra(5); } if (k < 1) { raf = requestAnimationFrame(anda); return; } para(); J.vibra([12, 30, 20]); f(); };
       const comeca = quem => { if (raf || agora() < travado || indo) return; id = quem; antes = k = soou = 0; b.classList.add('enchendo'); raf = requestAnimationFrame(anda); };
-      b.addEventListener('pointerdown', e => { if (e.button > 0) return; if (raf) return para(); comeca(e.pointerId); }, { signal: fio.signal });
-      document.addEventListener('pointermove', e => { if (raf && e.pointerId === id && !dentro(e)) para(); }, o); document.addEventListener('pointerdown', e => { if (raf && e.pointerId !== id) para(); }, o); for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, e => { if (raf && e.pointerId === id) para(); }, o);
+      // só começa com um dedo sozinho na tela. O segundo cancela, e nada recomeça enquanto algum dos dois continuar encostado
+      b.addEventListener('pointerdown', e => { if (e.button > 0 || !e.isPrimary || dedos.size !== 1) return; comeca(e.pointerId); }, { signal: fio.signal });
+      document.addEventListener('pointermove', e => { if (raf && e.pointerId === id && !dentro(e)) para(); }, o); document.addEventListener('pointerdown', e => { dedos.add(e.pointerId); if (dedos.size > 1 || raf) para(); }, o); for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, e => { dedos.delete(e.pointerId); if (raf && e.pointerId === id) para(); }, o);
       b.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); comeca('tecla'); } }, { signal: fio.signal }); for (const n of ['keyup', 'blur']) b.addEventListener(n, () => { if (id === 'tecla') para(); }, { signal: fio.signal });
-      root.addEventListener('blur', e => { if (e.target === root) para(); }, { signal: fio.signal }); root.addEventListener('pagehide', para, o); document.addEventListener('visibilitychange', () => { if (document.hidden) para(); }, o); return () => { para(); fio.abort(); };
+      const larga = () => { dedos.clear(); para(); }; let largura = innerWidth; root.addEventListener('blur', e => { if (e.target === root) larga(); }, { signal: fio.signal }); root.addEventListener('pagehide', larga, o); document.addEventListener('visibilitychange', () => { if (document.hidden) larga(); }, o);
+      root.addEventListener('resize', () => { if (innerWidth !== largura) { largura = innerWidth; para(); } }, o);   // virou o aparelho: o botão saiu de baixo do dedo
+      return () => { para(); fio.abort(); };
     }
 
     // ==================== Voltar ====================

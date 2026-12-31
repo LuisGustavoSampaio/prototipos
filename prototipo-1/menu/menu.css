@@ -68,6 +68,7 @@
 #menuv .ofEstante.regioes{padding:6px 4px}#menuv .regioes .ofLugar{place-items:center;padding:0!important}#menuv .regioes .ofLugar::after{display:none}#menuv .regioes .ofLugar .px{box-shadow:0 0 0 var(--p) #ffd9a0,0 0 0 calc(var(--p)*2.5) #74402a,0 0 0 calc(var(--p)*3) #0b1416}#menuv .regioes .ofLugar.falta .px{opacity:1}#menuv .regioes .ofLugar.on::before{inset:0}#menuv .regioes .ofLugar b{position:absolute;inset:0;display:grid;place-items:center;z-index:1;font-weight:400;font-size:34px;color:#8fb0ad}
 /* os recordes são plaquinhas */
 #menuv .ofEstante.numeros{gap:8px;padding:10px 12px 12px;grid-template-columns:1fr 1fr}#menuv .ofPlaca{display:flex;align-items:center;justify-content:center;gap:10px;min-height:clamp(54px,8.6vh,78px);padding:6px 8px;background:#5a2f1f;box-shadow:inset 0 0 0 var(--p) #9a5a34,0 0 0 var(--p) #0b1416;text-align:center}#menuv .ofPlaca b{display:block;font-weight:400;font-size:25px;line-height:1;color:#fff0d2}#menuv .ofPlaca small{display:block;margin-top:3px;font-size:17px;line-height:1;color:#d9b48c}
+#menuv .ofPlaca .mais{color:#d9b48c;font-size:16px;line-height:1;margin-top:2px;white-space:nowrap}
 #menuv .ofPlacar{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);background:#17343a;box-shadow:0 0 0 var(--p) #0b1416;padding:7px 0 8px;text-align:center}#menuv .ofPlacar small{display:block;font-size:17px;line-height:1;color:var(--fraca)}#menuv .ofPlacar b{display:block;margin-top:4px;font-weight:400;font-size:20px;line-height:1}
 /* as gavetas, no alcance do polegar. A da vez está puxada pra fora */
 #menuv .ofGavetas{display:flex;gap:2px;padding:4px 4px calc(env(safe-area-inset-bottom) + 6px);background:#2a1410;border-top:var(--p) solid #0b1416}
@@ -98,7 +99,20 @@
 /* com o menu aberto, os pedacinhos que voam (o canvas de efeitos do jogo) passam por cima dele */
 body.noMenu #fxc{z-index:64}
 /* nos cartões do jogo: a seta de volta pro menu, e os dois botões do pé das Opções */
-#card .ctopo{display:flex;align-items:center;gap:12px;margin-bottom:12px}#card .ctopo h2{margin:0;flex:1;font-size:clamp(31px,9.6vw,43px)}#card .cvolta{flex:none;width:48px;min-height:44px;padding:0;display:grid;place-items:center}
+#card .ctopo{display:flex;align-items:center;gap:10px;margin-bottom:12px}#card .ctopo h2{margin:0;flex:1;font-size:clamp(28px,8.6vw,38px);white-space:nowrap}#card .cvolta{flex:none;width:48px;min-height:44px;padding:0;display:grid;place-items:center}
 #card .pe.com{grid-template-columns:.62fr 1.38fr;gap:10px}#card .pe.com button{padding:0 8px}
 /* o convite pode vir antes do mapa ficar pronto: enquanto isso, o fundo é o de sempre */
 #modal.semMapa{background:var(--bg) repeating-conic-gradient(var(--bg) 0 25%,var(--bg2) 0 50%) 0 0/32px 32px}
+/* o convite pra aula, na tela única de preparação. Na primeira visita ele é grande e mostra o que é: levar a peça que falta até o lugar */
+#card .caula{display:flex;align-items:center;justify-content:center;gap:16px;width:100%;margin:0}#card .caula b{font-weight:400}
+#card .caula.grande{min-height:92px;padding:8px 14px;margin:0 0 16px;justify-content:flex-start;text-align:left;background:#1d6b57;color:#f1fff8;box-shadow:inset 3px 3px 0 #46b894,inset -3px -3px 0 #124638,0 4px 0 var(--line)}#card .caula.grande b{display:block;font-size:27px;line-height:1.05}#card .caula.grande small{display:block;margin-top:3px;font-size:18px;line-height:1.05;color:#bfe9d8}
+#card .caula .cena{position:relative;flex:none;height:76px;display:flex;align-items:flex-end}#card .caula img{display:block;image-rendering:pixelated}#card .caula .mao{position:absolute;left:33px;bottom:-21px;transform:translateY(-36px);animation:convida 2.6s steps(12) infinite}
+@keyframes convida{0%,18%{transform:translateY(-40px)}45%,80%{transform:none}92%,100%{transform:translateY(-40px)}}
+@media (prefers-reduced-motion:reduce){#card .caula .mao{animation:none}}
+/* celular pequeno: a tela inteira cabe, com o Começar à vista */
+@media (max-width:350px){#card:has(.ctopo){padding:16px}#card .ctopo h2{font-size:26px}}
+@media (max-height:640px){#card:has(.ctopo){padding-top:14px;padding-bottom:16px}#card .ctopo{margin-bottom:8px}#card .ctopo~.bobrow{margin-bottom:10px}#card .ctopo~.bobrow .bob{width:72px;height:72px}#card .ctopo~.bobrow .say{margin-bottom:16px;font-size:18px;line-height:1.2}#card .caula.grande{min-height:74px;padding:5px 10px;gap:10px;margin-bottom:10px}#card .caula.grande b{font-size:24px}#card .caula.grande small{font-size:17px}#card .caula .cena{zoom:.8}#card .ctopo~h3{margin:0 0 4px}#card .ctopo~.small{margin-bottom:8px}#card .ctopo~.acts{margin-top:0}}
+/* o pé que fica à vista encosta na borda do cartão, seja qual for a folga dele */
+@media (max-height:640px){#card:has(.ctopo) .acts.gruda{bottom:-16px;margin-bottom:-16px}}@media (max-width:350px){#card:has(.ctopo) .acts.gruda{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}}
+@media (max-height:600px){#menuv .ofPlaca:has(.mais){padding:2px 4px}#menuv .ofPlaca:has(.mais) b{font-size:19px}#menuv .ofPlaca .mais{font-size:15px;margin-top:0}}
+@media (max-height:600px){#menuv .ofEstante.numeros:has(.mais){gap:4px}#menuv .ofEstante.numeros:has(.mais) .ofPlaca{min-height:42px;padding:2px 4px}#menuv .ofEstante.numeros .ofPlaca:has(.mais){min-height:57px}}

@@ -62,7 +62,7 @@ async function joga(P, o) {
     if (o.sorte() < o.recarrega && await onde(P) === 'reflexao') { const A = semSaudar(await estado(P)); R.recargas++; await P.recarrega(); await P.espera('window.gameDebug && gameDebug.estado() && document.querySelector("#hand .mini") && Jogo.onde() === "reflexao"', 'a fase de volta', 12000); igual(semSaudar(await estado(P)), A, 'recarregar não muda a partida'); igual(await desenho(P), []); }
   }
 }
-module.exports = { joga, decide, estado, onde, DICAS, fora, desenho };
+module.exports = { joga, solta, decide, estado, onde, DICAS, fora, desenho };
 
 if (require.main === module) (async () => {
   const quantas = +process.argv[2] || 2, perfil = process.argv[3] || 'intermediario', de = +process.env.SEMENTE || 1, TAM = [[320, 568], [390, 844], [360, 640], [430, 932], [375, 667]], nav = await abre(raiz); if (!nav) return console.log('Pulados: precisa do Edge ou do Chrome, e do Node 22 ou mais novo.'); let ok = 0;
