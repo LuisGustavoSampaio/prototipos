@@ -40,6 +40,7 @@
     leftoverCap: 3,                             // +1 moeda por peça que sobrou, até este limite
     interestCap: 5,                             // juros: +1 a cada 5 moedas guardadas, até este limite
     maxRelics: 5,
+    catalogo: 2,                                // qual catálogo de relíquias está valendo (RELICS, `desde`)
     shopSize: 3,
     rerollBase: 3,                              // atualizar a loja custa 3, depois 6, 9... na mesma loja
     rerollStep: 3,
@@ -67,15 +68,22 @@
     epica: { name: 'Épica', weight: 14 },
     lendaria: { name: 'Lendária', weight: 2 },
   };
+  // Quanto cada uma destas dá. É o único lugar com o número: a regra, a carta, a prévia, a loja e a aula leem daqui
+  const VALOR = { prumo: 2, pedreiro: 50, argamassa: 80, esquadro: 5, andaime: 10 };
+  // desde: em que versão do catálogo ela entrou (sem nada, na primeira)   tranca: só aparece depois do desafio dela (DESAFIOS)
   // type: o tipo do bônus (a loja mostra o valor, em FACE no index.html). fx (abaixo): o que a relíquia soma numa jogada que limpa linha.
   const RELICS = {
-    prumo: { name: 'Prumo', desc: '+4 Mult sempre que você fecha linha.', price: 5, type: 'Mult', rarity: 'comum' },
-    pedreiro: { name: 'Pedreiro', desc: '+50 Fichas sempre que você fecha linha.', price: 4, type: 'Fichas', rarity: 'comum' },
+    prumo: { name: 'Prumo', desc: '+' + VALOR.prumo + ' Mult sempre que você fecha linha.', price: 5, type: 'Mult', rarity: 'comum' },
+    pedreiro: { name: 'Pedreiro', desc: '+' + VALOR.pedreiro + ' Fichas sempre que você fecha linha.', price: 4, type: 'Fichas', rarity: 'comum' },
     juros: { name: 'Juros altos', desc: 'Juros dobram: +2 moedas a cada 5 guardadas (até 10).', price: 4, type: 'Moedas', rarity: 'comum' },
+    argamassa: { name: 'Argamassa', desc: '+' + VALOR.argamassa + ' Fichas por linha a mais na mesma limpeza.', price: 4, type: 'Fichas', rarity: 'comum', desde: 2 },
+    esquadro: { name: 'Esquadro', desc: '+' + VALOR.esquadro + ' Mult ao trocar de direção: uma limpeza deitada depois de uma em pé, ou o contrário.', price: 5, type: 'Mult', rarity: 'comum', desde: 2 },
+    andaime: { name: 'Andaime', desc: '+' + VALOR.andaime + ' Fichas por andar da linha deitada mais alta que você fechar.', price: 4, type: 'Fichas', rarity: 'comum', desde: 2 },
     colecionador: { name: 'Colecionador', desc: '+2 Mult por relíquia que você tem.', price: 6, type: 'Mult', rarity: 'rara' },
     avarento: { name: 'Avarento', desc: '+2 Mult a cada 5 moedas guardadas.', price: 6, type: 'Moedas', rarity: 'rara' },
     domino: { name: 'Dominó', desc: 'Ganha +1 Mult pra sempre a cada combo par: ×2, ×4, ×6...', price: 6, type: 'Cresce', rarity: 'rara' },
     ultima: { name: 'Última chance', desc: '×3 Mult nas peças da última mão da fase.', price: 6, type: '×Mult', rarity: 'rara' },
+    mutirao: { name: 'Mutirão', desc: '2 linhas ou mais juntas: suas relíquias comuns valem uma vez por linha.', price: 6, type: 'Repete', rarity: 'rara', desde: 2, tranca: true },
     // épicas: uma pedra pra cada cor (só aparecem as das cores em jogo)
     rubi: { name: 'Rubi', desc: '×2 Mult se a jogada limpar 3 ou mais blocos vermelhos.', price: 7, type: '×Mult', rarity: 'epica', needsColors: true, color: 0 },
     topazio: { name: 'Topázio', desc: '×2 Mult se a jogada limpar 3 ou mais blocos amarelos.', price: 7, type: '×Mult', rarity: 'epica', needsColors: true, color: 1 },
@@ -111,8 +119,11 @@
 
   const RELIC_FX = {
     fragil: a => { const E = ESTILHACO[a.S.fragil], q = E && (a.S.fragil === 'D' ? a.cacos : a.est.length); return q ? { k: E.k, v: E.v * q } : null; },
-    prumo: () => ({ k: 'mult', v: 4 }),
-    pedreiro: () => ({ k: 'chips', v: 50 }),
+    prumo: () => ({ k: 'mult', v: VALOR.prumo }),
+    pedreiro: () => ({ k: 'chips', v: VALOR.pedreiro }),
+    argamassa: a => a.lines > 1 ? { k: 'chips', v: VALOR.argamassa * (a.lines - 1) } : null,
+    esquadro: a => a.virou ? { k: 'mult', v: VALOR.esquadro } : null,
+    andaime: a => a.rows.length ? { k: 'chips', v: VALOR.andaime * (a.S.n - Math.min(...a.rows)) } : null,   // o andar conta de baixo pra cima, com o tabuleiro ainda como estava antes de cair
     colecionador: a => ({ k: 'mult', v: 2 * a.S.relics.length }),
     domino: a => a.R.x ? { k: 'mult', v: a.R.x } : null,
     avarento: a => { const v = 2 * Math.floor(a.S.coins / 5); return v ? { k: 'mult', v } : null; },
@@ -122,6 +133,25 @@
     avalanche: a => a.queda ? { k: 'xmult', v: 2 } : null,   // dobra só esta etapa, nunca o que já foi somado
     pacto: () => ({ k: 'xmult', v: 2 }),
   };
+
+  // ---------- Desafios ----------
+  // Cada um abre uma relíquia, pra sempre. Um novo é só mais uma linha aqui (e `tranca: true` na relíquia).
+  //   relic: o que ele abre   de: quantas vezes   conta(st): quantas esta etapa vale   texto, pista: o que a Coleção mostra antes de abrir
+  // Quem guarda o progresso da pessoa é desafios.js. A partida leva em S.desafio o que ela já tinha, e a conta acontece dentro da jogada de verdade. Sem
+  // S.desafio (aula, laboratório, robôs) nada conta. S.abertas: as trancadas que já podem aparecer   S.encomenda: a que o Bob vai reservar (encomendaBob)
+  const DESAFIOS = {
+    mutirao: { relic: 'mutirao', de: 3, conta: st => st.lines > 1 ? 1 : 0, texto: 'Elimine 2 ou mais linhas de uma vez em 3 ocasiões.', pista: 'Quem tem relíquias comuns vai gostar muito.' },
+  };
+  // Conta a jogada inteira. Devolve { id: { antes, agora, de, abriu } } do que andou, ou null
+  function contaDesafios(S, steps) {
+    let out = null; if (!S.desafio) return out;
+    for (const id in DESAFIOS) {
+      const D = DESAFIOS[id], q = S.desafio[id]; if (!q) continue; const antes = q.tinha + q.foi, n = antes < D.de ? steps.reduce((a, st) => a + D.conta(st), 0) : 0; if (!n) continue;
+      const agora = Math.min(D.de, antes + n), abriu = agora >= D.de; S.desafio = { ...S.desafio, [id]: { ...q, foi: agora - q.tinha, ...(abriu ? { abriu: 1 } : null) } };
+      if (abriu) { S.abertas = [...new Set([...(S.abertas || []), D.relic])]; if (!hasRelic(S, D.relic)) S.encomenda = D.relic; } (out = out || {})[id] = { antes, agora, de: D.de, abriu };
+    }
+    return out;
+  }
 
   // ---------- Melhorias de jogada (como os planetas do Balatro) ----------
   // Cada nível acima do 1 soma estas Fichas e Mult quando a jogada é desse tipo.
@@ -426,7 +456,7 @@
     o = o || {};
     const seed = o.seed || 1 + Math.floor(Math.random() * 999999);
     const S = {
-      v: 3, seed, rng: (seed * 2654435761) >>> 0,
+      v: 3, catalogo: CONFIG.catalogo, seed, rng: (seed * 2654435761) >>> 0,
       colorsOn: !!o.colorsOn, numColors: o.numColors || 4,
       diff: CONFIG.difficulties[o.diff] ? o.diff : 'normal',
       level: 0, phase: 0, bosses: [], boss: null,
@@ -465,7 +495,7 @@
     S.hand = [];
     S.livre = false;                         // Giro ligado: dá pra girar as peças desta mão
     S.pile = [];
-    S.score = 0; S.combo = 0; S.since = 0;
+    S.score = 0; S.combo = 0; S.since = 0; S.dir = null;   // dir: a direção da última limpeza ('h', 'v' ou null). É a memória do Esquadro
     S.bloco = hasRelic(S, 'recicla') ? 1 : 0;
     S.cristal = null; S.cristais = []; S.quebrados = 0; S.eco = 0; S.armadura = 0; S.venceuPor = null;   // só a mina põe cristais (poeCristais)
     S.status = 'intro'; S.lostReason = null;
@@ -579,6 +609,8 @@
       if (cs.size <= 2) few++;        // Arco-íris: linha com até 2 cores
     }
     st.causa = causa;
+    // uma Cruz não tem direção: não ganha o bônus e apaga a referência. Peça que não limpa nada nem passa por aqui
+    const dir = rows.length && cols.length ? null : rows.length ? 'h' : 'v', virou = !!S.dir && !!dir && dir !== S.dir; S.dir = dir;
     if (S.combo > 0 && S.since >= CONFIG.comboGrace) st.ativou.push('folego');   // sem o Fôlego este combo já tinha acabado
     if (lines > 1 && hasRelic(S, 'recicla') && !S.bloco) st.ativou.push('recicla');
     S.combo++; S.since = 0;
@@ -610,9 +642,16 @@
     }
     S.relics.forEach((R, j) => {
       const fx = RELIC_FX[R.id];
-      const out = fx && fx({ S, R, lines, mono, few, colorOk, lastHand, cleared, b, chain, est: st.est, cacos: st.cacos, queda: causa === 'queda' || causa === 'areia' || causa === 'ombro' });
+      const out = fx && fx({ S, R, rows, virou, lines, mono, few, colorOk, lastHand, cleared, b, chain, est: st.est, cacos: st.cacos, queda: causa === 'queda' || causa === 'areia' || causa === 'ombro' });
       if (out) { parts.push({ t: RELICS[R.id].name, v: out.v, k: out.k, relic: j }); st.fired.push(j); }
     });
+    // Mutirão: com 2 linhas ou mais, o que as comuns deram nesta etapa vale uma vez por linha. Só o número se repete, somado numa parte de cada tipo: nada age de
+    // novo, e a ordem de compra não muda a conta. de: quais relíquias ele repetiu   vezes: quantas vezes cada uma vale no total
+    const mu = lines > 1 ? S.relics.findIndex(x => x.id === 'mutirao') : -1; if (mu >= 0) {
+      const comuns = parts.filter(x => x.relic >= 0 && (x.k === 'chips' || x.k === 'mult') && RELICS[S.relics[x.relic].id].rarity === 'comum');
+      for (const k of ['chips', 'mult']) { const l = comuns.filter(x => x.k === k); if (l.length) parts.push({ t: RELICS.mutirao.name, v: l.reduce((a, x) => a + x.v, 0) * (lines - 1), k, relic: mu, de: l.map(x => x.relic), vezes: lines }); }
+      if (comuns.length) st.fired.push(mu);
+    }
 
     let chips = 0, mult = 0;
     for (const x of parts) {
@@ -849,6 +888,7 @@
     ev.chain = steps.length;
     ev.points = steps.reduce((a, x) => a + x.points, 0);   // total da jogada (todas as etapas, com o Eco)
     ev.eco = steps.reduce((a, x) => a + x.eco, 0);
+    ev.desafio = contaDesafios(S, steps);   // antes de a loja abrir: o que esta jogada liberou já pode aparecer nela
     ev.combo = S.combo; if (steps.length) S.stats.best = Math.max(S.stats.best, ev.points);
     // a conta só fecha aqui, com a jogada inteira resolvida: todas as quedas já caíram e todos os pontos já entraram
     const { nasceu, comboLost, reciclou, newHand, meta, armadura, venceu } = fechaJogada(S, steps, livre);
@@ -884,7 +924,7 @@
 
   // Sorteia as ofertas sem repetir, com peso pela raridade
   function shopItems(S) {
-    const pool = Object.keys(RELICS).filter(id => !hasRelic(S, id) && (S.colorsOn || !RELICS[id].needsColors) && (RELICS[id].color == null || RELICS[id].color < S.numColors));
+    const pool = Object.keys(RELICS).filter(id => !hasRelic(S, id) && (S.colorsOn || !RELICS[id].needsColors) && (RELICS[id].color == null || RELICS[id].color < S.numColors) && (!RELICS[id].tranca || (S.abertas || []).includes(id)) && (RELICS[id].desde || 1) <= (S.cat == null ? CONFIG.catalogo : S.cat));   // cat: só o catálogo daquela versão
     const out = [];
     while (out.length < CONFIG.shopSize && pool.length) {
       // primeiro a raridade (só as que ainda têm relíquia), depois uma relíquia dela
@@ -911,6 +951,19 @@
     S.shop = { items: shopItems(S), ups: upItems(S), rerolls: 0 };
     S.status = 'shop';
   }
+
+  // A encomenda do Bob: a relíquia que um desafio acabou de abrir ganha uma das três ofertas da loja em que a pessoa entra, se der pra comprar ali (moedas e
+  // espaço). Só na primeira vez que entra: loja já vista não muda. Sem condições, ela continua reservada. Se já veio no sorteio, é essa mesmo que vale.
+  // O lugar é o da oferta mais comum, pra nunca tirar uma épica da frente de ninguém, e nenhum sorteio é gasto. Devolve true se pôs
+  function encomendaBob(S) {
+    const id = S.encomenda, L = S.shop; if (!L || L.vista) return false; L.vista = 1; if (!id) return false; if (hasRelic(S, id)) { pegou(S, id); return false; }
+    if (S.coins < RELICS[id].price || S.relics.length >= CONFIG.maxRelics) return false; const peso = x => x ? RARITY[RELICS[x].rarity].weight : 99;
+    if (!L.items.includes(id)) { const k = L.items.reduce((m, x, i) => peso(x) >= peso(L.items[m]) ? i : m, 0); L.items[k] = id; }
+    L.nova = id; pegou(S, id); return true;
+  }
+
+  // Chegou por qualquer caminho (loja, Baú, ponte): a reserva acaba
+  function pegou(S, id) { if (S.encomenda === id) { delete S.encomenda; S.encomendou = [...(S.encomendou || []), id]; } }
 
   function canBuyUp(S, k) {
     const id = S.shop && S.shop.ups && S.shop.ups[k];
@@ -942,7 +995,7 @@
     if (S.status !== 'shop' || !canBuy(S, k)) return false;
     const id = S.shop.items[k];
     S.coins -= RELICS[id].price;
-    S.relics.push({ id, x: 0 });
+    S.relics.push({ id, x: 0 }); pegou(S, id);
     S.shop.items[k] = null;
     return true;
   }
@@ -972,7 +1025,7 @@
     if (S.coins < cost) return false;
     S.coins -= cost;
     S.shop.rerolls++;
-    S.shop.items = shopItems(S);
+    S.shop.items = shopItems(S); delete S.shop.nova;
     S.shop.ups = upItems(S);
     return true;
   }
@@ -996,7 +1049,7 @@
     Mat, prever, rand, shuffle, aParte,
     duasMetas, semArmadura, poeCristais, doBau, sobeNivel, jogadasValidas,
     graca, maoDe, trade, prendeVenda, corDoBloco, poeBloco, blocoFecha, blocoSalva, pintaBloco, ITEMS, TURNS, countItem, hasItem, useItem, usesLeft, nextItem, canBuyItem, buyItem, canSwapItem, swapItem, lineKs, spin, turn, canPaint, paintLine, gaps, canMold, moldLines, moldColor, mold, escapes,
-    CONFIG, BOSSES, RELICS, RARITY, PLAYS, SHAPES, CELLS, DIMS, BAG, ESTILHACO, ehCaco, cartaDe, ALIVIO, quantoAlivia,
+    CONFIG, BOSSES, RELICS, VALOR, DESAFIOS, encomendaBob, pegou, RARITY, PLAYS, SHAPES, CELLS, DIMS, BAG, ESTILHACO, ehCaco, cartaDe, ALIVIO, quantoAlivia,
     ultimoNivel, bodies, Cid,
     newRun, startPhase, clearStep, canPlace, fits, anyFits, preview, place, nextPhase, remaining, comboLeft, fullLines,
     reward, canBuy, buy, sell, canSell, canBuyUp, buyUp, playType, reroll, rerollCost, sellPrice, hasRelic,

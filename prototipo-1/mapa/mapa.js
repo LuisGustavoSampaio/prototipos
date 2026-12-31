@@ -108,12 +108,13 @@
   // Escolher um caminho é entrar nele: daqui em diante a outra ponta da bifurcação está perdida.
   // Devolve a tela que abre, ou null se não dá pra ir
   function entra(S, id) {
-    if (id === aqui(S) && lojaAberta(S)) { S.mapa.dentro = true; return 'loja'; }
+    if (id === aqui(S) && lojaAberta(S)) { if (!(id in S.mapa.fez)) C.encomendaBob(S); S.mapa.dentro = true; return 'loja'; }   // fez: já saiu dela uma vez, então é a mesma loja
     if (!livres(S).includes(id)) return null;
     const { tela } = tipo(S, id); if (tela === 'ponte') return null;   // nela só se passa pagando: atravessaPonte
     if (tela === 'portao') { atravessa(S, id); return tela; }
     S.mapa.trilha.push(id); S.mapa.dentro = true;
     if (tela === 'fase') { montaFase(S, id); delete S.mapa.deve; C.startPhase(S); }   // a conta da ponte é paga uma vez, aqui
+    if (tela === 'loja') C.encomendaBob(S);
     if (PREMIOS[tela]) S.mapa.premios[id] = { ofertas: PREMIOS[tela](S), escolheu: null, saiu: null };
     return tela;
   }
@@ -138,13 +139,14 @@
     if (forja) C.sobeNivel(S, id);
     else if (id != null && !cheia(S)) S.relics.push({ id, x: 0 });
     else if (id != null) { if (!S.relics[j]) return false; p.saiu = S.relics[j].id; S.relics.splice(j, 1, { id, x: 0 }); }
-    p.escolheu = id == null ? null : id; sai(S); return true;
+    p.escolheu = id == null ? null : id; if (!forja && id != null) C.pegou(S, id); sai(S); return true;
   }
   // ---------- A ponte abandonada ----------
   // As três relíquias da ponte saem da semente da aventura, com os pesos da loja: são as mesmas do começo ao fim, dá pra olhar quantas vezes quiser.
   // Se a pessoa já tem uma delas (comprou antes, ou veio com o broche), a próxima da fila entra no lugar
+  // Por isso ela só conhece o que já estava liberado quando a aventura começou (S.noInicio), no catálogo daquela versão: quem já olhou as três não as vê trocar
   function daPonte(S) {
-    const fila = []; for (let k = 0; k < 9 && fila.filter(id => !C.hasRelic(S, id)).length < 3; k++) { const l = C.doBau({ seed: S.seed, level: 40 + k, phase: 7, relics: fila.map(id => ({ id })), colorsOn: S.colorsOn, numColors: S.numColors }); if (!l.length) break; fila.push(...l); }
+    const fila = []; for (let k = 0; k < 9 && fila.filter(id => !C.hasRelic(S, id)).length < 3; k++) { const l = C.doBau({ seed: S.seed, level: 40 + k, phase: 7, relics: fila.map(id => ({ id })), colorsOn: S.colorsOn, numColors: S.numColors, abertas: S.noInicio, cat: S.catalogo || 1 }); if (!l.length) break; fila.push(...l); }
     return fila.filter(id => !C.hasRelic(S, id)).slice(0, 3);
   }
   // Onde ela está nesta região, se existir
@@ -162,7 +164,7 @@
   // As peças saem da próxima fase, então a dívida viaja com a partida até ela. j: com os espaços cheios, qual relíquia sai
   function atravessaPonte(S, qual, j) {
     const p = ponte(S); if (!p || !p.pode || !p.ofertas.includes(qual) || (cheia(S) && !S.relics[j])) return false; const saiu = cheia(S) ? S.relics[j].id : null;
-    if (saiu) S.relics.splice(j, 1, { id: qual, x: 0 }); else S.relics.push({ id: qual, x: 0 });
+    if (saiu) S.relics.splice(j, 1, { id: qual, x: 0 }); else S.relics.push({ id: qual, x: 0 }); C.pegou(S, qual);
     S.mapa.trilha.push(p.id); S.mapa.fez[p.id] = 0; S.mapa.premios[p.id] = { ofertas: p.ofertas, escolheu: qual, saiu, pagou: p.custo }; if (p.custo) S.mapa.deve = p.custo; if (p.presente) { S.mapa.premios[p.id].presente = 1; delete S.presente; } return true;
   }
   // Saiu da loja (ou, no futuro, de um encontro que não é fase). Devolve true na primeira vez: é quando o lugar fica concluído

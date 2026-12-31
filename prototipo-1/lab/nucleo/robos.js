@@ -175,7 +175,7 @@
   const TIPICAS = (() => { const l = [], s = sorteio(99); for (let k = 0; k < 14; k++) l.push({ cor: Array.from({ length: 64 }, () => Math.floor(s() * 4)), eixo: k % 7 < 3 ? 'r' : k % 7 < 6 ? 'c' : 'rr', combo: k % 3, ultima: k % 7 === 0 }); return l; })();
   function poder(S) {
     let soma = 0; for (const q of TIPICAS) { const T = imagina(S); T.n = 8; T.boss = null; T.cristal = null;   // o cristal que sobrou da fase não entra na comparação
-      T.status = 'play'; T.score = 0; T.target = 1e9; T.board = new Array(64).fill(-1); T.pid = new Array(64).fill(0); T.mat = null; T.combo = q.combo; T.since = 0; T.left = q.ultima ? 0 : 9; T.hand = [{ s: q.eixo === 'rr' ? 'd2v' : 'm1', c: q.cor[0] }, null, null, SEGURA];
+      T.status = 'play'; T.score = 0; T.target = 1e9; T.board = new Array(64).fill(-1); T.pid = new Array(64).fill(0); T.mat = null; T.combo = q.combo; T.since = 0; T.dir = null; T.left = q.ultima ? 0 : 9; T.hand = [{ s: q.eixo === 'rr' ? 'd2v' : 'm1', c: q.cor[0] }, null, null, SEGURA];
       for (let i = 1; i < 8; i++) { if (q.eixo !== 'c') T.board[56 + i] = q.cor[i]; else T.board[i * 8] = q.cor[i]; if (q.eixo === 'rr') T.board[48 + i] = q.cor[8 + i]; } T.pid = T.board.map((v, k) => v < 0 ? 0 : 500 + k); C.place(T, 0, q.eixo === 'rr' ? 6 : q.eixo === 'r' ? 7 : 0, 0); soma += T.score; } return soma / TIPICAS.length;
   }
   function compra(S, perfil, sorte) {

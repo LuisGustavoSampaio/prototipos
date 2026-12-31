@@ -149,6 +149,11 @@
 .camin .elite em{color:#ffb3a3}
 .camin .coin{font:inherit;gap:4px}
 .camin .coin::before{width:12px;height:12px}
+/* Em celulares estreitos, reserve espaço para a recompensa de cada rota. */
+@media(max-width:355px){
+ .camin span{font-size:16px;gap:5px}
+ .sbar .prox .camin + .acts button{font-size:18px;padding-inline:8px}
+}
 
 /* na tela inicial o mapa aparece atrás do convite */
 #modal.sobreMapa{background:linear-gradient(rgba(5,16,18,.28),rgba(5,16,18,.7))}

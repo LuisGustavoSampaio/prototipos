@@ -23,7 +23,7 @@
   function jogada(T, o = {}) {
     if (o.chain > 1) return queda(T);
     const n = T.n = C.CONFIG.size, cs = o.colors || [0, 1, 2]; let p = 900;
-    T.board = new Array(n * n).fill(-1); T.pid = new Array(n * n).fill(0); T.mat = null; T.combo = 0; T.since = 0; T.boss = null; T.cristal = null; T.cristais = [];
+    T.board = new Array(n * n).fill(-1); T.pid = new Array(n * n).fill(0); T.mat = null; T.combo = 0; T.since = 0; T.boss = null; T.cristal = null; T.cristais = []; T.dir = o.dir || null;   // dir: a direção da limpeza anterior, pro Esquadro
     for (const r of o.rows || []) for (let c = 0; c < n; c++) { T.board[r * n + c] = cs[c % cs.length]; T.pid[r * n + c] = p++ + (c < (o.cacos || 0) ? 1e7 : 0); }   // cacos: quantos blocos da fileira são estilhaços da Fragilidade
     for (const c of o.cols || []) for (let r = 0; r < n; r++) { T.board[r * n + c] = cs[r % cs.length]; T.pid[r * n + c] = p++; }
     return C.clearStep(T, !!o.last, 1);
@@ -32,7 +32,7 @@
   // Devolve a segunda limpeza, a que a queda causou, com o combo e o Dominó do jeito que o motor deixa nela. Parte sem combo, sem chefe e sem cristal
   function queda(T) {
     const n = C.CONFIG.size, poe = (r, c, pid) => { T.board[r * n + c] = c % 3; T.pid[r * n + c] = pid; };
-    Object.assign(T, { n, board: new Array(n * n).fill(-1), pid: new Array(n * n).fill(0), nextPid: 5000, mat: null, boss: null, cristal: null, cristais: [], combo: 0, since: 0, score: 0, target: 1e12, status: 'play', lostReason: null, livre: false, hand: [{ s: 'm1', c: 1 }, null, null], left: 9, mapa: null, lab: null });
+    Object.assign(T, { n, board: new Array(n * n).fill(-1), pid: new Array(n * n).fill(0), nextPid: 5000, mat: null, boss: null, cristal: null, cristais: [], combo: 0, since: 0, dir: null, score: 0, target: 1e12, status: 'play', lostReason: null, livre: false, hand: [{ s: 'm1', c: 1 }, null, null], left: 9, mapa: null, lab: null });
     for (let c = 0; c < n; c++) { if (c < n - 1) poe(n - 1, c, 900 + c); poe(c === 2 ? n - 4 : n - 2, c, 950 + c); }   // a casa livre é a do canto; o bloco da coluna 2 está mais alto, então só a queda completa a segunda fileira
     return C.place(T, 0, n - 1, n - 1).steps[1];
   }
@@ -64,6 +64,9 @@
       if (['folego', 'fragil', 'recicla'].includes(id) && !troca && !vidro) return null;   // não somam pontos: a descrição já diz tudo. Trocando, falta ver o que a outra dava
       if (cor != null) { const o = [0, 1, 2, 3, 4].filter(c => c !== cor); com({ colors: [cor, cor, cor, o[0], o[1], o[0], o[1], o[0], o[1]] }); X.rotulo = '1 linha com 3 ' + NOMES[cor]; }
       if (id === 'avalanche') { faz = queda; X.rotulo = '1 linha fechada por uma queda'; }
+      if (id === 'argamassa' || id === 'mutirao') { faz = T => jogada(T, { rows: [n - 2, n - 1] }); X.rotulo = '2 linhas juntas'; }
+      if (id === 'esquadro') { faz = T => jogada(T, { cols: [0], dir: 'h' }); X.rotulo = '1 em pé depois de 1 deitada'; }
+      if (id === 'andaime') { faz = T => jogada(T, { rows: [n - 4] }); X.rotulo = '1 linha no 4º andar'; }
       if (id === 'arcoiris') { com({ colors: [0, 1] }); X.rotulo = '1 linha com 2 cores'; }
       if (id === 'ultima') { com({ last: true }); X.rotulo = '1 linha na última mão'; }
       if (id === 'colecionador') { const q = S.relics.length + (troca ? 0 : 1); X.rotulo = '1 linha · com ' + q + (q > 1 ? ' relíquias' : ' relíquia'); }

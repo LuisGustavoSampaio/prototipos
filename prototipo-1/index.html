@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only dark">
 <title>Vale das Peças</title>
 <meta name="description" content="Encaixe blocos, construa a ponte com a sua última jogada, escolha o caminho e monte combinações de relíquias.">
-<link rel="stylesheet" href="lab/tela/fonte.css?v=comeco1">
+<link rel="stylesheet" href="lab/tela/fonte.css?v=mutirao1">
 <style>
 :root{color-scheme:only dark;--fp:1px;--pm:1.5px;--bg:#0f2427;--bg2:#12292d;--panel:#163236;--slot:#1f4247;--line:#061113;--ink:#f4f0e6;--mute:#a3bcba;--chips:#ffc53d;--mult:#ff6b57;--go:#34d399;--cell:40px;--gap:3px;--n:8;--m:16px;--px:3px;--mpx:2px;--font:'Jersey 10',ui-monospace,monospace}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:only dark}
@@ -699,6 +699,11 @@ input[type=file]{font:18px var(--font);color:var(--mute);max-width:100%}
 .price::before{content:'';width:9px;height:9px;background:linear-gradient(#ffe9a8,#ffe9a8) 30% 30%/2px 2px no-repeat,#2a1d00;box-shadow:inset 1px 1px 0 #7a5a16;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
 .card.poor .price{background:var(--slot);color:var(--mute)}
 /* Previsão: preço maior, e cada carta diz quanto sobra ou quanto falta */
+/* a seta do Esquadro: de que lado a próxima linha tem que estar */
+.rel .dir{position:absolute;right:1px;bottom:3px;width:14px;height:14px;pointer-events:none}.rel .dir svg{grid-column:auto;width:14px;height:14px;filter:none}
+/* a relíquia que o Bob guardou */
+.card .cnova{position:absolute;z-index:5;left:50%;bottom:-18px;transform:translateX(-50%);padding:0 6px 2px;background:var(--go);color:#062018;border:3px solid var(--line);font-size:15px;line-height:1.05}
+.dfaixa .bjoias svg{width:36px;height:36px;display:block}.dfaixa+.bfaixa,.dfaixa+button.bfaixa{margin-top:6px}
 .card .price{font-size:26px;padding:1px 10px;top:-19px}
 .card .price::before{width:12px;height:12px;background:linear-gradient(#ffe9a8,#ffe9a8) 3px 3px/2px 2px no-repeat,#2a1d00;box-shadow:inset 2px 2px 0 #6b4e12}
 .card{padding-bottom:8px}
@@ -1132,12 +1137,12 @@ body.aula .sbar .acts button{position:relative}
 @media(prefers-reduced-motion:reduce){.tool.chosen svg{animation:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="mapa/mapa.css?v=comeco1">
-<link rel="stylesheet" href="broches/broches.css?v=comeco1">
-<link rel="stylesheet" href="farol/farol.css?v=comeco1">
-<link rel="stylesheet" href="caixa/caixa.css?v=comeco1">
-<link rel="stylesheet" href="cidade/cidade.css?v=comeco1">
-<link rel="stylesheet" href="menu/menu.css?v=comeco1">
+<link rel="stylesheet" href="mapa/mapa.css?v=mutirao1">
+<link rel="stylesheet" href="broches/broches.css?v=mutirao1">
+<link rel="stylesheet" href="farol/farol.css?v=mutirao1">
+<link rel="stylesheet" href="caixa/caixa.css?v=mutirao1">
+<link rel="stylesheet" href="cidade/cidade.css?v=mutirao1">
+<link rel="stylesheet" href="menu/menu.css?v=mutirao1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23061113' d='M0 0h12v12H0z'/%3E%3Cpath fill='%23ffc53d' d='M1 1h10v10H1z'/%3E%3Cpath fill='%23ffe49e' d='M1 1h10v1H2v9H1z'/%3E%3Cpath fill='%23b28a2b' d='M10 2h1v9H2v-1h8z'/%3E%3Cpath fill='%232a1d00' d='M3 4h2v3H3zm4 0h2v3H7zM5 8h2v1H5z'/%3E%3C/svg%3E">
 </head>
 <body class="abrindo">
@@ -1192,54 +1197,55 @@ body.aula .sbar .acts button{position:relative}
 <div id="brochev" role="dialog" aria-modal="true" aria-label="Broches da mochila" hidden></div>
 <div id="menuv" hidden></div>
 
-<script src="caixa/materiais.js?v=comeco1"></script>
-<script src="cidade/regras.js?v=comeco1"></script>
-<script src="core.js?v=comeco1"></script>
-<script src="caixa/caixa.js?v=comeco1"></script>
-<script src="caixa/arte.js?v=comeco1"></script>
-<script src="caixa/sons.js?v=comeco1"></script>
-<script src="caixa/demo.js?v=comeco1"></script>
-<script src="caixa/escolha.js?v=comeco1"></script>
-<script src="caixa/tela.js?v=comeco1"></script>
-<script src="apoio.js?v=comeco1"></script>
-<script src="bob.js?v=comeco1"></script>
-<script src="mapa/regioes.js?v=comeco1"></script>
-<script src="mapa/mapa.js?v=comeco1"></script>
-<script src="mapa/tinta.js?v=comeco1"></script>
-<script src="mapa/vale.js?v=comeco1"></script>
-<script src="mapa/mina.js?v=comeco1"></script>
-<script src="cidade/arte.js?v=comeco1"></script>
-<script src="cidade/mundo.js?v=comeco1"></script>
-<script src="cidade/sons.js?v=comeco1"></script>
-<script src="cidade/tela.js?v=comeco1"></script>
-<script src="mapa/cena.js?v=comeco1"></script>
-<script src="mapa/sons.js?v=comeco1"></script>
-<script src="mapa/tela.js?v=comeco1"></script>
-<script src="broches/broches.js?v=comeco1"></script>
-<script src="broches/arte.js?v=comeco1"></script>
-<script src="broches/tela.js?v=comeco1"></script>
-<script src="farol/farol.js?v=comeco1"></script>
-<script src="farol/arte.js?v=comeco1"></script>
-<script src="farol/tela.js?v=comeco1"></script>
-<script src="farol/cenas.js?v=comeco1"></script>
-<script src="farol/ponte.js?v=comeco1"></script>
-<script src="menu/nome.js?v=comeco1"></script>
-<script src="menu/letras.js?v=comeco1"></script>
-<script src="menu/mesa.js?v=comeco1"></script>
-<script src="menu/descobertas.js?v=comeco1"></script>
-<script src="menu/arte.js?v=comeco1"></script>
-<script src="menu/sons.js?v=comeco1"></script>
-<script src="menu/cena.js?v=comeco1"></script>
-<script src="menu/retratos.js?v=comeco1"></script>
-<script src="menu/oficina.js?v=comeco1"></script>
-<script src="menu/colecao.js?v=comeco1"></script>
-<script src="menu/tela.js?v=comeco1"></script>
-<script src="lab/nucleo/regras.js?v=comeco1"></script>
-<script src="lab/nucleo/registro.js?v=comeco1"></script>
-<script src="lab/nucleo/robos.js?v=comeco1"></script>
-<script src="lab/nucleo/simula.js?v=comeco1"></script>
-<script src="lab/nucleo/resumo.js?v=comeco1"></script>
-<script src="lab/nucleo/cidade.js?v=comeco1"></script>
+<script src="caixa/materiais.js?v=mutirao1"></script>
+<script src="cidade/regras.js?v=mutirao1"></script>
+<script src="core.js?v=mutirao1"></script>
+<script src="caixa/caixa.js?v=mutirao1"></script>
+<script src="caixa/arte.js?v=mutirao1"></script>
+<script src="caixa/sons.js?v=mutirao1"></script>
+<script src="caixa/demo.js?v=mutirao1"></script>
+<script src="caixa/escolha.js?v=mutirao1"></script>
+<script src="caixa/tela.js?v=mutirao1"></script>
+<script src="apoio.js?v=mutirao1"></script>
+<script src="bob.js?v=mutirao1"></script>
+<script src="mapa/regioes.js?v=mutirao1"></script>
+<script src="mapa/mapa.js?v=mutirao1"></script>
+<script src="mapa/tinta.js?v=mutirao1"></script>
+<script src="mapa/vale.js?v=mutirao1"></script>
+<script src="mapa/mina.js?v=mutirao1"></script>
+<script src="cidade/arte.js?v=mutirao1"></script>
+<script src="cidade/mundo.js?v=mutirao1"></script>
+<script src="cidade/sons.js?v=mutirao1"></script>
+<script src="cidade/tela.js?v=mutirao1"></script>
+<script src="mapa/cena.js?v=mutirao1"></script>
+<script src="mapa/sons.js?v=mutirao1"></script>
+<script src="mapa/tela.js?v=mutirao1"></script>
+<script src="broches/broches.js?v=mutirao1"></script>
+<script src="desafios.js?v=mutirao1"></script>
+<script src="broches/arte.js?v=mutirao1"></script>
+<script src="broches/tela.js?v=mutirao1"></script>
+<script src="farol/farol.js?v=mutirao1"></script>
+<script src="farol/arte.js?v=mutirao1"></script>
+<script src="farol/tela.js?v=mutirao1"></script>
+<script src="farol/cenas.js?v=mutirao1"></script>
+<script src="farol/ponte.js?v=mutirao1"></script>
+<script src="menu/nome.js?v=mutirao1"></script>
+<script src="menu/letras.js?v=mutirao1"></script>
+<script src="menu/mesa.js?v=mutirao1"></script>
+<script src="menu/descobertas.js?v=mutirao1"></script>
+<script src="menu/arte.js?v=mutirao1"></script>
+<script src="menu/sons.js?v=mutirao1"></script>
+<script src="menu/cena.js?v=mutirao1"></script>
+<script src="menu/retratos.js?v=mutirao1"></script>
+<script src="menu/oficina.js?v=mutirao1"></script>
+<script src="menu/colecao.js?v=mutirao1"></script>
+<script src="menu/tela.js?v=mutirao1"></script>
+<script src="lab/nucleo/regras.js?v=mutirao1"></script>
+<script src="lab/nucleo/registro.js?v=mutirao1"></script>
+<script src="lab/nucleo/robos.js?v=mutirao1"></script>
+<script src="lab/nucleo/simula.js?v=mutirao1"></script>
+<script src="lab/nucleo/resumo.js?v=mutirao1"></script>
+<script src="lab/nucleo/cidade.js?v=mutirao1"></script>
 <script>
 {
   // As regras são as de core.js. A única diferença é que vencer uma fase conclui o lugar dela no mapa.
@@ -2052,6 +2058,13 @@ body.aula .sbar .acts button{position:relative}
     prumo: ['.......SS.......', '.......SS.......', '.......SS.......', '......kkkk......', '.....klyyyk.....', '.....kYYYYk.....', '....kkkkkkkk....', '...kroorrrrRk...', '...krorrrrrRk...', '....krorrrRk....', '....krrrrrRk....', '.....krrrRk.....', '.....krrRRk.....', '......krRk......', '.......kk.......', '................'],
     pedreiro: ['................', 'kkkkkkkkkkkkkkkk', 'kocccccckoccccck', 'kcccccCCkccccCCk', 'kCCCCCCCkCCCCCCk', 'kkkkkkkkkkkkkkkk', 'kcccckoccccckock', 'kcccCkcccccCkcCk', 'kCCCCkCCCCCCkCCk', 'kkkkkkkkkkkkkkkk', 'kocccccckoccccck', 'kcccccCCkccccCCk', 'kCCCCCCCkCCCCCCk', 'kkkkkkkkkkkkkkkk', '................', '................'],
     juros: ['...........kk...', '..........khgk..', '.........khggGk.', '........khgggGGk', '....kkkkkkkgGkkk', '..kkllyykkkgGk..', '.klllyyyyYkgGk..', '.kllyyyyyYkgGk..', 'kllyYYYYyykgGk..', 'klyyYllYyykkkk..', 'klyyYllYyyYk....', 'kyyyYYYYyyYk....', '.kyyyyyyyYk.....', '.kyyyyyYYYk.....', '..kkYYYYkk......', '....kkkk........'],
+    argamassa: ['............kk..', '...........kddk.', '..........kdDDk.', '.........kdDDk..', '........kkDDk...', '.......kSkkk....', '......kSk.......', '..kkkkkSkk......', '.kwwsssssSk.....', 'kwssssssSk......', 'kwsssssSSk......', 'kssssssSk.......', 'kssssSSk........', '.kSSSkk.........', '..kkk...........', '................'],
+    esquadro: ['.kkkkk..........', '.kubBk..........', '.kubBk..........', '.kukBk..........', '.kubBk..........', '.kubBk..........', '.kukBk..........', '.kubBk..........', '.kubBk..........', '.kukBk..........', '.kubBkkkkkkkkkk.', '.kubbbbbbbbbbbk.', '.kubkbbkbbkbbBk.', '.kBBBBBBBBBBBBk.', '.kkkkkkkkkkkkkk.', '................'],
+    andaime: ['.kkk........kkk.', '.kyk........kYk.', 'kkkkkkkkkkkkkkkk', 'koddddddddddddDk', 'kkkkkkkkkkkkkkkk', '.kyk.S....S.kYk.', '.kyk..S..S..kYk.', '.kyk...SS...kYk.', '.kyk..S..S..kYk.', 'kkkkkkkkkkkkkkkk', 'koddddddddddddDk', 'kkkkkkkkkkkkkkkk', '.kyk..S..S..kYk.', '.kyk...SS...kYk.', '.kyk..S..S..kYk.', '.kkk........kkk.'],
+    mutirao: ['................', '....kkkkkkkk....', '....klyyyyYk....', '....kykyykYk....', '....kykyykYk....', '....kyyyyyYk....', '....kYYYYYYk....', 'kkkkkkkkkkkkkkkk', 'korrrrRkkhggggGk', 'krkrrkRkkgkggkGk', 'krkrrkRkkgkggkGk', 'krrrrrRkkgggggGk', 'kRRRRRRkkGGGGGGk', 'kkkkkkkkkkkkkkkk', '................', '................'],
+    // pra que lado a próxima linha tem que estar pro Esquadro valer
+    dir_h: ['.........', '..k...k..', '.kwk.kwk.', 'kwwkkkwwk', 'kwwwwwwwk', 'kwwkkkwwk', '.kwk.kwk.', '..k...k..', '.........'],
+    dir_v: ['...kkk...', '..kwwwk..', '.kwwwwwk.', '..kkwkk..', '...kwk...', '..kkwkk..', '.kwwwwwk.', '..kwwwk..', '...kkk...'],
     colecionador: ['...kk.....kk....', '..korkk..kubk...', '..krRk...kbBk...', '.kkkkkkkkkkkkkk.', '.kddddddddddddk.', '.kDDDDDDDDDDDDk.', '.klyyyyyyyyyyYk.', '.kkkkkkkkkkkkkk.', '.kddddkllkddddk.', '.kddddkYYkddDDk.', '.kdddddkkdddDDk.', '.klyyyyyyyyyyYk.', '.kddddddddddDDk.', '.kDDDDDDDDDDDDk.', '.kkkkkkkkkkkkkk.', '................'],
     avarento: ['......kkkk......', '.....kdddDk.....', '......kkkk......', '......kyyk......', '.....kddddk.....', '....kddddddk....', '...kddddddddk...', '..kdddkkkkdddk..', '.kdddklyyykdDDk.', '.kdddkyYYykdDDk.', 'kddddkyYYykdDDDk', 'kddddkyyyYkdDDDk', 'kdddddkkkkdDDDDk', '.kdddddddDDDDDk.', '..kkkkkkkkkkkk..', '................'],
     domino: ['..kkkkkkkkkkkk..', '.kwwwwwwwwwwwsk.', '.kwkkwwwwwwwwsk.', '.kwkkwwwwwwwwsk.', '.kwwwwwwwwkkwsk.', '.kwwwwwwwwkkwsk.', '.kwwwwwwwwwwwsk.', '.kSSSSSSSSSSSSk.', '.kwwwwwwwwwwwsk.', '.kwkkwwwwwwwwsk.', '.kwkkwwwwwwwwsk.', '.kwwwwwkkwwwwsk.', '.kwwwwwkkwwwwsk.', '.kwwwwwwwwkkwsk.', '.kwwwwwwwwkkwsk.', '..kkkkkkkkkkkk..'],
@@ -2098,29 +2111,33 @@ body.aula .sbar .acts button{position:relative}
   const cartaDe = id => C.cartaDe(id, S && S.fragil), faceDe = id => (id === 'fragil' && S && { D: ['+' + C.ESTILHACO.D.v + ' Fichas', 'f', 'por estilhaço'], B: ['+' + C.ESTILHACO.B.v + ' Mult', 'm', 'se fechar linha'] }[S.fragil]) || FACE[id] || [C.RELICS[id].type, 'm', ''];   // a Fragilidade muda com a versão da partida
   function relicVal(R, T = S) {
     const falta = { avarento: 'guarde 5 moedas', juros: 'guarde 5 moedas', domino: 'faça um combo ×2', ultima: 'só na última mão' }[R.id], mais = (v, u, k) => ({ t: '+' + num(v), v, u, k, off: v ? '' : falta });
-    if (R.id === 'prumo') return mais(4, 'Mult', 'm');
-    if (R.id === 'pedreiro') return mais(50, 'Fichas', 'f');
+    if (R.id === 'prumo') return mais(C.VALOR.prumo, 'Mult', 'm');
+    if (R.id === 'pedreiro') return mais(C.VALOR.pedreiro, 'Fichas', 'f');
+    if (R.id === 'argamassa') return mais(C.VALOR.argamassa, 'Fichas por linha a mais', 'f');
+    if (R.id === 'andaime') return mais(C.VALOR.andaime, 'Fichas por andar', 'f');
+    if (R.id === 'esquadro') { const v = mais(C.VALOR.esquadro, 'Mult', 'm'), vez = T.status === 'play'; return { ...v, vira: vez && T.dir ? T.dir === 'h' ? 'v' : 'h' : '', off: vez && !T.dir ? 'feche uma linha primeiro' : '' }; }   // vira: a direção que paga agora
     if (R.id === 'colecionador') return mais(2 * T.relics.length, 'Mult', 'm');
     if (R.id === 'avarento') return mais(2 * Math.floor(T.coins / 5), 'Mult', 'm');
     if (R.id === 'domino') return mais(R.x, 'Mult', 'm');
     if (R.id === 'juros') return mais(jurosDe(T.coins, true), 'moedas', 'c');
     if (R.id === 'fragil' && T.fragil === 'D') return mais(C.ESTILHACO.D.v, 'Fichas por estilhaço', 'f'); if (R.id === 'fragil' && T.fragil === 'B') return mais(C.ESTILHACO.B.v, 'Mult por bloco', 'm');
-    const muda = { folego: { t: '5', v: 5, u: 'peças de combo', k: 't' }, fragil: { t: 'solta', v: 1, u: 'os blocos cortados', k: 't' }, recicla: { t: '1×1', v: 1, u: 'bloquinho', k: 't' } }[R.id];
+    const muda = { folego: { t: '5', v: 5, u: 'peças de combo', k: 't' }, fragil: { t: 'solta', v: 1, u: 'os blocos cortados', k: 't' }, recicla: { t: '1×1', v: 1, u: 'bloquinho', k: 't' }, mutirao: { t: 'comuns', v: 1, u: 'valem uma vez por linha', k: 't' } }[R.id];
     if (muda) return muda;
     const v = R.id === 'ultima' || R.id === 'arcoiris' ? 3 : 2;
     return { t: '×' + v, v, u: 'Mult', k: 'x', off: R.id === 'ultima' && T.status === 'play' && T.left > 0 ? falta : '' };
   }
   // O nicho de uma relíquia é só o desenho. Na loja, T = como tudo fica depois da compra escolhida: quem muda mostra o valor novo,
   // com uma setinha. Na partida, quem põe o número é a prévia da jogada (mostraConta) e a mudança de valor (mudou).
+  const DIRECAO = { h: 'deitada', v: 'em pé' };
   const valorHTML = (t, k) => '<b class="k' + k + '">' + t + '</b>';
   function relicChip(R, j, T) {
     const D = C.RELICS[R.id], v = relicVal(R, T || S), d = T ? v.v - relicVal(R).v : 0;
-    return '<button class="rel' + (v.off && !T ? ' off' : '') + (d ? ' muda' + (d < 0 ? ' desce' : '') : '') + '" type="button" data-j="' + j + '" data-raridade="' + D.rarity + '" aria-label="' + D.name + ', ' + v.t + ' ' + v.u + (v.off ? ', parada agora' : '') + '. Ver detalhes">' + iconSVG(R.id) + (d ? valorHTML(v.t, v.k) : '') + '</button>';
+    return '<button class="rel' + (v.off && !T ? ' off' : '') + (d ? ' muda' + (d < 0 ? ' desce' : '') : '') + '" type="button" data-j="' + j + '" data-raridade="' + D.rarity + '" aria-label="' + D.name + ', ' + v.t + ' ' + v.u + (v.off ? ', parada agora' : '') + (v.vira ? ', se a próxima for ' + DIRECAO[v.vira] : '') + '. Ver detalhes">' + iconSVG(R.id) + (v.vira && !T ? '<i class="dir" aria-hidden="true">' + iconSVG('dir_' + v.vira) + '</i>' : '') + (d ? valorHTML(v.t, v.k) : '') + '</button>';
   }
   const tiraValor = el => el.querySelectorAll('b').forEach(b => b.remove());
   function poeValor(el, t, k) { tiraValor(el); el.insertAdjacentHTML('beforeend', valorHTML(t, k)); return el.lastElementChild; }
   // o quanto ela dá numa jogada, do jeito que a conta usa
-  const poeParte = (el, p) => poeValor(el, (p.k === 'xmult' ? '×' : '+') + num(p.v), { chips: 'f', mult: 'm', xmult: 'x' }[p.k]);
+  const poeParte = (el, p) => p.vezes ? poeValor(el, p.vezes + '×', 't') : poeValor(el, (p.k === 'xmult' ? '×' : '+') + num(p.v), { chips: 'f', mult: 'm', xmult: 'x' }[p.k]);
   // Número de aviso: fica só o tempo de ler, e aí o desenho desliza de volta pro meio. O R marca de qual relíquia ele é, porque a
   // bandeja pode ser redesenhada enquanto isso
   function avisa(b, R, ms) {
@@ -2191,7 +2208,8 @@ body.aula .sbar .acts button{position:relative}
     const presa = podeVender && C.prendeVenda(S, j), pe = Aula.ativa || escolhendo ? '' : presa && pinned ? '<p class="hintx">Não dá pra vender agora: o bloquinho é a sua única saída.</p>' : !pinned && aqui ? '<p class="hintx">Clique pra vender.</p>' : podeVender ? '<button type="button" data-sell="' + j + '">Vender por<span class="coin">' + C.sellPrice(R.id) + '</span></button>' : '<p class="hintx">Dá pra vender durante a fase ou na loja.</p>';
     return cartao(iconSVG(R.id), D.name, rarityBadge(R.id), colorize(D.desc), [
       ['Agora', v.off ? '<span>' + v.off + '</span>' : '<b class="k' + v.k + '">' + v.t + ' ' + v.u + '</b>'],
-      v.k === 't' ? null : ['Já rendeu', pts ? '<b' + (moeda ? ' class="kc"' : '') + '>' + num(pts) + (moeda ? ' moedas' : ' pontos') + '</b>' : '<span>ainda nada</span>']].filter(Boolean), pe);   // as que não somam pontos não têm o que render
+      v.vira ? ['Vale se a próxima for', '<b>' + DIRECAO[v.vira] + '</b>'] : null,
+      v.k === 't' && R.id !== 'mutirao' ? null : ['Já rendeu', pts ? '<b' + (moeda ? ' class="kc"' : '') + '>' + num(pts) + (moeda ? ' moedas' : ' pontos') + '</b>' : '<span>ainda nada</span>']].filter(Boolean), pe);   // as que não somam pontos não têm o que render
   }
   function itemCartao(id, k) {
     const D = C.ITEMS[id], u = C.usesLeft(S, k);
@@ -2980,7 +2998,7 @@ body.aula .sbar .acts button{position:relative}
     const ev = i === 3 ? C.poeBloco(S, r, c) : C.place(S, i, r, c);
     if (!ev) return;
     aindaPesa = (ev.ombro && ev.ombro.alivio) || 0; joia = joiaDe(ev); if (i === 3 && !seen.bloco) markSeen('bloco');   // já descobriu sozinho
-    farol.jogada(S, ev); credita(ev); broche.viu(S, ev); anota(ev);   // as linhas já são da torre, haja o que houver daqui pra frente
+    farol.jogada(S, ev); credita(ev); broche.viu(S, ev); anota(ev); desafioAndou(ev);   // as linhas já são da torre, haja o que houver daqui pra frente
     Pontos.despacha();
     jogou();
     Aula.jogou();
@@ -3250,6 +3268,7 @@ body.aula .sbar .acts button{position:relative}
     const rel = p.relic >= 0 ? E.relics.children[p.relic] : null, selo = /^Combo/.test(p.t) ? E.wrap.querySelector('.cbadge') : null;
     if (selo) sAnim(selo, 'pop');
     if (rel) sAnim(rel, 'fire');
+    if (rel && p.vezes) { for (const j of p.de) if (E.relics.children[j]) sAnim(E.relics.children[j], 'fire'); return { nome: p.t, getBoundingClientRect: () => rel.getBoundingClientRect() }; }   // Mutirão: as que ele repete acendem junto, e o valor sai com o nome dele
     return rel || selo || daLinha(ev, p);
   }
   // Cada bônus sai da relíquia e entra na conta embaixo do número; o número cresce no mesmo instante da nota.
@@ -3484,9 +3503,9 @@ body.aula .sbar .acts button{position:relative}
     busy = true;
     // meta batida: comemora, mostra o placar da fase e volta pro mapa
     if (S.status === 'shop') { setTimeout(() => winSummary().then(o => voltaDaFase(o)), reduce ? 60 : 90); return; }
-    if (S.status === 'lost') { broche.terminou(S); farol.termina(S); caixa.termina(S); loseMoment().then(() => { busy = false; showState(); }); return; }
+    if (S.status === 'lost') { broche.terminou(S); farol.termina(S); loseMoment().then(() => { busy = false; showState(); }); return; }
     // chefe vencido: a queda dele é no mapa, e a tela de vitória vem depois
-    recordInfo(); broche.terminou(S); farol.termina(S); caixa.termina(S);   // o recorde e o broche valem desde já, mesmo se a pessoa fechar a página no meio da comemoração
+    recordInfo(); broche.terminou(S); farol.termina(S);   // o recorde e o broche valem desde já, mesmo se a pessoa fechar a página no meio da comemoração
     setTimeout(async () => { await festa(true); Fogo.out(); voltaDaFase({ venceu: true }); }, reduce ? 60 : 90);
   }
   // o: { venceu } quando foi o chefe, ou { blocos } com a última jogada, que sai do placar e vira a ponte do mapa
@@ -3635,7 +3654,7 @@ body.aula .sbar .acts button{position:relative}
       (ups.length || Broches.existe(S.broche) ? '<div class="ups">' + (Broches.existe(S.broche) ? '<span class="doBroche">' + broche.mini(S.broche) + 'Broche <b>' + broche.nome(S.broche) + '</b></span>' : '') + ups.map(([nm, lv], i) => '<span class="' + H + '" id="vu' + i + '">' + esc(nm) + ' <b>nv' + lv + '</b></span>').join('') + '</div>' : '') + '</div>' +
       '<div class="score">' + rows.map(([k, val, pre], i) => '<div class="srow' + H + '" id="vs' + i + '"><small>' + k + '</small><i></i><b id="vv' + i + '">' + (animate ? '0' : pre + num(val)) + '</b></div>').join('') +
       '<div class="srow total' + H + '" id="vtot"><small>Pontos na partida</small><i></i><b id="vpts">' + (animate ? '0' : num(st.points)) + '</b></div></div>' +
-      rec + (daTorre() ? '<div class="tfimv' + H + '" id="vtor">' + daTorre() + '</div>' : '') + (caixa.leva(S) ? '<div class="' + H.trim() + '" id="vcx">' + caixa.leva(S) + '</div>' : '') + '<div class="bfim' + H + '" id="vbro">' + broche.faixa(S) + '</div><div class="vacts' + H + '" id="vacts"><p class="fimProt">' + (S.cidade ? 'O Carregador descansa, e a cidade pousou no Vale.' : 'Na próxima aventura, uma escada sobe daqui até a Cidade Suspensa.') + '</p>' + acts + '</div>' +
+      rec + (daTorre() ? '<div class="tfimv' + H + '" id="vtor">' + daTorre() + '</div>' : '') + '<div class="bfim' + H + '" id="vbro">' + desafioFaixa() + broche.faixa(S) + '</div><div class="vacts' + H + '" id="vacts"><p class="fimProt">' + (S.cidade ? 'O Carregador descansa, e a cidade pousou no Vale.' : 'Na próxima aventura, uma escada sobe daqui até a Cidade Suspensa.') + '</p>' + acts + '</div>' +
       '<details class="' + H + '" id="vdet"><summary>Detalhes da partida</summary>' + statsHTML() + '</details></div>';
     document.body.appendChild(v);
     v.addEventListener('pointerdown', e => { if (!e.target.closest('button,summary,details')) vicSkip = true; });
@@ -3719,7 +3738,7 @@ body.aula .sbar .acts button{position:relative}
     }
     await w(450); if (!alive()) return;
     if ($('vtor')) { show($('vtor'), 'vfade'); contaTorre(v, 260); }
-    if ($('vcx')) { show($('vcx'), 'vfade'); setTimeout(() => { if (alive() && v.scrollTop < 4 && v.scrollHeight > v.clientHeight + 24) $('vcx').scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 700); }   // a festa acabou: a tela desce até a escolha e o botão, se eles não couberam. Quem já rolou fica onde está
+
     show($('vbro'), 'vfade'); show($('vacts'), 'vfade'); show($('vdet'), 'vfade');
     v.querySelectorAll('.h').forEach(el => el.classList.remove('h'));
     const mb = v.querySelector('button.main'); if (mb) mb.focus({ preventScroll: true });
@@ -3748,9 +3767,9 @@ body.aula .sbar .acts button{position:relative}
     return '<div class="qa">' + bobHTML('triste', false) + '<h2' + (pct < 0.7 && joias !== 1 ? ' class="red"' : '') + '>' + title + '</h2>' +
       '<div class="sub">' + why + ' Faltaram <b>' + num(falta) + '</b> pontos' + (joias ? ' ou <b>' + joias + '</b> ' + (joias > 1 ? 'cristais' : 'cristal') : '') + '.</div>' +
       '<div class="qbar"><i class="fill" id="qfill"></i><i class="gap" style="width:' + ((1 - pct) * 100) + '%"></i><i class="seg"></i><span class="now">' + num(S.score) + '</span><span class="flag">' + num(S.target) + '</span></div>' +
-      '<div class="sub" style="font-size:17px">' + ondeParou() + ' · ' + num(S.stats.points) + ' pontos' + (daTorre() ? '<br>' + daTorre() : ' na aventura') + '</div>' + caixa.leva(S) +
-      recordHTML() + '<div class="bfim">' + broche.faixa(S) + '</div></div>' +
-      '<div class="acts' + (caixa.leva(S) ? ' gruda' : '') + '"><button class="main" data-a="new" type="button">Nova aventura</button><div class="row2"><button data-a="same" type="button">Repetir esta</button><button data-a="menu" type="button">Menu</button></div></div>' +
+      '<div class="sub" style="font-size:17px">' + ondeParou() + ' · ' + num(S.stats.points) + ' pontos' + (daTorre() ? '<br>' + daTorre() : ' na aventura') + '</div>' +
+      recordHTML() + '<div class="bfim">' + desafioFaixa() + broche.faixa(S) + '</div></div>' +
+      '<div class="acts"><button class="main" data-a="new" type="button">Nova aventura</button><div class="row2"><button data-a="same" type="button">Repetir esta</button><button data-a="menu" type="button">Menu</button></div></div>' +
       '<details><summary>Detalhes da partida e dificuldade</summary>' + statsHTML() + diffPicker() + '</details>';
   }
 
@@ -3813,10 +3832,10 @@ body.aula .sbar .acts button{position:relative}
     if (!S) {
       fundoDoConvite();   // o mapa aparece atrás do convite
       // Uma tela só. Na primeira visita, o Bob oferece a aula logo depois de se apresentar, e quem quiser já começa. Depois, entram as escolhas que a pessoa ganhou
-      const novato = !seen.aula, malas = caixa.deMalas(), MI = MenuArte.Icones, topo = titulo => '<div class="ctopo"><button type="button" class="cvolta" data-a="menu" aria-label="Voltar ao menu">' + MI.volta(2) + '</button><h2>' + titulo + '</h2><button type="button" class="cvolta" data-a="opts" aria-label="Opções">' + MI.engrenagem(1.6) + '</button></div>';
+      const novato = !seen.aula, MI = MenuArte.Icones, topo = titulo => '<div class="ctopo"><button type="button" class="cvolta" data-a="menu" aria-label="Voltar ao menu">' + MI.volta(2) + '</button><h2>' + titulo + '</h2><button type="button" class="cvolta" data-a="opts" aria-label="Opções">' + MI.engrenagem(1.6) + '</button></div>';
       const aula = '<button type="button" class="caula' + (novato ? ' grande' : '') + '" data-a="aula">' + (novato ? convite() : '') + '<span><b>Aprender jogando</b>' + (novato ? '<small>Seis lições curtinhas</small>' : '') + '</span></button>', comeca = '<button class="main" data-a="go" type="button">Começar aventura</button>', nivel = '<h3>Dificuldade</h3>' + diffPicker();
       if (novato) return modal(topo('Boas-vindas!') + bobRow('feliz', 'Oi, eu sou o Bob! Primeira vez? Eu te ensino!') + aula + nivel + '<div class="acts gruda">' + comeca + '</div>');
-      return modal(topo('Nova aventura') + bobRow('feliz', 'Vença as fases, construa as pontes e atravesse o vale até o chefe!') + malas + nivel + '<div class="bfim">' + broche.faixa(null) + '</div><div class="acts' + (malas ? ' gruda' : '') + '">' + comeca + aula + '</div>');
+      return modal(topo('Nova aventura') + bobRow('feliz', 'Vença as fases, construa as pontes e atravesse o vale até o chefe!') + nivel + '<div class="bfim">' + broche.faixa(null) + '</div><div class="acts">' + comeca + aula + '</div>');
     }
     if (noMapa()) {
       E.shopv.hidden = true; fechaPremios(); closeModal(); if ($('sumv')) return;
@@ -3841,8 +3860,12 @@ body.aula .sbar .acts button{position:relative}
   // Cada valor aparece na cor da caixa do placar onde ele cai: Fichas amarelo, Mult coral, ×Mult rosa,
   // moedas verde. Na carta, embaixo do valor, em branco: quando ele vale.
   const FACE = {
-    prumo: ['+4 Mult', 'm', 'ao fechar linha'],
-    pedreiro: ['+50 Fichas', 'f', 'ao fechar linha'],
+    prumo: ['+' + C.VALOR.prumo + ' Mult', 'm', 'ao fechar linha'],
+    pedreiro: ['+' + C.VALOR.pedreiro + ' Fichas', 'f', 'ao fechar linha'],
+    argamassa: ['+' + C.VALOR.argamassa + ' Fichas', 'f', 'por linha a mais'],
+    esquadro: ['+' + C.VALOR.esquadro + ' Mult', 'm', 'trocou a direção'],
+    andaime: ['+' + C.VALOR.andaime + ' Fichas', 'f', 'por andar'],
+    mutirao: ['Repete', 't', 'comuns por linha'],
     juros: ['×2 juros', 'c', 'até 10 por fase'],
     colecionador: ['+2 Mult', 'm', 'por relíquia'],
     avarento: ['+2 Mult', 'm', 'a cada 5 moedas'],
@@ -3857,7 +3880,7 @@ body.aula .sbar .acts button{position:relative}
     folego: ['5 peças', 't', 'segura o combo'], fragil: ['Quebra', 't', 'a peça cortada'], avalanche: ['×2 Mult', 'x', 'em cada queda'],
     recicla: ['Bloquinho', 't', '1 por fase'], pacto: ['×2 Mult', 'x', 'mão de 2 peças'],
   };
-  // pinta os valores de um texto com as mesmas cores ("+4 Mult", "×2 Mult", "+50 Fichas", "+2 moedas")
+  // pinta os valores de um texto com as mesmas cores ("+2 Mult", "×2 Mult", "+50 Fichas", "+2 moedas")
   const colorize = t => t.replace(/([+×]\d+) (Mult|Fichas|moedas)/g, (m, v, u) => '<b class="k' + (u === 'Fichas' ? 'f' : u === 'moedas' ? 'c' : v[0] === '×' ? 'x' : 'm') + '">' + m + '</b>');
   // Botão direto: "Comprar por ● N", com a mesma moedinha da etiqueta de preço das cartas
   const buyL = (label, ok, price) => ok ? 'Comprar por <i class="bcoin" aria-hidden="true"></i>' + price : label;
@@ -3871,6 +3894,7 @@ body.aula .sbar .acts button{position:relative}
     // De graça, o Avarento diz quanto dá agora e quando sobe. Exemplo empatado não quer dizer que ele está parado: pode ter entrado no lugar de um igual
     if (q) { notas = nota((q.agora ? M(q.agora) + ' agora.' : 'Ainda não rende.') + (q.moedas ? ' Com ' + q.moedas + ' moedas, ' + M(q.depois) + '.' : '')); if (!q.agora && igual) return { label: X.rotulo, html: notas.replace('exw', 'exn'), pct: '' }; }
     else if (igual && id === 'avarento') return { label: X.rotulo, html: '<span class="exn">Ainda não rende: guarde 5 moedas pra <b class="km">+2 Mult</b>.</span>', pct: '' };
+    if (igual && !X.troca && id === 'mutirao') return { label: X.rotulo, html: '<span class="exn">Ainda não rende: ele repete as suas relíquias <b>comuns</b>.</span>', pct: '' };
     if (J) notas += nota('Juros guardando ' + J.v + ' moedas: <b class="kc">+' + J.de + '</b> → <b class="kc">+' + J.para + '</b>.'); if (X.comum) notas += par('Linha comum', X.comum); if (X.queda) notas += par('Numa queda', X.queda);
     const ch = (b, a) => b > a ? ' grow' : b < a ? ' drop' : '';
     const side = (x, y, g) => '<b class="kf' + (g ? ch(x.chips, y.chips) : '') + '">' + num(x.chips) + '</b> × <b class="km' + (g ? ch(x.mult, y.mult) : '') + '">' + num(x.mult) + '</b> = ';
@@ -3908,6 +3932,7 @@ body.aula .sbar .acts button{position:relative}
     if (shopMsg) { const m = shopMsg; shopMsg = null; return m; }
     if (shopTipKey !== key && settings.tips && !seen.shop) { markSeen('shop'); shopTipKey = key; }
     if (shopTipKey === key) return ['lambendo', SHOP_TIP];
+    if (S.shop.nova && S.shop.items.includes(S.shop.nova)) return ['feliz', 'Guardei o <b>' + C.RELICS[S.shop.nova].name + '</b> pra você! É só desta vez.'];
     if (Mapa.lugar(S, Mapa.aqui(S)).vai.length > 1) return ['lambendo', 'Tem dois caminhos à frente! Espia antes de gastar.'];
     if (T.boss) return ['triste', 'A próxima é chefe: <b>' + C.BOSSES[T.boss].name + '</b>. ' + C.BOSSES[T.boss].desc];
     return ['lambendo', SHOP_LINES[key % SHOP_LINES.length]];
@@ -3976,7 +4001,7 @@ body.aula .sbar .acts button{position:relative}
     if (!id) return '<div class="card empty"><span class="nm">Comprado</span></div>';
     const R = C.RELICS[id], F = faceDe(id);
     return '<button type="button" class="card' + (R.rarity === 'lendaria' ? ' leg' : '') + (isSel('r', k) ? ' sel' : '') + (C.canBuy(S, k) ? '' : ' poor') + (shopDeal ? ' deal' : '') + '" data-kind="r" data-raridade="' + R.rarity + '" data-k="' + k + '" style="--rc:' + RARC[R.rarity] + ';--d:' + k * 80 + 'ms" aria-label="' + R.name + ', ' + C.RARITY[R.rarity].name + ', ' + R.price + ' moedas">' +
-      '<span class="price">' + R.price + '</span><span class="art">' + iconSVG(id) + '</span><span class="nm">' + R.name + '</span><span class="val k' + F[1] + '">' + F[0] + '</span><span class="cond">' + F[2] + '</span></button>';
+      '<span class="price">' + R.price + '</span>' + (S.shop.nova === id ? '<span class="cnova">Nova</span>' : '') + '<span class="art">' + iconSVG(id) + '</span><span class="nm">' + R.name + '</span><span class="val k' + F[1] + '">' + F[0] + '</span><span class="cond">' + F[2] + '</span></button>';
   }
   function upCard(id, k) {
     if (!id) return '<div class="card empty"><span class="nm">Comprado</span></div>';
@@ -4530,16 +4555,15 @@ body.aula .sbar .acts button{position:relative}
     guarda(); zeraItens(); resetCalc(); renderAll();
   }
 
-  // A peça que vai com a aventura é a que está à vista (caixa.confere). Se outra aba mexeu nela, nada começa: o cartão mostra a de agora
   let largaBroches = null;
-  const herancaMudou = () => { if (caixa.confere()) return false; if (broche.aberta) largaBroches(); return true; };
   function startRun(seed) {
-    if (mapa.trocando || herancaMudou()) return;   // trocando: dois toques seguidos, a primeira aventura já está a caminho
+    if (mapa.trocando) return;   // trocando: dois toques seguidos, a primeira aventura já está a caminho
     S = (Lab.outra && Lab.outra(S, seed)) || Mapa.deHoje(Broches.veste(Mapa.comeca(C.newRun({ seed, colorsOn: settings.colorsOn, numColors: settings.numColors, diff: settings.diff })), broche.usa));
-    caixa.comeca(S);   // a Caixa de Peças, com a que veio da aventura passada dentro
+    caixa.comeca(S);   // a Caixa de Peças
     if (!deTeste(S)) Broches.marca(S);   // é por ela que uma conquista conta uma vez só por aventura
     farol.comeca(S);   // com a obra pronta, a luz vale a aventura inteira
-    guarda(); caixa.saiu(S);   // só depois de a aventura estar guardada a peça sai da gaveta
+    desafioPrepara(true);   // o que a pessoa já liberou, e quanto falta do desafio
+    guarda();
     // tudo que estava na tela some atrás da cortina, e o mapa aparece
     largou = false; mapa.volta({ novo: true, cor: '#ffc53d' }, () => {
       Aula.larga(); const vv = $('vicv'); if (vv) vv.remove();
@@ -4550,10 +4574,10 @@ body.aula .sbar .acts button{position:relative}
   }
   // Quem já tem broche escolhe qual leva antes de sair. As aventuras do laboratório repetem o experimento e vão direto
   // Tem uma aventura guardada, e a tela não está com ela: só começa outra por cima quem acabou de segurar pra largar (largou). Voltar ao menu desfaz isso
-  let largou = false; const esperando = () => { const T = lida(SAVE_KEY); return boa(T) && !deTeste(T) ? T : null; };
+  let largou = false; const esperando = () => { const T = partidaSalva(); return boa(T) && !deTeste(T) ? T : null; };
   function partir(seed) {
     if (!S && !largou && esperando()) return menu.pede();
-    if (mapa.trocando || broche.aberta || herancaMudou()) return;
+    if (mapa.trocando || broche.aberta) return;
     if (Lab.refaz && Lab.refaz(S, seed)) return;   // as experiências da Cidade recomeçam pela própria aba
     const repete = Lab.repetiria && Lab.repetiria(S, seed);
     if (!repete && deTeste(S) && minhaAventura()) return largaTeste();   // saindo do laboratório com uma aventura esperando: volta pra ela, em vez de começar outra por cima
@@ -4563,14 +4587,8 @@ body.aula .sbar .acts button{position:relative}
   // O cartão que estava na frente continua atrás dela. A tela de vitória fica numa camada mais alta, então espera escondida
   function abreBroches(op) {
     const v = $('vicv'); hideTip(); vicSkip = true; if (v) v.style.visibility = 'hidden';
-    const volta = () => { if (v) v.style.visibility = ''; const f = (v || E.card).querySelector('.bfim'); if (f) f.innerHTML = broche.faixa(S, true); const b = (v || E.card).querySelector('button.main'); if (b) b.focus({ preventScroll: true }); };
+    const volta = () => { if (v) v.style.visibility = ''; const f = (v || E.card).querySelector('.bfim'); if (f) f.innerHTML = desafioFaixa() + broche.faixa(S, true); const b = (v || E.card).querySelector('button.main'); if (b) b.focus({ preventScroll: true }); };
     largaBroches = () => { broche.fecha(); volta(); }; broche.abre({ ...op, volta });
-  }
-  // O cartão do começo ou do fim, desenhado de novo por causa de outra aba. longe: ninguém tocou em nada, então não atropela quem está em outra tela
-  // nem a festa da vitória: fica pra quando a pessoa voltar pra ele. Devolve se desenhou
-  function refazCartao(longe) {
-    const v = $('vicv'); if (S && emAndamento(S) || longe && (broche.aberta || E.card.dataset.tela === 'opcoes' || (v ? v.querySelector('.h') : E.modal.hidden))) return false;
-    if (broche.aberta) largaBroches(); const y = (v || E.card).scrollTop; showState(); ($('vicv') || E.card).scrollTop = y; return true;
   }
 
   // ---------- Forja e Baú ----------
@@ -4712,12 +4730,9 @@ body.aula .sbar .acts button{position:relative}
   });
   caixa = window.CaixaTela({
     estado: () => S, deTeste: T => deTeste(T), guarda, num, aula: () => Aula.ativa,
-    le(k) { try { return JSON.parse(localStorage.getItem('minas-do-eco-2-' + k)); } catch (e) { return null; } },
-    poe(k, d) { try { localStorage.setItem('minas-do-eco-2-' + k, JSON.stringify(d)); } catch (e) {} },
     tabuleiro: E.board, em: E.wrap, mao: E.hand, contador: $('pcs'), medidas: () => ({ st: cell + gap, px, n: S.n }), cores: COLORS,
     som: Sfx.play, vibra: vibe, faiscas: burst, grao(p) { if (reduce) return; parts.push(Object.assign({ t: 0 }, p)); acendeFx(); }, get reduz() { return reduce; },
     bob: cara => bobHTML(cara, true, 'keeper'), icone: iconSVG, laco: nome => ({ id: LACO_ID[nome] || '', artigo: FEM.test(nome) ? 'a sua' : 'o seu' }), abreCartao, fechaCartao: hideTip, cartaoDe: () => tip.el,
-    guardou: T => { const g = lida(gavetaDe(T)); return !!g && !!g.caixa && g.caixa.id === T.caixa.id; }, repete: T => !!(Lab.repetiria && Lab.repetiria(T)), refaz: refazCartao,
   });
 
   // a mochilinha com o broche preso nela
@@ -5188,7 +5203,7 @@ body.aula .sbar .acts button{position:relative}
     const { axis, i } = sel, antes = S.score, ks = C.gaps(S, axis, i), c = C.moldColor(S, axis, i), de = bagBtn.getBoundingClientRect();
     busy = true; clearTimeout(avisoT);
     const l = sel, ev = C.mold(S, axis, i);
-    farol.jogada(S, ev); credita(ev); broche.viu(S, ev); anota(ev);
+    farol.jogada(S, ev); credita(ev); broche.viu(S, ev); anota(ev); desafioAndou(ev);
     hideForecast(true);
     uso = null; sel = null; saida = null; diz('');
     E.hand.classList.add('quiet'); desenhaItens(); faisca('molde');
@@ -5418,7 +5433,7 @@ body.aula .sbar .acts button{position:relative}
       { n: 4, meta: 200, pecas: [['i3h', 0, 7, 0], ['i3h', 2, 7, 5], ['d2h', 1, 6, 0], ['m1', 3, 6, 2], ['d2h', 3, 6, 5], ['d2v', 2, 4, 1], ['d2h', 0, 5, 5]], mao: [['d2h', 3], ['o2', 1], ['d2v', 0]], mostra: [1, [6, 3]], luz: '#pcs', sabe: 'pecas',
         fala: 'Agora tem meta: faça 200 pontos antes que as 3 peças acabem.', feito: 'Meta batida! Se as peças acabam antes, a partida termina.', perdeu: 'As peças acabaram antes da meta. Na partida de verdade, seria o fim.' },
       { n: 5, meta: 80, ...LINHA, conta: true, luz: '#calc', sabe: 'clear', fala: 'Olhe a conta: cada bloco dá 10 Fichas, e o Mult multiplica.', feito: '80 Fichas × 1 Mult = 80 pontos.' },
-      { n: 5, meta: 400, ...LINHA, conta: true, relics: ['prumo'], luz: '#relics .rel', fala: 'Esta relíquia é o Prumo: +4 Mult sempre que você fecha linha. Repita a jogada!', feito: '80 × 5 = 400! É assim que os pontos crescem.' },
+      { n: 5, meta: 80 * (1 + C.VALOR.prumo), ...LINHA, conta: true, relics: ['prumo'], luz: '#relics .rel', fala: 'Esta relíquia é o Prumo: +' + C.VALOR.prumo + ' Mult sempre que você fecha linha. Repita a jogada!', feito: '80 × ' + (1 + C.VALOR.prumo) + ' = ' + 80 * (1 + C.VALOR.prumo) + '! É assim que os pontos crescem.' },
     ], TOTAL = 6;   // a sexta é a loja
     const LOJA = {
       escolhe: ['lambendo', 'Aquele Prumo era meu. Agora treine comprar um: toque nele!'],
@@ -5570,7 +5585,7 @@ body.aula .sbar .acts button{position:relative}
     }
     document.addEventListener('click', e => { if (e.target.closest('[data-aula="pula"]')) { Sfx.init(); Sfx.play('back'); sai(false); } });
     // a aula emenda na aventura quando a pessoa já respondeu tudo no cartão: sem aventura guardada, broche pra escolher ou peça pra levar
-    const emenda = () => origem !== 'menu' && !antes && !esperando() && !broche.tem && !caixa.deMalas();
+    const emenda = () => origem !== 'menu' && !antes && !esperando() && !broche.tem;
     return { comeca, larga, emenda, fim: () => sai(true), marca, mira, fora, jogou, depois, passos, falaLoja, barraLoja, apontaLoja, get ativa() { return ativa; }, get naLoja() { return naLoja; }, get antes() { return antes; }, get acabou() { return acabou; } };
   })();
 
@@ -5590,36 +5605,49 @@ body.aula .sbar .acts button{position:relative}
   // terminou, ou começou outra) e esta ficou pra trás: ela não grava mais nada, e se atualiza assim que a pessoa volta pra ela. Sem isso, fechar uma
   // aba esquecida desfazia o que tinha sido jogado na outra
   const sabe = {}, gavetaDe = T => deTeste(T) ? LAB_KEY : SAVE_KEY, cru = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  const cara = t => { try { const { lab, presente, ...resto } = JSON.parse(t); return JSON.stringify(resto); } catch (e) { return ''; } };   // sem o que muda sozinho numa aba parada: os tempos do laboratório e o aviso do presente
+  const cara = t => {
+    try {
+      const { lab, presente, ...resto } = JSON.parse(t);
+      // Só abrir uma aventura antiga já cria estes campos vazios. Isso não é uma jogada em outra aba.
+      if (Array.isArray(resto.abertas) && !resto.abertas.length) delete resto.abertas;
+      if (resto.desafio && Object.values(resto.desafio).every(q => q && !q.foi && !q.tinha && !q.abriu)) delete resto.desafio;
+      return JSON.stringify(resto);
+    } catch (e) { return ''; }
+  };
   function atrasada() {
     const k = gavetaDe(S), t = cru(k); if (Aula.ativa || !(k in sabe) || t === sabe[k]) return false;
     if (t && sabe[k] && cara(t) === cara(sabe[k])) { sabe[k] = t; return false; } return true;   // a outra aba só passou por aqui, sem jogar
   }
   function atualiza() { saindo = true; location.reload(); }
   // Voltou pra uma aba que ficou pra trás: ela mostra a aventura como está agora. O toque que trouxe a pessoa não vale como jogada
-  const voltou = () => { if (saindo || document.hidden) return; if (atrasada()) atualiza(); else caixa.confere(true); };
+  const voltou = () => { if (saindo || document.hidden) return; if (atrasada()) atualiza(); };
   addEventListener('focus', voltou); addEventListener('pageshow', e => { if (e.persisted) voltou(); });
   for (const t of ['pointerdown', 'keydown', 'click']) addEventListener(t, e => { if (saindo || atrasada()) { e.stopImmediatePropagation(); e.preventDefault(); if (!saindo) atualiza(); } }, true);
-  addEventListener('storage', () => { if (saindo || atrasada()) return; ponte.confere(); caixa.confere(true); });
+  addEventListener('storage', () => { if (saindo || atrasada()) return; ponte.confere(); });
   function guarda() {
     if (!S || Aula.ativa || saindo) return;   // no tutorial, a partida de verdade já está guardada. Sem partida, o que estiver na gaveta não é desta versão: fica quieto
     if (atrasada()) return atualiza();
     // Acabou: o recorde e o broche são contados no mesmo instante em que ela sai da gaveta. Fechar a página no meio da conta dos pontos não perde nada
-    if (S && !emAndamento(S)) { recordInfo(); broche.terminou(S); farol.termina(S); caixa.termina(S); }
-    anota();   // o que esta aventura tem de novo pra Coleção
+    if (S && !emAndamento(S)) { recordInfo(); broche.terminou(S); farol.termina(S); }
+    anota(); desafioConfere();   // o que esta aventura tem de novo pra Coleção e pros desafios
     const k = gavetaDe(S);
     try { if (emAndamento(S)) localStorage.setItem(k, JSON.stringify(S)); else localStorage.removeItem(k); } catch (e) {}
     sabe[k] = cru(k);   // o que ficou lá de verdade, mesmo se não couber mais nada neste aparelho
     if (k === SAVE_KEY) try { if (S.caixa && sabe[k]) localStorage.setItem(COPIA_KEY, sabe[k]); else localStorage.removeItem(COPIA_KEY); } catch (e) {}
   }
+  // O menu e o início de uma nova aventura consultam a mesma cópia que a retomada.
+  function partidaSalva() {
+    const T = lida(SAVE_KEY); if (T) return T;
+    const R = lida(COPIA_KEY); return boa(R) && R.caixa && !deTeste(R) ? R : null;
+  }
   // Um teste aberto no meio volta primeiro. Acabou o teste, quem volta é a aventura da pessoa
   function guardada() {
-    let T = lida(SAVE_KEY), L = lida(LAB_KEY); if (!T) { const R = lida(COPIA_KEY); if (boa(R) && R.caixa) T = R; }
+    let T = partidaSalva(), L = lida(LAB_KEY);
     if (deTeste(T)) { L = L || T; T = null; try { localStorage.setItem(LAB_KEY, JSON.stringify(L)); localStorage.removeItem(SAVE_KEY); } catch (e) {} }   // de quando as duas dividiam a mesma gaveta
     return boa(L) && !L.lab.fim ? L : T;
   }
   // A aventura da pessoa que está esperando enquanto a tela é do laboratório, ou null. E o caminho de volta pra ela
-  function minhaAventura() { if (S && !deTeste(S)) return null; const T = lida(SAVE_KEY); return boa(T) && !deTeste(T) ? T : null; }
+  function minhaAventura() { return S && !deTeste(S) ? null : esperando(); }
   function largaTeste() { saindo = true; try { localStorage.removeItem(LAB_KEY); } catch (e) {} location.reload(); }
   const recolhe = () => { if (!atrasada()) guarda(); };
   addEventListener('pagehide', recolhe);
@@ -5655,6 +5683,22 @@ body.aula .sbar .acts button{position:relative}
   function anota(ev) {
     if (!S || !S.mapa || !praValer(S) || Aula.ativa) return; const d = dadosCol(), antes = JSON.stringify(d); Desc.olha(d, S, Broches.arruma(lida(BROCHES_KEY)).tem); if (ev) Desc.jogada(d, S, ev); if (!emAndamento(S)) Desc.termina(d, S); if (JSON.stringify(d) !== antes) gravaCol(d);
   }
+  // ---------- Desafios ----------
+  // O que a pessoa já cumpriu mora neste aparelho, fora da partida, como os broches. A regra está em core.js, a contabilidade em desafios.js
+  const DES_KEY = 'minas-do-eco-2-desafios', Des = window.Desafios, leDes = () => Des.arruma(lida(DES_KEY)), comDes = f => { const d = leDes(), antes = JSON.stringify(d); f(d); if (JSON.stringify(d) !== antes) try { localStorage.setItem(DES_KEY, JSON.stringify(d)); } catch (e) {} };
+  const temDesafio = () => !!S && !!S.mapa && !Aula.ativa && !deTeste(S);
+  function desafioPrepara(nova) { if (temDesafio()) comDes(d => Des.prepara(d, S, nova)); }
+  function desafioConfere() { if (temDesafio() && praValer(S)) comDes(d => Des.confere(d, S)); }
+  // Depois de uma jogada de verdade: guarda na hora, e avisa numa fita que passa sem parar nada
+  function desafioAndou(ev) {
+    if (!ev.desafio || !temDesafio()) return; desafioConfere();
+    for (const id in ev.desafio) { const q = ev.desafio[id], r = C.DESAFIOS[id].relic, mini = iconSVG(r).replace('<svg', '<svg class="bmini"'); broche.fita(mini + (q.abriu ? '<span><b>' + C.RELICS[r].name + ' liberado!</b></span>' : '<span>' + C.RELICS[r].name + '</span><b>' + q.agora + ' de ' + q.de + '</b>'), q.abriu ? 'brocheAviso' : 'brocheAvanca', { foi: q.agora, de: q.de }); }
+  }
+  // No cartão do fim: o que andou nesta aventura. Informa, e não pede toque nenhum
+  function desafioFaixa() {
+    if (!S || !praValer(S) || deTeste(S)) return ''; return Des.resumo(S).map(q => { const n = C.RELICS[q.relic].name, pontos = '<span class="bpassos" aria-hidden="true">' + Array.from({ length: q.de }, (_, i) => '<i' + (i < q.foi ? ' class="foi"' : '') + '></i>').join('') + '</span>';
+      return q.abriu ? '<div class="bfaixa ganhou dfaixa"><span class="bjoias">' + iconSVG(q.relic) + '</span><span><b>' + n + ' liberado!</b><small>' + ((S.encomendou || []).includes(q.relic) || C.hasRelic(S, q.relic) ? 'Agora ele pode aparecer nas suas aventuras.' : 'O Bob vai guardar um pra você na loja.') + '</small></span></div>' : '<div class="bfaixa fina dfaixa"><b>' + n + '</b>' + pontos + '<em>' + q.foi + ' de ' + q.de + '</em></div>'; }).join('');
+  }
   // A tela deixa de ter uma aventura. O que está guardado no aparelho não muda: quem grava por cima é a próxima, na hora em que ela começar
   function semAventura() {
     vicRun++; vicSkip = true; const v = $('vicv'); if (v) v.remove(); closeModal(); fechaPremios(); E.shopv.hidden = true; $('app').classList.remove('gray'); E.board.classList.remove('lose'); $('bar').classList.remove('full', 'near'); Fogo.out(true); cidade.limpa(); zeraItens(); shopKey = -1; shopSel = null; busy = false; hudKey = ''; S = null; mapa.some(); resetCalc(); renderAll();
@@ -5664,7 +5708,7 @@ body.aula .sbar .acts button{position:relative}
     som: Sfx.play, vibra: vibe, faiscas: burst, num, reduz: () => reduce, flutua: () => settings.float !== false && !reduce, liga() { Sfx.init(); Music.fundo(menu.aberto); Music.start(); }, nota(v) { Sfx.play('meNota', { f: Music.nota(), v }); }, dados: dadosCol, grava: gravaCol,
     cortina: (x, y, cor, troca, o) => mapa.cortina(x, y, cor, troca, o), adianta: ms => mapa.adianta(ms),
     // a aventura que o Continuar mostra: a que está na tela ou, se a tela não tem nenhuma, a que está guardada
-    aventura() { if (S) return emAndamento(S) && !deTeste(S) ? S : null; const T = lida(SAVE_KEY); return boa(T) && !deTeste(T) ? T : null; },
+    aventura() { if (S) return emAndamento(S) && !deTeste(S) ? S : null; return esperando(); },
     mostra() { Music.fundo(false); if (!S) { const T = guardada(); if (T && !deTeste(T)) retoma(T); } showState(); dica(); },
     outra() { Music.fundo(false); semAventura(); largou = true; showState(); }, aula() { Music.fundo(false); Aula.comeca('menu'); },
     recua() { if (busy || drag || mapa.trocando) return false; if (!E.modal.hidden && E.card.dataset.tela === 'opcoes') { showState(); return true; } if (broche.aberta) { if (largaBroches) largaBroches(); return true; } return false; },
@@ -5681,6 +5725,7 @@ body.aula .sbar .acts button{position:relative}
     },
     colecao: {
       carta: id => C.cartaDe(id, Mapa.HOJE.fragil), raro: r => ({ nome: C.RARITY[r].name, cor: RARC[r] }), icone: iconSVG, item: id => ({ nome: C.ITEMS[id].name, texto: C.ITEMS[id].desc, svg: MINI[id] }), broches: { usa: () => broche.usa, progresso: id => broche.progresso(id) },
+      desafio: relic => Des.de(leDes(), relic),
       recorde: () => lida(REC_KEY) || {}, dificuldades: Object.keys(C.CONFIG.difficulties).map(k => [k, diffName(k)]), torre: () => farol.obra.desenho(),
     },
   });
@@ -5711,7 +5756,7 @@ body.aula .sbar .acts button{position:relative}
       while (S.items.length > C.CONFIG.bagSize) S.coins += C.ITEMS[S.items.pop()].price;
       if (S.uses) S.uses = S.uses.slice(0, S.items.length);
       if (!deTeste(S)) Broches.marca(S);   // partida guardada de antes de existir a marca
-      caixa.acerta(S); farol.acerta(S);   // se a página fechou entre uma gravação e outra, nenhum bloco some nem se repete
+      farol.acerta(S); desafioPrepara();   // se a página fechou entre uma gravação e outra, nenhum bloco some nem se repete
       checaSaida();   // voltou bem na hora em que nenhuma peça cabia: a mochila ainda pode salvar
       Mapa.confere(S);   // só por garantia: o que já foi pago não é pago de novo
     }
@@ -5739,7 +5784,7 @@ body.aula .sbar .acts button{position:relative}
     // troca a partida por uma que o laboratório montou: abre o tabuleiro (fase isolada) ou o mapa (aventura)
     joga(T) {
       if (mapa.trocando || !deTeste(T)) return false;   // por esta porta só entra teste
-      broche.some(); if (broche.aberta) broche.fecha(); vicRun++; closeCoach(); hideTip(); caixa.some(); S = T; if (S.caixa && S.mapa.trilha.length === 1 && !S.mapa.r) caixa.comeca(S); if (S.luz == null) farol.comeca(S); else farol.obra.presente(); guarda(); caixa.saiu(S);
+      broche.some(); if (broche.aberta) broche.fecha(); vicRun++; closeCoach(); hideTip(); caixa.some(); S = T; if (S.caixa && S.mapa.trilha.length === 1 && !S.mapa.r) caixa.comeca(S); if (S.luz == null) farol.comeca(S); else farol.obra.presente(); guarda();
       const limpa = () => { cidade.limpa(); for (const id of ['vicv', 'sumv']) { const v = $(id); if (v) v.remove(); } $('app').classList.remove('gray'); E.board.classList.remove('lose'); $('bar').classList.remove('full', 'near'); Fogo.out(true); zeraItens(); shopKey = -1; shopSel = null; E.shopv.hidden = true; fechaPremios(); E.shopv.classList.remove('baixa'); E.shopv.inert = false; busy = false; hudKey = ''; resetCalc(); renderAll(); closeModal(); };
       if (S.mapa.dentro) mapa.cortina(innerWidth / 2, innerHeight / 2, '#34d399', () => { mapa.some(); limpa(); TELAS.fase.entra(); }).then(() => {
         TELAS.fase.abre(); if (S !== T) return;
@@ -5752,11 +5797,11 @@ body.aula .sbar .acts button{position:relative}
   if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data ? hot.data : {});
 }
 </script>
-<script src="lab/tela/dados.js?v=comeco1"></script>
-<script src="lab/tela/medidor.js?v=comeco1"></script>
-<script src="lab/tela/graficos.js?v=comeco1"></script>
-<script src="lab/tela/resultados.js?v=comeco1"></script>
-<script src="lab/tela/painel.js?v=comeco1"></script>
-<script src="lab/tela/cidade.js?v=comeco1"></script>
+<script src="lab/tela/dados.js?v=mutirao1"></script>
+<script src="lab/tela/medidor.js?v=mutirao1"></script>
+<script src="lab/tela/graficos.js?v=mutirao1"></script>
+<script src="lab/tela/resultados.js?v=mutirao1"></script>
+<script src="lab/tela/painel.js?v=mutirao1"></script>
+<script src="lab/tela/cidade.js?v=mutirao1"></script>
 </body>
 </html>

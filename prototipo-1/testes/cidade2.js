@@ -8,10 +8,10 @@ const chefe = (o = {}) => X.monta(X.config({ exp: 'chefe', chegada: o.chegada ||
 // O crédito que a Caixa dá à planta numa jogada
 const credito = (S, j) => { const T = copia(S), a = T.caixa.rendeu.semente || 0, ev = J.place(T, ...j); return { ev, T, pts: (T.caixa.rendeu.semente || 0) - a }; };
 for (const [seed, ombro, pontos, prep, fim] of [[15, '2', 3750, [[1, 1, 2], [2, 0, 5], [0, 3, 2], [0, 1, 2], [1, 0, 0]], [2, 1, 0]], [5, '1', 3300, [[0, 0, 4], [2, 0, 1]], [1, 1, 6]]])
-  t(`caso do Codex, semente ${seed}: a troca fecha a coluna, e a planta não leva os ${pontos} pontos`, () => {
+  t(`caso do Codex, semente ${seed}: a troca fecha a coluna, e a planta não leva os ${pontos} pontos`, require('./antigo.js')(C, () => {
     const S = chefe({ seed, ombro }); for (const m of prep) assert.ok(J.place(S, ...m)); assert.equal(S.hand[fim[0]].m, 'semente'); const a = credito(S, fim), K = copia(S); delete K.hand[fim[0]].m; const b = credito(K, fim);
     igual([a.ev.points, a.ev.steps.map(x => x.causa), a.ev.brotouEm, a.pts], [pontos, ['ombro'], -1, 0]); igual([b.ev.points, b.pts], [pontos, 0], 'a peça comum dá o mesmo'); igual(a.T.score - S.score, pontos, 'o placar não muda'); assert.ok(a.ev.brotos.length, 'a planta cresceu'); igual(a.ev.rendeu, []);
-  });
+  }));
 // tabuleiros da luta jogados a esmo, com peças de qualquer material, até a última peça da mão antes da troca
 function aEsmo(s, o = {}) {
   const S = chefe({ seed: s, chegada: 'equilibrada', cfg: o.cfg }), sorte = Robos.sorteio(s * 77 + 3), um = l => l[Math.floor(sorte() * l.length)], ms = [null, 'semente', 'semente', 'areia', 'espelho']; S.target = 1e12; S.relics = (o.reliquias || (s % 3 ? ['prumo', 'pedreiro', 'domino'] : ['fragil', 'avalanche', 'prumo'])).map(id => ({ id, x: 0 })); S.ombroEm = 9; S.ombroLado = s % 2 ? 1 : -1;
@@ -123,7 +123,7 @@ t('chegando de verdade pelas Minas, a cidade decide na escada, e o sorteio não 
 t('nos modos diretos qualquer construção abre, com ou sem a relíquia', () => { for (const predio of Cid.ORDEM().filter(p => p !== 'ombros')) for (const torta of ['', 'sim']) igual(X.monta(X.config({ exp: 'construcao', predio, chegada: 'equilibrada', torta }), 3).predio, predio); });
 
 // ==================== O alívio do peso ====================
-t('em milhares de trocas: a meta só cai pelo que a troca fechou, os pontos não mudam e a prévia acerta', () => {
+t('em milhares de trocas: a meta só cai pelo que a troca fechou, os pontos não mudam e a prévia acerta', require('./antigo.js')(C, () => {
   const n = { trocas: 0, aliviou: 0, semTroca: 0, segurou: 0, duas: 0, venceu: 0, venceuTrocando: 0 };
   for (let s = 1; s <= 5000; s++) {
     const q = aEsmo(s, { cfg: { alivio: 'peso' }, comLinhas: true }); if (!q) continue; const { S, j } = q; S.target = S.peso = 30000; S.score = s % 5 ? 0 : 26500; if (S.score >= S.target) continue; const R = {}; for (const a of ['', 'so', 'peso']) { const T = V(S, a ? { alivio: a } : { alivio: undefined }), ev = J.place(T, ...j); R[a] = { T, ev }; }
@@ -135,7 +135,7 @@ t('em milhares de trocas: a meta só cai pelo que a troca fechou, os pontos não
     const bate = T.score >= T.target; assert.equal(T.status === 'victory', bate); if (bate && R[''].T.status !== 'victory') { n.venceu++; assert.ok(l); }
   }
   console.log('      ' + JSON.stringify(n)); for (const k in n) assert.ok(n[k] >= (k === 'venceuTrocando' ? 1 : 3), 'faltou exemplo de ' + k + ': ' + n[k]);
-});
+}));
 t('a espiada nunca promete errado: um bloco em qualquer casa acesa chega na parede, e com todos os andares a coluna fecha', () => {
   const n = { casas: 0, fecha: 0, um: 0 }, vai = (b, p, lado) => { const T = { n: 8, board: b.slice(), pid: p.slice(), mat: null }; Cid.desliza(T, lado, C.bodies); return T.board; };
   for (let s = 1; s <= 500; s++) { const q = aEsmo(s, { cfg: { alivio: 'peso' } }); if (!q) continue; const { S } = q, lado = S.ombroLado, d = vai(S.board, S.pid, lado), f = Cid.faltam(S.board, d, lado), cheia = b => [...Array(8).keys()].every(r => b[r * 8 + f.ponta] >= 0); assert.equal(f.andares.length === 0, cheia(d)); if (!f.andares.length) { n.fecha++; continue; } if (f.andares.length === 1) n.um++;

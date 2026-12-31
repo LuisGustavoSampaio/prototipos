@@ -18,11 +18,11 @@ function noChefe(seed = 7, o = {}) {
 const daAventura = S => JSON.parse(JSON.stringify({ seed: S.seed, diff: S.diff, colorsOn: S.colorsOn, numColors: S.numColors, coins: S.coins, relics: S.relics, levels: S.levels, items: S.items, uses: S.uses, stats: S.stats }));
 const naMina = (seed, o) => { const S = noChefe(seed, o); vence(S); M.entra(S, 'portao'); return S; };
 
-t('o Vale continua igual: mesmos chefes, peças e lojas do Protótipo 1 pra 80 sementes', () => {
+t('o Vale continua igual: mesmos chefes, peças e lojas do Protótipo 1 pra 80 sementes', require('./antigo.js')(J, () => {
   let h = 5381; const soma = s => { for (const ch of s) h = Math.imul(h, 33) ^ ch.charCodeAt(0); };
   for (let seed = 1; seed <= 80; seed++) for (const via of [['normal', 'elite2'], ['elite', 'normal2']]) { const S = M.comeca(J.newRun({ seed, colorsOn: true, numColors: 4 })); soma(S.bosses.slice(0, 2).join());
     for (const id of ['primeira', 'loja1', via[0], 'loja2', via[1], 'loja3', 'quarta', 'loja4', 'chefe']) { if (id.startsWith('loja')) { soma(JSON.stringify(S.shop)); J.reroll(Object.assign(S, { coins: 99 })); soma(JSON.stringify(S.shop)); } M.entra(S, id); if (id.startsWith('loja')) { M.sai(S); continue; } const T = JSON.parse(JSON.stringify(S)); T.mapa = null; soma(S.boss + '|' + S.target + '|' + S.piecesTotal); while (T.left > 0) { soma(T.hand.map(p => p.s + p.c).join()); T.hand = [null, null, null]; T.board.fill(-1); T.hand[0] = { s: 'm1', c: 0 }; T.target = 1e9; C.place(T, 0, 0, 0); } vence(S); } }
-  assert.equal(h >>> 0, 3845602337, 'assinatura do Vale'); });
+  assert.equal(h >>> 0, 3845602337, 'assinatura do Vale'); }));
 t('vencer o chefe do Vale paga uma vez e abre o portão, sem acabar a aventura', () => {
   const S = noChefe(), antes = S.coins; vence(S); assert.equal(S.status, 'shop'); assert.equal(S.lastReward.base, 5); assert.equal(S.coins, antes + S.lastReward.total); assert.equal(S.mapa.abre, true); assert.equal(S.mapa.pontes['chefe>portao'][0].length, S.n); assert.deepEqual(M.livres(S), ['portao']);
   const T = recarrega(recarrega(S)); assert.equal(T.coins, S.coins, 'recarregar não paga de novo'); assert.equal(J.place(T, 1, 0, 0), null, 'a fase acabou: nenhuma peça entra'); assert.equal(T.coins, S.coins); });

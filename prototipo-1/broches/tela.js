@@ -169,7 +169,7 @@
     }
 
     return {
-      abre, fecha, viu, terminou, comecou, faixa, some, recolhe, mini: A.mini, nome: nomeDe,
+      abre, fecha, viu, terminou, comecou, faixa, some, recolhe, fita: avisa, mini: A.mini, nome: nomeDe,
       get aberta() { return aberta; }, get tem() { return d.tem.length > 0; }, get novos() { return d.novos.length; }, get usa() { return d.usa; },
       // laboratório: ver e mexer no que este aparelho já ganhou
       dados: () => { rele(); return B.arruma(d); }, progresso: id => passo(id), avanca(id) { rele(); if (!passo(id)) return; B.anda(d, id, 'lab' + Date.now().toString(36) + Math.random()); const veio = B.cumpriu(id, null, d) && B.ganha(d, id); salva(); (veio ? avisaGanho : avisaPasso)(id, true); },

@@ -20,10 +20,13 @@
     { id: 'robo', nome: 'Surpresa de robô', sub: 'Uma chegada diferente a cada vez.', perfil: 'intermediario' },
   ];
   const chegadaDe = id => CHEGADAS.find(c => c.id === id) || CHEGADAS[1], pronta = new Map(), CFG = () => Regras.nova({ modo: 'aventura', caixa: 'sim', rota: 'mista' });
+  // As receitas com `i` foram gravadas quando havia 18 relíquias e o Prumo dava +4: o robô só repete aquelas compras se a loja for a daquela época. Depois de
+  // montada, a partida segue as regras de hoje
+  const daReceita = f => { const q = [C.CONFIG.catalogo, C.VALOR.prumo]; C.CONFIG.catalogo = 1; C.VALOR.prumo = 4; try { return f(); } finally { [C.CONFIG.catalogo, C.VALOR.prumo] = q; } };
   // A partida na entrada da Cidade. qual: pra a surpresa, que semente tentar (a primeira que o robô vencer, dali pra frente)
   function chega(id, qual = 1) {
     const R = chegadaDe(id); if (R.id === 'nada') { const c = Regras.nova({ modo: 'aventura', caixa: 'sim', cidade: 'sim' }); return Regras.com(c, () => Regras.poeNa(Regras.monta(c, 39), 2)); }
-    const k = R.id + (R.i ? '' : qual); if (!pronta.has(k)) { let S = null, i = R.i || qual; for (; !S && i < (R.i || qual) + 60; i++) S = Simula.chegadaCidade(CFG(), Regras.semente(i), R.perfil, R.gosto); if (pronta.size > 12) pronta.clear(); pronta.set(k, S); } return copia(pronta.get(k));
+    const k = R.id + (R.i ? '' : qual); if (!pronta.has(k)) { let S = null, i = R.i || qual; const faz = () => Simula.chegadaCidade(CFG(), Regras.semente(i), R.perfil, R.gosto); for (; !S && i < (R.i || qual) + 60; i++) S = R.i ? daReceita(faz) : faz(); if (pronta.size > 12) pronta.clear(); pronta.set(k, S); } return copia(pronta.get(k));
   }
 
   // ==================== As experiências ====================

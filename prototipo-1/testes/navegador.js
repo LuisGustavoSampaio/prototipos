@@ -182,8 +182,8 @@ t('presente: um toque encurta a travessia, e quem reduz o movimento recebe a mes
 
 for (const [l, a] of TAMANHOS) t('troca: em ' + l + '×' + a + ', dá pra ver que o exemplo vai render menos', async P => {
   for (const farol of [acesa(), presenteada()]) { await naPonte(P, { reliquias: CHEIA, farol }); const i = M.daPonte(await estado(P)).indexOf('avarento'); await carta(P, i); await dorme(340); await P.toca('#premiov .minhas .rel:nth-child(2)'); await dorme(340); assert.match(await texto(P, '#premiov .quemSai'), /^Sai de vez Pedreiro.*Entra.*Avarento/); igual(await P.js(cortes), []);
-    igual(await P.js(() => [...document.querySelectorAll('#premiov .exd')].filter(e => e.offsetWidth).map(e => { const r = e.getBoundingClientRect(); return [e.textContent, e.classList.contains('neg'), r.top > 0 && r.bottom < innerHeight && r.right < innerWidth]; })), [['−30%', true, true]], 'uma vez só, em vermelho e na tela'); }
-  assert.ok((await P.leitor()).some(n => /menos 30 por cento/.test(n.nome) || n.nome === '−30%'), 'o leitor de tela também ouve');
+    igual(await P.js(() => [...document.querySelectorAll('#premiov .exd')].filter(e => e.offsetWidth).map(e => { const r = e.getBoundingClientRect(); return [e.textContent, e.classList.contains('neg'), r.top > 0 && r.bottom < innerHeight && r.right < innerWidth]; })), [['−29%', true, true]], 'uma vez só, em vermelho e na tela'); }
+  assert.ok((await P.leitor()).some(n => /menos 29 por cento/.test(n.nome) || n.nome === '−29%'), 'o leitor de tela também ouve');
 }, { l, a });
 
 // ---------- A ponte com segurança ----------

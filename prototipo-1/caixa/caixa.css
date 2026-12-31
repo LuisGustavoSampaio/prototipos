@@ -98,7 +98,7 @@
 .acts.cxacts button[data-a=pula]{flex:0 0 auto;min-width:72px;padding:0 13px}
 .acts.cxacts button[data-a=pega]{white-space:nowrap}
 /* quem responde ao toque é o próprio desenho (o botão afunda, a carta acende), não a mancha azul do navegador */
-.cxcorpo button,.cxacts button,.cxleva button{-webkit-tap-highlight-color:transparent}
+.cxcorpo button,.cxacts button{-webkit-tap-highlight-color:transparent}
 /* na transformação, só as peças e a Caixa ficam acesas */
 .cxacts button,.cxpalco,.cxcarta .cxdemo{transition:opacity .12s}
 .cxacts.indo button,.indo .cxpalco,.indo .cxcarta .cxdemo{opacity:.35}
@@ -166,17 +166,6 @@
 #sumv .smc.cx .acts{display:flex;gap:10px;margin-top:11px}
 #sumv .smc.cx .acts button[data-a=pega]{flex:1 1 0;padding:0 10px}
 
-/* ---------- Herança ---------- */
-.cxleva{margin:12px 0 0;padding:9px 11px 11px;background:var(--bg);border:3px solid var(--line);box-shadow:inset 0 3px 0 rgba(0,0,0,.25);text-align:center}
-#card .cxleva h3,#vicv .cxleva h3{margin:0 0 7px;font:700 20px/1.1 var(--font)}
-.cxleva .cxgrade{justify-content:center}
-#card .cxleva .cxdiz,.cxleva .cxdiz{margin:8px 0 0;font-size:18px;line-height:1.15;color:#d3e2e0}
-.cxleva .cxdiz>span,.cxleva .cxdiz>small{display:block}
-.cxleva .cxdiz>span{min-height:28px}
-.cxleva .cxdiz small{font-size:16px;color:var(--mute);margin-top:2px}
-.cxleva .cxdiz small.mudou{color:var(--chips)}
-#card .cxvai{display:flex;align-items:center;gap:12px;margin:0 0 6px;padding:7px 11px;background:var(--bg);border:3px solid var(--line)}
-#card .cxvai b{color:var(--chips);font-weight:400}
 
 @media (max-height:830px){.smc.cx .cxpalco{height:212px}}
 /* tela baixa: o palco deita, com o tabuleirinho de um lado e a frase do outro */
@@ -192,22 +181,9 @@
 }
 @media (prefers-reduced-motion:reduce){.cxveio,.slot:first-child .cxveio,.slot.esp.acende,.c.g.nasce,.cxcredito,.cxmesa.chega .cxcarta,.smdobra{animation:none}}
 
-/* Com a escolha da herança (ou o começo) numa tela baixa, o botão principal fica sempre à mão: o resto rola por trás dele */
+/* No começo, numa tela baixa, o botão principal fica sempre à mão: o resto rola por trás dele */
 #card .acts.gruda{position:sticky;bottom:-22px;z-index:2;margin:12px -22px -22px;padding:10px 22px 18px;background:var(--panel);border-top:3px solid var(--line)}
 #card .acts.gruda+details{margin-top:34px}
 @media (max-height:620px){#card .acts.gruda .main{min-height:50px;font-size:24px}#card .acts.gruda button{min-height:44px}}
-.qa .cxleva{width:100%}
-/* O fim da aventura junta o placar, a torre, a herança, o recorde e o broche. Em tela média o Bob encolhe e tudo cabe sem rolar; em tela baixa ele sai, e a
-   herança inteira fica acima dos botões. O que passar por baixo deles some aos poucos, em degraus: dá pra ver que tem mais */
-@media (max-height:900px){.qa:has(.cxleva) .bob{width:76px;height:76px}}
-@media (max-height:700px){.qa:has(.cxleva) .bob{display:none}#card .qa:has(.cxleva) h2{font-size:38px}.qa:has(.cxleva) .cxleva{margin-top:4px}
- #card:has(>.cxleva):has(>.cxleva) h2{font-size:31px;margin-bottom:6px}#card:has(>.cxleva) .bobrow{margin-bottom:4px}#card:has(>.cxleva) .bobrow .say{font-size:17px;line-height:1.1;margin-bottom:8px;padding:5px 8px}
- .qa:has(.cxleva) .rec:not(.new){margin-top:0;padding:2px 4px 4px;font-size:18px}.qa:has(.cxleva) .bfaixa{margin-top:0;padding:4px 9px 5px;font-size:18px}.qa:has(.cxleva) .bfaixa small{font-size:16px}}
 #card .acts.gruda::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:15px;margin-bottom:3px;pointer-events:none;background:linear-gradient(to top,rgba(22,50,54,.9) 0 5px,rgba(22,50,54,.6) 5px 10px,rgba(22,50,54,.3) 10px 15px)}
-@media (max-height:620px){.cxleva .cxdiz small:not(.mudou){display:none}.cxleva .cxdiz>span{min-height:0}#card .acts.gruda .row2 button{padding:0 4px;font-size:18px;white-space:nowrap}}
-@media (max-height:620px){
- #card:has(>.cxleva):has(>.cxleva) h2{font-size:27px;margin-bottom:6px}
- #card:has(.cxleva) .bobrow{margin-bottom:6px}#card:has(.cxleva) .bobrow .bob{width:60px;height:60px}#card:has(.cxleva) .bobrow .say{font-size:17px;line-height:1.1;margin-bottom:8px;padding:5px 8px}
- #card .qa:has(.cxleva) h2{font-size:34px}.qa:has(.cxleva) .sub{font-size:17px}
- .cxleva{margin-top:4px;padding:7px 8px 8px}.cxleva .cxi{min-height:44px;min-width:46px;padding:2px 3px}
-}
+@media (max-height:620px){#card .acts.gruda .row2 button{padding:0 4px;font-size:18px;white-space:nowrap}}

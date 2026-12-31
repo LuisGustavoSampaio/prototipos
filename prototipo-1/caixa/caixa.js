@@ -1,9 +1,10 @@
-// A Caixa de Peças fora do tabuleiro: quando ela oferece, o que oferece e o que passa pra próxima aventura. Só regra, sem tela.
+// A Caixa de Peças fora do tabuleiro: quando ela oferece e o que oferece. Só regra, sem tela.
 // O que cada material faz está em materiais.js. A ordem de tudo dentro de uma jogada está em core.js, em resolve.
 //
 // Três escolhas na aventura, duas peças de cada vez. S.caixa: {
-//   id: um nome só desta aventura     veio: o id da peça herdada, ou null
-//   pecas: os 29 lugares, na ordem de sempre: { s, m, onde: em que lugar foi escolhida, nova: ainda não teve a vez dela, herdada }
+//   id: um nome só desta aventura
+//   pecas: os 29 lugares, na ordem de sempre: { s, m, onde: em que lugar foi escolhida, nova: ainda não teve a vez dela }. herdada: só nas aventuras de antes de
+//     a Herança sair do jogo. Quem recebeu uma termina com ela, e ela não vai pra mais nenhuma
 //   oferta: a escolha em aberto, { onde, papel: o momento, cartas: [{ m, ks: os lugares que mudam, laco: por que combina }] }, ou null
 //   feitas: [{ onde, viu, m, ks, laco }] das escolhas já feitas (m null = pulou)
 //   rendeu: { areia: 320 } os pontos que cada material já deu a mais do que a peça comum no mesmo lugar }
@@ -25,14 +26,12 @@
   const FORMA = { m1: '1×1', d2h: 'Barra de 2 deitada', d2v: 'Barra de 2 em pé', i3h: 'Barra de 3 deitada', i3v: 'Barra de 3 em pé', i4h: 'Barra de 4 deitada', i4v: 'Barra de 4 em pé', i5h: 'Barra de 5 deitada', i5v: 'Barra de 5 em pé', o2: 'Quadrado', o3: 'Quadrado 3×3', r23: 'Retângulo deitado', r32: 'Retângulo em pé' }, forma = s => FORMA[s] || { l3: 'Cantinho', l4: 'L', t4: 'T', s4: 'Z', c5: 'Canto grande' }[s.slice(0, 2)] || s;
 
   // ==================== Começar ====================
-  // op: { id: um nome só desta aventura, peca: a herdada ({ id, s, m }) }
+  // op: { id: um nome só desta aventura }
   // S.v vira 4: na mão e na pilha, as peças passam a ser lugares da Caixa. Uma cópia antiga do jogo (guardada pelo navegador, ou posta de volta no ar)
   // só abre as de número 3, então ela deixa esta aventura quieta em vez de abrir pela metade
   function comeca(S, op = {}) {
-    S.v = 4; S.caixa = { id: op.id || 's' + S.seed, pecas: C.BAG.map(s => ({ s })), oferta: null, feitas: [], veio: null, rendeu: {} }; S.mat = new Array(S.n * S.n).fill(0); if (op.peca) herda(S, op.peca); return S;
+    S.v = 4; S.caixa = { id: op.id || 's' + S.seed, pecas: C.BAG.map(s => ({ s })), oferta: null, feitas: [], rendeu: {} }; S.mat = new Array(S.n * S.n).fill(0); return S;
   }
-  // A peça que veio da aventura passada entra no lugar de uma comum, da mesma forma
-  function herda(S, p) { const K = S.caixa, k = K && !K.veio && p && MATERIAIS[p.m] ? K.pecas.findIndex(q => q.s === p.s && !q.m) : -1; if (k < 0) return false; K.pecas[k] = { s: p.s, m: p.m, herdada: true, nova: true }; K.veio = p.id || 'x'; return true; }
   const livres = (K, m) => K.pecas.map((p, k) => !p.m && serve(m, p.s) ? k : -1).filter(k => k >= 0);
   const especiais = S => S && S.caixa ? S.caixa.pecas.map((p, k) => ({ ...p, k })).filter(p => p.m) : [];
 
@@ -102,24 +101,6 @@
     K.feitas.push({ onde: o.onde, viu: o.cartas.map(x => x.m), m: c.m, ks: c.ks.slice(), laco: c.laco || null }); K.oferta = null; return true;
   }
 
-  // ==================== A peça que segue com você ====================
-  // Fora da partida mora uma gaveta: { espera: { de: a aventura que acabou, lista: as peças que dá pra levar, j: a escolhida }, peca: a que vai, com um id }.
-  // Vai uma só, e só do que foi achado nesta aventura: a herdada já fez a viagem dela, então nada se acumula e cada aventura deixa uma lembrança nova.
-  // Peça que se gasta não vai (campo `gasta`; nenhum dos três materiais de hoje se gasta)
-  const vazia = () => ({ espera: null, peca: null });
-  const certa = D => D && typeof D === 'object' && 'peca' in D && 'espera' in D ? D : vazia();
-  const elegiveis = S => especiais(S).filter(p => !p.herdada && !p.gasta);
-  // A aventura acabou, de um jeito ou de outro. Chamar de novo não muda nada
-  function termina(D, S) {
-    D = certa(D); if (!S.caixa || (S.status !== 'lost' && S.status !== 'victory') || (D.espera && D.espera.de === S.caixa.id)) return D;
-    const l = elegiveis(S).map(p => ({ s: p.s, m: p.m, onde: p.onde })); return l.length ? { espera: { de: S.caixa.id, lista: l, j: null }, peca: null } : vazia();
-  }
-  // j: qual da lista; null = abrir mão. Dá pra mudar de ideia até a próxima aventura começar
-  function leva(D, j) { D = certa(D); const E = D.espera, p = E && E.lista[j]; if (!E || (j != null && !p)) return D; return { espera: { ...E, j: j == null ? null : j }, peca: j == null ? null : { id: E.de + '#' + j, s: p.s, m: p.m } }; }
-  // A aventura nova já está guardada com a peça dentro: só agora ela sai da gaveta. Se a página fechar entre uma coisa e outra, o id resolve: a peça que
-  // já está numa aventura não pode estar também na gaveta. Assim ela nunca se perde nem vira duas
-  function acerta(D, S) { D = certa(D); return S && S.caixa && S.caixa.veio && D.peca && D.peca.id === S.caixa.veio ? vazia() : D; }
-
   // ==================== O que as suas peças renderam ====================
   // Os pontos que uma jogada teve a mais por causa do material. sem(S, ...), antes de jogar: os pontos da mesma jogada com a peça comum, em cima da mesma
   // partida. rendeu(ev, sem), depois: [{ m, pts }]. O que uma planta fecha é dela inteiro, com as quedas que isso causa. anota guarda o total, que aparece na sua Caixa.
@@ -129,6 +110,6 @@
   function rendeu(ev, sem) { const o = [], meu = semPlanta(ev), broto = ev.points - meu; if ((ev.m === 'areia' || ev.m === 'espelho') && meu !== sem) o.push({ m: ev.m, pts: meu - sem }); if (broto > 0) o.push({ m: 'semente', pts: broto }); return o; }
   function anota(S, ev) { const R = S.caixa.rendeu; for (const { m, pts } of ev.rendeu) R[m] = (R[m] || 0) + pts; }
 
-  const Caixa = { MOMENTOS, MATERIAIS, ORDEM, LACOS, POR_CARTA, juntas, deitada, serve, forma, linhas, blocos, comeca, herda, livres, especiais, lacos, venceu, oferta, escolhe, vazia, certa, elegiveis, termina, leva, acerta, sem, rendeu, anota };
+  const Caixa = { MOMENTOS, MATERIAIS, ORDEM, LACOS, POR_CARTA, juntas, deitada, serve, forma, linhas, blocos, comeca, livres, especiais, lacos, venceu, oferta, escolhe, sem, rendeu, anota };
   if (node) module.exports = Caixa; else root.Caixa = Caixa;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

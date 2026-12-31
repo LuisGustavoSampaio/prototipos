@@ -131,51 +131,8 @@
     const salta = e => { if (!J.reduz) e.animate([{ transform: 'none' }, { transform: 'scale(1.12,.86)', offset: .2 }, { transform: 'translateY(-11px) scale(.95,1.08)', offset: .5 }, { transform: 'none', offset: .82 }, { transform: 'scale(1.05,.95)', offset: .9 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); };
     const some = () => { E.desfaz(); quieta(); };
 
-    // ==================== A peça que segue com você ====================
-    const gaveta = S => S && J.deTeste(S) ? 'heranca-lab' : 'heranca', abreG = S => K.certa(J.le(gaveta(S))), poeG = (S, D) => J.poe(gaveta(S), D);
-    // A peça que vai é sempre a que está à vista. vista: a escolha que esta aba mostrou por último (null = nenhuma está em jogo agora). Com o jogo
-    // aberto em duas abas, a outra pode ter mexido na gaveta: antes de qualquer coisa valer, esta mostra como ficou
-    let vista = null, mudou = -1e9; const cara = D => (D.espera ? D.espera.de : '') + '/' + (D.peca ? D.peca.id : ''), viu = (g, D) => { vista = { g, de: D.espera ? D.espera.de : null, cara: cara(D) }; };
-    // Devolve true se o que está à mostra é o que está guardado. Se não for, mostra o de agora e devolve false: quem ia partir não parte, e o próximo
-    // toque já é de quem viu. longe: ninguém tocou em nada, foi só a outra aba que mexeu
-    function confere(longe) {
-      if (!vista) return true; const g = vista.g, D = K.certa(J.le(g)), igual = cara(D) === vista.cara, agora = performance.now(), lugar = () => [...document.querySelectorAll('.cxleva[data-de="' + g + '"]')].find(e => e.offsetWidth);   // só a que está à vista: o cartão de uma derrota antiga continua na página, escondido
-      if (igual && (longe || agora - mudou > 600)) return true;   // acabou de trocar na frente da pessoa: o toque que já vinha a caminho não vale
-      if (!igual) {
-        const c = lugar(); if (c && D.espera && D.espera.lista.length) { c.innerHTML = miolo(D, true); viu(g, D); }
-        else if (!J.refaz(longe)) return false; else if (vista) viu(g, D);
-        mudou = agora;
-      }
-      const c = lugar(), p = c && c.querySelector('.cxi.on'); if (!longe) { J.som('miss'); J.vibra(12); if (c) c.scrollIntoView({ block: 'nearest' }); }
-      if (p && !J.reduz && !document.hidden) p.animate([{ transform: 'none' }, { transform: 'scale(1.16)', offset: .3 }, { transform: 'scale(.95)', offset: .6 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
-      return false;
-    }
-    // Uma aventura vai começar: ela ganha a Caixa, com a peça da gaveta dentro. Quem salva a aventura é o jogo; só depois a gaveta esvazia (saiu)
-    function comeca(S) {
-      const id = Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), peca = abreG(S).peca;
-      if (J.deTeste(S)) { if (S.caixa) { S.caixa.id = id; K.herda(S, peca); } return S; } return K.comeca(S, { id, peca });
-    }
-    // depois de salva: a peça que foi sai da gaveta, e a escolha da aventura passada fecha. Só se a aventura está mesmo guardada: se ela não coube no
-    // aparelho, ou se outra aba passou na frente, a peça continua onde estava
-    function saiu(S) { vista = null; if (!daCaixa(S) || !J.guardou(S)) return; const D = abreG(S); if (D.peca && S.caixa.veio === D.peca.id) poeG(S, K.vazia()); else if (D.espera) poeG(S, { ...D, espera: null }); }
-    function acerta(S) { if (daCaixa(S)) poeG(S, K.acerta(abreG(S), S)); }
-    function termina(S) { if (!daCaixa(S)) return; const D = abreG(S), E = K.termina(D, S); if (E !== D) poeG(S, E); }
-    // fora: a escolha acabou de mudar em outra aba. A frase de baixo conta
-    function miolo(D, fora) {
-      const E = D.espera, p = E.j == null ? null : E.lista[E.j], diz = t => fora ? '<small class="mudou">' + (p ? 'Trocada na outra aba.' : 'Desmarcada na outra aba.') + '</small>' : '<small>' + t + '</small>';
-      return '<h3>Leve uma peça com você</h3><div class="cxgrade" role="radiogroup" aria-label="Peça que vai pra próxima aventura">' + E.lista.map((q, i) => '<button type="button" class="cxi' + (i === E.j ? ' on' : '') + '" role="radio" aria-checked="' + (i === E.j) + '" data-h="' + i + '" style="--rc:' + A.FUNDO[q.m] + '" aria-label="' + frase(q.s, q.m) + '">' + peca(q.s, q.m, 60, 47) + '</button>').join('') + '</div><p class="cxdiz">' + (p ? '<span>' + etiqueta(p.m) + ' ' + MATERIAIS[p.m].verbo + '.</span>' + diz('Vem na primeira mão. Toque pra tirar.') : '<span>Só uma, se quiser.</span>' + diz('Ela vem na primeira mão.')) + '</p>';
-    }
-    // Só aparece se a próxima aventura vai mesmo levar a peça: um teste do laboratório que não se repete não promete nada
-    function leva(S) { if (S && J.deTeste(S) && !J.repete(S)) { vista = null; return ''; } const D = abreG(S); viu(gaveta(S), D); return D.espera && D.espera.lista.length ? '<section class="cxleva" data-de="' + gaveta(S) + '">' + miolo(D) + '</section>' : ''; }
-    document.addEventListener('click', e => {
-      const b = e.target.closest('.cxleva [data-h]'); if (!b) return; const caixa = b.closest('.cxleva'), g = caixa.dataset.de, D = K.certa(J.le(g)); if (!D.espera || !vista || D.espera.de !== vista.de) return void confere();   // a lista já é de outra aventura: primeiro a pessoa vê
-      const j = b.classList.contains('on') ? null : +b.dataset.h, N = K.leva(D, j); J.poe(g, N); viu(g, N); caixa.innerHTML = miolo(N);   // o que ela tirou ou pôs é o que estava vendo, não o que a outra aba deixou
-      if (j == null) J.som('back'); else { J.som('cEscolhe', { m: N.peca.m }); J.vibra(12); const s = caixa.querySelector('.cxi.on'); if (s && !J.reduz) { s.animate([{ transform: 'scale(.86)' }, { transform: 'scale(1.12)', offset: .5 }, { transform: 'none' }], { duration: 220, easing: 'ease-out' }); const o = meio(s); J.faiscas(o.x, o.y, A.FUNDO[N.peca.m], 8, .7); } }
-      const f = caixa.querySelector(j == null ? '[data-h]' : '[data-h="' + j + '"]'); if (f) f.focus({ preventScroll: true });
-    });
-
-    // Antes de começar, na tela inicial: a escolha da aventura passada, se ela ainda está aberta, ou a peça que já está de malas prontas
-    function deMalas() { const daqui = leva(null), p = abreG(null).peca; return daqui || (p ? '<p class="cxvai">' + peca(p.s, p.m, 60, 47) + '<span>Vai com você: <b>' + MATERIAIS[p.m].nome + '</b></span></p>' : ''); }
-    return { balcao, confere, encaixou, brota, dorme, mostraCredito, chegou, previa, pega, acompanha, larga, explica, lista, contador, noPlacar, temEscolha, some, comeca, saiu, acerta, termina, leva, deMalas, quieta, classeDaMao: p => p && p.m ? ' esp esp-' + p.m : '', nomeDaMao: p => p && p.m ? frase(p.s, p.m) : '', get aberta() { return E.aberta; } };
+    // Uma aventura vai começar: ela ganha a Caixa
+    function comeca(S) { const id = Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); if (J.deTeste(S)) { if (S.caixa) S.caixa.id = id; return S; } return K.comeca(S, { id }); }
+    return { balcao, encaixou, brota, dorme, mostraCredito, chegou, previa, pega, acompanha, larga, explica, lista, contador, noPlacar, temEscolha, some, comeca, quieta, classeDaMao: p => p && p.m ? ' esp esp-' + p.m : '', nomeDaMao: p => p && p.m ? frase(p.s, p.m) : '', get aberta() { return E.aberta; } };
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
