@@ -47,15 +47,18 @@
   const NEVOA = [[0, '#153a4c'], [200, '#1b3a57'], [420, '#262f5c'], [640, '#30295a'], [800, '#3b3068']];
   const SALA = { fase: [48, 34, 2], forja: [46, 42, -6], bau: [46, 42, -6], loja: [54, 44, -8], chefe: [94, 60, -8] };   // o vão em volta de cada lugar: meia largura, meia altura e quanto sobe
   // tem(id): se um lugar com `pede` existe nesta aventura (a escada pra Cidade). Sem ela, a mina é desenhada exatamente como era antes
-  function cria(reg, largura, tem = () => false) {
+  // Sai em passos, como o Vale (veja lá)
+  function cria(...o) { const p = passos(...o); for (;;) { const q = p.next(); if (q.done) return q.value; } }
+  function* passos(reg, largura, tem = () => false) {
     reg = { ...reg, nos: Object.fromEntries(Object.entries(reg.nos).filter(([id, n]) => !n.pede || tem(id))) }; reg.caminhos = Object.fromEntries(Object.entries(reg.caminhos).filter(([k]) => k.split('>').every(id => reg.nos[id])));
-    const ox = Math.max(8, Math.ceil((largura - LARGO) / 2) + 8), W = LARGO + ox * 2, F = folha(W, ALTO), g = F.g, X0 = -ox, X1 = LARGO + ox, D = dado(2718), antes = papel(g); g.setTransform(1, 0, 0, 1, ox, 0);
+    const ox = Math.max(8, Math.ceil((largura - LARGO) / 2) + 8), W = LARGO + ox * 2, F = folha(W, ALTO, null, true), g = F.g, X0 = -ox, X1 = LARGO + ox, D = dado(2718), antes = papel(g); g.setTransform(1, 0, 0, 1, ox, 0);
     const trilhas = {}; for (const k in reg.caminhos) trilhas[k] = V.trilha(reg.caminhos[k]); const nos = Object.values(reg.nos).filter(n => n.tipo !== 'inicio'), lampioes = [], brasas = [];
 
     // ---------- O que foi escavado ----------
     // casas de 3 px: dentro = dá pra andar. Tudo que não está perto de um caminho ou de um lugar é pedra
     const Q = 3, cols = Math.ceil(W / Q) + 1, lins = Math.ceil(ALTO / Q) + 1, vao = new Uint8Array(cols * lins), pontos = Object.values(trilhas).flatMap(l => l.filter((p, i) => i % 6 === 0));
     for (let j = 0; j < lins; j++) for (let i = 0; i < cols; i++) {
+      if (!i && j % 7 === 6) yield;
       const x = X0 + i * Q + 1, y = j * Q + 1, o = 4 * sen(x * .1 + y * .06) + 3.5 * cos(y * .12 - x * .045) + 2 * sen(x * .31 - y * .2); if (y > TOPO + 24) continue;
       let v = 0; for (const [a, b] of pontos) { const dx = a - x, dy = (b - 6 - y) * 1.1; if (dx * dx + dy * dy < (31 + o) ** 2) { v = 1; break; } }
       if (!v) for (const n of nos) { const [rx, ry, s] = SALA[n.tipo] || SALA.fase, a = (n.x - x) / (rx + o), b = (n.y + s - y) / (ry + o); if (a * a + b * b < 1) { v = 1; break; } } vao[j * cols + i] = v;
@@ -66,31 +69,36 @@
 
     // ---------- Chão e pedra ----------
     { const im = g.createImageData(W, ALTO), px = new Uint32Array(im.data.buffer);
-      for (let y = 0; y < ALTO; y++) { const c = escala(y, CHAO), m = escala(y, MASSA), n = [mix(c, '#0a0c2c', .42), mix(c, '#10143a', .24), mix(c, '#141a44', .1), c, mix(c, '#a7e8ff', .12)].map(numero), p = [m, mix(m, '#060818', .3), mix(m, '#7f8fd0', .08)].map(numero);
+      for (let y = 0; y < ALTO; y++) { if (y % 32 === 31) yield; const c = escala(y, CHAO), m = escala(y, MASSA), n = [mix(c, '#0a0c2c', .42), mix(c, '#10143a', .24), mix(c, '#141a44', .1), c, mix(c, '#a7e8ff', .12)].map(numero), p = [m, mix(m, '#060818', .3), mix(m, '#7f8fd0', .08)].map(numero);
         for (let x = X0 - (X0 & 1); x < X1; x += 2) { const o = sen(x * .035 + y * .06) + cos(x * .12 - sen(y * .123) * 2) + sen(y * .1 + x * .043) + cos(x * .094 + y * .181) * .51, v = dentro(x, y) ? n[entre(Math.floor(2.6 + o * .62), 0, 4)] : p[o > 1.6 ? 2 : o < -1.4 ? 1 : 0], q = y * W + x + ox; px[q] = v; if (x + 1 < X1) px[q + 1] = v; } }
       g.putImageData(im, 0, 0); }
+    yield;
     // a pedra maciça: blocos grandes, quase da cor do fundo, e uns veios de cristal
     for (let i = 0; i < W * TOPO / 210; i++) { const x = D.rola(X0, X1), y = D.rola(4, TOPO - 8), w = D.rola(6, 15), h = D.rola(5, 10); if ([[0, 0], [w, 0], [0, h], [w, h], [w >> 1, h + 4], [w >> 1, -3]].some(([a, b]) => dentro(x + a, y + b))) continue; const m = escala(y, MASSA); chanfro(x, y, w, h, 2, mix(m, '#04050f', .45)); chanfro(x, y, w - 1, h - 1, 2, mix(m, '#8f9fe0', .1)); xy(x + 2, y, w - 5, 1, mix(m, '#b9c8ff', .24)); if (D() < .13) { xy(x + 3, y + 3, 2, 2, AGUA[1]); ponto(x + 3, y + 3, AGUA[3]); } }
     // chão solto: pedrinhas e lascas
+    yield;
     for (let i = 0; i < W * TOPO / 70; i++) { const x = D.rola(X0, X1), y = D.rola(20, TOPO + 6); if (!dentro(x, y) || !dentro(x, y - 14) || doTrilho(x, y) < 13) continue; const c = escala(y, CHAO); if (i % 9) xy(x, y, D.rola(1, 3), 1, D.pega([mix(c, '#080a24', .4), mix(c, '#c9e6ff', .22)])); else { chanfro(x - 1, y - 1, 6, 5, 1, mix(c, '#080a24', .55)); chanfro(x, y - 1, 4, 3, 1, mix(c, '#c9e6ff', .3)); } }
 
     // ---------- As bordas do vão ----------
     // parede que olha pra quem joga: 17 px de pedra talhada. Do outro lado, só a quina clara
     const beira = x => { const l = []; for (let y = 1; y < TOPO + 20; y++) if (dentro(x, y) && !dentro(x, y - 1)) l.push(y); return l; }, FACE = 17;
-    for (let x = X0; x < X1; x++) for (const y of beira(x)) { const p = escala(y, PEDRA); xy(x, y - 3, 1, 3, mix(p, '#dff2ff', .3)); xy(x, y - 3, 1, 1, mix(p, '#f2fbff', .55)); xy(x, y, 1, FACE, mix(p, '#0a0a22', .42)); xy(x, y, 1, 2, mix(p, '#05061a', .62)); xy(x, y + FACE, 1, 5, '#06081c55'); }
-    for (let x = X0; x < X1;) { const w = D.rola(4, 9); for (const y of beira(Math.min(X1 - 1, x + 1))) { const p = escala(y, PEDRA), a = D.rola(7, 13), b = y + 2; xy(x, b, w - 1, a, p); xy(x, b, w - 1, 1, mix(p, '#e2f4ff', .34)); xy(x, b + 1, 1, a - 2, mix(p, '#e2f4ff', .18)); xy(x, b + a - 1, w - 1, 1, mix(p, '#070820', .4)); if (b + a < y + FACE - 2) xy(x + 1, b + a + 1, w - 2, y + FACE - b - a - 2, mix(p, '#0a0a22', .24)); } x += w; }
-    for (let x = X0; x < X1; x++) for (let y = 1; y < TOPO + 18; y++) if (!dentro(x, y) && dentro(x, y - 1)) { const p = escala(y, PEDRA); xy(x, y - 1, 1, 1, '#0a0b2288'); xy(x, y, 1, 2, mix(p, '#cfe6ff', .22)); xy(x, y + 2, 1, 1, mix(p, '#070820', .3)); }
-    for (let y = 1; y < TOPO + 18; y++) for (let x = X0 + 1; x < X1; x++) if (dentro(x, y) !== dentro(x - 1, y)) { const e = dentro(x, y), p = escala(y, PEDRA); xy(e ? x - 2 : x, y, 2, 1, mix(p, '#cfe6ff', e ? .06 : .2)); xy(e ? x : x - 1, y, 1, 1, '#0a0b2299'); }
+    for (let x = X0; x < X1; x++) { if (x % 24 === 0) yield; for (const y of beira(x)) { const p = escala(y, PEDRA); xy(x, y - 3, 1, 3, mix(p, '#dff2ff', .3)); xy(x, y - 3, 1, 1, mix(p, '#f2fbff', .55)); xy(x, y, 1, FACE, mix(p, '#0a0a22', .42)); xy(x, y, 1, 2, mix(p, '#05061a', .62)); xy(x, y + FACE, 1, 5, '#06081c55'); } }
+    yield; for (let x = X0; x < X1;) { if (x % 5 === 0) yield; const w = D.rola(4, 9); for (const y of beira(Math.min(X1 - 1, x + 1))) { const p = escala(y, PEDRA), a = D.rola(7, 13), b = y + 2; xy(x, b, w - 1, a, p); xy(x, b, w - 1, 1, mix(p, '#e2f4ff', .34)); xy(x, b + 1, 1, a - 2, mix(p, '#e2f4ff', .18)); xy(x, b + a - 1, w - 1, 1, mix(p, '#070820', .4)); if (b + a < y + FACE - 2) xy(x + 1, b + a + 1, w - 2, y + FACE - b - a - 2, mix(p, '#0a0a22', .24)); } x += w; }
+    for (let x = X0; x < X1; x++) for (let y = 1; y < TOPO + 18; y++) { if (y === 1 && x % 60 === 0) yield; if (!dentro(x, y) && dentro(x, y - 1)) { const p = escala(y, PEDRA); xy(x, y - 1, 1, 1, '#0a0b2288'); xy(x, y, 1, 2, mix(p, '#cfe6ff', .22)); xy(x, y + 2, 1, 1, mix(p, '#070820', .3)); } }
+    for (let y = 1; y < TOPO + 18; y++) for (let x = X0 + 1; x < X1; x++) { if (x === X0 + 1 && y % 70 === 0) yield; if (dentro(x, y) !== dentro(x - 1, y)) { const e = dentro(x, y), p = escala(y, PEDRA); xy(e ? x - 2 : x, y, 2, 1, mix(p, '#cfe6ff', e ? .06 : .2)); xy(e ? x : x - 1, y, 1, 1, '#0a0b2299'); } }
 
     // ---------- O fundo da câmara do Guardião ----------
     const chefe = nos.find(n => n.tipo === 'chefe'); if (chefe) { for (const [a, w, h, k] of [[-70, 9, 26, -4], [70, 9, 27, 4], [-56, 11, 38, -4], [57, 11, 36, 4], [-41, 12, 48, -3], [42, 12, 47, 3], [-62, 7, 17, -5], [63, 7, 18, 5]]) lasca(chefe.x + a, chefe.y - 40 + abs(a) * .24, w, h, k); halo(chefe.x, chefe.y - 20, 92, '#5ff0e42e'); }
 
     // ---------- Trilhos ----------
+    yield;
     for (const k in trilhas) if (!k.endsWith('>subida')) trilhos(trilhas[k], D);
 
     // ---------- Coisas da mina ----------
+    yield;
     const ocupa = []; const vaga = (x, y, r) => dentro(x - r, y) && dentro(x + r, y) && dentro(x, y + 4) && dentro(x, y - 16) && doTrilho(x, y) > 13 + r * .5 && !doLugar(x, y, 2) && !ocupa.some(([a, b, c]) => Math.hypot(a - x, (b - y) * 1.3) < c + r + 4);
     for (let i = 0; i < 900 && ocupa.length < 26; i++) { const x = D.rola(6, LARGO - 6), y = D.rola(60, TOPO - 20), s = D.rola(6, 11) * .1; if (!vaga(x, y, 9 * s)) continue; ocupa.push([x, y, 9 * s]); if (D() < .62) cristais(x, y, s, D); else V.pedra(x, y, s * 1.5); }
+    yield;
     // as paredes também dão cristal: uns cachos na beirada da pedra
     for (let i = 0, n = 0; i < 400 && n < 16 + ox / 6; i++) { const x = D.rola(X0 + 6, X1 - 6), l = beira(x); if (!l.length) continue; const y = D.pega(l); if (y < 30 || doLugar(x, y + 8) || doTrilho(x, y + 10) < 18) continue; cristais(x, y - 1, D.rola(5, 9) * .1, D); n++; }
     for (const [x, y] of [[26, 606], [198, 446], [30, 372], [186, 236]]) { const l = beira(x).filter(v => abs(v - y) < 46); if (l.length) boca(x, l[0] + FACE); }
@@ -100,24 +108,26 @@
     for (let [x, y] of luz) { for (let k = 0; k < 14 && !(dentro(x, y - 8) && dentro(x, y) && doTrilho(x, y) > 14); k++) x += x < MEIO ? (k % 2 ? -k * 2 : k * 2) : (k % 2 ? k * 2 : -k * 2); if (!dentro(x, y) || doTrilho(x, y) < 13) continue; halo(x, y - 6, 30, '#ffb0472e'); V.lampiao(x, y); lampioes.push([x, y - 13]); }
 
     // ---------- A encosta do Vale, do lado de fora ----------
+    yield;
     const PASTO = [[80, '#594488'], [134, '#6e558f'], [168, '#8b698a'], [194, '#b0806c'], [217, '#cf9c57'], [260, '#98b757']], alt = y => y - PE + 98;   // a mesma altura no mundo do Vale
     for (let y = PE - 4; y < ALTO; y++) { const c = escala(alt(y), PASTO), n = [mix(c, '#103a55', .4), mix(c, '#145351', .24), mix(c, '#16694c', .1), c, mix(c, '#ffe981', .16)]; for (let x = X0 - (X0 & 1); x < X1; x += 2) { const o = sen(x * .035 + y * .06) + cos(x * .12 - sen(y * .123) * 2) + sen(y * .1 + x * .043) + cos(x * .094 + y * .181) * .51; xy(x, y, 2, 1, n[entre(Math.floor(2.8 + 1.5 - abs(108 - x) / 54 + o * .56), 0, 4)]); } }
     const estrada = []; for (let y = ALTO + 4; y > PE - 6; y--) estrada.push([MEIO + R(9 * sen((y - PE) * .028)), y]);
     [10, 8, 8, 7, 6].forEach((r, k) => { for (let i = 0; i < estrada.length; i += 2) oval(estrada[i][0], estrada[i][1] + [3, 2, 1, 0, 0][k], r, r, ['#30294e', '#493754', '#775965', '#bf8a79', '#e9b885'][k]); });
-    for (let i = 4; i < estrada.length; i += 7) { const [x, y] = estrada[i], u = D.rola(-3, 1), v = D.rola(-2, 1); chanfro(x + u - 2, y + v - 1, 7, 5, 1, '#d19b7e'); chanfro(x + u - 2, y + v - 2, 7, 5, 1, '#f4ca8a'); }
+    yield; for (let i = 4; i < estrada.length; i += 7) { const [x, y] = estrada[i], u = D.rola(-3, 1), v = D.rola(-2, 1); chanfro(x + u - 2, y + v - 1, 7, 5, 1, '#d19b7e'); chanfro(x + u - 2, y + v - 2, 7, 5, 1, '#f4ca8a'); }
     for (let y = PE + 12; y < ALTO + 30; y += D.rola(10, 16)) for (let x = X0 - 8; x < X1 + 10; x += D.rola(13, 23)) { const s = D.rola(8, 13) * .1, d = Math.min(...estrada.map(p => abs(p[1] - y) < 26 ? abs(p[0] - x) : 99)); if (d < 26 + 11 * s || (y < PE + 40 && abs(x - MEIO) < 66) || D() < .25) continue; V.arvore(x, y + D.rola(-3, 3), s, alt(y) < 169 ? 5 : D.pega([5, 4, 3]), D() > .54, D); }
     for (const s of [-1, 1]) { V.lampiao(MEIO + s * 48, PE + 14); lampioes.push([MEIO + s * 48, PE + 1]); }
 
     // ---------- A parede do portão ----------
+    yield;
     // outra folha: é pintada por cima do jogador, que nasce atrás dela
     g.setTransform(1, 0, 0, 1, 0, 0); const Y0 = TOPO - 14, P = folha(W, PE + 6 - Y0); papel(P.g); P.g.setTransform(1, 0, 0, 1, ox, -Y0);
     const crista = x => { x = Math.floor(x / 3) * 3; return R(TOPO + sen(x * .05 + 1) * 4 + cos(x * .133) * 2 - 5 * entre(1 - abs(x - MEIO) / 60)); };
     for (let x = X0; x < X1; x++) { const y = crista(x); xy(x, y, 1, PE - y, '#2b2347'); xy(x, y - 2, 1, 2, '#b485bd'); xy(x, y, 1, 3, '#8967ab'); xy(x, y + 3, 1, 1, '#584477'); xy(x, PE - 3, 1, 5, '#1a1636'); xy(x, PE + 2, 1, 3, '#1a163655'); }
     for (let j = 0; j < 7; j++) for (let x = X0 - D.rola(0, 9); x < X1;) { const w = D.rola(8, 17), y = TOPO + 7 + j * 9; if (y > crista(entre(x + (w >> 1), X0, X1)) + 4 && y < PE - 6) { const c = D.pega(['#45305b', '#4d3566', '#553b70', '#3e2c55']); chanfro(x, y, w - 1, 8, 1, c); xy(x + 1, y, w - 3, 1, mix(c, '#d9b6ea', .34)); xy(x + 1, y + 7, w - 3, 1, '#2a2145'); } x += w; }
     for (const [x, y, s] of [[14, 771, .6], [205, 778, .7], [-22, 782, .7], [246, 770, .6]]) if (x > X0 + 6 && x < X1 - 6) cristais(x, y, s, D);
-    P.g.setTransform(1, 0, 0, 1, 0, 0); papel(antes);
-    return { c: F.c, ox, w: W, alto: ALTO, trilhas, cruza: {}, brilhos: [], quedas: [], lampioes, faiscas: [], brasas, nevoa: NEVOA, corDe: y => y, frente: { c: P.c, y: Y0 }, porta: [MEIO, PE - 3] };
+    P.g.setTransform(1, 0, 0, 1, 0, 0); papel(antes); const pronta = folha(W, ALTO); pronta.g.drawImage(F.c, 0, 0);
+    return { c: pronta.c, ox, w: W, alto: ALTO, trilhas, cruza: {}, brilhos: [], quedas: [], lampioes, faiscas: [], brasas, nevoa: NEVOA, corDe: y => y, frente: { c: P.c, y: Y0 }, porta: [MEIO, PE - 3] };
   }
 
-  root.Mina = { cria, lasca, AGUA };
+  root.Mina = { cria, passos, lasca, AGUA };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

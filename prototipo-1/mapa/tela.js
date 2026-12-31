@@ -55,7 +55,7 @@
     function mede() {
       if (!el.clientWidth) return; const r = M.regiao(partida()), antes = [U, W, H, dx].join(); escala();
       const outra = reg !== r; if (outra) { reg = r; mundo = null; monta(); } const S0 = partida(), extras = Object.keys(reg.nos).filter(id => reg.nos[id].pede === 'cidade' && M.existe(S0, id)).join();
-      if (!mundo || mundo.w < W + 6 || mundo.extras !== extras) { mundo = (MUNDOS[reg.mundo] || V).cria(reg, W, id => M.existe(S0, id)); mundo.extras = extras; nevoa.mundo(mundo); }
+      if (!mundo || mundo.w < W + 6 || mundo.extras !== extras) { mundo = doEstaleiro(reg, extras) || (MUNDOS[reg.mundo] || V).cria(reg, W, id => M.existe(S0, id)); mundo.extras = extras; nevoa.mundo(mundo); }
       if (!outra && antes === [U, W, H, dx].join() && tela.width === W) return;
       tela.width = W; tela.height = H + 1; ctx.imageSmoothingEnabled = false; tela.style.width = W * U + 'px'; tela.style.height = (H + 1) * U + 'px'; tela.style.left = dx + 'px'; alt = mundo.alto;
       for (const v of lista) { const L = A.lugar(v.no.tipo), s = v.b.style; s.left = dx + (cx + v.x - MEIO - L.largo / 2 - 2) * U + 'px'; s.top = (v.y - L.alto - 2) * U + 'px'; s.width = (L.largo + 4) * U + 'px'; s.height = (L.alto + 16 + (L.baixo || 0)) * U + 'px'; }
@@ -63,6 +63,17 @@
       suja = true;
     }
     const naTela = (x, y) => ({ x: dx + (cx + x - MEIO) * U, y: (y - cam.y) * U });
+    // ---------- O estaleiro ----------
+    // Desenhar um mundo inteiro leva de meio segundo a alguns segundos num celular simples. Com o menu na frente ele vai sendo montado aos pedacinhos, e quando a
+    // pessoa aperta Jogar já está pronto. Se ela for mais rápida que ele, o que faltar sai na hora
+    let obraDoMundo = null; const extrasDe = (R, S0) => Object.keys(R.nos).filter(id => R.nos[id].pede === 'cidade' && M.existe(S0, id)).join();
+    const passa = O => { const antes = T.papel(O.folha); const q = O.passos.next(); O.folha = T.papel(antes); if (q.done) O.mundo = q.value; };   // entre um passo e outro, o papel volta pra quem estava desenhando
+    // ms: quanto dá pra gastar agora. Devolve true quando não há mais nada a fazer
+    function adianta(ms) {
+      const S0 = partida(), R = M.regiao(S0), X = extrasDe(R, S0), Mu = MUNDOS[R.mundo] || V; if (!on) escala(); if (mundo && reg === R && mundo.w >= W + 6 && mundo.extras === X) return true;
+      let O = obraDoMundo; if (!O || O.reg !== R || O.W < W || O.extras !== X) O = obraDoMundo = { reg: R, W, extras: X, folha: null, mundo: null, passos: Mu.passos ? Mu.passos(R, W, id => M.existe(S0, id)) : (function* () { return Mu.cria(R, W, id => M.existe(S0, id)); })() }; const t = performance.now(); while (!O.mundo && performance.now() - t < ms) passa(O); return !!O.mundo;
+    }
+    function doEstaleiro(R, X) { const O = obraDoMundo; if (!O || O.reg !== R || O.W < W || O.extras !== X) return null; obraDoMundo = null; while (!O.mundo) passa(O); return O.mundo; }
 
     // ==================== Lugares ====================
     function monta() {
@@ -127,7 +138,7 @@
 
     // ==================== Quadro a quadro ====================
     function quadro(t) {
-      raf = 0; if (!on) return; raf = requestAnimationFrame(quadro);
+      raf = 0; if (!on) return; if (J.parado && J.parado()) { ultimo = 0; raf = setTimeout(() => { raf = requestAnimationFrame(quadro); }, 250); return; } raf = requestAnimationFrame(quadro);   // com o menu por cima, o mapa espera sem gastar nada
       const calmo = !fila.length && !po.length && !dedo && cam.para === null && Math.abs(cam.v) < 2 && tremor < .3;
       if (calmo && (J.reduz ? !suja : ++conta % (J.coberto() ? 6 : 2))) return;   // tudo parado: metade dos quadros basta (atrás de uma janela, bem menos; com movimento reduzido, nenhum)
       const dt = entre((t - (ultimo || t)) / 1000, .001, .1); ultimo = t; suja = false; tempo += dt * 1000 * vel;
@@ -416,7 +427,7 @@
       const acaba = () => { fim = true; c.remove(); }; acaba.solta = () => { c.style.pointerEvents = 'none'; }; const anda = t => { if (fim) return; g.clearRect(0, 0, W, H + 1); if (pinta(g, t) === false) return acaba(); requestAnimationFrame(anda); }; requestAnimationFrame(anda); return acaba;
     }
     // Os blocos fecham a tela a partir de onde você está, a tela troca por trás e eles abrem de novo. cores: uma cor, ou as da última jogada.
-    // sobre(g, abrindo): o que passa por cima deles. relogio: de onde tirar o tempo da abertura. A promessa se cumpre assim que dá pra ver o que tem atrás
+    // sobre(g, abrindo): o que passa por cima deles. relogio: de onde tirar o tempo da abertura. solta: o dedo já alcança a tela de trás assim que ela aparece. A promessa se cumpre assim que dá pra ver o que tem atrás
     function cortina(X, Y, cores, troca, o = {}) {
       if (J.reduz) { troca(); return Promise.resolve(); } escala();
       const L = 13, x0 = (X - dx) / U, y0 = Y / U, cs = [], longe = Math.hypot(Math.max(x0, W - x0), Math.max(y0, H - y0)), viva = Array.isArray(cores), espalha = viva ? 110 : 160, cresce = viva ? 95 : 125, dura = espalha + cresce;
@@ -425,7 +436,7 @@
       som('mCortina');
       return new Promise(ok => {
         let t0 = 0, abre = false; const vira = () => { if (abre) return; abre = true; troca(); t0 = 0; som('mCortina', { abre: 1 }); if (o.relogio) { acaba.solta(); ok(); } };   // na travessia o dedo já alcança o mapa: dá pra acelerar
-        const acaba = veu((g, t) => { if (!t0) t0 = t; let q = abre && o.relogio ? o.relogio() : t - t0; ladrilhos(g, q, abre); const mais = o.sobre && o.sobre(g, abre); if (!abre) { if (q > dura) vira(); } else { if (q > 90) ok(); if (q > dura && !mais) return false; } });
+        const acaba = veu((g, t) => { if (!t0) t0 = t; let q = abre && o.relogio ? o.relogio() : t - t0; ladrilhos(g, q, abre); const mais = o.sobre && o.sobre(g, abre); if (!abre) { if (q > dura) vira(); } else { if (q > 90) { ok(); if (o.solta) acaba.solta(); } if (q > dura && !mais) return false; } });
         setTimeout(() => { vira(); ok(); if (!o.relogio) acaba(); }, 1500);   // garantia: se a aba sair da frente no meio, a tela troca mesmo assim
       });
     }
@@ -510,6 +521,6 @@
       pisa(k, f) { const l = andados[andados.length - 1]; if (l && l[0] === k) l[1] = f; }, cinema(liga) { el.classList.toggle('cinema', liga); }, legenda(texto) { L.hidden = !texto; if (texto) L.innerHTML = J.bob('feliz') + '<span>' + texto + '</span>'; } }); }
     escala();
 
-    return { atravessa, cores: coresDaPonte, foca() { const b = P.querySelector('.rota.ponte,button.main'); if (b) b.focus({ preventScroll: true }); }, mostra, some, volta, cortina, get on() { return on; }, get trocando() { return trocando; }, get pixel() { return U; }, espia: () => ({ on, U, W, H, cam: +cam.y.toFixed(1), sel: sel === 'rotas' && rota ? rota : sel, painel: altoPainel, ocupado, tocando, espiando, filme: filme ? R(filme.t) : null, nevoa: R(nevoa.frente), aqui: eu.no, eu: [R(eu.x), R(eu.y)], obra: cena.espia(), dedo: !!dedo, pontes: Object.fromEntries(Object.entries(pontes).map(([k, p]) => [k, Math.min(p.n, p.prontas)])), visuais: Object.fromEntries(lista.map(v => [v.id, v.visual])) }) };
+    return { atravessa, cores: coresDaPonte, foca() { const b = P.querySelector('.rota.ponte,button.main'); if (b) b.focus({ preventScroll: true }); }, mostra, some, volta, cortina, adianta, get on() { return on; }, get trocando() { return trocando; }, get pixel() { return U; }, espia: () => ({ on, U, W, H, cam: +cam.y.toFixed(1), sel: sel === 'rotas' && rota ? rota : sel, painel: altoPainel, ocupado, tocando, espiando, filme: filme ? R(filme.t) : null, nevoa: R(nevoa.frente), aqui: eu.no, eu: [R(eu.x), R(eu.y)], obra: cena.espia(), dedo: !!dedo, pontes: Object.fromEntries(Object.entries(pontes).map(([k, p]) => [k, Math.min(p.n, p.prontas)])), visuais: Object.fromEntries(lista.map(v => [v.id, v.visual])) }) };
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -21,7 +21,9 @@
 
   // ---------- Papel e formas ----------
   let g = null; const papel = ctx => { const antes = g; g = ctx; return antes; };
-  function folha(w, h, c) { c = c || document.createElement('canvas'); c.width = Math.max(1, R(w)); c.height = Math.max(1, R(h)); const x = c.getContext('2d'); x.imageSmoothingEnabled = false; return { c, g: x, w: c.width, h: c.height }; }
+  // mole: a folha fica na memória comum, e não na placa de vídeo. É o jeito de quem desenha milhares de coisinhas numa folha só: cada uma sai na hora, em vez de
+  // todas esperarem numa fila que trava a tela no fim
+  function folha(w, h, c, mole) { c = c || document.createElement('canvas'); c.width = Math.max(1, R(w)); c.height = Math.max(1, R(h)); const x = c.getContext('2d', mole ? { willReadFrequently: true } : undefined); x.imageSmoothingEnabled = false; return { c, g: x, w: c.width, h: c.height }; }
   const xy = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(R(x), R(y), R(w), R(h)); };
   const ponto = (x, y, c) => xy(x, y, 1, 1, c);
   function oval(x, y, rx, ry, c) { for (let i = -ry; i <= ry; i++) { const a = R(rx * Math.sqrt(Math.max(0, 1 - i * i / ((ry + .5) ** 2)))); xy(x - a, y + i, 2 * a + 1, 1, c); } }

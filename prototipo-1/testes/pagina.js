@@ -25,7 +25,7 @@ async function abre(raiz) {
   const manda = (method, params = {}, sessionId) => new Promise((ok, no) => { const id = ++n; espera.set(id, { ok, no }); ws.send(JSON.stringify({ id, method, params, sessionId })); });
 
   // Uma página nova, com o próprio armazenamento. o: { l, a: largura e altura, calmo: movimento reduzido, nitidez, junto: outra página, pra ser uma
-  // segunda aba dela, com o mesmo armazenamento }
+  // segunda aba dela, com o mesmo armazenamento, menu: abrir no menu principal, como a pessoa abre. Sem isso, a página abre direto na aventura, como quando ela recarrega no meio }
   async function pagina(o = {}) {
     const browserContextId = o.junto ? o.junto.contexto : (await manda('Target.createBrowserContext')).browserContextId, { targetId } = await manda('Target.createTarget', { url: 'about:blank', browserContextId, newWindow: true }), { sessionId } = await manda('Target.attachToTarget', { targetId, flatten: true }), c = (m, q) => manda(m, q, sessionId), erros = [], ao = {};
     ouve.set(sessionId, d => { if (d.method === 'Runtime.exceptionThrown') erros.push((d.params.exceptionDetails.exception || {}).description || d.params.exceptionDetails.text); if (ao[d.method]) ao[d.method](d.params); });
@@ -40,7 +40,7 @@ async function abre(raiz) {
       async js(f, ...args) { const r = await c('Runtime.evaluate', { expression: typeof f === 'string' ? f : '(' + f + ')(' + args.map(a => JSON.stringify(a) || 'undefined').join() + ')', awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception || {}).description || r.exceptionDetails.text); return r.result.value; },
       async espera(f, nome, ms = 15000) { for (const t = Date.now(); ;) { let v = null; try { v = await P.js(f); } catch (e) {} if (v) return v; if (Date.now() - t > ms) throw new Error('não veio: ' + (nome || f)); await dorme(30); } },
       // guarda: o que já está no aparelho quando o jogo abre, sem o começo dos nomes
-      async jogo(guarda, busca = '') { if (guarda) { await P.vai('/vazia'); await P.js(g => { localStorage.clear(); for (const k in g) localStorage.setItem('minas-do-eco-2-' + k, typeof g[k] === 'string' ? g[k] : JSON.stringify(g[k])); }, guarda); } await P.vai('/' + busca); },
+      async jogo(guarda, busca = '') { if (guarda) { await P.vai('/vazia'); await P.js(g => { localStorage.clear(); sessionStorage.removeItem('minas-do-eco-2-dentro'); for (const k in g) localStorage.setItem('minas-do-eco-2-' + k, typeof g[k] === 'string' ? g[k] : JSON.stringify(g[k])); }, guarda); } await P.vai('/' + busca); },
       async vai(u) { await P.js('window.__velha = 1').catch(() => {}); await c('Page.navigate', { url: casa + u }); await P.espera('!window.__velha && document.readyState === "complete"', 'abrir ' + u); },
       recarrega: async () => { await P.js('window.__velha = 1'); await c('Page.reload'); await P.espera('!window.__velha && document.readyState === "complete"', 'recarregar'); },
       guardado: k => P.js(k => { try { return JSON.parse(localStorage.getItem('minas-do-eco-2-' + k)); } catch (e) { return null; } }, k),
@@ -60,7 +60,7 @@ async function abre(raiz) {
       async leitor() { const { nodes } = await c('Accessibility.getFullAXTree'); return nodes.filter(n => !n.ignored && n.role && n.name && n.name.value).map(n => { const v = k => (n.properties || []).find(p => p.name === k); return { papel: n.role.value, nome: n.name.value, apertado: v('pressed') && String(v('pressed').value.value) === 'true', desligado: !!(v('disabled') && v('disabled').value.value) }; }); },
       fecha: async () => { ouve.delete(sessionId); await manda('Target.closeTarget', { targetId }).catch(() => {}); if (!o.junto) await manda('Target.disposeBrowserContext', { browserContextId }).catch(() => {}); },
     };
-    await P.tamanho(o.l || 390, o.a || 844); if (o.calmo) await P.calmo(true); return P;
+    if (!o.menu) await P.antes("try { sessionStorage.setItem('minas-do-eco-2-dentro', Date.now()); } catch (e) {}"); await P.tamanho(o.l || 390, o.a || 844); if (o.calmo) await P.calmo(true); return P;
   }
   return { pagina, exe, casa, async fecha() { try { await Promise.race([manda('Browser.close'), dorme(1500)]); } catch (e) {} try { p.kill(); } catch (e) {} servidor.close(); await dorme(200); for (let i = 0; i < 8; i++) try { fs.rmSync(perfil, { recursive: true, force: true }); break; } catch (e) { await dorme(250); } } };
 }
