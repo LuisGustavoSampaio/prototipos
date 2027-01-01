@@ -38,6 +38,40 @@
 @media (orientation:landscape) and (max-height:480px){#menuv .mpalco{width:100vw;box-shadow:none}#menuv .mcena{visibility:hidden}#menuv .mbotoes{top:0;bottom:0;align-content:center}#menuv .so-leitor.titulo{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);width:auto;height:auto;clip-path:none;text-align:center;font-size:30px;font-weight:400;margin:0;color:var(--ouro)}}
 #menuv.calmo .bt .face,#menuv.calmo .faisca{animation:none!important;transition:none}
 
+/* Botões do início. As folhas e a Oficina conservam a paleta própria. */
+#menuv{background:#0b1128 radial-gradient(ellipse 75% 90% at 50% 48%,#313764 0%,#151b38 54%,#090f21 100%)}
+#menuv .mpalco{background:#141938;box-shadow:none}
+#menuv .mpanorama{position:absolute;top:0;pointer-events:none;image-rendering:pixelated}
+#menuv{overflow:hidden}
+#menuv .mbotoes{bottom:calc(env(safe-area-inset-bottom) + clamp(18px,4.1dvh,45px));gap:clamp(9px,1.55dvh,15px)}
+#menuv .mbotoes .bt,#menuv .engrenagem{--linha:#080e23;--c1:#273e5e;--c2:#101a34;--c3:#50759b;--stx:#efefdd;--q:calc(var(--p)*3);filter:drop-shadow(0 calc(var(--p)*1.5) 0 #050e2099)}
+#menuv .mbotoes .bt .face,#menuv .engrenagem .face{background:linear-gradient(#2b466a 48%,#253d5e 48%);box-shadow:inset 0 var(--p) #5c80a6,inset var(--p) 0 #496890,inset calc(-1*var(--p)) calc(-1*var(--p)) #192c4b;text-shadow:0 var(--p) #111932}
+#menuv .mbotoes .bt.jogar{--c2:#a14721;--q:calc(var(--p)*4);--alto:calc(var(--p)*4);color:#401b15}
+#menuv .mbotoes .bt.jogar .face{
+  background:linear-gradient(116deg,transparent 9%,#fff3bc42 9% 12%,transparent 12% 13.8%,#fff3bc30 13.8% 15%,transparent 15%),linear-gradient(#ffdb64 0 14%,#ffcf43 14% 51%,#ffbb2e 51% 88%,#fba026 88% 100%);
+  box-shadow:inset 0 calc(var(--p)*2) #fff9c1,inset calc(var(--p)*1.5) 0 #ffeb88,inset calc(var(--p)*-1.5) calc(var(--p)*-1.5) #e27723;
+}
+#menuv .mbotoes .bt.jogar .face::before,#menuv .mbotoes .bt.jogar .face::after{content:'';position:absolute;top:calc(50% - 3px);width:6px;height:6px;background:#cb6c25;box-shadow:0 2px #ffe480}
+#menuv .mbotoes .bt.jogar .face::before{left:12px}
+#menuv .mbotoes .bt.jogar .face::after{right:12px}
+#menuv .mbotoes .bt.jogar b{display:flex;align-items:center;gap:.29em;text-shadow:0 var(--p) #ffe899;line-height:1;letter-spacing:1.2px;color:#371b1d}
+#menuv .mbotoes .bt.jogar b::before{content:'';display:block;width:.42em;height:.52em;flex:none;background:currentColor;filter:drop-shadow(0 var(--p) 0 #ffe899);clip-path:polygon(0 0,25% 0,25% 10%,45% 10%,45% 20%,65% 20%,65% 30%,85% 30%,85% 40%,100% 40%,100% 60%,85% 60%,85% 70%,65% 70%,65% 80%,45% 80%,45% 90%,25% 90%,25% 100%,0 100%)}
+#menuv .mbotoes .bt.jogar.com .face{gap:0}
+#menuv .mbotoes .bt.jogar.com b{line-height:.86}
+#menuv .mbotoes .bt.jogar small{color:#672f1b;text-shadow:0 1px #ffe591;font-size:clamp(16px,2.3dvh,20px)}
+#menuv .mbotoes .mlinha .bt .face{color:#fff8df;gap:8px}
+#menuv .mbotoes .mlinha .bt .face>span{font-size:clamp(20px,2.8dvh,25px)}
+#menuv .mbotoes .mlinha .bt:not(:only-child) .face>span{font-size:clamp(18px,5.6vw,21px);white-space:nowrap}
+#menuv .mbotoes .mlinha .bt[data-larga]{flex:1.24}
+#menuv .mbotoes .mlinha .bt:not(:only-child) .face{gap:6px}
+#menuv .mbotoes .mlinha .bt:not(:only-child) svg{max-width:24px}
+#menuv .mlinha .bt:only-child .face>span{font-size:clamp(23px,3.2dvh,27px)}
+#menuv .mbotoes .bt .face>svg{filter:drop-shadow(0 2px 0 #0c152c)}
+#menuv .mbotoes .faisca{top:0;right:1px;background:#ff9953}
+#menuv .engrenagem .face{color:#d9edff}
+@media(max-width:360px){#menuv .mbotoes .mlinha .bt:not(:only-child) .face>span{font-size:19px}#menuv .mbotoes .mlinha .bt:not(:only-child) .face{gap:5px}}
+@media(hover:hover) and (pointer:fine){#menuv .mbotoes .bt:hover .face,#menuv .engrenagem:hover .face{filter:brightness(1.11)}}
+
 /* ==================== A Oficina do Bob: a Coleção ==================== */
 #menuv .mtelas{position:absolute;inset:0;z-index:20;pointer-events:none}#menuv .mtelas>*{pointer-events:auto}
 #menuv .px{display:block;image-rendering:pixelated;flex:none;pointer-events:none}
@@ -119,3 +153,21 @@ body.noMenu #fxc{z-index:64}
 /* desafio: quanto já foi, na ficha e na estante */
 #menuv .ofConta{display:inline-flex;align-items:center;gap:4px;margin-left:4px;vertical-align:-1px;white-space:nowrap}#menuv .ofConta i{width:11px;height:11px;background:#2a1410;box-shadow:inset 0 0 0 2px #9a5a34}#menuv .ofConta i.on{background:var(--ouro);box-shadow:inset 2px 2px 0 #fff1b8}#menuv .ofConta b{font-weight:400;color:var(--ouro);margin-left:3px}
 #menuv .ofLugar .ofSelo{position:absolute;z-index:2;right:4px;bottom:12px;padding:0 4px 1px;background:#0b1416;color:var(--ouro);font-style:normal;font-size:15px;line-height:1}#menuv .ofLugar .ofSelo.livre{width:9px;height:9px;padding:0;background:#34d399;box-shadow:0 0 0 2px #0b1416}
+
+/* A mesma moldura do menu nas Configurações e na confirmação de nova aventura. */
+#menuv .folha{background:#060c20a3;--t1:#172642;--t4:#2c4364;--linha:#080f25;--claro:#6084ad;--fraca:#b4c5dc;--tinta:#fff8df;--s1:#294566;--s2:#101931;--s3:#517398;--lugar:#0d1932;color:var(--tinta)}
+#menuv .papel{background:linear-gradient(#1c3050,#121e38);border-inline:var(--p) solid var(--linha)}
+#menuv .papel header{padding-bottom:6px;border-bottom:var(--p) solid #364e70}
+#menuv .papel h2{color:#ffda70;text-shadow:0 var(--p) #5b342a}
+#menuv .papel .trilho i{background:#849bb9}
+#menuv .papel .chave[aria-checked=true] .trilho{background:#166255}
+#menuv .papel .chave[aria-checked=true] .trilho i{background:#38dfa8}
+#menuv .papel .chave+.chave{border-top:1px solid #2c4060}
+#menuv .papel .dupla .face{gap:6px}
+@media(max-height:600px){
+  #menuv .papel{max-height:calc(100% - env(safe-area-inset-top) - 8px);padding:15px 14px calc(env(safe-area-inset-bottom) + 12px);gap:6px}
+  #menuv .papel .corpo{gap:8px}
+  #menuv .papel .chave{padding:4px 0}
+  #menuv .papel .chave b{font-size:22px}
+}
+@media(max-width:350px){#menuv .papel .dupla .face>span{font-size:20px}}

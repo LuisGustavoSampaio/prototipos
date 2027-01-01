@@ -10,7 +10,7 @@
 // não se perde nada.
 (function (root) {
   'use strict';
-  const T = root.Tinta, Arte = root.MenuArte, Mesa = root.MenuMesa, { R, entre, entra, vai, mix, claro, escuro, folha, papel, xy, ponto, dado, CORES } = T, sen = Math.sin, abs = Math.abs, K = '#061113', FUNDO = '#0d2125', N = Mesa.N, VE = 5;   // VE: quantas fileiras da mesa aparecem
+  const T = root.Tinta, Arte = root.MenuArte, Mesa = root.MenuMesa, { R, entre, entra, vai, mix, claro, escuro, folha, papel, xy, ponto, dado, CORES } = T, sen = Math.sin, abs = Math.abs, K = '#061113', FUNDO = '#161a3a', N = Mesa.N, VE = 5;   // VE: quantas fileiras da mesa aparecem
 
   // ==================== Mexa aqui ====================
   const AUTO = [9000, 22000];   // depois da primeira demonstração, quanto esperar pra cada outra. Acabou a lista, a mesa descansa até alguém tocar
@@ -22,6 +22,10 @@
   const blocos = new Map();
   function bloco(cor, s, mat) {
     const k = cor + s + mat; if (blocos.has(k)) return blocos.get(k); const TX = root.CaixaArte, F = folha(s, s), a = papel(F.g), g = F.g; xy(0, 0, s, s, K); const n = s - 1, c = mat === 'cristal' ? '#22bdbf' : cor; xy(0, 0, n, n, c); xy(0, 0, n, 1, claro(c, .5)); xy(0, 0, 1, n, claro(c, .42)); xy(0, n - 1, n, 1, escuro(c, .34)); xy(n - 1, 0, 1, n, escuro(c, .34)); if (n > 6) { xy(1, n - 2, n - 2, 1, escuro(c, .13)); xy(n - 2, 1, 1, n - 2, escuro(c, .13)); xy(2, 2, 2, 1, claro(c, .8)); }
+    if(s>=13 && !mat) {
+      xy(1,1,n-2,1,claro(c,.3));xy(1,1,1,n-2,claro(c,.22));xy(2,2,3,1,claro(c,.78));
+      xy(2,3,1,1,claro(c,.6));xy(2,n-3,n-4,1,escuro(c,.1));xy(1,n-2,n-2,1,escuro(c,.23));
+    }
     if (mat === 'areia') for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) { const ch = TX.DESENHOS.areia[(y + 1) % 11][(x + 2) % 11]; if (TX.COR[ch]) xy(x, y, 1, 1, TX.COR[ch]); }
     else if (mat === 'espelho') { g.globalAlpha = .8; for (let i = 0; i < n; i++) { const x = n - 2 - i; if (x > 0 && i > 0 && i < n - 1) xy(x, i, Math.min(2, n - 1 - x), 1, '#ffffff'); } g.globalAlpha = 1; xy(0, 0, n, 1, '#e4f6ff'); xy(0, 0, 1, n, '#e4f6ff'); }
     else if (mat === 'semente') { const m = n >> 1; xy(m, 1, 1, n - 1, '#3f9b2a'); xy(m - 2, Math.max(1, m - 1), 2, 2, '#7ddc3c'); xy(m + 1, m + 1, 2, 2, '#7ddc3c'); }
@@ -40,30 +44,40 @@
   //   som(nome, dados)   nota(força): a nota da música neste instante   vibra(ms)   encaixou(): a pessoa fez um encaixe   viuPonte()
   function fabrica(J) {
     const el = J.palco, tela = J.tela, g0 = tela.getContext('2d', { alpha: false }), P = { W: 195, H: 422, p: 2, t: 0, seguro: { topo: 0, pe: 0 }, ui: null };
-    let W = 195, H = 422, G = {}, C = {}, Q = {}, D = dado(23), M = null, vivo = false, coberto = false, raf = 0, lento = 0, antes = 0, ativo = 0, mexeu = 0, custo = 0, quadros = 0, abrindo = '', entrou = 0, saindo = 0, onda = [-9999, 0], brilho = 0, auto = Infinity, autos = 0, roteiro = [], vez = 0, dedo = null, fundo = [], po = [], pulo = {}, seco = 0, filme = null, facho = 0;
+    let W = 195, H = 422, G = {}, C = {}, Q = {}, D = dado(23), M = null, vivo = false, coberto = false, raf = 0, lento = 0, antes = 0, ativo = 0, mexeu = 0, custo = 0, quadros = 0, abrindo = '', entrou = 0, saindo = 0, onda = [-9999, 0], brilho = 0, auto = Infinity, autos = 0, roteiro = [], vez = 0, dedo = null, po = [], pulo = {}, seco = 0, fimCarinho = 0, filme = null, facho = 0;
     const agora = () => performance.now(), calmo = () => J.reduz(), T0 = () => abrindo ? P.t - entrou : 99999;
 
     // ==================== O nome, em peças ====================
-    const fundura = u => Math.max(2, R(u * .55)), materiais = () => [...Q.materiais, Q.minas && 'cristal', Q.cidade && 'casa'].filter(Boolean);
+    const fundura = u => Math.max(2, R(u * .66)), materiais = () => [...Q.materiais, Q.minas && 'cristal', Q.cidade && 'casa'].filter(Boolean);
     // Uma peça do letreiro é inteiriça, como a que está no dedo: a emenda só aparece entre uma peça e outra. Embaixo dela vem a lateral, que dá o volume
     function inteira(p) {
       const u = p.q.u, f = fundura(u), x0 = Math.min(...p.casas.map(c => c.x)), y0 = Math.min(...p.casas.map(c => c.y)), w = Math.max(...p.casas.map(c => c.x)) - x0 + 1, h = Math.max(...p.casas.map(c => c.y)) - y0 + 1, F = folha(w * u + 2, h * u + f + 3), a = papel(F.g), tem = new Set(p.casas.map(c => (c.x - x0) + ',' + (c.y - y0))), ha = (x, y) => tem.has(x + ',' + y), cs = p.casas.map(c => [c.x - x0, c.y - y0]), cor = p.mat === 'cristal' ? '#2cc4c4' : p.cor;
       const S0 = folha(F.w, F.h), b = papel(S0.g); for (const [x, y] of cs) xy(x * u, y * u, u + 2, u + f + 2, K); papel(b); for (const [x, y] of cs) if (!ha(x, y + 1)) { xy(x * u + 1, (y + 1) * u + 1, u, f, escuro(cor, .46)); xy(x * u + 1, (y + 1) * u + f, u, 1, escuro(cor, .62)); }
       for (const [x, y] of cs) { const X = x * u + 1, Y = y * u + 1; xy(X, Y, u, u, cor); if (!ha(x, y - 1)) xy(X, Y, u, 1, claro(cor, .55)); if (!ha(x - 1, y)) xy(X, Y, 1, u, claro(cor, .42)); if (!ha(x, y + 1)) xy(X, Y + u - 1, u, 1, escuro(cor, .24)); if (!ha(x + 1, y)) xy(X + u - 1, Y + (ha(x, y - 1) ? 0 : 1), 1, u - (ha(x, y - 1) ? 0 : 1), escuro(cor, .24)); if (u > 4) { xy(X + 1, Y + 1, Math.max(1, u >> 2), 1, claro(cor, .8)); if (ha(x + 1, y)) xy(X + u - 1, Y + 1, 1, u - 2, escuro(cor, .13)); if (ha(x, y + 1)) xy(X + 1, Y + u - 1, u - 2, 1, escuro(cor, .13)); }
         if (p.mat && p.mat !== 'cristal') { const Z = bloco(cor, u + 1, p.mat); F.g.drawImage(Z.c, 1, 1, u - 1, u - 1, X + 1, Y + 1, u - 1, u - 1); } else if (p.mat) { xy(X + (u >> 1), Y + 1, u - (u >> 1) - 1, u - 2, '#128a99'); xy(X + 1, Y + 1, 1, u - 2, '#eafffb'); ponto(X + 2, Y + 2, '#ffffff'); } }
+      if(!p.q.peq && u>=5){
+        // As faces de fora engrossam um pixel. As divisões internas ainda mostram o encaixe.
+        for(const [x,y] of cs){
+          const X=x*u+1,Y=y*u+1;
+          if(!ha(x-1,y)){xy(X-1,Y,1,u,claro(cor,.45));xy(X,Y+1,1,u-1,claro(cor,.18));}
+          if(!ha(x+1,y))xy(X+u,Y,1,u,escuro(cor,.32));
+          if(!ha(x,y-1))xy(X,Y-1,u,1,claro(cor,.62));
+          if(!ha(x,y+1))xy(X,Y+u,u,1,escuro(cor,.22));
+        }
+      }
       papel(a); return { F, S: S0, x: x0 * u - 1, y: y0 * u - 1 };
     }
     function letreiro() {
-      const l = [], S = dado(14), mats = materiais(), larg = W - 18, espaco = G.base - P.seguro.topo, linhas = root.Nome.linhas.map(q => ({ M: root.Letras.monta(q.texto), peq: q.pequena })), maxU = linhas.length > 2 ? 8 : 11;
-      for (const q of linhas) q.u = q.peq ? 0 : entre(Math.floor(larg / q.M.w), 3, maxU); const menor = Math.min(...linhas.filter(q => !q.peq).map(q => q.u), maxU); for (const q of linhas) if (q.peq) q.u = entre(Math.min(R(menor * .5), Math.floor(larg * .74 / q.M.w)), 2, 4); else q.u = Math.min(q.u, menor + 1);
-      const alt = q => (7 + q.M.topo) * q.u + fundura(q.u), vao = 7, soma = () => linhas.reduce((a, q) => a + alt(q) + vao, 0); while (soma() > espaco * .55) { const maior = Math.max(...linhas.filter(z => !z.peq).map(z => z.u)), q = linhas.find(q => !q.peq && q.u > 3 && q.u >= maior); if (!q) break; q.u--; }
-      let y = P.seguro.topo + R(Math.max(26, (espaco - soma()) * .2)); { const q = linhas[0]; if (R((W + q.M.w * q.u) / 2) > P.ui.canto.x - 5) y = Math.max(y, P.ui.canto.pe + 3); } G.yNome = y; G.linhas = linhas; let n = 0;
+      const l = [], S = dado(14), mats = materiais(), larg = W - 26, espaco = G.base - P.seguro.topo, linhas = root.Nome.linhas.map(q => ({ M: root.Letras.monta(q.texto), peq: q.pequena })), maxU = linhas.length > 2 ? 8 : 11;
+      for (const q of linhas) q.u = q.peq ? 0 : entre(Math.floor(larg / q.M.w), 3, maxU); const menor = Math.min(...linhas.filter(q => !q.peq).map(q => q.u), maxU); for (const q of linhas) if (q.peq) q.u = entre(Math.min(R(menor * .445), Math.floor(larg * .74 / q.M.w)), 2, 4); else q.u = Math.min(q.u, menor + 1);
+      const alt = q => (7 + q.M.topo) * q.u + fundura(q.u), vao = 6, soma = () => linhas.reduce((a, q) => a + alt(q) + vao, 0); while (soma() > espaco * .483) { const maior = Math.max(...linhas.filter(z => !z.peq).map(z => z.u)), q = linhas.find(q => !q.peq && q.u > 3 && q.u >= maior); if (!q) break; q.u--; }
+      let y = P.seguro.topo + R(Math.max(20, (espaco - soma()) * .175)); { const q = linhas[0]; if (R((W + q.M.w * q.u) / 2) > P.ui.canto.x - 5) y = Math.max(y, P.ui.canto.pe + 3); } G.yNome = y; G.linhas = linhas; let n = 0;
       linhas.forEach((q, i) => {
         q.x = R((W - q.M.w * q.u) / 2); q.y = y + q.M.topo * q.u; y += alt(q) + vao; const cores = []; q.M.letras.forEach((_, z) => { let c = [0, 1, 2, 3, 0, 2, 1, 3][(z + i * 3) % 8]; const doC = q.M.cedilha && q.M.cedilha.l === z; if (doC && c === 1) c = 2; while (z && cores[z - 1] === c) c = (c + 1) % 4; if (doC && c === 1) c = 3; cores.push(c); });
         for (const p of root.Letras.emPecas(q.M)) {
           const casas = p.map(j => q.M.casas[j]), letra = casas[0].l, L = q.M.letras[letra], mx = casas.reduce((a, c) => a + c.x + .5, 0) / casas.length - (L.x + L.w / 2), my = casas.reduce((a, c) => a + c.y + .5, 0) / casas.length - 3.5, m = !q.peq && mats.length && S() < .13 + mats.length * .05 ? mats[n % mats.length] : '', lado = abs(mx) * 1.5 > abs(my) ? [Math.sign(mx) || 1, 0] : [0, Math.sign(my) || 1], longe = 20 + S() * 22;
           // cada peça desliza do lado de fora da letra até o lugar dela, como quem encaixa. Da esquerda pra direita
-          l.push({ casas, q, letra, cor: q.peq ? '#f1e6cf' : CORES[cores[letra]], mat: m, n: n++, t: 60 + i * 90 + letra * 62 + S() * 90, dx: lado[0] * longe, dy: lado[1] * longe, yy: 0, som: 0 });
+          l.push({ casas, q, letra, cor: q.peq ? '#fff1cd' : ['#ff6353','#ffbd32','#27dc9d','#46b8ff'][cores[letra]], mat: m, n: n++, t: 10 + i * 52 + letra * 30 + S() * 64, dx: lado[0] * longe, dy: lado[1] * longe, yy: 0, som: 0 });
         }
       });
       for (const p of l) p.F = inteira(p); G.pecas = l; G.fimMonta = Math.max(...l.map(p => p.t)) + 210; G.fimNome = y; const q = linhas.find(q => q.M.cedilha) || linhas[linhas.length - 1], ced = q.M.cedilha, ult = q.M.letras[q.M.letras.length - 1]; G.heroi = ced ? { x: R(q.x + ced.x * q.u + q.u / 2), y: q.y + 7 * q.u + 11, ced: true } : { x: R(q.x + (ult.x + ult.w / 2) * q.u), y: q.y + 1, ced: false }; if (ced) G.fimNome = Math.max(G.fimNome, G.heroi.y + 2);
@@ -76,18 +90,30 @@
     }
 
     // ==================== O fundo ====================
-    // Peças ao longe, como poeira grande: as mais fundas são só um vulto. Tocar numa delas dá um empurrão
-    const FORMAS = [[[0, 0], [1, 0], [2, 0], [1, 1]], [[0, 0], [1, 0], [0, 1], [1, 1]], [[0, 0], [0, 1], [0, 2], [1, 2]], [[0, 0], [1, 0], [1, 1], [2, 1]], [[0, 0], [1, 0], [2, 0], [3, 0]], [[0, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [2, 0]]];
-    function longe() { const S = dado(52), mats = materiais(); fundo = Array.from({ length: 12 }, (_, i) => { const c = [0, 0, 1, 0, 1, 2, 0, 1, 0, 1, 0, 1][i]; return { c, f: FORMAS[S.rola(0, 6)], x: ((i * 61 + S.rola(0, 26)) % (W + 20)) - 14, y: S.rola(-10, H), s: [6, 9, 14][c], v: [3.2, 5.6, 9][c] * (.8 + S() * .4), cor: CORES[S.rola(0, 3)], mat: mats.length && S() < .24 + mats.length * .06 ? mats[S.rola(0, mats.length - 1)] : '', f0: S() * 6, dx: 0, dy: 0 }; }).sort((a, b) => a.c - b.c); }
+    // Fundo permanente do vale. Na troca de tamanho a linha do lago acompanha a mesa.
     function chao() {
-      const F = C.fundo = folha(W, H), s = G.ms, ox = ((W - 8 * s) / 2) % s, im = F.g.createImageData(W, H), px = new Uint32Array(im.data.buffer), cs = ['#0a191c', '#0c1e22', '#0f262a', '#133034', '#173a3e', '#1c4549'].map(T.numero), cx = W / 2, cy = G.fimNome * .62;
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const d = Math.hypot((x - cx) / W, (y - cy) / H * 1.5), q = (Math.floor((x - ox + s * 40) / s) + Math.floor((y - G.my + s * 80) / s)) & 1, v = entre(4.4 - d * 5.6 + (q ? .42 : 0) + Arte.BAYER[(y & 3) * 4 + (x & 3)] - .5, 0, 5); px[y * W + x] = cs[R(v)]; } F.g.putImageData(im, 0, 0);
+      const margem = Math.max(0, Math.ceil((root.innerWidth / P.p - W) / 2));
+      C.vale = root.ValeMenu(W, H, G, !!(Q.torre && Q.torre.blocos.length), margem);
+      C.fundo = C.vale.fundo;
+      el.parentElement.querySelector('.mpanorama')?.remove();
+      if (margem) {
+        // A arte das laterais é estática. O jogo continua animando só a tela central.
+        const pano = C.fundo.c;
+        pano.className = 'mpanorama';
+        pano.setAttribute('aria-hidden','true');
+        pano.style.width = pano.width*P.p + 'px';
+        pano.style.height = H*P.p + 'px';
+        pano.style.left = (el.offsetLeft - margem*P.p) + 'px';
+        el.before(pano);
+        C.fundo = folha(W,H);
+        C.fundo.g.drawImage(pano,-margem,0);
+      }
     }
     // A torre que a pessoa ergueu, longe, atrás da mesa: os blocos são os dela. Sem nenhum bloco não há torre nenhuma, e nada conta que vai haver
     function torre() {
-      C.torre = null; const V = Q.torre; if (!V || !V.blocos.length) return; const FA = root.FarolArte, F = folha(FA.LARGO, FA.ALTO), a = papel(F.g); FA.torre(xy, V, { luz: Q.luz ? 1 : 0, telhado: V.pronta ? 1 : 0 }); papel(a); const m = folha(27, 53); m.g.imageSmoothingEnabled = false; m.g.drawImage(F.c, 0, 0, FA.LARGO, FA.ALTO, 0, 0, 27, 53); Arte.tinge(m, FUNDO, Q.luz ? .22 : .4);
+      C.torre = null; const V = Q.torre; if (!V || !V.blocos.length) return; const FA = root.FarolArte, F = folha(FA.LARGO, FA.ALTO), a = papel(F.g); FA.torre(xy, V, { luz: Q.luz ? 1 : 0, telhado: V.pronta ? 1 : 0 }); papel(a); const m = folha(27, 53); m.g.imageSmoothingEnabled = false; m.g.drawImage(F.c, 0, 0, FA.LARGO, FA.ALTO, 0, 0, 27, 53); Arte.tinge(m, FUNDO, Q.luz ? .09 : .21);
       // ela fica no vão entre o nome e a mesa, em cima de um morro que entra pelo canto. Em tela baixa o vão é curto, e ela desce pra trás da mesa
-      const x = W - 25, vao = G.my - G.fimNome, pe = vao > 46 ? R(G.my + 4) : R(G.fimNome + 49 + Math.max(0, vao * .3)); C.torre = { F: m, x: x - 14, y: pe - 49, pe, meio: x, luz: Q.luz ? [x, pe - 49 + R((FA.CHAO - FA.lanterna(8)) / 2)] : null };
+      const x = W - 24, pe = Math.max(G.fimNome + 44, C.vale.agua - 4); C.torre = { F: m, x: x - 14, y: pe - 49, pe, meio: x, luz: Q.luz ? [x, pe - 49 + R((FA.CHAO - FA.lanterna(8)) / 2)] : null };
       const M0 = C.morro = folha(W, 40), b = papel(M0.g), cume = i => 3 + 15 * Math.pow(Math.max(0, (x - 8 - i)) / 74, 1.7) + 7 * Math.pow(Math.max(0, i - x - 9) / 26, 1.5) + .8 * sen(i * .31); for (let i = x - 92; i < W; i++) { const y0 = R(cume(i)); if (y0 > 30) continue; for (let y = y0; y < 40; y++) { const k = (y - y0) / (24 - y0 * .5); if (Arte.BAYER[(y & 3) * 4 + (i & 3)] > 1 - k * .95) continue; ponto(i, y, y === y0 ? '#2b5a55' : y < y0 + 3 ? '#1d4245' : '#16343a'); } } papel(b);
     }
 
@@ -177,10 +203,7 @@
       const g = g0, s = dt / 1000, quieto = calmo(); papel(g); g.drawImage(C.fundo.c, 0, 0);
       if (C.torre) { const V = C.torre; g.drawImage(C.morro.c, 0, V.pe - 5); g.drawImage(V.F.c, V.x, V.y); }
       if (C.torre && C.torre.luz) feixe(g, t, quieto); else facho = null;
-      for (const f of fundo) {
-        if (!quieto) { f.y -= f.v * s; f.dx *= Math.pow(.2, s); f.dy *= Math.pow(.2, s); f.x += f.dx * s; f.y += f.dy * s; if (f.y < -44) { f.y = H + 10; f.x = D() * (W + 10) - 14; } if (f.x < -50) f.x = W + 6; if (f.x > W + 50) f.x = -40; } const x = R(f.x + (quieto ? 0 : sen(t / 2400 + f.f0) * (2 + f.c * 2))), y = R(f.y), noNome = y + f.s * 2 > G.yNome - 8 && y < G.fimNome + 4, naMesa = y + f.s > G.my - G.ms && x + f.s * 3 > G.mx && x < G.mx + G.ms * 8; g.globalAlpha = [.4, .62, .9][f.c] * (noNome ? .34 : naMesa ? .22 : 1);
-        const B = bloco([mix(f.cor, FUNDO, .62), mix(f.cor, FUNDO, .38), mix(f.cor, FUNDO, .1)][f.c], f.s, f.c ? f.mat : ''); for (const [a, b] of f.f) g.drawImage(B.c, x + a * f.s, y + b * f.s); if (f.mat === 'semente' && f.c) { const [a, b] = f.f[0], Z = broto(f.s); g.drawImage(Z.c, x + a * f.s + ((f.s - Z.w) >> 1), y + b * f.s - Z.h + 1); }
-      } g.globalAlpha = 1;
+      C.vale.anim(g, t, quieto);
       mesa(g, t); nome(g, t, quieto); solta(g, t); for (let i = po.length - 1; i >= 0; i--) { const q = po[i]; q.vy += 190 * s; q.x += q.vx * s; q.y += q.vy * s; q.t -= dt; if (q.t <= 0) po.splice(i, 1); else xy(q.x, q.y, q.s, q.s, q.c); }
     }
     // a luz do Farol sai da torre e passa devagar pelo nome
@@ -188,7 +211,24 @@
       const [x, y] = C.torre.luz, a0 = Math.atan2((G.yNome + G.fimNome) / 2 - y, W * .4 - x), forte = filme && filme.luz ? entre(1 - (t - filme.luz) / 1400) : 0, a = a0 + (quieto ? 0 : .5 * sen(t / 2700)) + (forte ? sen((t - filme.luz) / 220) * .3 * forte : 0); facho = a; g.fillStyle = '#ffd98a'; for (const [w, al] of [[.17, .045], [.1, .055], [.045, .07]]) { g.globalAlpha = al * (1 + forte * 2.4); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a - w) * 360, y + sen(a - w) * 360); g.lineTo(x + Math.cos(a + w) * 360, y + sen(a + w) * 360); g.fill(); } g.globalAlpha = 1; T.halo(x, y, 9 + R(forte * 8), '#ffe9a8bb');
     }
     function mesa(g, t) {
-      const { mx, my, ms } = G; for (let y = 0; y < VE; y++) { g.globalAlpha = [.12, .3, .52, .74, .9][y]; for (let x = 0; x < N; x++) { xy(mx + x * ms, my + y * ms, ms - 1, ms - 1, (x + y) & 1 ? '#17373c' : '#1b4046'); xy(mx + x * ms, my + y * ms, ms - 1, 1, '#0f282c'); } } g.globalAlpha = 1; if (!M) return;
+      const { mx, my, ms } = G;
+      const h = ms * VE, w = ms * N, cor = '#0c1329';
+      // Encaixes claros em relevo, uma borda de madeira e rebites de latão.
+      xy(mx-4,my-3,w+7,h+8,cor);xy(mx-3,my-4,w+5,h+10,cor);
+      xy(mx-3,my-2,w+5,h+5,'#855047');xy(mx-2,my-3,w+3,h+6,'#d88b50');
+      xy(mx-2,my-3,w+3,1,'#ffcd7d');xy(mx-3,my-2,1,h+4,'#ffc77f');
+      xy(mx-2,my+h+2,w+3,1,'#a35842');xy(mx-1,my+h+3,w+1,1,'#65364a');
+      xy(mx-1,my-1,w+1,h+1,'#09182a');
+      for(const x of [mx-3,mx+w])for(const y of [my-3,my+h]){
+        xy(x-1,y-1,4,4,'#442b35');xy(x,y,2,2,'#ffe085');xy(x,y,1,1,'#fff9cb');
+      }
+      for(let y=0;y<VE;y++) for(let x=0;x<N;x++){
+        const X=mx+x*ms,Y=my+y*ms;
+        xy(X,Y,ms-1,ms-1,(x+y)&1?'#1a3650':'#1c3c55');
+        xy(X,Y,ms-1,1,'#122941');xy(X,Y,1,ms-1,'#142b42');
+        xy(X+1,Y+ms-2,ms-2,1,'#25475d');
+      }
+      if (!M) return;
       const q = (t - M.t0) * M.v, f = M.fase, V = M.V, pousou = f === 'encaixa' && q < 90 ? 1 : 0, quase = f === 'segura' ? M.ima : f === 'leva' && q > M.dura * .72, acesas = quase ? new Set(V.ev.steps[0].rows) : null; let espera = f === 'arruma' ? entre((q - 200) / 130) : ['espera', 'segura', 'leva', 'volta'].includes(f) ? 1 : 0;
       // o que sobrou da jogada passada encolhe, enquanto a próxima se arruma
       if (f === 'arruma' && M.velha) M.velha.b.forEach((c, k) => { if (c < 0 || M.b[k] === c) return; const e = 1 - entre(q / 130); if (e > 0) meio(g, bloco(CORES[c], ms, M.velha.tx[k] || ''), k, e); });
@@ -213,14 +253,36 @@
       if (f === 'arruma') { const e = entre((q - 190) / 140); if (e <= 0) return; a = e; y -= (1 - entra(e)) * .5; } else if (f === 'espera') { if (!calmo() && J.flutua()) y += .09 * sen(t / 540); }
       else if (f === 'leva') { let k = q / M.dura; if (M.pata) { const chega = entre(k / .28), sai = entre((k - .93) / .07); k = entre((k - .34) / .58); pata = [1 - entra(chega), sai]; if (chega > .9 && k <= 0) y -= .18; } const e = k < .5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k); x = vai(M.de[0], peca.c, e); y = vai(M.de[1], peca.r, e) - sen(e * Math.PI) * (M.dela ? .12 : .4) - (M.pata && k > 0 && k < 1 ? .1 : 0); M.px = x; M.py = y; }
       else if (f === 'volta') { const k = entre(q / 190), e = 1 - (1 - k) * (1 - k); x = vai(M.de[0], peca.de, e); y = vai(M.de[1], peca.espera, e); M.px = x; M.py = y; }
-      const px = R(G.mx + x * ms), py = R(Y(0) + y * ms), alto = f === 'segura' || f === 'leva' ? 4 : 3; if (a < 1) g.globalAlpha = a; g.fillStyle = 'rgba(3,10,12,.38)'; for (const [r, c] of peca.casas) g.fillRect(px + c * ms + 1, py + r * ms + alto, ms, ms); const B = bloco(CORES[peca.cor], ms, peca.m); for (const [r, c] of peca.casas) g.drawImage(B.c, px + c * ms, py + r * ms); if (peca.m === 'semente') { const [r, c] = peca.casas[0], Z = broto(9); g.drawImage(Z.c, px + c * ms + ((ms - Z.w) >> 1), py + r * ms - Z.h + 1); } g.globalAlpha = 1;
+      const px = R(G.mx + x * ms), py = R(Y(0) + y * ms), alto = f === 'segura' || f === 'leva' ? 4 : 3; if (a < 1) g.globalAlpha = a; g.fillStyle = 'rgba(3,10,12,.56)'; for (const [r, c] of peca.casas) g.fillRect(px + c * ms + 1, py + r * ms + alto, ms, ms); for (const [r,c] of peca.casas) xy(px+c*ms-1,py+r*ms-1,ms+1,ms+2,'#0b1929');
+      const B = bloco(CORES[peca.cor], ms, peca.m); for (const [r, c] of peca.casas) g.drawImage(B.c, px + c * ms, py + r * ms); if (peca.m === 'semente') { const [r, c] = peca.casas[0], Z = broto(9); g.drawImage(Z.c, px + c * ms + ((ms - Z.w) >> 1), py + r * ms - Z.h + 1); } g.globalAlpha = 1;
       if (pata) { const Z = Arte.pata(), X0 = px + R(peca.w * ms * .5) - 6, Y0 = py + R(peca.h * ms * .6); g.globalAlpha = 1 - pata[1]; g.drawImage(Z.c, X0 + R(pata[0] * 34), Y0 + R(pata[0] * 30)); g.globalAlpha = 1; }
     }
     function nome(g, t, quieto) {
       const q0 = T0(), ond = t - onda[0]; if (!quieto && q0 > 4000 && t - brilho > 9000) brilho = t; const br = (t - brilho) / 900, dura = abrindo === 'curta' ? 150 : 200;
       const em = p => { const curta = abrindo === 'curta', ini = curta ? p.letra * 14 : p.t, k = abrindo ? (q0 - ini) / dura : 1; if (k <= 0) return null; let x = 0, y = 0; if (k < 1) { const e = 1 - Math.pow(1 - k, 3), f = curta ? .3 : 1; x = R(p.dx * f * (1 - e)); y = R(p.dy * f * (1 - e)); } else if (!p.som && abrindo) p.som = 1;
         const j = pulo['p' + p.n] ? (t - pulo['p' + p.n]) / 460 : 2; if (j < 1) { y -= sen(j * Math.PI) * (p.q.u + 3); x += (p.lado || 1) * R(sen(j * Math.PI * 3) * 1.4); } const c0 = p.casas[0], fase = ond - (Math.hypot(p.q.x + c0.x * p.q.u - W / 2, p.q.y - G.base) * 1.9 - 90); if (ond < 1300 && fase > 0 && fase < 240 && !quieto) y -= sen(fase / 240 * Math.PI) * onda[1]; p.yy = R(y); return [x, p.yy, Math.min(1, k * 2.5)]; };
-      const l = G.pecas.map(p => [p, em(p)]).filter(q => q[1]); for (const [p, [x, y, a]] of l) { g.globalAlpha = a; g.drawImage(p.F.S.c, p.q.x + p.F.x + x, p.q.y + p.F.y + y); } g.globalAlpha = 1;
+      const l = G.pecas.map(p => [p, em(p)]).filter(q => q[1]);
+      // Uma sombra única costura as letras contra o céu claro.
+      for (const [p, [x, y, a]] of l) {
+        const X = p.q.x + p.F.x + x, Y = p.q.y + p.F.y + y;
+        g.globalAlpha = a * .54; g.drawImage(p.F.S.c, X, Y + 2);
+        g.globalAlpha = a;
+        for (const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]) g.drawImage(p.F.S.c,X+dx,Y+dy);
+      }
+      g.globalAlpha = 1;
+      const pequena = G.linhas.find(q => q.peq);
+      if (pequena && pequena.x > 26 && (!abrindo || q0 > 340)) {
+        const y = pequena.y + R(3.5 * pequena.u), esp = R(Math.min(Q.carregador ? 14 : 25, (pequena.x - 10) * .44));
+        for (const sinal of [-1, 1]) {
+          if (Q.carregador && sinal < 0) continue;
+          const x = sinal < 0 ? pequena.x - 10 : pequena.x + pequena.M.w * pequena.u + 9;
+          const inicio=sinal<0?x-esp:x+6;
+          xy(inicio,y,esp-5,1,'#ffdb81'); xy(inicio,y+1,esp-5,1,'#9f625f');
+          for(let d=-3;d<=3;d++)xy(x-3+abs(d),y+d,7-2*abs(d),1, d<1?'#ffebad':'#f7a858');
+          xy(x-1,y-1,3,2,'#fffce5');
+        }
+      }
+      for (const [p, [x, y, a]] of l) { g.globalAlpha = a; g.drawImage(p.F.S.c, p.q.x + p.F.x + x, p.q.y + p.F.y + y); } g.globalAlpha = 1;
       for (const c of C.casas) if (!abrindo || q0 > G.fimMonta) g.drawImage(c.F.c, c.x, c.y + (c.p ? c.p.yy : 0));
       for (const [p, [x, y, a]] of l) {
         const { q } = p, u = q.u, X0 = q.x + p.F.x + x, Y0 = q.y + p.F.y + y; g.globalAlpha = a; g.drawImage(p.F.F.c, X0, Y0); g.globalAlpha = 1; if (br > 0 && br < 1) for (const c of p.casas) { const X1 = q.x + c.x * u + x, Y1 = q.y + c.y * u + y, f = 1 - abs((X1 + Y1 * .6) - (-20 + br * (W + G.fimNome * .6 + 60))) / 13; if (f > 0) { g.globalAlpha = R(f * 3) / 3 * .5; xy(X1, Y1, u, u, '#ffffff'); g.globalAlpha = 1; } }
@@ -253,7 +315,7 @@
       const u = J.ui(), a = v => R(v / P.p); P.seguro = { topo: a(u.seguro.topo), pe: a(u.seguro.pe) }; P.ui = { canto: { x: a(u.canto.x), pe: a(u.canto.pe) }, jogar: { x: a(u.jogar.x), y: a(u.jogar.y), w: a(u.jogar.w), h: a(u.jogar.h) } };
     }
     function monta() {
-      mede(); if (W < 40 || H < 40) return false; Q = J.quem(); D = dado(23); C = {}; G = { base: P.ui.jogar.y }; letreiro(); G.ms = Math.floor((P.ui.jogar.w - 1) / N); G.mx = P.ui.jogar.x + Math.ceil((P.ui.jogar.w - N * G.ms + 1) / 2); G.my = G.base - VE * G.ms; G.fileiras = (G.base - G.fimNome) / G.ms; roteiro = Mesa.roteiro({ materiais: Q.materiais }, Math.max(4.5, G.fileiras)); chao(); longe(); torre(); casinhas(); return true;
+      mede(); if (W < 40 || H < 40) return false; Q = J.quem(); D = dado(23); C = {}; G = { base: P.ui.jogar.y - 9 }; letreiro(); G.ms = Math.max(9, Math.min(Math.floor((P.ui.jogar.w - 13) / N), Math.round(G.base * .050))); G.mx = P.ui.jogar.x + Math.ceil((P.ui.jogar.w - N * G.ms + 1) / 2); G.my = G.base - VE * G.ms; G.fileiras = (G.base - G.fimNome) / G.ms; roteiro = Mesa.roteiro({ materiais: Q.materiais }, Math.max(4.5, G.fileiras)); chao(); torre(); casinhas(); return true;
     }
 
     // ==================== O dedo ====================
@@ -268,8 +330,16 @@
       if (!vivo || coberto || saindo || dedo || e.button > 0) return; const [x, y] = onde(e); acorda(1200); J.tocou(); if (filme && filme.fase === 'ponte') { if (P.t - filme.t0 > 500) acabaPonte(); return; }   // durante a travessia, um toque pula pro fim. Antes dela, tudo responde como sempre: quem fecha a linha pode ser a própria pessoa
       if (Math.hypot(x - G.heroi.x, y - G.heroi.y + 5) < Math.max(10, 20 / P.p)) { pulo.heroi = pulo.ultimo = P.t; pulo.alto = 12; J.som('mePulo', { n: 5 }); J.vibra(8); return; }
       if (naPeca(x, y)) { const [a, b] = [G.mx + M.px * G.ms, Y(0) + M.py * G.ms]; dedo = { id: e.pointerId, x, y, x0: x, y0: y, gx: x - a, gy: y - b, andou: 0, toque: e.pointerType !== 'mouse' }; try { tela.setPointerCapture(e.pointerId); } catch (x) {} autos = Math.max(autos, 1); auto = Infinity; poe('segura', { ima: false, py0: M.py, v: 1 }); J.som('pick'); J.vibra(6); return acorda(); }
+      if (C.vale.carinho(x, y, P.t)) {
+        J.som('mePulo', { n: 5 }); J.vibra(8);
+        if (calmo()) {
+          clearTimeout(fimCarinho);
+          fimCarinho = setTimeout(() => { C.vale.fimCarinho(); if (vivo && !coberto) acorda(); }, 1000);
+        }
+        return;
+      }
       const p = naLetra(x, y); if (p) return cutuca(p, x); if (y > G.fimNome && y < G.base && x > G.mx - 10 && x < G.mx + N * G.ms + 10) return leva(true);
-      const f = fundo.slice().reverse().find(f => f.c && f.f.some(([a, b]) => Math.hypot(f.x + (a + .5) * f.s - x, f.y + (b + .5) * f.s - y) < f.s * .9 + 3)); if (f && !calmo()) { f.dx = (f.x + f.s - x) * 14 + (D() - .5) * 60; f.dy = -70 - D() * 50; J.som('mePuxa'); J.vibra(6); faisca(x, y, f.cor, 5); pulo.ultimo = P.t; }
+      if (!calmo()) { faisca(x, y, '#ffdf7b', 5); pulo.ultimo = P.t; }
     });
     tela.addEventListener('pointermove', e => { if (!dedo || e.pointerId !== dedo.id) return; [dedo.x, dedo.y] = onde(e); dedo.andou = Math.max(dedo.andou, Math.hypot(dedo.x - dedo.x0, dedo.y - dedo.y0)); acorda(); });
     tela.addEventListener('pointerup', e => { if (dedo && e.pointerId === dedo.id) { [dedo.x, dedo.y] = onde(e); if (M && M.fase === 'segura') segue(1000); larga(false); } }); for (const n of ['pointercancel', 'lostpointercapture']) tela.addEventListener(n, e => { if (dedo && e.pointerId === dedo.id) larga(true); });
@@ -278,9 +348,9 @@
     // como: 'inteira' monta o nome peça por peça, 'curta' só dá um empurrãozinho, '' já aparece pronto. Os botões funcionam desde o primeiro instante
     function abre(como) {
       vivo = true; coberto = false; saindo = 0; dedo = null; po = []; pulo = {}; filme = null; onda = [-9999, 0]; clearTimeout(seco); M = null; if (!monta()) { vivo = false; return; } vez = J.de(); P.t += 1000; brilho = P.t - (como === 'inteira' ? 0 : 5000); abrindo = calmo() ? '' : como; entrou = P.t; autos = 0; if (Q.ponte && !calmo() && C.torre && C.torre.luz) { vez = 0; filme = { fase: 'linha', t0: P.t }; }
-      novaMesa(calmo()); if (!calmo()) M.t0 = P.t + (como === 'inteira' ? 620 : 120); auto = calmo() ? Infinity : P.t + (como === 'inteira' ? 2100 : filme ? 1100 : 2400); if (calmo()) pinta(); acorda(1500);
+      novaMesa(calmo()); if (!calmo()) M.t0 = P.t + (como === 'inteira' ? 310 : 90); auto = calmo() ? Infinity : P.t + (como === 'inteira' ? 3500 : filme ? 1100 : 2400); if (calmo()) pinta(); acorda(1500);
     }
-    function fecha() { vivo = false; cancelAnimationFrame(raf); clearTimeout(lento); clearTimeout(seco); raf = lento = 0; dedo = null; }
+    function fecha() { clearTimeout(fimCarinho); vivo = false; cancelAnimationFrame(raf); clearTimeout(lento); clearTimeout(seco); raf = lento = 0; dedo = null; }
     function redesenha() { if (!vivo) return; const v = M && M.V; if (!monta()) return; if (abrindo && T0() > 200) abrindo = ''; if (v && !roteiro.some(([id]) => id === v.id)) { M = null; novaMesa(true); } else if (M && calmo() && M.fase !== 'espera') { M = null; novaMesa(true); } dedo = null; if (M && M.fase === 'segura') poe('espera'); pinta(); acorda(); }
     // Jogar é o encaixe: a peça entra, a linha acende e o herói pula pro botão. Quem chamou já pode fechar a cortina quando a promessa se cumpre
     function joga() { if (!vivo || calmo()) return Promise.resolve(); saindo = agora(); filme = null; if (M && ['espera', 'arruma', 'volta', 'segura', 'leva'].includes(M.fase)) { M.pede = 0; if (M.fase === 'arruma') { M.px = M.V.peca.de; M.py = M.V.peca.espera; } poe('leva', { dela: true, de: [M.px, M.py], pata: false, dura: 90, v: 1 }); } acorda(1200); return new Promise(ok => setTimeout(ok, 170)); }
