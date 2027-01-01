@@ -2,7 +2,7 @@
 // Funciona como caixa-tela.js: cada teste tem o próprio armazenamento, e PARTE=1/4 roda só um quarto (menos os de desempenho, que rodam sozinhos). FOTOS=pasta guarda a tela de quem falhar
 const path = require('path'), assert = require('assert'), { abre, dorme } = require('./pagina.js'), raiz = path.resolve(process.env.JOGO || path.join(__dirname, '..')), pega = f => require(path.join(raiz, f));
 const M = pega('mapa/mapa.js'), C = M.nucleo, X = pega('lab/nucleo/cidade.js'), Regras = pega('lab/nucleo/regras.js'), igual = assert.deepStrictEqual, copia = x => JSON.parse(JSON.stringify(x)), TAMANHOS = [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932]], PRE = 'minas-do-eco-2-';
-const DICAS = Object.fromEntries(['aula', 'drag', 'clear', 'pecas', 'shop', 'mono', 'combo', 'relic', 'lvl', 'nofit', 'mochila', 'boss', 'bloco', 'cristal', 'armadura', 'mapa', 'premios', 'bifurca', 'ponte', 'obra', 'luz', 'presente', 'especial', 'espera', 'predios', 'predio', 'ombro', 'escorrega'].map(k => [k, 1])), base = { tips: DICAS, viagens: '5', settings: { sound: false, music: false } };
+const DICAS = Object.fromEntries(['aula', 'drag', 'clear', 'pecas', 'shop', 'mono', 'combo', 'relic', 'lvl', 'nofit', 'mochila', 'boss', 'bloco', 'cristal', 'armadura', 'mapa', 'premios', 'bifurca', 'ponte', 'obra', 'luz', 'presente', 'especial', 'espera', 'predios', 'predio', 'ombro', 'escorrega', 'salao', 'distrito'].map(k => [k, 1])), base = { tips: DICAS, viagens: '5', settings: { sound: false, music: false } };
 const testes = [], t = (nome, f, o) => testes.push({ nome, f, o });
 
 // ==================== Montar ====================
@@ -36,7 +36,7 @@ for (const [l, a] of TAMANHOS) {
     const tam = () => P.js('(() => { const r = document.getElementById("board").getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })()'), relq = S => { S.relics = ['prumo', 'pedreiro', 'domino', 'colecionador', 'recicla'].map(id => ({ id, x: 0 })); S.bloco = 1; return S; };
     // as réguas: uma fase da mina e o Guardião, com a mesma mochila
     const V = Regras.monta(Regras.nova({ lugar: 'camara', caixa: 'sim' }), 7), G = Regras.monta(Regras.nova({ lugar: 'guardiao', caixa: 'sim' }), 7); await noJogo(P, relq(V)); const comum = await tam(); await noJogo(P, relq(G)); const guardiao = await tam();
-    for (const id of C.Cid.ORDEM()) { await noJogo(P, relq(fase(id))); igual(await tam(), id === 'ombros' ? guardiao : comum, id); igual(await fora(P), [], id); }
+    for (const id of C.Cid.ORDEM()) { await noJogo(P, relq(fase(id))); igual(await tam(), id === 'ombros' || id === 'distrito' ? guardiao : comum, id); igual(await fora(P), [], id); }
     // a frase do Carregador inteira, em todos os momentos dela
     for (const [cada, em, so] of [[2, 2], [2, 1], [2, 1, 1], [4, 4], [0, 0]]) { const S = relq(fase('ombros', { ombro: String(cada) })); if (cada) S.ombroEm = em; if (so) S.hand[1] = S.hand[2] = null; await noJogo(P, S); igual(await P.js('(() => { const e = document.querySelector(".ombro em"); return e.scrollWidth - e.clientWidth; })()'), 0, 'frase cortada: ' + [cada, em, so]); }
   }, { l, a, ms: 90000 });
@@ -115,7 +115,7 @@ t('dois toques seguidos em Entrar e em Subir não entram duas vezes', async P =>
 for (const [l, a, chegada, n] of [[390, 844, 'pontos', 11], [320, 568, 'equilibrada', 12]]) t(`${l}×${a}: um robô joga a Cidade inteira na tela, com a página recarregando no meio, até o descanso`, async P => {
   const S = X.chega(chegada); S.faixa = 'B'; S.marca = 'm-robo' + n; await P.jogo({ ...base, partida: S }); await P.espera('Jogo.onde() === "mapa"', 'o mapa');
   const R = await pega('testes/aventura.js').joga(P, { perfil: 'intermediario', sorte: pega('lab/nucleo/robos.js').sorteio(n), recarrega: .06, ponte: false, limite: 4 }); console.log('      ' + chegada + ': ' + R.fim + ', ' + R.fases.join(' > ') + ', ' + R.jogadas + ' jogadas, ' + R.recargas + ' recargas, ' + R.lojas + ' loja');
-  igual([R.fim, R.S.mapa.r], ['victory', 2]); assert.ok(R.fases[0] === 'telhados' && /^torre/.test(R.fases[1]) && R.fases[2] === 'carregador', R.fases.join()); assert.equal(await P.guardado('partida'), null); igual(P.erros, []);
+  igual([R.fim, R.S.mapa.r], ['victory', 2]); assert.ok(R.fases[0] === 'telhados' && /^torre/.test(R.fases[1]) && R.fases[2] === 'distrito' && R.fases[3] === 'carregador' && R.fases.length === 4, R.fases.join()); assert.equal(await P.guardado('partida'), null); igual(P.erros, []);
 }, { l, a, ms: 250000 });
 
 // ==================== A aventura de quem joga ====================

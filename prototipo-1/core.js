@@ -5,22 +5,21 @@
 
   // ---------- Números do jogo (mexa aqui pra balancear) ----------
   const CONFIG = {
-    levels: 4,                                  // run curta: 4 níveis × 3 fases
+    levels: 4,                                  // quatro conjuntos de regras. O mapa escolhe as 13 fases da aventura
     phaseNames: ['Fase pequena', 'Fase grande', 'Chefe'],
     pieces: [18, 21, 18],                       // peças por fase
     targets: [                                  // meta de pontos [pequena, grande, chefe] por nível, no Normal
       [400, 640, 510],                          // nível 1 dá pra passar sem relíquia
       [1330, 2240, 3260],                       // daqui pra frente a build é que decide
-      [5360, 8090, 11310],                      // (relíquias + melhorias de jogada)
-      [15650, 23120, 31280],                    // níveis 2-4 subiram ×1,2 / ×1,4 / ×1,6 quando as relíquias ficaram mais fortes
+      [5900, 8900, 15900],                    // Minas. O mapa intercala o Salão antes do Guardião.
+      [17500, 26000, 42000],                  // Cidade. O mapa intercala o Distrito antes do Carregador.
     ],
-    // Dificuldade multiplica todas as metas. Calibrado com robôs:
-    // um que planeja a mão inteira (jogador bom) e um que olha uma peça por vez (mediano).
+    // Multiplicadores das metas de pontos. As alternativas por objetivo continuam válidas.
     difficulties: {
-      facil: { name: 'Fácil', mul: 0.75, desc: 'Pra aprender ou jogar com calma.' },   // bom 91%, mediano 72%
-      normal: { name: 'Normal', mul: 1, desc: 'Desafio na medida.' },                  // bom 69%, mediano 46% (com a linha separada em deitada e em pé)
-      dificil: { name: 'Difícil', mul: 1.2, desc: 'Metas 20% maiores.' },              // bom 51%, mediano 26%
-      brutal: { name: 'Brutal', mul: 1.5, desc: 'Metas 50% maiores. Boa sorte.' },    // bom 32%, mediano 11%
+      facil: { name: 'Fácil', mul: 0.75, desc: 'Pra aprender ou jogar com calma.' },
+      normal: { name: 'Normal', mul: 1, desc: 'Desafio na medida.' },
+      dificil: { name: 'Difícil', mul: 1.2, desc: 'Metas 20% maiores.' },
+      brutal: { name: 'Brutal', mul: 1.5, desc: 'Metas 50% maiores. Boa sorte.' },
     },
     chipsPerBlock: 10,                          // Fichas por bloco limpo
     monoMult: 2,                                // +Mult por linha de uma cor só (se as cores estiverem ligadas)
@@ -44,6 +43,7 @@
     shopSize: 3,
     rerollBase: 3,                              // atualizar a loja custa 3, depois 6, 9... na mesma loja
     rerollStep: 3,
+    rerollStepFinal: 4,                       // Minas e Cidade: 3, 7, 11... até sair da loja
     upPrice: 3,                                 // preço de uma melhoria de jogada
     upSlots: 2,                                 // melhorias à venda em cada loja
   };
@@ -437,11 +437,14 @@
   // recebe as mesmas peças em todas as fases, não importa quantas usou antes nem o que fez na loja.
   function sorteio(S, qual) {
     let h = S.seed >>> 0;
-    for (const x of [S.level + 1, S.phase + 1, qual]) { h = Math.imul(h ^ Math.imul(x, 0x9E3779B1), 0x85EBCA77); h ^= h >>> 15; }
+    // Os desafios usam o modelo de uma fase existente, mas têm sequências próprias.
+    // O número dos demais encontros permanece idêntico, inclusive nos mapas antigos.
+    const fase = S.encontro === 'salao' || S.encontro === 'distrito' ? 4 : S.phase + 1;
+    for (const x of [S.level + 1, fase, qual]) { h = Math.imul(h ^ Math.imul(x, 0x9E3779B1), 0x85EBCA77); h ^= h >>> 15; }
     S.rng = h >>> 0;
   }
   // Um sorteio à parte, da mesma semente: não gasta nem muda o das peças e o das lojas. qual: 3 = cristais, 4 = baú
-  function aParte(S, qual) { const D = { seed: S.seed, level: S.level, phase: S.phase, rng: 0 }; sorteio(D, qual); return D; }
+  function aParte(S, qual) { const D = { seed: S.seed, level: S.level, phase: S.phase, encontro: S.encontro, rng: 0 }; sorteio(D, qual); return D; }
   function pick(S, arr) { return arr[Math.floor(rand(S) * arr.length)]; }
   function shuffle(S, arr) {
     for (let i = arr.length - 1; i > 0; i--) {
@@ -479,6 +482,7 @@
   // Em que nível a aventura acaba: no Guardião (2) ou, na aventura que tem a Cidade Suspensa, no Carregador (3)
   const ultimoNivel = S => S.cidade ? 3 : 2;
 
+  const metasAnteriores = { 2: [5360, 8090, 11310], 3: [15650, 23120, 31280] };
   function setupPhase(S) {
     Cid.descarrega(S);   // a construção e o Carregador são do lugar: quem põe é o mapa (montaFase)
     const boss = S.phase === 2 ? S.bosses[S.level] : null;
@@ -490,7 +494,8 @@
     if (S.caixa) S.mat = new Array(S.n * S.n).fill(0);   // de que material é cada bloco
     S.piecesTotal = def.pieces || CONFIG.pieces[S.phase];
     const dm = (CONFIG.difficulties[S.diff] || CONFIG.difficulties.normal).mul;
-    S.target = Math.round(CONFIG.targets[S.level][S.phase] * (def.targetMul || 1) * dm / 10) * 10;
+    const metas = (S.mapa && S.mapa.v < 3 && metasAnteriores[S.level]) || CONFIG.targets[S.level];
+    S.target = Math.round(metas[S.phase] * (def.targetMul || 1) * dm / 10) * 10;
     S.left = S.piecesTotal;
     S.hand = [];
     S.livre = false;                         // Giro ligado: dá pra girar as peças desta mão
@@ -900,6 +905,7 @@
       if (last) S.status = 'victory';
       else {
         S.lastReward = reward(S);
+        if (S.lastReward.desafio) S.pecaExtraChefe = S.lastReward.bonus;
         S.coins += S.lastReward.total;
         S.stats.coins += S.lastReward.total;
         openShop(S);
@@ -914,7 +920,16 @@
   // ---------- Moedas e loja ----------
   function hasRelic(S, id) { return S.relics.some(x => x.id === id); }
 
+  // A recompensa dos dois desafios vale apenas para o chefe daquela região.
+  // Chegar à meta continua sendo suficiente para passar, mesmo sem cumprir o objetivo.
+  function desafioDaFase(S) {
+    return S.encontro === 'salao' || S.encontro === 'distrito';
+  }
+  function bonusDaFase(S) {
+    return S.encontro === 'salao' ? S.quebrados >= 2 : S.encontro === 'distrito' && S.aliviou > 0;
+  }
   function reward(S) {
+    if (desafioDaFase(S)) return { base: 0, leftover: 0, interest: 0, total: 0, desafio: S.encontro, bonus: bonusDaFase(S) ? 1 : 0 };
     const base = CONFIG.rewards[S.phase];
     const leftover = Math.min(CONFIG.leftoverCap, remaining(S));
     const high = hasRelic(S, 'juros');
@@ -983,7 +998,10 @@
     return true;
   }
 
-  function rerollCost(S) { return CONFIG.rerollBase + CONFIG.rerollStep * (S.shop ? S.shop.rerolls : 0); }
+  function rerollCost(S) {
+    const passo = S.mapa && S.mapa.v >= 3 && S.mapa.r >= 1 ? CONFIG.rerollStepFinal : CONFIG.rerollStep;
+    return CONFIG.rerollBase + passo * (S.shop ? S.shop.rerolls : 0);
+  }
   function sellPrice(id) { return Math.floor(RELICS[id].price / 2); }
 
   function canBuy(S, k) {
@@ -1052,7 +1070,7 @@
     CONFIG, BOSSES, RELICS, VALOR, DESAFIOS, encomendaBob, pegou, RARITY, PLAYS, SHAPES, CELLS, DIMS, BAG, ESTILHACO, ehCaco, cartaDe, ALIVIO, quantoAlivia,
     ultimoNivel, bodies, Cid,
     newRun, startPhase, clearStep, canPlace, fits, anyFits, preview, place, nextPhase, remaining, comboLeft, fullLines,
-    reward, canBuy, buy, sell, canSell, canBuyUp, buyUp, playType, reroll, rerollCost, sellPrice, hasRelic,
+    desafioDaFase, bonusDaFase, reward, canBuy, buy, sell, canSell, canBuyUp, buyUp, playType, reroll, rerollCost, sellPrice, hasRelic,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core;
   else root.Core = Core;

@@ -20,12 +20,14 @@
     // Região 2. Sozinhas, elas começam sem build: pra testar de verdade, use uma chegada de quem venceu o Vale
     galeria: { nome: 'Galeria', caminho: ['inicio'] },
     camara: { nome: 'Câmara', caminho: ['inicio', 'galeria', 'forja'] },
-    guardiao: { nome: 'Guardião', caminho: ['inicio', 'galeria', 'forja', 'camara', 'loja5'] },
+    salao: { nome: 'Salão dos Cristais', caminho: ['inicio', 'galeria', 'forja', 'camara', 'loja5'] },
+    guardiao: { nome: 'Guardião', caminho: ['inicio', 'galeria', 'forja', 'camara', 'loja5', 'salao'] },
     // Região 3. As duas torres são a mesma fase, em lados diferentes da bifurcação
     telhados: { nome: 'Os Telhados', caminho: ['inicio'] },
     torreE: { nome: 'Construção da esquerda', caminho: ['inicio', 'telhados'] },
     torreD: { nome: 'Construção da direita', caminho: ['inicio', 'telhados'] },
-    carregador: { nome: 'O Carregador', caminho: ['inicio', 'telhados', 'torreE', 'forja2', 'loja6'] },
+    distrito: { nome: 'Distrito Suspenso', caminho: ['inicio', 'telhados', 'torreE', 'forja2', 'loja6'] },
+    carregador: { nome: 'O Carregador', caminho: ['inicio', 'telhados', 'torreE', 'forja2', 'loja6', 'distrito'] },
   };
 
   // ==================== Parâmetros ====================
@@ -57,7 +59,7 @@
     { id: 'predio', onde: 'partida', grupo: 'Cidade', rotulo: 'Construção', tipo: 'escolha', opcoes: { '': 'A de cada lugar', ...nomes(C.Cid.PREDIOS, 'nome') }, original: '', poe: (S, v) => { if (v) S.predios = Object.fromEntries(DA_CIDADE.map(l => [l, v])); } },
     { id: 'virada', onde: 'partida', grupo: 'Cidade', rotulo: 'Lado da construção', tipo: 'escolha', opcoes: { '': 'Sorteado', nao: 'Como foi desenhada', sim: 'De trás pra frente' }, original: '', poe: (S, v) => { if (v) S.virar = v === 'sim' ? 1 : 0; } },
     { id: 'vazio', onde: 'partida', grupo: 'Cidade', rotulo: 'Tabuleiro da Cidade', tipo: 'escolha', opcoes: { '': 'Com a construção', sim: 'Vazio, pra comparar' }, original: '', poe: (S, v) => { if (v) S.semPredio = 1; } },
-    { id: 'ombro', onde: 'partida', grupo: 'Cidade', rotulo: 'Troca de ombro', tipo: 'escolha', opcoes: { '': 'A cada 2 mãos', 1: 'A cada mão', 3: 'A cada 3 mãos', 4: 'A cada 4 mãos', 0: 'Nunca' }, original: '', poe: (S, v) => { if (v !== '') S.cadaOmbro = +v; } },
+    { id: 'ombro', onde: 'partida', grupo: 'Cidade', rotulo: 'Deslize e troca de ombro', tipo: 'escolha', opcoes: { '': 'Ritmo de cada fase', 1: 'A cada mão', 2: 'A cada 2 mãos', 3: 'A cada 3 mãos', 4: 'A cada 4 mãos', 0: 'Nunca' }, original: '', poe: (S, v) => { if (v !== '') S.cadaOmbro = +v; } },
     // As três regras que chegaram com ela: cada uma liga e desliga sozinha
     { id: 'fragil', onde: 'partida', grupo: 'Cidade', rotulo: 'Fragilidade', tipo: 'escolha', opcoes: { '': 'Original', B: 'Golpe: Mult quando a quebra fecha a linha', D: 'Estilhaços: cada um rende ao sair' }, original: '', poe: (S, v) => { if (v) S.fragil = v; } },
     { id: 'torta', onde: 'partida', grupo: 'Cidade', rotulo: 'Casa Torta na bifurcação', tipo: 'escolha', opcoes: { '': 'Para todos', sim: 'Para quem tem Fragilidade' }, original: '', poe: (S, v) => { if (v) S.torta = 1; } },

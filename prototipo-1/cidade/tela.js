@@ -12,11 +12,15 @@
   //   marca() refaz a prévia da peça que está no dedo · andou(): de 0 a 1, quanto da meta já entrou no placar · baixaMeta(v): a meta na tela desce v pontos
   //   espiou(): a pessoa tocou nele pra ver onde tudo vai parar (só pra medir)
   root.CidadeTela = function (J) {
-    const dorme = ms => new Promise(r => setTimeout(r, ms)), casa = k => J.tabuleiro.children[k], naCidade = () => { const S = J.estado(); return !!S && !!S.mapa && S.mapa.r === 2; }, tem = () => { const S = J.estado(); return !!S && S.boss === 'carregador' && S.ombro != null; };
+    const dorme = ms => new Promise(r => setTimeout(r, ms)), casa = k => J.tabuleiro.children[k], naCidade = () => { const S = J.estado(); return !!S && !!S.mapa && S.mapa.r === 2; }, tem = () => { const S = J.estado(); return !!S && (S.boss === 'carregador' || S.encontro === 'distrito') && S.ombro != null; };
 
     // ==================== O Carregador no alto do tabuleiro ====================
     let chaveTopo = '', segurouAgora = false, adiado = false, aliviado = false, alivioT = 0;
-    const naMao = S => S.hand.filter(Boolean).length, acabou = S => !!S.alivio && J.andou() >= 1, frase = S => aliviado ? 'Ufa, que alívio!' : acabou(S) ? 'Agora ele descansa.' : segurouAgora ? 'Ele segurou firme!' : !S.ombro ? 'Hoje ele está firme.' : S.ombroEm > 1 ? 'Troca em ' + S.ombroEm + ' mãos' : naMao(S) > 1 ? 'Troca no fim desta mão' : 'Troca depois desta peça';
+    const naMao = S => S.hand.filter(Boolean).length, acabou = S => !!S.alivio && J.andou() >= 1, frase = S => S.encontro === 'distrito' ? (
+      aliviado ? 'Bônus conquistado!' : acabou(S) ? 'Distrito vencido!' : segurouAgora ? 'Deslize adiado' :
+      !S.ombro ? 'Rua parada' : S.ombroEm > 1 ? 'Desliza em ' + S.ombroEm + ' mãos' :
+      naMao(S) > 1 ? 'Desliza nesta mão' : 'Desliza após a peça'
+    ) : aliviado ? 'Ufa, que alívio!' : acabou(S) ? 'Agora ele descansa.' : segurouAgora ? 'Ele segurou firme!' : !S.ombro ? 'Hoje ele está firme.' : S.ombroEm > 1 ? 'Troca em ' + S.ombroEm + ' mãos' : naMao(S) > 1 ? 'Troca no fim desta mão' : 'Troca depois desta peça';
     // Com o alívio, a cara dele conta a luta: aperta no começo, relaxa conforme a meta enche. E na mão da troca um olho toma o lugar dos quadradinhos,
     // que ali já não têm o que contar: é o convite pra tocar e espiar
     const peso = S => { if (!S.alivio) return null; const v = J.andou(); return v < .3 ? 2 : v < .7 ? 1 : 0; };
@@ -24,7 +28,8 @@
       const S = J.estado(), T = J.tabuleiro; if (adiado && tem() && J.topo.querySelector('.ombro')) return true; adiado = false; T.classList.remove('vai1', 'vai-1', 'jaVem'); if (!tem()) { chaveTopo = ''; return false; }
       const vem = S.ombro > 0 && S.ombroEm === 1 && S.status === 'play', ja = vem && naMao(S) === 1, k = [S.ombro, S.ombroEm, S.ombroLado, naMao(S), S.status, segurouAgora, S.alivio ? peso(S) + '|' + aliviado + acabou(S) : ''].join(); if (vem) T.classList.add('vai' + S.ombroLado); if (ja) T.classList.add('jaVem');
       if (k === chaveTopo && !novo && J.topo.querySelector('.ombro')) return true; const antes = chaveTopo; chaveTopo = k;
-      J.topo.innerHTML = '<button type="button" class="ombro' + (vem && !aliviado ? ' chegando' : '') + (aliviado || acabou(S) ? ' ufa' : '') + '" style="--lado:' + S.ombroLado * 3 + 'px" aria-label="O Carregador. ' + frase(S) + (S.ombro && !acabou(S) ? ', pra ' + (S.ombroLado > 0 ? 'direita' : 'esquerda') + '. Toque pra espiar onde tudo vai parar' : '') + '">' + A.rosto({ lado: S.ombroLado, vem, segurou: segurouAgora, peso: peso(S), alivio: aliviado || acabou(S) }) + (S.ombroLado < 0 && S.ombro && !acabou(S) ? A.setas(-1) : '') + '<em>' + frase(S) + '</em>' + (acabou(S) ? '' : S.alivio && vem ? A.olho() : S.ombro ? '<span class="conta">' + Array.from({ length: S.ombro }, (_, i) => '<i class="' + (i < S.ombro - S.ombroEm ? 'foi' : '') + '"></i>').join('') + '</span>' : '') + (S.ombroLado > 0 && S.ombro && !acabou(S) ? A.setas(1) : '') + '</button>';
+      const distrito = S.encontro === 'distrito';
+      J.topo.innerHTML = '<button type="button" class="ombro' + (vem && !aliviado ? ' chegando' : '') + (aliviado || acabou(S) ? ' ufa' : '') + '" style="--lado:' + S.ombroLado * 3 + 'px" aria-label="' + (distrito ? 'Distrito Suspenso. ' : 'O Carregador. ') + frase(S) + (S.ombro && !acabou(S) ? ', pra ' + (S.ombroLado > 0 ? 'direita' : 'esquerda') + '. Toque pra espiar onde tudo vai parar' : '') + '">' + (distrito ? A.distrito(S.aliviou > 0) : A.rosto({ lado: S.ombroLado, vem, segurou: segurouAgora, peso: peso(S), alivio: aliviado || acabou(S) })) + (S.ombroLado < 0 && S.ombro && !acabou(S) ? A.setas(-1) : '') + '<em>' + frase(S) + '</em>' + (acabou(S) ? '' : distrito || S.alivio && vem ? A.olho() : S.ombro ? '<span class="conta">' + Array.from({ length: S.ombro }, (_, i) => '<i class="' + (i < S.ombro - S.ombroEm ? 'foi' : '') + '"></i>').join('') + '</span>' : '') + (S.ombroLado > 0 && S.ombro && !acabou(S) ? A.setas(1) : '') + '</button>';
       if (vem && !novo && antes && !antes.startsWith([S.ombro, 1].join())) { J.som('cdVem'); J.vibra([12, 50, 12]); }
       return true;
     }
@@ -90,7 +95,7 @@
       J.tabuleiro.animate([['0 0', 0], ['0 ' + -px * 2 + 'px', .3], ['0 ' + -px * 2 + 'px', .55], ['0 ' + px + 'px', .8], ['0 0', 1]].map(([translate, offset]) => ({ translate, offset })), { duration: 520, easing: 'ease-out' });
     }
 
-    const aviso = ev => J.estado().alivio ? J.aviso(1, 'ALÍVIO!', '#b9f5d8', ultima && ultima.alivio ? 'meta −' + J.num(ultima.alivio) : 'fechou ' + ev.lines + (ev.lines > 1 ? ' linhas' : ' linha')) : J.aviso(1, 'TROCA DE OMBRO', '#ffcf9a', 'fechou ' + ev.lines + (ev.lines > 1 ? ' linhas' : ' linha') + (ev.combo > 1 ? ' · COMBO ×' + ev.combo : ''));
+    const aviso = ev => J.estado().encontro === 'distrito' ? J.aviso(1, 'DESLIZE!', '#8ff3df', '+1 peça se vencer') : J.estado().alivio ? J.aviso(1, 'ALÍVIO!', '#b9f5d8', ultima && ultima.alivio ? 'meta −' + J.num(ultima.alivio) : 'fechou ' + ev.lines + (ev.lines > 1 ? ' linhas' : ' linha')) : J.aviso(1, 'TROCA DE OMBRO', '#ffcf9a', 'fechou ' + ev.lines + (ev.lines > 1 ? ' linhas' : ' linha') + (ev.combo > 1 ? ' · COMBO ×' + ev.combo : ''));
 
     // ==================== O desabamento ====================
     // Antes de cair, o que perdeu o apoio range e balança um pixel. Só quando cai coisa de verdade, e nunca com a próxima peça já no dedo

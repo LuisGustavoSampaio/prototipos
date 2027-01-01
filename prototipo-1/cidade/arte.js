@@ -36,5 +36,12 @@
   // um desenho do jogo (linhas de letras e a cor de cada letra) em miniatura
   const pinta = (linhas, cores, u, cls) => { let r = ''; linhas.forEach((f, y) => [...f].forEach((ch, x) => { if (cores[ch]) r += ret(x, y, 1, 1, cores[ch]); })); return svg(linhas[0].length, linhas.length, u, r, cls); };
 
-  root.CidadeArte = { mini, daPlanta, rosto, setas, olho, pinta, CORES };
+  // Os dois telhados separados pela rua, sobre uma plataforma suspensa. Quando a coluna fecha, as janelas acendem.
+  const distrito = aceso => pinta([
+    '......k.............', '.....krk.......k....', '....krrrk.....krk...', '...krrrrrk...krrrk..',
+    '..krrrrrrrk.krrrrrk.', '...kpppppk...kpppk..', '...kpwpwpk...kpwpk..', '...kpppppk...kpppk..',
+    '.kkkkkkkkkkkkkkkkkkk', '..gtttttttttttttttg.', '.....gggggggggggg...', '........gggg........',
+  ], { k: LINHA, r: aceso ? '#ffb64e' : '#b48cff', p: '#ffdfb1', w: aceso ? '#fff782' : '#78567e', t: '#68e0d7', g: '#40768a' }, 2, 'cara bairro');
+
+  root.CidadeArte = { mini, daPlanta, rosto, distrito, setas, olho, pinta, CORES };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

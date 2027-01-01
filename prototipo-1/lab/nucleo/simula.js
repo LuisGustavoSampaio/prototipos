@@ -23,8 +23,8 @@
     return L.Regras.com(cfg, () => { const S = L.Regras.monta(cfg, semente), sorte = L.Robos.sorteio(semente * 31 + 7), out = { fases: [], lojas: [] }; anda(S, cfg, perfil, sorte, out, 'portao'); return out.vale && M.entra(S, 'portao') ? S : null; });
   }
   // A mesma coisa na entrada da Cidade: ele vence o Vale e as Minas de verdade. gosto: o material que ele prefere na Caixa, pra juntar uma estratégia
-  function chegadaCidade(cfg, semente, perfil, gosto) {
-    return L.Regras.com(cfg, () => { const S = L.Regras.monta({ ...cfg, cidade: 'sim' }, semente), sorte = L.Robos.sorteio(semente * 31 + 7), out = { fases: [], lojas: [] }; S.gosto = gosto || undefined; anda(S, cfg, perfil, sorte, out, 'subida'); delete S.gosto; return out.mina && M.entra(S, 'subida') ? S : null; });
+  function chegadaCidade(cfg, semente, perfil, gosto, receitaAntiga = false) {
+    return L.Regras.com(cfg, () => { const S = L.Regras.monta({ ...cfg, cidade: 'sim' }, semente), sorte = L.Robos.sorteio(semente * 31 + 7), out = { fases: [], lojas: [] }; if (receitaAntiga) S.mapa.v = 2; S.gosto = gosto || undefined; anda(S, cfg, perfil, sorte, out, 'subida'); delete S.gosto; return out.mina && M.entra(S, 'subida') ? S : null; });
   }
   // cfg: configuração (regras.js). i: número da semente do experimento. rep: outra "sorte" do mesmo perfil com as mesmas peças
   function partida(cfg, i, perfil, rep = 0) {

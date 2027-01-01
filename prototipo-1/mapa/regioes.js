@@ -50,7 +50,8 @@
   // obra: onde fica a construção da pessoa nesta região (farol/): o meio da base, no chão.
   // constroi: os trechos em que a vitória faz a ponte com a última jogada e leva o jogador até o outro lado.
   //   Neste teste é só o primeiro. Pra levar a ideia ao segundo rio, basta pôr 'normal>loja2' e 'elite>loja2' na lista.
-  const REGIOES = [
+  // A trilha original continua valendo para uma aventura já em andamento (mapa v2).
+  const ANTERIORES = [
     {
       id: 'vale', nome: 'Região 1',
       nos: {
@@ -156,9 +157,46 @@
   ];
 
   // os dois lados da bifurcação dividem a mesma lista de propósito: é assim que mapa.js sabe que eles não podem repetir a construção
-  { const lista = ['gemeas', 'jardins', 'instavel', 'campanario'], nos = REGIOES[2].nos; nos.torreE.predio = nos.torreD.predio = lista; }
+  { const lista = ['gemeas', 'jardins', 'instavel', 'campanario'], nos = ANTERIORES[2].nos; nos.torreE.predio = nos.torreD.predio = lista; }
 
-  const Regioes = { TIPOS, REGIOES };
+  // A nova parada fica entre o último balcão e o chefe. Mantemos o alto da região no lugar e
+  // deslocamos juntos a parte de baixo, suas curvas, o enquadramento da câmera e a névoa.
+  function amplia(reg, loja, chefe, id, encontro, ida, volta, metas = {}) {
+    const extra = 136, nos = {}, caminhos = {}, abaixo = novos => novos.map(v => v + extra);
+    let move = true;
+    for (const [chave, original] of Object.entries(reg.nos)) {
+      if (chave === chefe) { nos[id] = { ...encontro, vai: [chefe] }; move = false; }
+      const n = nos[chave] = { ...original };
+      if (move) {
+        n.y += extra; n.quadro = abaixo(n.quadro); n.ve = abaixo(n.ve);
+        if (n.depois) n.depois = abaixo(n.depois);
+      }
+      if (metas[chave]) n.faixas = { ...n.faixas, B: metas[chave] };
+    }
+    nos[loja].vai = [id];
+    for (const [k, curva] of Object.entries(reg.caminhos)) {
+      if (k === loja + '>' + chefe) {
+        caminhos[loja + '>' + id] = ida;
+        caminhos[id + '>' + chefe] = volta;
+      } else caminhos[k] = k.startsWith(chefe + '>') ? curva : curva.map(([x, y]) => [x, y + extra]);
+    }
+    return { ...reg, extra, nos, caminhos };
+  }
+  const REGIOES = [
+    ANTERIORES[0],
+    amplia(ANTERIORES[1], 'loja5', 'guardiao', 'salao', {
+      tipo: 'fase', nome: 'Salão dos Cristais', curto: 'Salão', perigo: 3, nivel: 2, fase: 1, pecas: 18, alvo: 11000, cristais: 2, premio: 0,
+      aviso: 'Quebre os 2 cristais para ganhar +1 peça contra o Guardião. A marca clara indica o próximo.',
+      x: 134, y: 262, quadro: [44, 288], ve: [190, 60],
+    }, [[82, 398], [34, 354], [88, 310], [134, 262]], [[134, 262], [183, 212], [142, 164], [112, 124]]),
+    amplia(ANTERIORES[2], 'loja6', 'carregador', 'distrito', {
+      tipo: 'predio', nome: 'Distrito Suspenso', curto: 'Distrito', perigo: 3, nivel: 3, fase: 1, pecas: 18, faixas: { A: 11000, B: 31000, C: 40000 },
+      predio: 'distrito', ombro: 3, premio: 0, x: 78, y: 300, quadro: [60, 324], ve: [214, 60],
+    }, [[112, 436], [165, 396], [118, 353], [78, 300]], [[78, 300], [32, 258], [71, 199], [111, 156]],
+    { telhados: 17500, torreE: 26000, torreD: 26000, carregador: 42000 }),
+  ];
+
+  const Regioes = { TIPOS, REGIOES, ANTERIORES };
   if (typeof module !== 'undefined' && module.exports) module.exports = Regioes;
   else root.Regioes = Regioes;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

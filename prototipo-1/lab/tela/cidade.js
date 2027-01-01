@@ -14,7 +14,7 @@
     ['alivio', 'Troca que fecha linha', { '': ['Original', 'Só os pontos da linha.'], so: ['Reação', 'Ele sente o alívio, e a meta continua a mesma.'], peso: ['Meta diminui', 'Ele sente o alívio, e cada linha tira ' + Math.round(C.ALIVIO.linha * 100) + '% da meta, até a metade.'] }],
   ];
   // Sem relíquia nenhuma as metas de verdade são impossíveis: estas são as que um robô atento alcança em metade das vezes, só com construção e combo
-  const SEM = { telhados: 1900, torreE: 2400, torreD: 2400, carregador: 2300 };
+  const SEM = { telhados: 1900, torreE: 2400, torreD: 2400, distrito: 2600, carregador: 2300 };
   const maquete = (id, u = 2, virada) => { const P = A.daPlanta(virada ? Cid.vira(Cid.PREDIOS[id].planta) : Cid.PREDIOS[id].planta), s = h('span', { class: 'planta' }); s.innerHTML = A.mini(P.casas, P.pid, u, { torta: id === 'instavel' }); return s; };
 
   // ==================== O que a pessoa faz por conta própria ====================
@@ -73,7 +73,7 @@
     d.append(h('details', { class: 'mais', open: !!E.aberto, ontoggle: e => { E.aberto = e.currentTarget.open; lembra(); } }, h('summary', {}, 'Ajustes e cenas prontas'),
       h('label', { class: 'campo semente' }, h('span', {}, 'Semente das peças'), h('input', { inputmode: 'numeric', value: E.semente, placeholder: 'nova a cada partida', oninput: e => { E.semente = e.target.value; lembra(); } })), h('p', { class: 'sub' }, 'O mesmo número dá as mesmas peças, com ou sem construção e em qualquer meta.'),
       h('div', { class: 'campo' }, h('span', {}, 'Lado do desenho'), escolha([['', 'Sorteado'], ['nao', 'Como desenhado'], ['sim', 'De trás pra frente']], E.virada, v => muda('virada', v), 'Lado do desenho')),
-      ...['telhados', 'torreE', 'carregador'].map(l => ajuste(l, refaz)),
+      ...['telhados', 'torreE', 'distrito', 'carregador'].map(l => ajuste(l, refaz)),
       h('h3', {}, 'Cenas prontas'), h('p', { class: 'sub' }, 'Um instante só, já montado. Não entram nos resultados.'), h('div', { class: 'acoes dupla' }, CENAS.map(c => h('button', { onclick: () => cena(c) }, c.nome)))));
     d.append(resumo()); return d;
   }
@@ -82,7 +82,7 @@
   function ajuste(l, refaz) {
     const base = Regras.valores({ ...config('cidade'), fases: E.chegada === 'nada' ? { [l]: { meta: SEM[l] } } : {} })[l], m = E.metas[l] || {}, poe = (k, v) => { const f = { ...(E.metas[l] || {}) }; if (v == null || v === base[k]) delete f[k]; else f[k] = v; E.metas = { ...E.metas, [l]: f }; if (l === 'torreE') E.metas.torreD = { ...f }; lembra(); refaz(); };
     const num = (k, nome, passo, min, max) => { const v = m[k] == null ? base[k] : m[k]; return h('div', { class: 'numero' + (m[k] != null ? ' mudou' : '') }, h('span', {}, nome), h('div', {}, h('button', { 'aria-label': 'Menos ' + nome, onclick: () => poe(k, Math.max(min, v - passo)) }, '−'), h('input', { inputmode: 'numeric', value: v, 'aria-label': nome, onchange: e => poe(k, Math.max(min, Math.min(max, +e.target.value.replace(/\D/g, '') || base[k]))) }), h('button', { 'aria-label': 'Mais ' + nome, onclick: () => poe(k, Math.min(max, v + passo)) }, '+')), h('small', {}, m[k] != null ? h('button', { onclick: () => poe(k, null) }, 'voltar pra ' + n0(base[k])) : 'da faixa')); };
-    return h('fieldset', {}, h('legend', {}, { telhados: 'Os Telhados', torreE: 'Construção à escolha', carregador: 'O Carregador' }[l]), h('div', { class: 'campos' }, num('meta', 'Meta', l === 'telhados' ? 500 : 1000, 100, 99990), num('pecas', 'Peças', 1, 6, 36)));
+    return h('fieldset', {}, h('legend', {}, { telhados: 'Os Telhados', torreE: 'Construção à escolha', distrito: 'Distrito Suspenso', carregador: 'O Carregador' }[l]), h('div', { class: 'campos' }, num('meta', 'Meta', l === 'telhados' ? 500 : 1000, 100, 99990), num('pecas', 'Peças', 1, 6, 36)));
   }
 
   // ==================== Cenas prontas ====================

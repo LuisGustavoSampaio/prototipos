@@ -85,7 +85,7 @@
   // ==================== Dicas ao abrir uma fase ====================
   // Uma só por fase, da mais urgente pra menos: a regra do chefe, a regra da região, e por último o que a pessoa carrega.
   // O que não coube agora aparece na fase seguinte. vistas: { id: 1 } das que já foram mostradas
-  const ordem = S => [S.boss && (S.boss === 'guardiao' ? 'armadura' : S.boss === 'carregador' ? S.alivio ? S.ombroEm === 1 && 'escorrega' : 'ombro' : 'boss'), S.cristal != null && 'cristal', S.predio && 'predio', S.bloco > 0 && 'bloco', (S.items || []).length > 0 && 'mochila'].filter(Boolean);
+  const ordem = S => [S.encontro === 'salao' && 'salao', S.encontro === 'distrito' && S.ombro && 'distrito', S.boss && (S.boss === 'guardiao' ? 'armadura' : S.boss === 'carregador' ? S.alivio ? S.ombroEm === 1 && 'escorrega' : 'ombro' : 'boss'), S.cristal != null && 'cristal', S.predio && 'predio', S.bloco > 0 && 'bloco', (S.items || []).length > 0 && 'mochila'].filter(Boolean);
   const dica = (S, vistas) => ordem(S).find(id => !vistas[id]) || null;
 
   const Apoio = { naOrigem, altura, jogada, queda, juros, avarento, compara, ordem, dica };

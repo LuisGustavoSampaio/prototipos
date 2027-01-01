@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
   const T = root.Tinta, V = root.Vale, { R, entre, mix, claro, escuro, escala, papel, folha, xy, ponto, oval, chanfro, bloco, carimbo, halo, dado, CORES } = T;
-  const LARGO = V.LARGO, MEIO = V.MEIO, ALTO = 944, sen = Math.sin, cos = Math.cos, abs = Math.abs;
+  const LARGO = V.LARGO, MEIO = V.MEIO, sen = Math.sin, cos = Math.cos, abs = Math.abs;
 
   const CEU = [[0, '#26366b'], [130, '#3d4f95'], [290, '#7a72b8'], [450, '#c98aa6'], [590, '#f6ab8c'], [720, '#ffd09a'], [944, '#ffeec9']];
   const NUVEM = [[0, '#5a68ac'], [220, '#8c8bc6'], [430, '#e2abb8'], [600, '#ffcfb0'], [760, '#fff0d4'], [944, '#ffffff']], NEVOA = [[0, '#6f7ab8'], [240, '#9a93c6'], [460, '#dcaabb'], [660, '#f8c9ae'], [944, '#ffe9c8']];
@@ -50,6 +50,7 @@
   // ==================== O mundo inteiro ====================
   const CHAO = { predio: [46, 44], forja: [44, 40], bau: [44, 40], loja: [52, 46], chefe: [74, 60] };   // o tamanho da ilha de cada tipo de lugar
   function cria(reg, largura) {
+    const extra = reg.extra || 0, ALTO = 944 + extra;
     const ox = Math.max(8, Math.ceil((largura - LARGO) / 2) + 8), W = LARGO + ox * 2, F = folha(W, ALTO), g = F.g, X0 = -ox, X1 = LARGO + ox, D = dado(4321), antes = papel(g); g.setTransform(1, 0, 0, 1, ox, 0);
     const trilhas = {}; for (const k in reg.caminhos) trilhas[k] = V.trilha(reg.caminhos[k]); const nos = Object.values(reg.nos).filter(n => n.tipo !== 'inicio'), lampioes = [], faiscas = [];
     const naTrilha = (x, y, m) => Object.values(trilhas).some(l => l.some((p, i) => i % 4 === 0 && Math.hypot(p[0] - x, (p[1] - y) * 1.2) < m)), noLugar = (x, y, m = 0) => nos.some(n => abs(n.x - x) < 40 + m && y > n.y - 62 - m && y < n.y + 42 + m);
@@ -62,10 +63,10 @@
     for (const [x, y, s] of [[18, 360, 1], [208, 330, .9], [-26, 470, 1.1], [252, 448, 1], [26, 120, .8], [204, 96, .9], [112, 452, .7], [8, 622, .8], [218, 640, .9], [-30, 240, .9], [258, 226, 1]]) {
       const c = mix(escala(y, CEU), '#4a4384', .3), w = R(17 * s); for (let j = 0; j < 14 * s; j++) xy(x - w * (1 - j / (16 * s)), y + j, 2 * w * (1 - j / (16 * s)), 1, c); for (let i = 0; i < 4; i++) { const a = x - w + 3 + i * w * .5, h = R(D.rola(7, 20) * s); xy(a, y - h, R(w * .42), h, c); xy(a + 1, y - h - 2, R(w * .42) - 2, 2, c); if (D() < .8) ponto(a + 2, y - h + 4, '#ffe9a8'); }
     }
-    for (let i = 0; i < 34 + ox / 4; i++) { const y = D.rola(30, 800); nuvem(D.rola(X0, X1), y, .45 + D() * .7, D, .7); }
+    for (let i = 0; i < 34 + ox / 4; i++) { const y = D.rola(30, 800 + extra); nuvem(D.rola(X0, X1), y, .45 + D() * .7, D, .7); }
 
     // ---------- Pedaços soltos, atrás de tudo ----------
-    for (let i = 0; i < 40 + ox / 3; i++) { const x = D.rola(X0 + 4, X1 - 8), y = D.rola(40, 780); if (!noLugar(x, y, 4) && !naTrilha(x, y, 20)) solta(x, y, D.rola(3, 4), D); }
+    for (let i = 0; i < 40 + ox / 3; i++) { const x = D.rola(X0 + 4, X1 - 8), y = D.rola(40, 780 + extra); if (!noLugar(x, y, 4) && !naTrilha(x, y, 20)) solta(x, y, D.rola(3, 4), D); }
 
     // ---------- As ilhas dos lugares, de cima pra baixo, com as casas atrás ----------
     const l = nos.slice().sort((a, b) => a.y - b.y);
@@ -74,10 +75,17 @@
       else if (n.tipo !== 'predio') casa(n.x + (q || 1) * 32, n.y - 5, 15, 2, D, { cor: D.rola(0, 3), chamine: 1 });
       lampioes.push([n.x - (q || 1) * (rx - 8), n.y - 6]); V.lampiao(n.x - (q || 1) * (rx - 8), n.y + 7); }
     // bairros que não são parada: casas empilhadas, umas inteiras e outras já faltando pedaço
-    for (const [x, y, k] of [[200, 676, 0], [14, 596, 1], [112, 478, 2], [212, 300, 3], [16, 314, 4], [190, 760, 5], [22, 742, 6], [-22, 420, 7], [248, 560, 8], [-28, 690, 9], [250, 392, 10]]) {
+    for (let [x, y, k] of [[200, 676, 0], [14, 596, 1], [112, 478, 2], [212, 300, 3], [16, 314, 4], [190, 760, 5], [22, 742, 6], [-22, 420, 7], [248, 560, 8], [-28, 690, 9], [250, 392, 10]]) {
+      y += extra;
       if (x < X0 - 10 || x > X1 + 10) continue; ilha(x, y, 25, 26, D); casa(x - 10, y - 1, 15, 2 + k % 3, D, { cor: k, chamine: k % 2, quebrada: k % 4 === 1 }); casa(x + 8, y + 2, 13, 1 + (k + 1) % 3, D, { cor: k + 2, bandeira: k % 3 === 0, quebrada: k % 5 === 2 }); if (D() < .9) solta(x + D.rola(-26, 20), y - D.rola(46, 60), 4, D);
     }
-    varal(28, 566, 86, 560, D); varal(140, 452, 196, 458, D); varal(150, 700, 188, 696, D); varal(34, 262, 74, 258, D);
+    varal(28, 566 + extra, 86, 560 + extra, D); varal(140, 452 + extra, 196, 458 + extra, D); varal(150, 700 + extra, 188, 696 + extra, D); varal(34, 262 + extra, 74, 258 + extra, D);
+    if (reg.nos.distrito) {
+      ilha(189, 292, 31, 29, D);
+      casa(182, 290, 19, 3, D, { cor: 2, chamine: 1 });
+      casa(199, 290, 16, 2, D, { cor: 1 });
+      varal(116, 279, 176, 268, D);
+    }
 
     // ---------- Pontes de corda ----------
     for (const k in trilhas) if (!k.startsWith('inicio>')) ponteDeCorda(trilhas[k]);
@@ -89,8 +97,8 @@
     { const n = nos.find(n => n.tipo === 'chefe'); if (n) { halo(n.x, n.y - 40, 96, '#fff0b47a'); for (const [a, b, s] of [[-86, -20, .9], [84, -34, 1], [-70, -84, .7], [76, -96, .6]]) nuvem(n.x + a, n.y + b, s, D); ilha(n.x, n.y + 30, 72, 58, D); } }
 
     // ---------- Mar de nuvens ----------
-    for (let y = 800; y < ALTO + 30; y += 17) for (let x = X0 - 10; x < X1 + 30; x += D.rola(24, 38)) nuvem(x, y + D.rola(-6, 6), .9 + D() * .6, D);
-    for (let i = 0; i < 26; i++) faiscas.push([D.rola(X0 + 6, X1 - 6), D.rola(60, 780), D() * 7]);
+    for (let y = 800 + extra; y < ALTO + 30; y += 17) for (let x = X0 - 10; x < X1 + 30; x += D.rola(24, 38)) nuvem(x, y + D.rola(-6, 6), .9 + D() * .6, D);
+    for (let i = 0; i < 26; i++) faiscas.push([D.rola(X0 + 6, X1 - 6), D.rola(60, 780 + extra), D() * 7]);
     g.setTransform(1, 0, 0, 1, 0, 0); papel(antes);
     return { c: F.c, ox, w: W, alto: ALTO, trilhas, cruza: {}, brilhos: [], quedas: [], lampioes, faiscas, brasas: [], nevoa: NEVOA, corDe: y => y };
   }

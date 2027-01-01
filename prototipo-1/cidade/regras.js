@@ -1,4 +1,4 @@
-// A Cidade Suspensa: as construções que já estão no tabuleiro quando a fase começa, e a troca de ombro do Carregador.
+// A Cidade Suspensa: as construções, o deslize do Distrito e a troca de ombro do Carregador.
 // Só regra, sem tela e sem sorteio próprio: quem chama passa a sorte. Carrega antes do core.js, como caixa/materiais.js.
 //
 // Nada aqui inventa uma física nova. A construção é feita de peças do jogo, com a mesma regra de sempre: peça sem apoio só cai depois
@@ -29,6 +29,10 @@
     campanario: {
       nome: 'Campanário', ideia: 'Um sino pesado em cima de uma viga, e o lugar dele vazio logo embaixo. Tire a viga e o sino cai no lugar.',
       planta: ['........', '........', '........', 'EE.SSS..', '...SSS..', '.VVVVVCC', 'AAA...DD', 'AAA...DD'],
+    },
+    distrito: {
+      nome: 'Distrito Suspenso', ideia: 'Uma rua entre dois telhados. Feche os dois andares de baixo de uma vez ou complete os de cima antes do deslize pra fechar uma coluna.',
+      planta: ['........', '........', '..A.....', '.AAA..B.', '.CC..BBB', '.CC..DD.', 'EEEE.DDF', 'GGGG.HHF'],
     },
     ombros: {
       nome: 'A Cidade nos Ombros', ideia: 'Um buraco em cada andar, cada um num lugar. Quando ele troca de ombro, os buracos se alinham na ponta.',
@@ -79,8 +83,15 @@
   // O que falta pra a coluna da ponta fechar quando tudo escorregar. antes e depois: as casas do tabuleiro antes e depois de deslizar. andares: as fileiras que
   // não encostam na parede. casas: de onde um bloco solto chega nela: depois da última peça daquele andar, porque ela segura o que vier atrás
   function faltam(antes, depois, lado, n = 8) { const ponta = lado > 0 ? n - 1 : 0, o = { andares: [], casas: [], ponta }; for (let r = 0; r < n; r++) if (depois[r * n + ponta] < 0) { o.andares.push(r); for (let c = ponta; c >= 0 && c < n && antes[r * n + c] < 0; c -= lado) o.casas.push(r * n + c); } return o; }
-  function carrega(S, cada, lado) { S.ombro = cada; S.ombroEm = cada; S.ombroLado = lado; if (S.alivio) { S.peso = S.target; S.aliviou = 0; } return S; }   // peso: a meta com que a luta começou. aliviou: quantas trocas já fecharam linha
-  function descarrega(S) { delete S.ombro; delete S.ombroEm; delete S.ombroLado; delete S.predio; delete S.predioN; delete S.virada; delete S.peso; delete S.aliviou; return S; }
+  function carrega(S, cada, lado) {
+    // No Distrito, contar os deslizes que fecharam linha sem diminuir a meta. A regra do chefe, inclusive a escolhida no laboratório, fica guardada.
+    if (S.encontro === 'distrito') { S.alivioDoChefe = S.alivio || ''; S.alivio = 'so'; }
+    S.ombro = cada; S.ombroEm = cada; S.ombroLado = lado; if (S.alivio) { S.peso = S.target; S.aliviou = 0; } return S;
+  }
+  function descarrega(S) {
+    if (S.alivioDoChefe != null) { if (S.alivioDoChefe) S.alivio = S.alivioDoChefe; else delete S.alivio; delete S.alivioDoChefe; }
+    delete S.ombro; delete S.ombroEm; delete S.ombroLado; delete S.predio; delete S.predioN; delete S.virada; delete S.peso; delete S.aliviou; return S;
+  }
 
   const Cidade = { faltam, PREDIOS, ORDEM, existe, pecas, vira, monta, desliza, carrega, descarrega };
   if (typeof module !== 'undefined' && module.exports) module.exports = Cidade; else root.Cidade = Cidade;

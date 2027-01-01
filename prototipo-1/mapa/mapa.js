@@ -6,9 +6,11 @@
   const node = typeof module !== 'undefined' && module.exports;
   const C = node ? require('../core.js') : root.Core;
   const Caixa = node ? require('../caixa/caixa.js') : root.Caixa;   // só age quando a aventura tem S.caixa
-  const { TIPOS, REGIOES } = node ? require('./regioes.js') : root.Regioes, Cid = C.Cid;
+  const { TIPOS, REGIOES, ANTERIORES } = node ? require('./regioes.js') : root.Regioes, Cid = C.Cid;
 
-  const VERSAO = 2;   // muda quando uma partida guardada de antes não servir mais
+  const VERSAO = 3;
+  // Uma partida antiga continua na trilha em que começou, inclusive ao mudar de região.
+  const regioes = S => S && S.mapa && S.mapa.v === 2 ? ANTERIORES : REGIOES;
   // A aventura acaba no chefe da última região: é o "último nível" pro núcleo. Os chefes das outras pagam o prêmio e abrem o portão
   // (a Cidade fica de fora desta conta: ela só serve pro sorteio dos chefes, e sortear um a mais mudaria a aventura original)
   C.CONFIG.levels = 1 + Math.max(...REGIOES.filter(r => !r.pede).flatMap(r => Object.values(r.nos).map(n => n.nivel || 0)));
@@ -25,7 +27,7 @@
   // As regras de hoje, escritas em cada aventura nova: ela segue até a Cidade (com as metas B), a Fragilidade deixa estilhaços, a Casa Torta só aparece pra quem
   // tem a relíquia e a troca de ombro que fecha linha alivia a meta. A aventura que já tinha começado sem elas segue como era, e acaba no Guardião
   const HOJE = { cidade: 1, faixa: 'B', fragil: 'D', torta: 1, alivio: 'peso' }, deHoje = S => Object.assign(S, HOJE);
-  const regiao = S => REGIOES[S.mapa ? S.mapa.r : 0];
+  const regiao = S => regioes(S)[S.mapa ? S.mapa.r : 0];
   const lugar = (S, id) => regiao(S).nos[id];
   const tipo = (S, id) => TIPOS[lugar(S, id).tipo];
   const aqui = S => S.mapa.trilha[S.mapa.trilha.length - 1];
@@ -71,9 +73,13 @@
   function montaFase(S, id) {
     const N = lugar(S, id);
     S.status = 'shop'; S.level = N.nivel; S.phase = N.fase - 1;   // o núcleo monta a próxima fase a partir da loja
+    if (S.mapa.v === VERSAO) S.encontro = id;
     if (N.chefe) S.bosses[N.nivel] = N.chefe;   // o chefe deste lugar, no lugar do sorteado
     C.nextPhase(S);
     if (N.pecas) S.piecesTotal = S.left = N.pecas;
+    if (S.pecaExtraChefe && (id === 'guardiao' || id === 'carregador')) {
+      S.piecesTotal++; S.left++; delete S.pecaExtraChefe;
+    }
     if (cobra(S, id)) S.piecesTotal = S.left = Math.max(C.maoDe(S), S.left - S.mapa.deve);   // as peças que viraram tábua. Sobra sempre pelo menos uma mão
     // a meta deste lugar, com a dificuldade e a condição do chefe por cima
     if (N.alvo) S.target = Math.round(N.alvo * ((C.BOSSES[S.boss] || {}).targetMul || 1) * (C.CONFIG.difficulties[S.diff] || C.CONFIG.difficulties.normal).mul / 10) * 10;
@@ -244,25 +250,27 @@
     if (T.tela !== 'fase') return F;
     const P = espia(S, id), B = P.boss && C.BOSSES[P.boss];
     Object.assign(F, { final: N.nivel === C.ultimoNivel(S) && N.fase === 2, cristais: N.cristais || 0, meta: P.target, pecas: P.piecesTotal, premio: N.premio != null ? N.premio : C.CONFIG.rewards[N.fase], extra: N.moedas || 0, fez: S.mapa.fez[id] });
-    if (N.pecas) F.menos = Math.max(0, C.CONFIG.pieces[N.fase] - N.pecas);
+    if (N.pecas && N.tipo === 'elite') F.menos = Math.max(0, C.CONFIG.pieces[N.fase] - N.pecas);
     if (N.predio && !S.semPredio) { F.predio = predioDe(S, id); F.virada = predioVirado(S, id); }
     if (N.guarda) F.guarda = N.guarda; if (N.ombro) F.ombro = S.cadaOmbro != null ? S.cadaOmbro : N.ombro;
     if (cobra(S, id)) F.deve = S.mapa.deve;   // F.pecas já vem sem as que ficaram na ponte
     if (B) Object.assign(F, { chefe: P.boss, nome: (B.fixo ? '' : 'Chefe: ') + B.name, aviso: B.desc });
+    if (id === 'distrito') F.aviso = F.ombro ? 'A cada ' + (F.ombro === 1 ? 'mão' : F.ombro + ' mãos') + ', tudo desliza. Feche uma linha no deslize para ganhar +1 peça contra o Carregador.' : 'O deslize está desligado.';
+    if (S.pecaExtraChefe && (id === 'guardiao' || id === 'carregador')) F.bonusChefe = 1;
     return F;
   }
   // Partida guardada: só serve se o caminho dela ainda existe no mapa de hoje
   function serve(S) {
-    const m = S && S.mapa, certa = (r, x) => !!REGIOES[r] && Array.isArray(x.trilha) && x.trilha[0] === 'inicio' && !!x.fez && !!x.pontes && !!x.premios && x.trilha.every((id, i) => REGIOES[r].nos[id] && (!i || REGIOES[r].nos[x.trilha[i - 1]].vai.includes(id)));
-    return !!m && m.v === VERSAO && Array.isArray(m.antes) && m.antes.length > 0 === m.r > 0 && certa(m.r, m) && m.antes.every(a => certa(a.r, a));   // sem exigir que as regiões venham em fila: um dia uma pode ficar ao lado da outra
+    const m = S && S.mapa, todas = regioes(S), certa = (r, x) => !!todas[r] && Array.isArray(x.trilha) && x.trilha[0] === 'inicio' && !!x.fez && !!x.pontes && !!x.premios && x.trilha.every((id, i) => todas[r].nos[id] && (!i || todas[r].nos[x.trilha[i - 1]].vai.includes(id)));
+    return !!m && (m.v === VERSAO || m.v === 2) && Array.isArray(m.antes) && m.antes.length > 0 === m.r > 0 && certa(m.r, m) && m.antes.every(a => certa(a.r, a));   // sem exigir que as regiões venham em fila: um dia uma pode ficar ao lado da outra
   }
   // A aventura inteira, região por região: [{ r, trilha, fez, premios }]
   const jornada = S => S.mapa ? [...S.mapa.antes, S.mapa] : [];
   // Os caminhos escolhidos nas bifurcações, do primeiro ao último: [{ r, id }]
-  const nomeEm = (r, id, S) => { const N = REGIOES[r].nos[id]; if (S && S.mapa && S.mapa.r === r && daCasa(S, id)) return daCasa(S, id); return N.curto || TIPOS[N.tipo].curto || N.nome || TIPOS[N.tipo].nome; };
+  const nomeEm = (r, id, S) => { const N = regioes(S)[r].nos[id]; if (S && S.mapa && S.mapa.r === r && daCasa(S, id)) return daCasa(S, id); return N.curto || TIPOS[N.tipo].curto || N.nome || TIPOS[N.tipo].nome; };
   // Entre a loja e a ponte, só a ponte é desvio: ir à loja é o caminho de sempre
-  const escolhas = S => jornada(S).flatMap(m => { const N = REGIOES[m.r].nos; return m.trilha.filter((id, i, t) => i && (N[id].pede && N[id].tipo !== 'subida' || N[t[i - 1]].vai.filter(x => !N[x].pede).length > 1)).map(id => ({ r: m.r, id })); });
+  const escolhas = S => jornada(S).flatMap(m => { const N = regioes(S)[m.r].nos; return m.trilha.filter((id, i, t) => i && (N[id].pede && N[id].tipo !== 'subida' || N[t[i - 1]].vai.filter(x => !N[x].pede).length > 1)).map(id => ({ r: m.r, id })); });
 
-  const Mapa = { HOJE, deHoje, predioDe, predioVirado, escolheTorres, TIPOS, REGIOES, nucleo, comeca, regiao, lugar, tipo, aqui, livres, lojaAberta, naPorta, rotas, linhasDe, ultimaFase, faltam, jornada, escolhas, nomeEm, premio, cheia, aceita, existe, saidas, proximasFases, lugarDaPonte, ponte, daPonte, atravessaPonte, adiante, estado, estadoCaminho, entra, sai, confere, atualiza, espia, proximaFase, nome, curto, passos, ficha, serve, acabou };
+  const Mapa = { HOJE, deHoje, predioDe, predioVirado, escolheTorres, TIPOS, REGIOES, ANTERIORES, nucleo, comeca, regiao, lugar, tipo, aqui, livres, lojaAberta, naPorta, rotas, linhasDe, ultimaFase, faltam, jornada, escolhas, nomeEm, premio, cheia, aceita, existe, saidas, proximasFases, lugarDaPonte, ponte, daPonte, atravessaPonte, adiante, estado, estadoCaminho, entra, sai, confere, atualiza, espia, proximaFase, nome, curto, passos, ficha, serve, acabou };
   if (node) module.exports = Mapa; else root.Mapa = Mapa;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

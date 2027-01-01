@@ -3,7 +3,7 @@
 // parte. De vez em quando a página recarrega no meio. SEMENTE=n escolhe por onde começar, PRESSA=1 nunca espera os efeitos, e PAPO=1 conta o que está acontecendo
 const path = require('path'), assert = require('assert'), { abre, dorme } = require('./pagina.js'), raiz = path.resolve(process.env.JOGO || path.join(__dirname, '..')), pega = f => require(path.join(raiz, f));
 const M = pega('mapa/mapa.js'), C = M.nucleo, K = pega('caixa/caixa.js'), F = pega('farol/farol.js'), Robos = pega('lab/nucleo/robos.js'), igual = assert.deepStrictEqual, copia = x => JSON.parse(JSON.stringify(x));
-const DICAS = Object.fromEntries(['aula', 'drag', 'clear', 'pecas', 'shop', 'mono', 'combo', 'relic', 'lvl', 'nofit', 'mochila', 'boss', 'bloco', 'cristal', 'armadura', 'mapa', 'premios', 'bifurca', 'ponte', 'obra', 'luz', 'presente', 'especial', 'espera'].map(k => [k, 1])), papo = (...x) => process.env.PAPO && console.log('   ', ...x), PRESSA = +process.env.PRESSA || .35;
+const DICAS = Object.fromEntries(['aula', 'drag', 'clear', 'pecas', 'shop', 'mono', 'combo', 'relic', 'lvl', 'nofit', 'mochila', 'boss', 'bloco', 'cristal', 'armadura', 'mapa', 'premios', 'bifurca', 'ponte', 'obra', 'luz', 'presente', 'especial', 'espera', 'predio', 'predios', 'ombro', 'escorrega', 'salao', 'distrito'].map(k => [k, 1])), papo = (...x) => process.env.PAPO && console.log('   ', ...x), PRESSA = +process.env.PRESSA || .35;
 
 // a jogada que o robô faria agora: [peça, linha, coluna], ou null
 function decide(S, perfil, sorte) {

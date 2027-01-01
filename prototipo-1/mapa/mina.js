@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   const T = root.Tinta, V = root.Vale, { R, entre, mix, escala, numero, papel, folha, xy, ponto, oval, chanfro, ladrilho, halo, dado } = T;
-  const LARGO = V.LARGO, MEIO = V.MEIO, ALTO = 944, PE = 812, TOPO = 744, sen = Math.sin, cos = Math.cos, abs = Math.abs;   // PE: o chão do portão. TOPO: a beirada da parede dele
+  const LARGO = V.LARGO, MEIO = V.MEIO, sen = Math.sin, cos = Math.cos, abs = Math.abs;   // PE: o chão do portão. TOPO: a beirada da parede dele
 
   // ==================== Peças da mina ====================
   const AGUA = ['#0b2b42', '#0f6d84', '#22bdbf', '#7df3e4', '#eafffb'];   // contorno, sombra, meio, luz, brilho
@@ -50,6 +50,7 @@
   // Sai em passos, como o Vale (veja lá)
   function cria(...o) { const p = passos(...o); for (;;) { const q = p.next(); if (q.done) return q.value; } }
   function* passos(reg, largura, tem = () => false) {
+    const extra = reg.extra || 0, ALTO = 944 + extra, PE = 812 + extra, TOPO = 744 + extra;
     reg = { ...reg, nos: Object.fromEntries(Object.entries(reg.nos).filter(([id, n]) => !n.pede || tem(id))) }; reg.caminhos = Object.fromEntries(Object.entries(reg.caminhos).filter(([k]) => k.split('>').every(id => reg.nos[id])));
     const ox = Math.max(8, Math.ceil((largura - LARGO) / 2) + 8), W = LARGO + ox * 2, F = folha(W, ALTO, null, true), g = F.g, X0 = -ox, X1 = LARGO + ox, D = dado(2718), antes = papel(g); g.setTransform(1, 0, 0, 1, ox, 0);
     const trilhas = {}; for (const k in reg.caminhos) trilhas[k] = V.trilha(reg.caminhos[k]); const nos = Object.values(reg.nos).filter(n => n.tipo !== 'inicio'), lampioes = [], brasas = [];
@@ -90,6 +91,14 @@
     // ---------- O fundo da câmara do Guardião ----------
     const chefe = nos.find(n => n.tipo === 'chefe'); if (chefe) { for (const [a, w, h, k] of [[-70, 9, 26, -4], [70, 9, 27, 4], [-56, 11, 38, -4], [57, 11, 36, 4], [-41, 12, 48, -3], [42, 12, 47, 3], [-62, 7, 17, -5], [63, 7, 18, 5]]) lasca(chefe.x + a, chefe.y - 40 + abs(a) * .24, w, h, k); halo(chefe.x, chefe.y - 20, 92, '#5ff0e42e'); }
 
+    if (reg.nos.salao) {
+      const { x, y } = reg.nos.salao;
+      for (const lado of [-1, 1]) {
+        halo(x + lado * 35, y - 12, 31, '#3fe0d044');
+        lasca(x + lado * 34, y - 4, 9, 29, lado * 5);
+        lasca(x + lado * 41, y - 2, 7, 16, lado * 4);
+      }
+    }
     // ---------- Trilhos ----------
     yield;
     for (const k in trilhas) if (!k.endsWith('>subida')) trilhos(trilhas[k], D);
@@ -105,7 +114,7 @@
     for (const [x, y, c] of [[150, 664, 1], [22, 446, 0], [196, 372, 1], [152, 224, 0]]) if (dentro(x, y) && dentro(x - 12, y) && dentro(x + 12, y)) vagonete(x, y, c);
     for (const n of nos) if (n.tipo === 'forja') for (let i = 0; i < 5; i++) brasas.push([n.x - 8 + D.rola(-7, 7), n.y - 22, D() * 7]);
     const luz = [[112, 700], [40, 676], [132, 616], [112, 540], [20, 500], [204, 500], [92, 446], [158, 440], [84, 372], [176, 330], [118, 300], [44, 232], [118, 206], [38, 156], [186, 156]];
-    for (let [x, y] of luz) { for (let k = 0; k < 14 && !(dentro(x, y - 8) && dentro(x, y) && doTrilho(x, y) > 14); k++) x += x < MEIO ? (k % 2 ? -k * 2 : k * 2) : (k % 2 ? k * 2 : -k * 2); if (!dentro(x, y) || doTrilho(x, y) < 13) continue; halo(x, y - 6, 30, '#ffb0472e'); V.lampiao(x, y); lampioes.push([x, y - 13]); }
+    for (let [x, y] of luz) { if (y >= 300) y += extra; for (let k = 0; k < 14 && !(dentro(x, y - 8) && dentro(x, y) && doTrilho(x, y) > 14); k++) x += x < MEIO ? (k % 2 ? -k * 2 : k * 2) : (k % 2 ? k * 2 : -k * 2); if (!dentro(x, y) || doTrilho(x, y) < 13) continue; halo(x, y - 6, 30, '#ffb0472e'); V.lampiao(x, y); lampioes.push([x, y - 13]); }
 
     // ---------- A encosta do Vale, do lado de fora ----------
     yield;
@@ -124,7 +133,7 @@
     const crista = x => { x = Math.floor(x / 3) * 3; return R(TOPO + sen(x * .05 + 1) * 4 + cos(x * .133) * 2 - 5 * entre(1 - abs(x - MEIO) / 60)); };
     for (let x = X0; x < X1; x++) { const y = crista(x); xy(x, y, 1, PE - y, '#2b2347'); xy(x, y - 2, 1, 2, '#b485bd'); xy(x, y, 1, 3, '#8967ab'); xy(x, y + 3, 1, 1, '#584477'); xy(x, PE - 3, 1, 5, '#1a1636'); xy(x, PE + 2, 1, 3, '#1a163655'); }
     for (let j = 0; j < 7; j++) for (let x = X0 - D.rola(0, 9); x < X1;) { const w = D.rola(8, 17), y = TOPO + 7 + j * 9; if (y > crista(entre(x + (w >> 1), X0, X1)) + 4 && y < PE - 6) { const c = D.pega(['#45305b', '#4d3566', '#553b70', '#3e2c55']); chanfro(x, y, w - 1, 8, 1, c); xy(x + 1, y, w - 3, 1, mix(c, '#d9b6ea', .34)); xy(x + 1, y + 7, w - 3, 1, '#2a2145'); } x += w; }
-    for (const [x, y, s] of [[14, 771, .6], [205, 778, .7], [-22, 782, .7], [246, 770, .6]]) if (x > X0 + 6 && x < X1 - 6) cristais(x, y, s, D);
+    for (const [x, y, s] of [[14, 771 + extra, .6], [205, 778 + extra, .7], [-22, 782 + extra, .7], [246, 770 + extra, .6]]) if (x > X0 + 6 && x < X1 - 6) cristais(x, y, s, D);
     P.g.setTransform(1, 0, 0, 1, 0, 0); papel(antes); const pronta = folha(W, ALTO); pronta.g.drawImage(F.c, 0, 0);
     return { c: pronta.c, ox, w: W, alto: ALTO, trilhas, cruza: {}, brilhos: [], quedas: [], lampioes, faiscas: [], brasas, nevoa: NEVOA, corDe: y => y, frente: { c: P.c, y: Y0 }, porta: [MEIO, PE - 3] };
   }

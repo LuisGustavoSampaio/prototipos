@@ -114,7 +114,7 @@
     function arco(pontes) { const l = pontes && pontes['chefe>portao']; return l ? { cores: Array.from({ length: 8 }, (_, i) => T.CORES[l[0][i % l[0].length]] || AMARELO), acesos: 8, abre: 1, brilho: 0 } : { cores: [AMARELO], acesos: 0, abre: 0, brilho: 0 }; }
     function rotulo(S, v, e, estou) {
       const F = M.ficha(S, v.id), onde = v.id === estou ? 'você está aqui' : { aqui: 'você está aqui', feito: 'concluído', livre: 'dá pra ir agora', longe: 'mais à frente', perdido: 'caminho abandonado' }[e];
-      return F.nome + ', ' + onde + (F.meta && e !== 'feito' ? '. Meta ' + F.meta + ', ' + F.pecas + ' peças' + (F.tipo === 'chefe' ? '' : ', ' + (F.premio + F.extra) + ' moedas') : '') + (F.tipo === 'ponte' && S.presente && (e === 'livre' || e === 'longe') ? '. Primeira travessia grátis' : '');
+      return F.nome + ', ' + onde + (F.meta && e !== 'feito' ? '. Meta ' + F.meta + ', ' + F.pecas + ' peças' + (F.tipo === 'chefe' ? '' : F.id === 'salao' || F.id === 'distrito' ? '. ' + F.aviso : ', ' + (F.premio + F.extra) + ' moedas') : '') + (F.tipo === 'ponte' && S.presente && (e === 'livre' || e === 'longe') ? '. Primeira travessia grátis' : '');
     }
     // Quanto falta pro chefe, no alto da tela: um bloco por fase e a caveira no fim. Tocar nele leva a câmera até o chefe
     function passos(S) {
@@ -201,10 +201,10 @@
       if (id === 'rotas') return painelRotas(S); if (marcos[id]) return painelMarco(S, id); if (nos[id].no.tipo === 'ponte') return painelPonte(S, id);
       const F = M.ficha(S, id), vou = podeIr(id), foi = id in S.mapa.fez, perdido = F.estado === 'perdido', porta = M.naPorta(S) && id === M.aqui(S);
       const aviso = perdido ? 'Esse caminho ficou pra trás.' : foi && F.tela === 'fase' ? 'Vencida com <b>' + J.num(F.fez || 0) + ' pontos</b>.' : foi ? (vou ? 'Continua aberta até você seguir caminho.' : 'Você já passou por aqui.') : F.aviso;
-      const nums = F.tela === 'fase' && !foi && !perdido ? '<div class="tnum"><div><small>Meta</small><b>' + J.num(F.meta) + '</b></div><div><small>Peças</small><b>' + F.pecas + '</b></div>' + (F.final ? '' : '<div><small>Prêmio</small>' + moeda(F.premio + F.extra) + '</div>') + '</div>' : '';
+      const nums = F.tela === 'fase' && !foi && !perdido ? '<div class="tnum"><div><small>Meta</small><b>' + J.num(F.meta) + '</b></div><div><small>Peças</small><b>' + F.pecas + (F.bonusChefe ? ' ★' : '') + '</b></div>' + (F.final || id === 'salao' || id === 'distrito' ? '' : '<div><small>Prêmio</small>' + moeda(F.premio + F.extra) + '</div>') + '</div>' : '';
       const acao = vou ? (porta && M.rotas(S).length ? botao('rotas', 'Ver caminhos', 'leve') : '') + botao('vai', foi ? 'Voltar pra loja' : F.botao) : botao('volta', 'Voltar', 'leve');
       if (F.tela !== 'fase' && !perdido) return '<div class="mpr"><div><b>' + F.nome + '</b><small>' + aviso + '</small></div></div><div class="mpl so">' + acao + '</div>';
-      const mini = miniDe(id); if (mini && !foi && !perdido) return '<div class="mpt comMini">' + mini + '<div><b>' + F.nome + '</b>' + (F.guarda ? '<small>' + GUARDA[F.guarda] + '</small>' : '') + perigo(F.perigo) + '</div></div>' + (F.tipo === 'chefe' ? '<p>' + aviso + '</p>' : '') + '<div class="mpl' + (nums ? '' : ' so') + '">' + nums + acao + '</div>';
+      const mini = miniDe(id); if (mini && !foi && !perdido) return '<div class="mpt comMini">' + mini + '<div><b>' + F.nome + '</b>' + (F.guarda ? '<small>' + GUARDA[F.guarda] + '</small>' : '') + perigo(F.perigo) + '</div></div>' + (F.tipo === 'chefe' || id === 'distrito' ? '<p>' + aviso + '</p>' : '') + '<div class="mpl' + (nums ? '' : ' so') + '">' + nums + acao + '</div>';
       return '<div class="mpt"><b>' + F.nome + '</b>' + (F.perigo && !foi && !perdido ? '<span class="perigo p' + F.perigo + '" role="img" aria-label="Dificuldade ' + F.perigo + ' de 4">' + [1, 2, 3, 4].map(i => '<i' + (i <= F.perigo ? ' class="on"' : '') + '></i>').join('') + '</span>' : '') + '</div>' + (aviso ? '<p>' + aviso + '</p>' : '') + '<div class="mpl' + (nums ? '' : ' so') + '">' + nums + acao + '</div>';
     }
     const GUARDA = { forja: 'Depois dela, a Forja', bau: 'Depois dela, o Baú' }, miniDe = id => { const v = nos[id]; return v && v.maquete ? root.CidadeArte.mini(v.maquete.casas, v.maquete.pid, el.clientHeight < 600 ? 1 : 1.5, { torta: v.maquete.torta }) : ''; };

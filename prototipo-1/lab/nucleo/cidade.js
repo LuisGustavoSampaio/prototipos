@@ -26,14 +26,16 @@
   // A partida na entrada da Cidade. qual: pra a surpresa, que semente tentar (a primeira que o robô vencer, dali pra frente)
   function chega(id, qual = 1) {
     const R = chegadaDe(id); if (R.id === 'nada') { const c = Regras.nova({ modo: 'aventura', caixa: 'sim', cidade: 'sim' }); return Regras.com(c, () => Regras.poeNa(Regras.monta(c, 39), 2)); }
-    const k = R.id + (R.i ? '' : qual); if (!pronta.has(k)) { let S = null, i = R.i || qual; const faz = () => Simula.chegadaCidade(CFG(), Regras.semente(i), R.perfil, R.gosto); for (; !S && i < (R.i || qual) + 60; i++) S = R.i ? daReceita(faz) : faz(); if (pronta.size > 12) pronta.clear(); pronta.set(k, S); } return copia(pronta.get(k));
+    const k = R.id + (R.i ? '' : qual); if (!pronta.has(k)) { let S = null, i = R.i || qual; const faz = () => Simula.chegadaCidade(CFG(), Regras.semente(i), R.perfil, R.gosto, !!R.i); for (; !S && i < (R.i || qual) + 60; i++) S = R.i ? daReceita(faz) : faz(); // A receita fixa só fornece os recursos de chegada. O mapa do ensaio é o atual.
+      if (S && R.i) { S.mapa = Regras.poeNa(Regras.monta(CFG(), S.seed), 2).mapa; }
+      if (pronta.size > 12) pronta.clear(); pronta.set(k, S); } return copia(pronta.get(k));
   }
 
   // ==================== As experiências ====================
   // exp: 'cidade' (a região inteira), 'construcao' (uma fase com um prédio), 'chefe' ou 'comparacao' (a mesma fase com e sem construção)
   // op: { exp, chegada, predio, faixa, ombro, virada, vazio, fases, nome }. A meta e as peças de cada lugar se ajustam em fases, uma de cada vez
   const NOMES = { cidade: 'Cidade isolada', construcao: 'Construção', chefe: 'O Carregador', comparacao: 'Comparação' };
-  const lugarDe = (exp, predio) => exp === 'chefe' ? 'carregador' : predio === 'chamine' ? 'telhados' : 'torreE';
+  const lugarDe = (exp, predio) => exp === 'chefe' ? 'carregador' : predio === 'distrito' ? 'distrito' : predio === 'chamine' ? 'telhados' : 'torreE';
   function config(op) {
     const exp = NOMES[op.exp] ? op.exp : 'cidade', predio = exp === 'cidade' ? '' : exp === 'chefe' ? op.predio || '' : Cid.existe(op.predio) ? op.predio : 'chamine', c = Regras.nova({ ...op, id: 'cid-' + exp, modo: exp === 'cidade' ? 'aventura' : 'fase', lugar: exp === 'cidade' ? 'telhados' : lugarDe(exp, predio), predio, caixa: 'sim', cidade: 'sim', faixa: op.faixa || 'B' });
     c.exp = exp; c.vem = chegadaDe(op.chegada).id; c.nome = op.nome || NOMES[exp] + (exp === 'construcao' || exp === 'comparacao' ? ' · ' + Cid.PREDIOS[predio].nome : '') + (c.vazio ? ' (vazio)' : ''); return c;

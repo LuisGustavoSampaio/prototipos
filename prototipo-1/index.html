@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only dark">
 <title>Vale das Peças</title>
 <meta name="description" content="Encaixe blocos, construa a ponte com a sua última jogada, escolha o caminho e monte combinações de relíquias.">
-<link rel="stylesheet" href="lab/tela/fonte.css?v=mutirao1">
+<link rel="stylesheet" href="lab/tela/fonte.css?v=travessia13a">
 <style>
 :root{color-scheme:only dark;--fp:1px;--pm:1.5px;--bg:#0f2427;--bg2:#12292d;--panel:#163236;--slot:#1f4247;--line:#061113;--ink:#f4f0e6;--mute:#a3bcba;--chips:#ffc53d;--mult:#ff6b57;--go:#34d399;--cell:40px;--gap:3px;--n:8;--m:16px;--px:3px;--mpx:2px;--font:'Jersey 10',ui-monospace,monospace}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:only dark}
@@ -44,6 +44,18 @@ header{display:flex;align-items:center;gap:8px}
 .ln{width:12px;height:3px;background:var(--slot);margin:0 2px 16px;flex:none}
 .muitos .st{font-size:0;gap:0}.muitos .st i{width:20px;height:20px;border-width:2px}.muitos .ln{width:5px;margin:0 1px}#steps.muitos{margin-right:4px}
 .ln.done{background:var(--go)}
+@media(max-width:389px){
+  header{gap:5px}
+  #lvl{font-size:22px}
+  #steps.muitos{margin-right:0}
+  .muitos .ln{width:3px;margin:0}
+}
+@media(max-width:349px){
+  #lvl{font-size:19px}
+  #lvlof{font-size:14px}
+  .muitos .st i{width:17px;height:18px}
+  .muitos .st svg{max-width:13px}
+}
 button.gear{flex:none;width:44px;min-height:44px;padding:0;display:grid;place-items:center}
 #goal{position:relative;z-index:2;background:var(--panel);border:3px solid var(--line);box-shadow:inset 3px 3px 0 rgba(255,255,255,.06),0 4px 0 var(--line);padding:5px 8px 8px}
 #goal .gl{display:flex;align-items:center;gap:8px;margin-bottom:5px;min-height:26px}
@@ -187,6 +199,15 @@ canvas.fire{position:absolute;pointer-events:none;z-index:2;image-rendering:pixe
 /* o cristal da mina marca uma casa: fica por cima do bloco que estiver nela e nunca pisca parado */
 .cristal{position:absolute;z-index:3;display:grid;place-items:center;pointer-events:none}
 .cristal svg{display:block}
+.cristal.proxima{opacity:.72}
+.cristal.proxima::after{content:"";width:30%;height:30%;box-sizing:border-box;transform:rotate(45deg);border:2px dashed #bdefff;box-shadow:0 0 0 2px #0b203c,inset 0 0 0 1px #0b203c}
+#ph .salao{display:flex;align-items:center;gap:7px;min-height:26px;font-size:18px;color:#b5e2f0}
+#ph .salao .gemas{flex:none}
+#ph .salao .bônus{margin-left:auto;white-space:nowrap;color:#ffda70}
+#ph .salao.pronto,#ph .salao.pronto .bônus{color:#6df5c7}
+#sumv .smrw.prova{font-size:21px;color:#b8e8ee;background:#102736;border-color:#29475c}
+#sumv .smrw.prova.ganhou{color:#adffdb;background:#104638;border-color:#38d69b}
+#sumv .smrw.prova span:last-child{color:inherit;white-space:nowrap}
 .cristal.mira svg{transform:scale(1.2);filter:drop-shadow(0 0 5px #7df3e4)}
 .cristal.topo{position:fixed;z-index:21}
 .cristal.nasce svg{animation:cnasce .34s cubic-bezier(.25,1.8,.5,1)}
@@ -1137,12 +1158,12 @@ body.aula .sbar .acts button{position:relative}
 @media(prefers-reduced-motion:reduce){.tool.chosen svg{animation:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="mapa/mapa.css?v=mutirao1">
-<link rel="stylesheet" href="broches/broches.css?v=mutirao1">
-<link rel="stylesheet" href="farol/farol.css?v=mutirao1">
-<link rel="stylesheet" href="caixa/caixa.css?v=mutirao1">
-<link rel="stylesheet" href="cidade/cidade.css?v=mutirao1">
-<link rel="stylesheet" href="menu/menu.css?v=entardecer1">
+<link rel="stylesheet" href="mapa/mapa.css?v=travessia13a">
+<link rel="stylesheet" href="broches/broches.css?v=travessia13a">
+<link rel="stylesheet" href="farol/farol.css?v=travessia13a">
+<link rel="stylesheet" href="caixa/caixa.css?v=travessia13a">
+<link rel="stylesheet" href="cidade/cidade.css?v=travessia13a">
+<link rel="stylesheet" href="menu/menu.css?v=travessia13a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23061113' d='M0 0h12v12H0z'/%3E%3Cpath fill='%23ffc53d' d='M1 1h10v10H1z'/%3E%3Cpath fill='%23ffe49e' d='M1 1h10v1H2v9H1z'/%3E%3Cpath fill='%23b28a2b' d='M10 2h1v9H2v-1h8z'/%3E%3Cpath fill='%232a1d00' d='M3 4h2v3H3zm4 0h2v3H7zM5 8h2v1H5z'/%3E%3C/svg%3E">
 </head>
 <body class="abrindo">
@@ -1197,56 +1218,56 @@ body.aula .sbar .acts button{position:relative}
 <div id="brochev" role="dialog" aria-modal="true" aria-label="Broches da mochila" hidden></div>
 <div id="menuv" hidden></div>
 
-<script src="caixa/materiais.js?v=mutirao1"></script>
-<script src="cidade/regras.js?v=mutirao1"></script>
-<script src="core.js?v=mutirao1"></script>
-<script src="caixa/caixa.js?v=mutirao1"></script>
-<script src="caixa/arte.js?v=mutirao1"></script>
-<script src="caixa/sons.js?v=mutirao1"></script>
-<script src="caixa/demo.js?v=mutirao1"></script>
-<script src="caixa/escolha.js?v=mutirao1"></script>
-<script src="caixa/tela.js?v=mutirao1"></script>
-<script src="apoio.js?v=mutirao1"></script>
-<script src="bob.js?v=mutirao1"></script>
-<script src="mapa/regioes.js?v=mutirao1"></script>
-<script src="mapa/mapa.js?v=mutirao1"></script>
-<script src="mapa/tinta.js?v=mutirao1"></script>
-<script src="mapa/vale.js?v=mutirao1"></script>
-<script src="mapa/mina.js?v=mutirao1"></script>
-<script src="cidade/arte.js?v=mutirao1"></script>
-<script src="cidade/mundo.js?v=mutirao1"></script>
-<script src="cidade/sons.js?v=mutirao1"></script>
-<script src="cidade/tela.js?v=mutirao1"></script>
-<script src="mapa/cena.js?v=mutirao1"></script>
-<script src="mapa/sons.js?v=mutirao1"></script>
-<script src="mapa/tela.js?v=mutirao1"></script>
-<script src="broches/broches.js?v=mutirao1"></script>
-<script src="desafios.js?v=mutirao1"></script>
-<script src="broches/arte.js?v=mutirao1"></script>
-<script src="broches/tela.js?v=mutirao1"></script>
-<script src="farol/farol.js?v=mutirao1"></script>
-<script src="farol/arte.js?v=mutirao1"></script>
-<script src="farol/tela.js?v=mutirao1"></script>
-<script src="farol/cenas.js?v=mutirao1"></script>
-<script src="farol/ponte.js?v=mutirao1"></script>
-<script src="menu/nome.js?v=mutirao1"></script>
-<script src="menu/letras.js?v=mutirao1"></script>
-<script src="menu/mesa.js?v=mutirao1"></script>
-<script src="menu/descobertas.js?v=mutirao1"></script>
-<script src="menu/arte.js?v=mutirao1"></script>
-<script src="menu/sons.js?v=mutirao1"></script>
-<script src="menu/vale.js?v=entardecer1"></script>
-<script src="menu/cena.js?v=entardecer1"></script>
-<script src="menu/retratos.js?v=mutirao1"></script>
-<script src="menu/oficina.js?v=mutirao1"></script>
-<script src="menu/colecao.js?v=mutirao1"></script>
-<script src="menu/tela.js?v=mutirao1"></script>
-<script src="lab/nucleo/regras.js?v=mutirao1"></script>
-<script src="lab/nucleo/registro.js?v=mutirao1"></script>
-<script src="lab/nucleo/robos.js?v=mutirao1"></script>
-<script src="lab/nucleo/simula.js?v=mutirao1"></script>
-<script src="lab/nucleo/resumo.js?v=mutirao1"></script>
-<script src="lab/nucleo/cidade.js?v=mutirao1"></script>
+<script src="caixa/materiais.js?v=travessia13a"></script>
+<script src="cidade/regras.js?v=travessia13a"></script>
+<script src="core.js?v=travessia13a"></script>
+<script src="caixa/caixa.js?v=travessia13a"></script>
+<script src="caixa/arte.js?v=travessia13a"></script>
+<script src="caixa/sons.js?v=travessia13a"></script>
+<script src="caixa/demo.js?v=travessia13a"></script>
+<script src="caixa/escolha.js?v=travessia13a"></script>
+<script src="caixa/tela.js?v=travessia13a"></script>
+<script src="apoio.js?v=travessia13a"></script>
+<script src="bob.js?v=travessia13a"></script>
+<script src="mapa/regioes.js?v=travessia13a"></script>
+<script src="mapa/mapa.js?v=travessia13a"></script>
+<script src="mapa/tinta.js?v=travessia13a"></script>
+<script src="mapa/vale.js?v=travessia13a"></script>
+<script src="mapa/mina.js?v=travessia13a"></script>
+<script src="cidade/arte.js?v=travessia13a"></script>
+<script src="cidade/mundo.js?v=travessia13a"></script>
+<script src="cidade/sons.js?v=travessia13a"></script>
+<script src="cidade/tela.js?v=travessia13a"></script>
+<script src="mapa/cena.js?v=travessia13a"></script>
+<script src="mapa/sons.js?v=travessia13a"></script>
+<script src="mapa/tela.js?v=travessia13a"></script>
+<script src="broches/broches.js?v=travessia13a"></script>
+<script src="desafios.js?v=travessia13a"></script>
+<script src="broches/arte.js?v=travessia13a"></script>
+<script src="broches/tela.js?v=travessia13a"></script>
+<script src="farol/farol.js?v=travessia13a"></script>
+<script src="farol/arte.js?v=travessia13a"></script>
+<script src="farol/tela.js?v=travessia13a"></script>
+<script src="farol/cenas.js?v=travessia13a"></script>
+<script src="farol/ponte.js?v=travessia13a"></script>
+<script src="menu/nome.js?v=travessia13a"></script>
+<script src="menu/letras.js?v=travessia13a"></script>
+<script src="menu/mesa.js?v=travessia13a"></script>
+<script src="menu/descobertas.js?v=travessia13a"></script>
+<script src="menu/arte.js?v=travessia13a"></script>
+<script src="menu/sons.js?v=travessia13a"></script>
+<script src="menu/vale.js?v=travessia13a"></script>
+<script src="menu/cena.js?v=travessia13a"></script>
+<script src="menu/retratos.js?v=travessia13a"></script>
+<script src="menu/oficina.js?v=travessia13a"></script>
+<script src="menu/colecao.js?v=travessia13a"></script>
+<script src="menu/tela.js?v=travessia13a"></script>
+<script src="lab/nucleo/regras.js?v=travessia13a"></script>
+<script src="lab/nucleo/registro.js?v=travessia13a"></script>
+<script src="lab/nucleo/robos.js?v=travessia13a"></script>
+<script src="lab/nucleo/simula.js?v=travessia13a"></script>
+<script src="lab/nucleo/resumo.js?v=travessia13a"></script>
+<script src="lab/nucleo/cidade.js?v=travessia13a"></script>
 <script>
 {
   // As regras são as de core.js. A única diferença é que vencer uma fase conclui o lugar dela no mapa.
@@ -1900,7 +1921,16 @@ body.aula .sbar .acts button{position:relative}
   function poeJoia(cls) {
     E.wrap.querySelectorAll('.cristal').forEach(o => o.remove()); if (joia == null || !S || Aula.ativa) return;
     const st = cell + gap, d = window.devicePixelRatio || 1, e = document.createElement('i'); e.className = 'cristal' + (cls && !reduce ? ' ' + cls : '') + (faltaUm() ? ' ultimo' : ''); e.setAttribute('aria-hidden', 'true');
-    e.style.cssText = 'left:' + (E.board.offsetLeft + inset + joia % S.n * st) + 'px;top:' + (E.board.offsetTop + inset + Math.floor(joia / S.n) * st) + 'px;width:' + cell + 'px;height:' + cell + 'px'; e.innerHTML = desenho(GEMA, GCOR, Math.max(1, Math.floor(cell * .62 / 13 * d) / d)); E.wrap.appendChild(e);
+    e.style.cssText = 'left:' + (E.board.offsetLeft + inset + joia % S.n * st) + 'px;top:' + (E.board.offsetTop + inset + Math.floor(joia / S.n) * st) + 'px;width:' + cell + 'px;height:' + cell + 'px'; e.innerHTML = desenho(GEMA, GCOR, Math.max(1, Math.round(cell * .62 / 13 * d) / d)); E.wrap.appendChild(e);
+    // A marca vazada mostra o próximo alvo. Só o cristal cheio está ativo.
+    if (S.encontro === 'salao' && joia === S.cristal && S.cristais && S.cristais.length) {
+      const k = S.cristais[0], p = document.createElement('i');
+      p.className = 'cristal proxima'; p.setAttribute('aria-hidden','true');
+      p.style.cssText = e.style.cssText;
+      p.style.left = E.board.offsetLeft + inset + k % S.n * st + 'px';
+      p.style.top = E.board.offsetTop + inset + Math.floor(k / S.n) * st + 'px';
+      E.wrap.appendChild(p);
+    }
   }
   // onde ele estava antes desta jogada (ela pode ter quebrado este e já chamado o próximo)
   const joiaDe = ev => { const q = ev.steps.find(s => s.cristal >= 0); return q ? q.cristal : ev.nasceu >= 0 ? null : S.cristal; };
@@ -1911,7 +1941,7 @@ body.aula .sbar .acts button{position:relative}
   }
   const casaDe = k => { const b = quadro(), st = cell + gap; return { left: b.left + inset + k % S.n * st, top: b.top + inset + Math.floor(k / S.n) * st, width: cell, height: cell }; };
   function quebraJoia(st) {
-    joia = null; E.wrap.querySelectorAll('.cristal').forEach(o => o.remove()); Sfx.play('mEco'); vibe([10, 30, 10]); if (S.boss === 'guardiao') renderGuarda(st);
+    joia = null; E.wrap.querySelectorAll('.cristal').forEach(o => o.remove()); Sfx.play('mEco'); vibe([10, 30, 10]); if (S.boss === 'guardiao') renderGuarda(st); else if (S.encontro === 'salao') renderSalao();
     const q = casaDe(st.cristal); ['#3fe0d0', '#eafffb', '#0f6d84'].forEach((c, i) => burst(q.left + q.width / 2, q.top + q.height / 2, c, [9, 5, 5][i], .95));
     if (duasMetas()) { const g = $('ph').querySelectorAll('.gema')[S.quebrados - 1], r = g && g.getBoundingClientRect(); if (r && !reduce) ['#3fe0d0', '#eafffb'].forEach(c => burst(r.left + r.width / 2, r.top + r.height / 2, c, 6, .7)); if (S.quebrados >= S.armadura) rompe(q); }
   }
@@ -1936,6 +1966,13 @@ body.aula .sbar .acts button{position:relative}
     if (st && !reduce) { const g = $('ph').querySelectorAll('.gema')[foi - 1], t = $('ph').querySelector('em'), v = $('ph').querySelector('.vulto'); if (g) g.animate([{ transform: 'scale(1.7)', filter: 'brightness(3)' }, { transform: 'scale(.8)', offset: .45 }, { transform: 'none', filter: 'none' }], { duration: 300, easing: 'steps(6)' }); if (t) t.animate([{ transform: 'scale(1.5)', color: '#fff' }, { transform: 'none' }], { duration: 260, easing: 'steps(5)' }); if (v) v.animate([[-3, 0], [3, .25], [-2, .5], [2, .75], [0, 1]].map(([x, offset]) => ({ transform: 'translateX(' + x + 'px)', offset })), { duration: 260, easing: 'steps(5)' }); }
   }
   const VULTO = ['.......kkkkkkkkk.......', '......kqqqqqqqqqk......', '......kqkkqqqkkqk......', '......kqyyqqqyyqk......', '.kkkkkkqqqqkqqqqkkkkkk.', 'kaaxaakkqkqkqkqkkaazaak', 'kaxaaakaaaaxaaaakaaazak', 'kaaxaakaaaxaaazakaazaak', 'kaxaxakaaaaxazaakazaaak', 'kaaxaakaaaxaaaaakaazaak', '.kkkkkkaaaxaaaaakkkkkk.', '......kkaakkkaakk......', '......kkkkk.kkkkk......'];
+  function renderSalao() {
+    const n = S.quebrados, feito = C.bonusDaFase(S);
+    const marcas = [0, 1].map(i => '<i class="gema' + (n > i ? ' foi' : '') + '">' +
+      desenho(n > i ? CACOS : GEMA, n > i ? CCOR : GCOR, 1.5) + '</i>').join('');
+    $('ph').innerHTML = '<div class="salao' + (feito ? ' pronto' : '') + '"><span class="gemas" aria-hidden="true">' + marcas +
+      '</span><span>' + n + '/2 cristais</span><span class="bônus">' + (feito ? '+1 peça ao vencer' : 'Bônus de +1 peça') + '</span></div>';
+  }
   function renderGuarda(st) {
     if (duasMetas()) return renderDuas(st);   // daqui pra baixo: uma luta guardada de antes desta regra, em que os três já tinham sido quebrados
     const foi = S.quebrados || 0, cor = i => foi >= i ? '#16243f' : '#3fe0d0';
@@ -2006,7 +2043,7 @@ body.aula .sbar .acts button{position:relative}
       $('lvlof').textContent = S.mapa && S.mapa.dentro ? Mapa.nome(S, Mapa.aqui(S)) : '';
       $('steps').innerHTML = stepsHTML(); $('steps').classList.toggle('muitos', $('steps').children.length > 5 || !!(S.mapa && S.mapa.r));   // com mais de três passos, ou ao lado de um nome comprido, só os desenhos: o nome da fase já está ao lado
     }
-    if (S.boss === 'guardiao') { if (!$('ph').querySelector('.guarda') || fresh) renderGuarda(); } else if (!cidade.topo(fresh)) $('ph').innerHTML = boss ? '<b>Chefe: ' + boss.name + '.</b> ' + boss.desc : '';
+    if (S.boss === 'guardiao') { if (!$('ph').querySelector('.guarda') || fresh) renderGuarda(); } else if (S.encontro === 'salao') { if (fresh || !$('ph').querySelector('.salao')) renderSalao(); } else if (!cidade.topo(fresh)) $('ph').innerHTML = boss ? '<b>Chefe: ' + boss.name + '.</b> ' + boss.desc : '';
     const voando = Pontos.ocupado();   // tem ponto a caminho: o placar espera ele pousar
     if (!voando) { banco = S.score; fixa($('score'), S.score); }
     if (performance.now() >= descendo) poeTexto($('target'), num(metaVista())); if (fresh) quadroMudou();
@@ -2188,7 +2225,7 @@ body.aula .sbar .acts button{position:relative}
     }
     // Juros altos rende em moedas: o que veio a mais nos juros da fase
     const J = S.status === 'shop' && S.relics.find(R => R.id === 'juros'), c = J ? S.coins - S.lastReward.total : 0;
-    if (J) J.pts = (J.pts || 0) + jurosDe(c, true) - jurosDe(c, false);
+    if (J && !S.lastReward.desafio) J.pts = (J.pts || 0) + jurosDe(c, true) - jurosDe(c, false);
   }
 
   // ---------- Cartão de detalhes ----------
@@ -2688,7 +2725,7 @@ body.aula .sbar .acts button{position:relative}
     $('totBox').classList.remove('hot1', 'hot2', 'hot3', 'rainbow');
     // com cadeia, as caixas mostram a 1ª limpeza e a plaquinha mostra o total de todas
     tiraCadeia();
-    const doOmbro = !!ev.ombro && !ev.ombro.segurou && ev.steps.length > ev.ombro.etapa, seguida = doOmbro ? 'Com a troca: ' : ev.chain > 1 ? (ev.steps.some((x, i) => i && x.causa === 'queda') ? 'Cadeia ×' : 'Broto ×') + ev.chain + ': ' : ''; if (ev.eco) poeEtiqueta(ev.points, ev.eco, seguida); else if (seguida) E.calc.insertAdjacentHTML('beforeend', '<b class="cad">' + seguida + 'total ' + num(total) + '</b>');
+    const doOmbro = !!ev.ombro && !ev.ombro.segurou && ev.steps.length > ev.ombro.etapa, seguida = doOmbro ? (S.encontro === 'distrito' ? 'Deslize + ' : 'Com a troca: ') : ev.chain > 1 ? (ev.steps.some((x, i) => i && x.causa === 'queda') ? 'Cadeia ×' : 'Broto ×') + ev.chain + ': ' : ''; if (ev.eco) poeEtiqueta(ev.points, ev.eco, seguida); else if (seguida) E.calc.insertAdjacentHTML('beforeend', '<b class="cad">' + seguida + 'total ' + num(total) + '</b>');
     if (cai) { fixa($('target'), T0); $('goal').classList.add('alivia'); }   // a troca vai tirar peso: a meta já aparece menor, em verde
     const a = Math.min(1, cur / S.target), b = Math.min(1, to / T0), g = $('pv');
     g.style.left = a * 100 + '%'; g.style.width = Math.max(0, b - a) * 100 + '%';
@@ -2944,7 +2981,7 @@ body.aula .sbar .acts button{position:relative}
   let coachOn = null, dicaPendente = null, aoFecharDica = null;
   function coach(id, face, html, target, where) {
     if (!settings.tips || seen[id] || coachOn || Aula.ativa) return false;
-    if (S && S.lab && (S.lab.atalho || S.lab.cfg.exp && !['predio', 'predios', 'ombro', 'escorrega'].includes(id))) return false;
+    if (S && S.lab && (S.lab.atalho || S.lab.cfg.exp && !['predio', 'predios', 'ombro', 'escorrega', 'salao', 'distrito'].includes(id))) return false;
     markSeen(id);
     const leve = ['drag', 'clear', 'pecas'].includes(id), lit = [target && document.querySelector(target), leve && E.hand].filter(Boolean); for (const e of lit) e.classList.add('lit');   // leve: a mão continua acesa, e pegar uma peça já fecha a dica
     E.cbox.className = where === 'top' ? 'top' : 'bottom';
@@ -2981,7 +3018,7 @@ body.aula .sbar .acts button{position:relative}
       if (ev.parts.some(p => p.k === 'lvl') && nova('lvl')) return ['lvl', 'feliz', 'Sua melhoria de jogada entrou na conta: mais Fichas e mais Mult.', '#calc', 'bottom'];
     }
     if (nova('pecas') && S.level === 0 && S.phase === 0 && S.stats.placed >= C.maoDe(S)) return ['pecas', 'normal', 'Aqui estão as peças que você ainda tem. Se elas acabarem antes da meta, a partida termina.', '#pcs', 'bottom'];
-    if (S.alivio && S.ombro && S.ombroEm === 1 && nova('escorrega') && S.hand.some(Boolean)) return ['escorrega', ...DICAS_DA_FASE.escorrega()];   // na hora em que a troca vai acontecer, e só na primeira vez
+    if (S.encontro !== 'distrito' && S.alivio && S.ombro && S.ombroEm === 1 && nova('escorrega') && S.hand.some(Boolean)) return ['escorrega', ...DICAS_DA_FASE.escorrega()];   // na hora em que a troca vai acontecer, e só na primeira vez
     if (nova('espera') && ev.esperou && ev.esperou.length) return ['espera', 'normal', 'A planta esperou. Se crescesse agora, nenhuma peça caberia.', '#board', 'bottom'];
     if (nova('especial') && ev.newHand && S.hand.some(p => p && p.m)) return DICA_ESPECIAL;
     if (nova('nofit') && S.hand.some(p => p && !C.fits(S, p.s))) return ['nofit', 'triste', 'Peça apagada não cabe em lugar nenhum agora. Limpe linhas pra abrir espaço.', '#hand', 'top'];
@@ -3549,20 +3586,28 @@ body.aula .sbar .acts button{position:relative}
     // com a escolha dentro do placar, quem tocou na festa pulou a festa, não as moedas: cada toque corta uma coisa só. Sem ela, o placar espera o botão
     const junto = caixa.temEscolha(S); if (junto) sumSkip = false;
     const rows = [['pts', 'Pontos', num(S.score) + ' / ' + num(S.target)], ['', boss ? 'Chefe vencido' : 'Meta batida', '+' + rw.base]];
+    if (rw.desafio) {
+      const cristais = rw.desafio === 'salao';
+      rows[1] = ['', cristais ? 'Cristais quebrados' : 'Linha no deslize', cristais ? S.quebrados + '/2' : rw.bonus ? 'Sim' : 'Não'];
+    }
     if (rw.leftover) rows.push(['', 'Sobraram ' + left + (left > 1 ? ' peças' : ' peça') + (left > C.CONFIG.leftoverCap ? ' (máx. +' + C.CONFIG.leftoverCap + ')' : ''), '+' + rw.leftover]);
     if (rw.interest) rows.push(['', 'Juros (' + before + ' guardadas)', '+' + rw.interest]);
     if (rw.extra) rows.push(['', 'Bônus · ' + onde, '+' + rw.extra]);
     // As linhas que a última jogada limpou: são elas que atravessam a cortina e viram a ponte do mapa
     const abre = S.mapa.abre, sobe = abre && Mapa.regiao(S).id === 'mina', faixas = S.mapa.pontes[abre ? sobe ? 'guardiao>subida' : 'chefe>portao' : S.mapa.travessia], px1 = mapa.pixel, lado = Math.round((faixas && faixas.length > 2 ? 17 : 23) / px1) * px1;
+    const proximo = rw.desafio === 'salao' ? 'Guardião' : 'Carregador';
+    const total = rw.desafio
+      ? '<div class="smrw esp tot prova' + (rw.bonus ? ' ganhou' : '') + '"><span>' + proximo + '</span><span>' + (rw.bonus ? '+1 peça' : 'Sem bônus') + '</span></div>'
+      : '<div class="smrw esp tot"><span>Total</span><span class="coin">+0</span></div>';
     const v = document.createElement('div');
     v.id = 'sumv';
     v.innerHTML = '<div class="smc' + (boss ? ' boss' : '') + '"><div class="smtop">' + bobHTML('feliz', true) + '<h2>' + (boss ? 'Chefe vencido!' : 'Fase completa!') + '<small>' + onde + '</small></h2></div>' +
-      '<div class="smrows">' + rows.map(([cls, a, n]) => '<div class="smrw esp ' + cls + '"><span>' + a + '</span><span>' + n + '</span></div>').join('') + '<div class="smrw esp tot"><span>Total</span><span class="coin">+0</span></div></div>' +
+      '<div class="smrows">' + rows.map(([cls, a, n]) => '<div class="smrw esp ' + cls + '"><span>' + a + '</span><span>' + n + '</span></div>').join('') + total + '</div>' +
       (faixas ? '<div class="smponte" style="--sb:' + lado + 'px"><small>' + (sobe ? 'Sua última jogada vira escada' : abre ? 'Sua última jogada acende o portão' : 'Sua última jogada vira a ponte') + '</small><div class="smfx" aria-hidden="true">' + faixas.map((l, f) => '<div>' + l.map((c, i) => '<i data-i="' + i + '" data-f="' + f + '" style="--c:' + COLORS[c] + ';--i:' + (i + f * 3) + '"></i>').join('') + '</div>').join('') + '</div></div>' : '') +
       (junto ? '' : '<div class="smbtn"><button type="button" class="main">' + (sobe ? 'Montar a escada' : abre ? 'Acender o portão' : faixas ? 'Construir a ponte' : S.lab && S.lab.cfg.modo === 'fase' ? 'Continuar' : 'Voltar ao mapa') + '</button></div>') + '<div class="smhint">toque pra pular</div></div>';
     document.body.appendChild(v);
     Fogo.out(true);   // apaga por trás do Placar, sem chiar por cima do latido
-    if (retoma) v.querySelector('.smrw.tot .coin').textContent = '+' + rw.total; else Sfx.play('bark');
+    if (retoma && !rw.desafio) v.querySelector('.smrw.tot .coin').textContent = '+' + rw.total; else Sfx.play('bark');
     // O botão já vale desde o começo: quem não quer ver a conta não espera por ela. O lugar das linhas já está guardado, então ele não sai do lugar
     const btn = v.querySelector('.smbtn button'); let foi = false; if (btn) btn.focus({ preventScroll: true });
     // (vale o dedo que encostou nele, não o clique: enquanto o placar ainda está caindo na tela, o clique sairia no lugar errado)
@@ -3951,6 +3996,7 @@ body.aula .sbar .acts button{position:relative}
       const aviso = avisoAvarento('r', id);
       if (aviso) return aviso;
       const I = selInfo(sel), j = jurosDe(I.left, I.high);
+      if (lojaDeProva()) return ['feliz', 'Sobra ' + num(I.left) + (S.mapa.r === 2 ? '. Última loja!' : '. A próxima parada é o Salão!')];
       if (R.rarity === 'lendaria') return ['feliz', 'AU AU! Uma lendária! Quase nunca aparece. Sobra ' + num(I.left) + (j ? ', e ainda rende +' + j + ' de juros.' : '.')];
       return [R.rarity === 'epica' ? 'feliz' : 'lambendo', 'Sobra ' + num(I.left) + '. ' + (j ? 'Ainda rende +' + j + ' de juros!' : 'Com 5 guardadas rende juros, hein.')];
     }
@@ -3960,6 +4006,7 @@ body.aula .sbar .acts button{position:relative}
     const aviso = avisoAvarento('u', id);
     if (aviso) return aviso;
     const I = selInfo(sel), j = jurosDe(I.left, I.high);
+    if (lojaDeProva()) return ['feliz', C.PLAYS[id].name + ' rende mais. Sobra ' + num(I.left) + '.'];
     return ['lambendo', C.PLAYS[id].name + ' rende mais. Sobra ' + num(I.left) + (j ? ', e ainda +' + j + ' de juros.' : '.')];
   }
   function keeperSay(face, html) {
@@ -3972,6 +4019,7 @@ body.aula .sbar .acts button{position:relative}
   const faltam = n => n === 1 ? 'Falta 1 moeda' : 'Faltam ' + n + ' moedas';
   // Juros que você ganha ao bater a próxima meta guardando v moedas (mesma conta das regras)
   const jurosDe = Apoio.juros;
+  const lojaDeProva = () => S.mapa && S.mapa.v >= 3 && S.mapa.r >= 1;
   const temJuros = () => S.relics.some(r => r.id === 'juros');
   // O que sobra (ou falta) se comprar esta carta
   function selInfo(sel) {
@@ -3995,7 +4043,8 @@ body.aula .sbar .acts button{position:relative}
     const jt = !j ? (v > 0 ? 'Com mais ' + (5 - v) : 'Guarde 5') + ': <b>+' + (high ? 2 : 1) + ' de juros</b>'   // objetivo perto: conta quanto falta
       : j >= max ? '<b>+' + j + ' de juros</b> (máximo)'
       : '<b>+' + j + ' de juros</b> na próxima fase';
-    return '<div class="wnow">' + top + '</div><div class="wint">' + jt + '</div>';
+    const nota = !lojaDeProva() ? jt : S.mapa.r === 2 ? '<b>Última loja</b> · sem juros' : 'Próxima fase <b>sem juros</b>';
+    return '<div class="wnow">' + top + '</div><div class="wint">' + nota + '</div>';
   }
 
   function relicCard(id, k) {
@@ -4538,6 +4587,9 @@ body.aula .sbar .acts button{position:relative}
       '<li><b>Broches</b>: prêmios que ficam com você de uma aventura pra outra. Antes de sair, prenda um na mochila: ele muda o seu começo.</li>' +
       '<li><b>Torre</b>: cada linha limpa vira um bloco da torre que fica no começo do Vale. Ela é sua e não se perde, nem quando a aventura acaba mal.</li>' +
       '<li><b>Mapa</b>: as linhas da jogada que vence a fase viram a ponte do rio. Toque num lugar pra ver o que tem lá; quem confirma é sempre o botão. Numa bifurcação só dá pra seguir por um lado.</li>' +
+      ((!S || !S.mapa || S.mapa.v >= 3) ?
+        '<li>Nas aventuras de <b>13 fases</b>, o <b>Salão dos Cristais</b> e o <b>Distrito Suspenso</b> não pagam moedas nem juros. Bata a meta para avançar. Se também quebrar os dois cristais no Salão ou fechar uma linha no deslize do Distrito, você ganha <b>+1 peça</b> contra o chefe daquela região.</li>' +
+        '<li>Nas lojas das Minas e da Cidade, a primeira renovação custa 3 moedas. Cada nova tentativa na mesma loja custa 4 moedas a mais.</li>' : '') +
       '<li><b>Moedas</b>: ' + C.CONFIG.rewards[0] + ' na fase inicial e ' + C.CONFIG.rewards[1] + ' na seguinte (o elite paga um bônus), +1 por peça que sobrou (até ' + C.CONFIG.leftoverCap + ') e juros de +1 a cada 5 guardadas (até ' + C.CONFIG.interestCap + ').</li></ul></details>' +
       (TESTE && !deTeste(S) ? '<h3>Atalhos de teste</h3><p class="small">Eles só funcionam numa partida começada pelo laboratório, pra nunca mexer na sua aventura.</p>' : TESTE ? '<h3>Atalhos de teste</h3><p class="small">Com eles, a partida deixa de contar no laboratório.</p><div class="row tight" style="margin-bottom:14px"><button data-a="t-vence" type="button">Quase vencendo</button><button data-a="t-perde" type="button">Quase perdendo</button><button data-a="t-moedas" type="button">+10 moedas</button></div>' : '') +
       '<div class="pe' + (vaiProMenu() ? ' com' : '') + '">' + (vaiProMenu() ? '<button data-a="menu" type="button">Menu</button>' : '') + '<button class="main" data-a="back" type="button">' + (emAndamento(S) ? 'Voltar pro jogo' : 'Voltar') + '</button></div>');
@@ -4655,6 +4707,8 @@ body.aula .sbar .acts button{position:relative}
 
   // O que o Bob diz ao abrir uma fase. Qual delas aparece, e em que ordem, está em apoio.js
   const DICAS_DA_FASE = {
+    salao: () => ['feliz', 'O losango vazio mostra o próximo cristal. Quebre os dois e bata a meta pra ganhar <b>+1 peça</b> contra o Guardião!', '#ph', 'bottom'],
+    distrito: () => ['feliz', 'A cada <b>' + (S.ombro === 1 ? 'mão' : S.ombro + ' mãos') + '</b> as peças deslizam. Toque no olho pra espiar. Feche uma linha no deslize e vença pra ganhar <b>+1 peça</b> contra o Carregador!', '#ph', 'bottom'],
     armadura: () => ['triste', 'Bata a <b>meta</b> ou quebre os <b>3 cristais</b> para derrotar o Guardião!', '#goal', 'bottom'],
     ombro: () => ['lambendo', 'Ele está cansado! De tempos em tempos troca de ombro, e <b>tudo desliza</b> pro lado da seta. Toque nele pra espiar.', '#ph', 'bottom'],
     escorrega: () => ['lambendo', 'No fim desta mão <b>tudo desliza</b> pra ' + (S.ombroLado > 0 ? 'direita' : 'esquerda') + '. Toque no <b>olho</b> pra espiar: se uma <b>coluna fechar</b>, ' + (S.alivio === 'peso' ? 'a <b>meta diminui</b>!' : 'ela vale pontos!'), '#ph', 'bottom'],
@@ -5798,11 +5852,11 @@ body.aula .sbar .acts button{position:relative}
   if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data ? hot.data : {});
 }
 </script>
-<script src="lab/tela/dados.js?v=mutirao1"></script>
-<script src="lab/tela/medidor.js?v=mutirao1"></script>
-<script src="lab/tela/graficos.js?v=mutirao1"></script>
-<script src="lab/tela/resultados.js?v=mutirao1"></script>
-<script src="lab/tela/painel.js?v=mutirao1"></script>
-<script src="lab/tela/cidade.js?v=mutirao1"></script>
+<script src="lab/tela/dados.js?v=travessia13a"></script>
+<script src="lab/tela/medidor.js?v=travessia13a"></script>
+<script src="lab/tela/graficos.js?v=travessia13a"></script>
+<script src="lab/tela/resultados.js?v=travessia13a"></script>
+<script src="lab/tela/painel.js?v=travessia13a"></script>
+<script src="lab/tela/cidade.js?v=travessia13a"></script>
 </body>
 </html>
