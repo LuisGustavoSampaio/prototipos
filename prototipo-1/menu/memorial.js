@@ -37,7 +37,7 @@
       </div>`;
       const palco = el.firstElementChild, cv = el.querySelector('canvas'), titulo = el.querySelector('.prTitulo');
       const [bob, gigante] = el.querySelectorAll('.prFala'), pular = el.querySelector('#pularRenascer'), misterio = el.querySelector('.prMisterio');
-      let raf = 0, t = 0, ultimo = null, fim = false, desenha;
+      let raf = 0, t = 0, ultimo = null, fim = false, sombra = false, desenha;
       function fechar(segue = true) {
         if (fim) return;
         fim = true; cancelAnimationFrame(raf);
@@ -57,6 +57,8 @@
         titulo.hidden = seg < 4.72 || seg > 7.75;
         bob.hidden = seg < 3.23 || seg > 7.76;
         gigante.hidden = seg < 8.18;
+        // O tema se apaga antes da fala. Vale também para quem abriu o mistério sem animação.
+        if (!sombra && seg >= 7.55) { sombra = true; J.silencio(true); }
         if (!calmo) palco.style.opacity = Math.max(0, Math.min(1, seg * 5, (11 - seg) * 3));
       }
       function passo(agora) {
@@ -85,7 +87,6 @@
         root.addEventListener('keydown', tecla, true);
         document.addEventListener('visibilitychange', pausa);
         el.showModal(); pular.focus({ preventScroll: true });
-        J.silencio(true);
         if (calmo) { el.classList.add('prCalmo'); mostra(5.62); }
         else { mostra(0); raf = requestAnimationFrame(passo); }
       } catch (e) { console.error(e); fechar(); }

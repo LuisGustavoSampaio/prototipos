@@ -13,7 +13,7 @@
     meFecha: ({ tone }, t) => { tone(587, t, 0.05, 'triangle', 0.24); tone(392, t + 0.045, 0.09, 'triangle', 0.22); },
     meLiga: ({ tone }, t, a) => { tone(523, t, 0.04, 'square', 0.08); tone(a.v ? 784 : 392, t + 0.04, 0.06, 'square', 0.08); },
     meEnche: ({ tone, semi }, t, a) => tone(semi(196, (a.k || 0) * 14), t, 0.05, 'triangle', 0.22),
-    // a mesa: a nota é a da música do jogo naquele instante. a.f: a nota, em hertz   a.v: a força
+    // a mesa: toque curto ao encaixar uma peça. a.f: a nota, em hertz   a.v: a força
     meNota: ({ tone }, t, a) => { const v = a.v || 1; tone(a.f, t, 0.42, 'triangle', 0.3 * v); tone(a.f * 2, t, 0.2, 'square', 0.04 * v); },
     meLinha: ({ tone, sweep, semi }, t, a) => { sweep(t, 0.09, 0.32, 'lowpass', 2600, 1200); const b = semi(a.f || 523.25, a.n > 1 ? 5 : 0); [0, 4, 7, 12].forEach((n, i) => tone(semi(b, n), t + 0.03 + i * 0.035, 0.14, 'square', 0.1)); },
     mePulo: ({ tone, semi }, t, a) => { const n = PENTA[(a.n || 0) % 8]; tone(semi(440, n), t, 0.09, 'square', 0.09, semi(440, n + 7)); },

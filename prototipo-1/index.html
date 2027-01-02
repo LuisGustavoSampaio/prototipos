@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only dark">
 <title>Vale das Peças</title>
 <meta name="description" content="Encaixe blocos, construa a ponte com a sua última jogada, escolha o caminho e monte combinações de relíquias.">
-<link rel="stylesheet" href="lab/tela/fonte.css?v=renascer1">
+<link rel="stylesheet" href="lab/tela/fonte.css?v=trilhas1">
 <style>
 :root{color-scheme:only dark;--fp:1px;--pm:1.5px;--bg:#0f2427;--bg2:#12292d;--panel:#163236;--slot:#1f4247;--line:#061113;--ink:#f4f0e6;--mute:#a3bcba;--chips:#ffc53d;--mult:#ff6b57;--go:#34d399;--cell:40px;--gap:3px;--n:8;--m:16px;--px:3px;--mpx:2px;--font:'Jersey 10',ui-monospace,monospace}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:only dark}
@@ -1160,13 +1160,13 @@ body.aula .sbar .acts button{position:relative}
 @media(prefers-reduced-motion:reduce){.tool.chosen svg{animation:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="mapa/mapa.css?v=renascer1">
-<link rel="stylesheet" href="broches/broches.css?v=renascer1">
-<link rel="stylesheet" href="farol/farol.css?v=renascer1">
-<link rel="stylesheet" href="caixa/caixa.css?v=renascer1">
-<link rel="stylesheet" href="cidade/cidade.css?v=renascer1">
-<link rel="stylesheet" href="menu/menu.css?v=renascer1">
-<link rel="stylesheet" href="menu/memorial.css?v=renascer1">
+<link rel="stylesheet" href="mapa/mapa.css?v=trilhas1">
+<link rel="stylesheet" href="broches/broches.css?v=trilhas1">
+<link rel="stylesheet" href="farol/farol.css?v=trilhas1">
+<link rel="stylesheet" href="caixa/caixa.css?v=trilhas1">
+<link rel="stylesheet" href="cidade/cidade.css?v=trilhas1">
+<link rel="stylesheet" href="menu/menu.css?v=trilhas1">
+<link rel="stylesheet" href="menu/memorial.css?v=trilhas1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23061113' d='M0 0h12v12H0z'/%3E%3Cpath fill='%23ffc53d' d='M1 1h10v10H1z'/%3E%3Cpath fill='%23ffe49e' d='M1 1h10v1H2v9H1z'/%3E%3Cpath fill='%23b28a2b' d='M10 2h1v9H2v-1h8z'/%3E%3Cpath fill='%232a1d00' d='M3 4h2v3H3zm4 0h2v3H7zM5 8h2v1H5z'/%3E%3C/svg%3E">
 </head>
 <body class="abrindo">
@@ -1221,59 +1221,60 @@ body.aula .sbar .acts button{position:relative}
 <div id="brochev" role="dialog" aria-modal="true" aria-label="Broches da mochila" hidden></div>
 <div id="menuv" hidden></div>
 
-<script src="caixa/materiais.js?v=renascer1"></script>
-<script src="cidade/regras.js?v=renascer1"></script>
-<script src="core.js?v=renascer1"></script>
-<script src="caixa/caixa.js?v=renascer1"></script>
-<script src="caixa/arte.js?v=renascer1"></script>
-<script src="caixa/sons.js?v=renascer1"></script>
-<script src="caixa/demo.js?v=renascer1"></script>
-<script src="caixa/escolha.js?v=renascer1"></script>
-<script src="caixa/tela.js?v=renascer1"></script>
-<script src="apoio.js?v=renascer1"></script>
-<script src="bob.js?v=renascer1"></script>
-<script src="mapa/regioes.js?v=renascer1"></script>
-<script src="mapa/mapa.js?v=renascer1"></script>
-<script src="mapa/tinta.js?v=renascer1"></script>
-<script src="mapa/vale.js?v=renascer1"></script>
-<script src="mapa/mina.js?v=renascer1"></script>
-<script src="cidade/arte.js?v=renascer1"></script>
-<script src="cidade/mundo.js?v=renascer1"></script>
-<script src="cidade/sons.js?v=renascer1"></script>
-<script src="cidade/tela.js?v=renascer1"></script>
-<script src="mapa/cena.js?v=renascer1"></script>
-<script src="mapa/sons.js?v=renascer1"></script>
-<script src="mapa/tela.js?v=renascer1"></script>
-<script src="broches/broches.js?v=renascer1"></script>
-<script src="desafios.js?v=renascer1"></script>
-<script src="broches/arte.js?v=renascer1"></script>
-<script src="broches/tela.js?v=renascer1"></script>
-<script src="farol/farol.js?v=renascer1"></script>
-<script src="farol/arte.js?v=renascer1"></script>
-<script src="farol/tela.js?v=renascer1"></script>
-<script src="farol/cenas.js?v=renascer1"></script>
-<script src="farol/ponte.js?v=renascer1"></script>
-<script src="menu/nome.js?v=renascer1"></script>
-<script src="menu/letras.js?v=renascer1"></script>
-<script src="menu/mesa.js?v=renascer1"></script>
-<script src="menu/descobertas.js?v=renascer1"></script>
-<script src="menu/arte.js?v=renascer1"></script>
-<script src="menu/sons.js?v=renascer1"></script>
-<script src="menu/vale.js?v=renascer1"></script>
-<script src="menu/cena.js?v=renascer1"></script>
-<script src="menu/retratos.js?v=renascer1"></script>
-<script src="menu/oficina.js?v=renascer1"></script>
-<script src="menu/praca.js?v=renascer1"></script>
-<script src="menu/renascer.js?v=renascer1"></script>
-<script src="menu/memorial.js?v=renascer1"></script>
-<script src="menu/colecao.js?v=renascer1"></script>
-<script src="menu/tela.js?v=renascer1"></script>
-<script src="lab/nucleo/regras.js?v=renascer1"></script>
-<script src="lab/nucleo/registro.js?v=renascer1"></script>
-<script src="lab/nucleo/robos.js?v=renascer1"></script>
-<script src="lab/nucleo/simula.js?v=renascer1"></script>
-<script src="lab/nucleo/resumo.js?v=renascer1"></script>
-<script src="lab/nucleo/cidade.js?v=renascer1"></script>
+<script src="caixa/materiais.js?v=trilhas1"></script>
+<script src="cidade/regras.js?v=trilhas1"></script>
+<script src="core.js?v=trilhas1"></script>
+<script src="caixa/caixa.js?v=trilhas1"></script>
+<script src="caixa/arte.js?v=trilhas1"></script>
+<script src="caixa/sons.js?v=trilhas1"></script>
+<script src="caixa/demo.js?v=trilhas1"></script>
+<script src="caixa/escolha.js?v=trilhas1"></script>
+<script src="caixa/tela.js?v=trilhas1"></script>
+<script src="apoio.js?v=trilhas1"></script>
+<script src="bob.js?v=trilhas1"></script>
+<script src="mapa/regioes.js?v=trilhas1"></script>
+<script src="mapa/mapa.js?v=trilhas1"></script>
+<script src="mapa/tinta.js?v=trilhas1"></script>
+<script src="mapa/vale.js?v=trilhas1"></script>
+<script src="mapa/mina.js?v=trilhas1"></script>
+<script src="cidade/arte.js?v=trilhas1"></script>
+<script src="cidade/mundo.js?v=trilhas1"></script>
+<script src="cidade/sons.js?v=trilhas1"></script>
+<script src="cidade/tela.js?v=trilhas1"></script>
+<script src="mapa/cena.js?v=trilhas1"></script>
+<script src="mapa/sons.js?v=trilhas1"></script>
+<script src="mapa/tela.js?v=trilhas1"></script>
+<script src="broches/broches.js?v=trilhas1"></script>
+<script src="desafios.js?v=trilhas1"></script>
+<script src="broches/arte.js?v=trilhas1"></script>
+<script src="broches/tela.js?v=trilhas1"></script>
+<script src="farol/farol.js?v=trilhas1"></script>
+<script src="farol/arte.js?v=trilhas1"></script>
+<script src="farol/tela.js?v=trilhas1"></script>
+<script src="farol/cenas.js?v=trilhas1"></script>
+<script src="farol/ponte.js?v=trilhas1"></script>
+<script src="menu/nome.js?v=trilhas1"></script>
+<script src="menu/letras.js?v=trilhas1"></script>
+<script src="menu/mesa.js?v=trilhas1"></script>
+<script src="menu/descobertas.js?v=trilhas1"></script>
+<script src="menu/arte.js?v=trilhas1"></script>
+<script src="menu/sons.js?v=trilhas1"></script>
+<script src="musica/trilha.js?v=trilhas1"></script>
+<script src="menu/vale.js?v=trilhas1"></script>
+<script src="menu/cena.js?v=trilhas1"></script>
+<script src="menu/retratos.js?v=trilhas1"></script>
+<script src="menu/oficina.js?v=trilhas1"></script>
+<script src="menu/praca.js?v=trilhas1"></script>
+<script src="menu/renascer.js?v=trilhas1"></script>
+<script src="menu/memorial.js?v=trilhas1"></script>
+<script src="menu/colecao.js?v=trilhas1"></script>
+<script src="menu/tela.js?v=trilhas1"></script>
+<script src="lab/nucleo/regras.js?v=trilhas1"></script>
+<script src="lab/nucleo/registro.js?v=trilhas1"></script>
+<script src="lab/nucleo/robos.js?v=trilhas1"></script>
+<script src="lab/nucleo/simula.js?v=trilhas1"></script>
+<script src="lab/nucleo/resumo.js?v=trilhas1"></script>
+<script src="lab/nucleo/cidade.js?v=trilhas1"></script>
 <script>
 {
   // As regras são as de core.js. A única diferença é que vencer uma fase conclui o lugar dela no mapa.
@@ -1320,7 +1321,7 @@ body.aula .sbar .acts button{position:relative}
           master.gain.value = 0.22;
           master.connect(ctx.destination);
         }
-        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        if (ctx.state === 'suspended' || ctx.state === 'interrupted') ctx.resume().catch(() => {});
       } catch (e) { ctx = null; }
     }
     function tone(freq, t0, dur, type, vol, slideTo) {
@@ -1659,74 +1660,7 @@ body.aula .sbar .acts button{position:relative}
   }
   addEventListener('resize', fxSize);
 
-  // ---------- Trilha do jogo ----------
-  // Gerada em código, como os sons: baixo, dedilhado, caixinha de música e um chocalho bem de leve. Uma volta tem
-  // 40 compassos, e a melodia descansa em dois trechos pra não cansar. Mexa em OIT pra mudar a velocidade.
-  const Trilha = (() => {
-    const OIT = 60 / 92 / 2;   // uma colcheia, em segundos
-    const NOTAS = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
-    const hz = n => 440 * Math.pow(2, (n - 69) / 12), midi = s => 12 * (+s[1] + 1) + NOTAS[s[0]];
-    // cada acorde: a nota do baixo e as quatro do dedilhado
-    const ACORDES = { C: 'c3 c4 e4 g4 a4', Am: 'a2 a3 c4 e4 g4', Dm: 'd3 d4 f4 a4 c5', G: 'g2 b3 d4 f4 g4', F: 'f2 a3 c4 f4 a4', Em: 'e3 b3 d4 e4 g4' };
-    for (const k in ACORDES) ACORDES[k] = ACORDES[k].split(' ').map(midi);
-    // dois acordes por compasso e oito colcheias de melodia (ponto = nada novo)
-    const A = [['C C', 'e5 . g5 . a5 . g5 e5'], ['Am Am', '. . c5 . e5 . d5 .'], ['Dm Dm', 'd5 . f5 . a5 . f5 d5'], ['G G', '. . b4 . d5 . . .'], ['C C', 'e5 . g5 . a5 . c6 a5'], ['Am Am', 'g5 . e5 . c5 . . .'], ['F G', 'a4 . c5 . d5 . b4 .'], ['C C', 'c5 . . . . . . .']];
-    const B = [['F F', 'a5 . . g5 . . f5 .'], ['Em Em', 'g5 . . e5 . . . .'], ['Dm Dm', 'f5 . . e5 . . d5 .'], ['C C', 'e5 . . c5 . . . .'], ['F F', 'a5 . . g5 . . f5 .'], ['Em Em', 'g5 . . b5 . . . .'], ['Dm Dm', 'a5 . . f5 . . d5 .'], ['G G', 'g5 . . . . . . .']];
-    // a ordem dos trechos e quem toca em cada um
-    const VOLTA = [[A, { baixo: 1 }], [A, { baixo: 1, canto: 1, chocalho: 1 }], [B, { baixo: 1, canto: 1, chocalho: 1 }], [A, { baixo: 1, canto: 1, chocalho: 1 }], [B, {}]];
-    const DEDOS = [1, 2, 3, 4, 3, 2, 3, 2], FORCA = [1, 0.6, 0.8, 0.6, 0.9, 0.6, 0.8, 0.5];
-    let c = null, saida = null, entrada = null, chiado = null, relogio = 0, passo = 0, quando = 0, ligada = false, vol = 0, soFundo = false, ultima = 0;
-
-    function monta() {
-      if (saida) return true;
-      Sfx.init(); c = Sfx.ctx(); if (!c) return false;
-      saida = c.createGain(); saida.gain.value = 0; saida.connect(c.destination);
-      // um eco baixinho dá o espaço da sala
-      const brilho = c.createBiquadFilter(), eco = c.createDelay(1), volta = c.createGain(), quanto = c.createGain();
-      entrada = c.createGain(); entrada.gain.value = 1.7; brilho.type = 'lowpass'; brilho.frequency.value = 5200; eco.delayTime.value = OIT * 1.5; volta.gain.value = 0.26; quanto.gain.value = 0.2;
-      entrada.connect(brilho); brilho.connect(saida); brilho.connect(eco); eco.connect(volta); volta.connect(eco); eco.connect(quanto); quanto.connect(saida);
-      chiado = c.createBuffer(1, Math.floor(c.sampleRate * 0.05), c.sampleRate); const d = chiado.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-      return true;
-    }
-    function tom(f, t, dur, v, tipo, sobe) {
-      const o = c.createOscillator(), g = c.createGain(); o.type = tipo; o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + sobe); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(entrada); o.start(t); o.stop(t + dur + 0.03);
-    }
-    function chocalho(t, v) { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = chiado; f.type = 'highpass'; f.frequency.value = 5200; g.gain.value = v; s.connect(f); f.connect(g); g.connect(entrada); s.start(t); }
-    // tudo o que toca na colcheia k
-    function toca(k, t) {
-      const [trecho, quem] = VOLTA[Math.floor(k / 64) % VOLTA.length], [acs, canto] = trecho[Math.floor(k / 8) % 8], q = k % 8, ac = ACORDES[acs.split(' ')[q < 4 ? 0 : 1]], n = canto.split(' ')[q];
-      if (q % 2) t += OIT * 0.14;   // o contratempo atrasa um tiquinho: dá balanço
-      if (quem.baixo && q === 0) { tom(hz(ac[0]), t, OIT * 3.4, 0.27, 'triangle', 0.012); tom(hz(ac[0] - 12), t, OIT * 2.4, 0.1, 'sine', 0.012); }
-      if (quem.baixo && q === 4) tom(hz(ac[0] + (acs[0] === acs.split(' ')[1][0] ? 7 : 0)), t, OIT * 2.4, 0.18, 'triangle', 0.012);
-      if (quem.baixo || !(q % 2)) { const f = hz(ac[DEDOS[q]]), v = 0.115 * FORCA[q]; tom(f, t, OIT * 2.6, v, 'triangle', 0.005); tom(f * 2, t, OIT, v * 0.25, 'sine', 0.004); }
-      if (quem.canto && !soFundo && n !== '.') { const f = hz(midi(n)); tom(f, t, 1.25, 0.19, 'sine', 0.005); tom(f * 2, t, 0.6, 0.035, 'triangle', 0.004); tom(f * 3.01, t, 0.32, 0.028, 'sine', 0.003); }
-      if (quem.chocalho && !soFundo && q % 2) chocalho(t, q % 4 === 1 ? 0.05 : 0.035);
-    }
-    // agenda um pouco na frente: o relógio do navegador falha, o do áudio não
-    function anda() { if (!c || c.state !== 'running') return; if (quando < c.currentTime) quando = c.currentTime + 0.06; while (quando < c.currentTime + 0.4) { toca(passo++, quando); quando += OIT; } }
-    function sobe(v, s) { if (!saida) return; const g = saida.gain, t = c.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(v, t + s); }
-    function liga(v) { vol = v; if (ligada || !monta()) return; ligada = true; passo -= passo % 8; quando = 0; sobe(vol, 1.5); anda(); relogio = setInterval(anda, 120); }
-    function para() { clearInterval(relogio); relogio = 0; sobe(0, 0.4); }
-    return {
-      liga, desliga() { if (!ligada) return; ligada = false; para(); },
-      volume(v) { vol = v; if (ligada) sobe(v, 0.15); },
-      pausa() { if (ligada) para(); }, segue() { if (ligada && !relogio) { passo -= passo % 8; sobe(vol, 0.8); anda(); relogio = setInterval(anda, 120); } },
-      get ligada() { return ligada; },
-      // No menu ela toca só o acompanhamento: quem canta a melodia são as peças que a pessoa encaixa (nota). Começou a aventura, a melodia entra
-      fundo(v) { soFundo = v; },
-      // a nota que a melodia cantaria neste instante, em hertz. Tocou de novo no mesmo compasso, vem a seguinte: nunca desafina com o que está tocando
-      nota() {
-        const k = ligada && relogio && c ? Math.max(0, passo - Math.ceil((quando - c.currentTime) / OIT)) : ultima * 3, l = VOLTA[Math.floor(k / 64) % VOLTA.length][0][Math.floor(k / 8) % 8][1].split(' '), ns = l.map((n, i) => n === '.' ? null : [i, midi(n)]).filter(Boolean), q = k % 8, i = ns.reduce((a, [p], j) => p <= q ? j : a, 0);
-        return hz(ns[(i + ultima++) % ns.length][1]);
-      },
-    };
-  })();
-
-  // ---------- Música de fundo ----------
-  // Toca as músicas uma depois da outra (ordem embaralhada), com uma troca suave no fim de cada uma. Elas vêm de ARQUIVOS
-  // ou das que o jogador escolhe no aparelho (essas ficam guardadas só no navegador dele). Sem nenhuma, toca a trilha do jogo.
+  // A lista pessoal fica apenas no navegador e substitui os temas das cenas.
   const MusicDB = (() => {
     function open() {
       return new Promise((res, rej) => {
@@ -1765,107 +1699,35 @@ body.aula .sbar .acts button{position:relative}
     return { all, add, clear };
   })();
 
-  const Music = (() => {
-    const ARQUIVOS = [];   // pra usar músicas em arquivo, ponha numa pasta e escreva aqui: { name: 'Trilha 1', url: 'musica/trilha-1.mp3' }
-    const FADE = 2.5;
-    let tracks = [], order = [], pos = 0, cur = null, started = false, fading = false, urls = [];
-    const level = () => settings.music ? settings.musicVol * 0.45 : 0;
-    function shuffle() {
-      order = tracks.map((_, i) => i);
-      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-      pos = 0;
-    }
-    function voice(t) {
-      const a = new Audio();
-      a.src = t.url;
-      a.preload = 'auto';
-      const c = Sfx.ctx();
-      let g = null;
-      try {
-        if (c) { const src = c.createMediaElementSource(a); g = c.createGain(); g.gain.value = 0; src.connect(g); g.connect(c.destination); }
-      } catch (e) { g = null; }
-      if (!g) a.volume = 0;
-      return { a, g, t };
-    }
-    function ramp(v, to, secs) {
-      if (!v) return;
-      const c = Sfx.ctx();
-      if (v.g && c) {
-        const now = c.currentTime;
-        v.g.gain.cancelScheduledValues(now);
-        v.g.gain.setValueAtTime(v.g.gain.value, now);
-        v.g.gain.linearRampToValueAtTime(to, now + secs);
-      } else v.a.volume = Math.max(0, Math.min(1, to));
-    }
-    function retire(v) { ramp(v, 0, FADE); setTimeout(() => { v.a.pause(); v.a.removeAttribute('src'); v.a.load(); }, FADE * 1000 + 200); }
-    function playNext() {
-      if (!settings.music) return;
-      if (!tracks.length) { Trilha.liga(level()); changed(); return; }
-      Trilha.desliga();
-      if (pos >= order.length) shuffle();
-      const t = tracks[order[pos++]], v = voice(t), old = cur;
-      cur = v; fading = false;
-      v.a.addEventListener('timeupdate', () => {
-        if (v !== cur || fading || !v.a.duration) return;
-        if (v.a.duration - v.a.currentTime < FADE) { fading = true; playNext(); }
-      });
-      v.a.addEventListener('ended', () => { if (v === cur) playNext(); });
-      v.a.addEventListener('error', () => {
-        if (v !== cur) return;
-        tracks = tracks.filter(x => x !== t);
-        cur = null; shuffle();
-        playNext();
-        changed();
-      });
-      const p = v.a.play();
-      if (p) p.catch(() => {});
-      ramp(v, level(), FADE);
-      if (old) retire(old);
-      changed();
-    }
-    let onChange = () => {};
-    function changed() { onChange(); }
-    async function load() {
-      const list = ARQUIVOS.slice();
-      urls.forEach(u => URL.revokeObjectURL(u));
-      urls = [];
-      for (const m of await MusicDB.all()) {
-        const u = URL.createObjectURL(m.blob);
-        urls.push(u);
-        list.push({ name: m.name, url: u, mine: true });
-      }
-      const wasPlaying = cur && !cur.a.paused;
-      tracks = list;
-      shuffle();
-      if (started && settings.music && tracks.length && !wasPlaying) playNext();
-      changed();
-    }
-    return {
-      load,
-      // A primeira música só pode começar depois de um toque do jogador (regra dos navegadores)
-      start() { if (started) return; started = true; Sfx.init(); if (!cur) playNext(); },
-      next() { Sfx.init(); started = true; playNext(); },
-      setVolume() { if (cur) ramp(cur, level(), 0.15); Trilha.volume(level()); },
-      fundo: v => Trilha.fundo(v), nota: () => Trilha.nota(),
-      silencio(liga) { const v = liga ? 0 : level(); if (cur) ramp(cur, v, liga ? 0.5 : 1.2); Trilha.volume(v); },   // uma cena do mapa pede silêncio, e devolve
-      toggle() {
-        if (!settings.music) { Trilha.desliga(); if (cur) { const v = cur; cur = null; retire(v); } changed(); return; }
-        started = true; Sfx.init(); playNext();
-      },
-      pause() { Trilha.pausa(); if (cur) cur.a.pause(); },
-      resume() { Trilha.segue(); if (cur && settings.music) { const p = cur.a.play(); if (p) p.catch(() => {}); } },
-      count: () => tracks.length,
-      mine: () => tracks.filter(t => t.mine).length,
-      now: () => cur ? cur.t.name : Trilha.ligada ? 'trilha do jogo' : '',
-      texto: () => settings.music && Music.now() ? 'Tocando: ' + Music.now() : tracks.length ? tracks.length + (tracks.length > 1 ? ' músicas suas' : ' música sua') : 'A trilha do jogo, ou as suas músicas.',
-      status: () => ({ tracks: tracks.map(t => t.name), now: cur ? cur.t.name : null, time: cur ? +cur.a.currentTime.toFixed(1) : 0, duration: cur ? +(cur.a.duration || 0).toFixed(1) : 0, paused: cur ? cur.a.paused : true }),
-      set onChange(f) { onChange = f; },
-    };
-  })();
+  // O estado "shop" também aparece entre fases. É o lugar no mapa que indica a loja real.
+  function cenaMusical(anterior) {
+    if ($('renascer')) return 'vitoria';
+    if (menu?.aberto || !S) return 'menu';
+    if (Aula.ativa || !S.mapa) return 'vale';
+    if (S.status === 'victory') return $('vicv') ? 'vitoria' : 'queda';
+    if (S.status === 'lost') return 'derrota';
+    if (emFesta || $('sumv') || (busy && S.status === 'shop' && !mapa.on)) return anterior;
+    if (!S.mapa.dentro) return 'mapa';
+    const id = Mapa.aqui(S), tela = Mapa.tipo(S, id).tela;
+    if (['loja', 'bau', 'forja'].includes(tela)) return 'loja';
+    if (tela !== 'fase') return 'mapa';
+    if (Mapa.lugar(S, id).tipo === 'chefe') return id === 'carregador' ? 'final' : 'chefe';
+    const regiao = Mapa.regiao(S).id;
+    return regiao === 'mina' ? 'minas' : regiao;
+  }
+  const Music = window.MusicaDoVale({
+    settings, sfx: Sfx, db: MusicDB, cena: cenaMusical,
+    fundo: () => !!$('sumv') || !!$('renascer') || !E.coach.hidden || (!E.modal.hidden && !!S),
+  });
+  // Um toque também pode ser numa partida reaberta ou num painel de opções.
+  for (const tipo of ['pointerdown', 'touchend', 'keydown'])
+    document.addEventListener(tipo, Music.start, { capture: true, passive: true });
+  window.addEventListener('pagehide', Music.pause);
+  window.addEventListener('pageshow', () => { if (!document.hidden) Music.resume(); });
   // Pausa a música quando o jogo sai da tela (economiza bateria no celular)
   document.addEventListener('touchstart', () => {}, { passive: true });   // iPhone: faz o :active (botão afundar) funcionar
   document.addEventListener('visibilitychange', () => { if (document.hidden) Music.pause(); else Music.resume(); });
-  window.gameDebug = { music: () => Music.status(), mapa: () => mapa.espia(), estado: () => S, menu: () => menu.espia() };
+  window.gameDebug = { trilha: () => Music.estado(), music: () => Music.status(), mapa: () => mapa.espia(), estado: () => S, menu: () => menu.espia() };
   Music.onChange = () => { const el = $('musicNow'); if (el) el.textContent = Music.texto(); };
   Music.load();
 
@@ -4886,7 +4748,7 @@ body.aula .sbar .acts button{position:relative}
     if (e.target.id === 'optMyMusic') {
       const files = [...(e.target.files || [])].filter(f => /^audio\//.test(f.type) || /\.(mp3|ogg|wav|m4a)$/i.test(f.name));
       if (!files.length) return;
-      MusicDB.add(files).then(() => Music.load()).then(() => { Music.next(); if (!E.modal.hidden && $('optMusic')) showOptions(); }).catch(() => {});
+      MusicDB.add(files).then(() => Music.load()).then(() => { Music.start(); if (!E.modal.hidden && $('optMusic')) showOptions(); }).catch(() => {});
       return;
     }
     if (e.target.id === 'optFloat') {
@@ -5805,12 +5667,12 @@ body.aula .sbar .acts button{position:relative}
   }
   const vaiProMenu = () => !Aula.ativa && !deTeste(S);
   menu = window.MenuTela($('menuv'), {
-    som: Sfx.play, vibra: vibe, faiscas: burst, num, reduz: () => reduce, flutua: () => settings.float !== false && !reduce, liga() { Sfx.init(); Music.fundo(menu.aberto); Music.start(); }, nota(v) { Sfx.play('meNota', { f: Music.nota(), v }); }, dados: dadosCol, grava: gravaCol,
+    som: Sfx.play, vibra: vibe, faiscas: burst, num, reduz: () => reduce, flutua: () => settings.float !== false && !reduce, liga() { Sfx.init(); Music.start(); }, nota(v) { Sfx.play('meNota', { f: 523.25, v }); }, dados: dadosCol, grava: gravaCol,
     cortina: (x, y, cor, troca, o) => mapa.cortina(x, y, cor, troca, o), adianta: ms => mapa.adianta(ms),
     // a aventura que o Continuar mostra: a que está na tela ou, se a tela não tem nenhuma, a que está guardada
     aventura() { if (S) return emAndamento(S) && !deTeste(S) ? S : null; return esperando(); },
-    mostra() { Music.fundo(false); if (!S) { const T = guardada(); if (T && !deTeste(T)) retoma(T); } showState(); dica(); },
-    outra() { Music.fundo(false); semAventura(); largou = true; showState(); }, aula() { Music.fundo(false); Aula.comeca('menu'); },
+    mostra() { if (!S) { const T = guardada(); if (T && !deTeste(T)) retoma(T); } showState(); dica(); },
+    outra() { semAventura(); largou = true; showState(); }, aula() { Aula.comeca('menu'); },
     recua() { if (busy || drag || mapa.trocando) return false; if (!E.modal.hidden && E.card.dataset.tela === 'opcoes') { showState(); return true; } if (broche.aberta) { if (largaBroches) largaBroches(); return true; } return false; },
     // No meio de uma conta ou de uma cena do mapa não dá pra sair. Sem aventura na tela, o mapa atrás do cartão é só paisagem
     pode() {
@@ -5818,7 +5680,7 @@ body.aula .sbar .acts button{position:relative}
       if (!S) return !busy && !mapa.trocando && !broche.aberta && !Lab.aberto && !document.querySelector('.mcortina'); if (Aula.ativa || busy || drag || saindo || mapa.trocando || Lab.aberto || caixa.aberta || broche.aberta || $('sumv') || document.querySelector('.mcortina')) return false; if (mapa.on) { const m = mapa.espia(); if (m.ocupado || m.tocando) return false; } return true;
     },
     // quem desistiu de começar outra volta a ter a sua: na tela, inteira, e não só guardada
-    recolhe() { Music.fundo(true); largou = false; Aula.larga(); hideTip(); closeCoach(); OfferReveal.stop(); if (S && emAndamento(S)) { guarda(); closeModal(); fechaPremios(); E.shopv.hidden = true; E.shopv.inert = false; E.shopv.classList.remove('baixa'); } else { semAventura(); const T = esperando(); if (T) retoma(T); } },
+    recolhe() { largou = false; Aula.larga(); hideTip(); closeCoach(); OfferReveal.stop(); if (S && emAndamento(S)) { guarda(); closeModal(); fechaPremios(); E.shopv.hidden = true; E.shopv.inert = false; E.shopv.classList.remove('baixa'); } else { semAventura(); const T = esperando(); if (T) retoma(T); } },
     praca(fechar) { return memorial.abre(Praca.vista(lePraca(dadosCol())), fechar); },
     quem(d) { const V = farol.obra.desenho(), luz = !!V.acesa && V.pronta; return { praca: Praca.vista(lePraca(d)), materiais: d.tem.materiais, minas: d.tem.regioes.includes('mina'), cidade: d.tem.regioes.includes('cidade'), carregador: d.venceu.includes('carregador'), torre: V.blocos.length ? V : null, luz, ponte: luz && !d.cenas.ponte }; },
     ajustes: {
@@ -5901,11 +5763,11 @@ body.aula .sbar .acts button{position:relative}
   if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data ? hot.data : {});
 }
 </script>
-<script src="lab/tela/dados.js?v=renascer1"></script>
-<script src="lab/tela/medidor.js?v=renascer1"></script>
-<script src="lab/tela/graficos.js?v=renascer1"></script>
-<script src="lab/tela/resultados.js?v=renascer1"></script>
-<script src="lab/tela/painel.js?v=renascer1"></script>
-<script src="lab/tela/cidade.js?v=renascer1"></script>
+<script src="lab/tela/dados.js?v=trilhas1"></script>
+<script src="lab/tela/medidor.js?v=trilhas1"></script>
+<script src="lab/tela/graficos.js?v=trilhas1"></script>
+<script src="lab/tela/resultados.js?v=trilhas1"></script>
+<script src="lab/tela/painel.js?v=trilhas1"></script>
+<script src="lab/tela/cidade.js?v=trilhas1"></script>
 </body>
 </html>

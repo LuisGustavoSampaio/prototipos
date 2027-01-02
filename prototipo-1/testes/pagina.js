@@ -3,7 +3,7 @@
 // Cada página nasce num espaço separado, como uma aba anônima nova: nenhum teste enxerga o que outro guardou, e nada do seu navegador é tocado.
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), { spawn } = require('child_process');
 const dorme = ms => new Promise(r => setTimeout(r, ms));
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mp3': 'audio/mpeg' };
 
 function acha() {
   const e = process.env, l = [e.NAVEGADOR, ...[e['ProgramFiles(x86)'], e.ProgramFiles, e.LOCALAPPDATA].filter(Boolean).flatMap(p => [path.join(p, 'Microsoft/Edge/Application/msedge.exe'), path.join(p, 'Google/Chrome/Application/chrome.exe')]),
@@ -16,7 +16,18 @@ async function abre(raiz) {
   const exe = acha(); if (!exe || typeof WebSocket === 'undefined') return null; raiz = path.resolve(raiz);
   const servidor = http.createServer((q, r) => {   // a pasta do jogo, e uma página vazia no mesmo endereço, pra preparar o que está guardado antes de ele abrir
     const u = decodeURIComponent(q.url.split('?')[0]), manda = (n, t, b) => { r.writeHead(n, { 'Content-Type': t, 'Cache-Control': 'no-store' }); r.end(b); }; if (u === '/vazia') return manda(200, TIPOS['.html'], '<!doctype html><meta charset="utf-8">vazia');
-    const f = path.join(raiz, u === '/' ? 'index.html' : u); if (!f.startsWith(raiz) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return manda(404, 'text/plain', 'nada aqui'); manda(200, TIPOS[path.extname(f)] || 'application/octet-stream', fs.readFileSync(f));
+    const f = path.join(raiz, u === '/' ? 'index.html' : u); if (!f.startsWith(raiz) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return manda(404, 'text/plain', 'nada aqui');
+    // O navegador só avança de volta ao ponto da música se o servidor permitir buscar por trecho.
+    if (path.extname(f) === '.mp3') {
+      const total = fs.statSync(f).size, parte = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range || '');
+      const inicio = parte ? +parte[1] : 0, fim = parte?.[2] ? Math.min(total - 1, +parte[2]) : total - 1;
+      if (inicio > fim) { r.writeHead(416, { 'Content-Range': 'bytes */' + total }); return r.end(); }
+      const headers = { 'Content-Type': TIPOS['.mp3'], 'Accept-Ranges': 'bytes', 'Content-Length': fim - inicio + 1 };
+      if (parte) headers['Content-Range'] = 'bytes ' + inicio + '-' + fim + '/' + total;
+      r.writeHead(parte ? 206 : 200, headers);
+      return fs.createReadStream(f, { start: inicio, end: fim }).pipe(r);
+    }
+    manda(200, TIPOS[path.extname(f)] || 'application/octet-stream', fs.readFileSync(f));
   }); await new Promise(ok => servidor.listen(0, '127.0.0.1', ok)); const casa = 'http://127.0.0.1:' + servidor.address().port;
   const perfil = fs.mkdtempSync(path.join(os.tmpdir(), 'farol-teste-')), p = spawn(exe, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + perfil, '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-sync', '--mute-audio', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
   const aviso = path.join(perfil, 'DevToolsActivePort'); for (let i = 0; !fs.existsSync(aviso); i++) { if (i > 150) throw new Error('o navegador não abriu'); await dorme(100); } await dorme(60);

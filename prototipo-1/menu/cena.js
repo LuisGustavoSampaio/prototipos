@@ -41,7 +41,7 @@
   //   palco, tela: onde ela mora e o canvas dela   ui(): onde estão os botões, em pixels da tela a partir do canto do palco
   //   quem(): o que a pessoa já conquistou: { materiais, minas, cidade, carregador, praca, torre: o desenho do Farol ou null, luz: ele está aceso, ponte: falta a cena da ponte }
   //   reduz(): movimento reduzido   flutua(): as peças flutuam?   ensina(): mostrar a patinha   de(): por que jogada começar
-  //   som(nome, dados)   nota(força): a nota da música neste instante   vibra(ms)   encaixou(): a pessoa fez um encaixe   viuPonte()
+  //   som(nome, dados)   nota(força): toque da peça   vibra(ms)   encaixou(): a pessoa fez um encaixe   viuPonte()
   function fabrica(J) {
     const el = J.palco, tela = J.tela, g0 = tela.getContext('2d', { alpha: false }), P = { W: 195, H: 422, p: 2, t: 0, seguro: { topo: 0, pe: 0 }, ui: null };
     let W = 195, H = 422, G = {}, C = {}, Q = {}, D = dado(23), M = null, vivo = false, coberto = false, raf = 0, lento = 0, antes = 0, ativo = 0, mexeu = 0, custo = 0, quadros = 0, abrindo = '', entrou = 0, saindo = 0, onda = [-9999, 0], brilho = 0, auto = Infinity, autos = 0, roteiro = [], vez = 0, dedo = null, po = [], pulo = {}, seco = 0, fimCarinho = 0, filme = null, facho = 0;
