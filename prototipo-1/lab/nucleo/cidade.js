@@ -35,9 +35,9 @@
   // exp: 'cidade' (a região inteira), 'construcao' (uma fase com um prédio), 'chefe' ou 'comparacao' (a mesma fase com e sem construção)
   // op: { exp, chegada, predio, faixa, ombro, virada, vazio, fases, nome }. A meta e as peças de cada lugar se ajustam em fases, uma de cada vez
   const NOMES = { cidade: 'Cidade isolada', construcao: 'Construção', chefe: 'O Carregador', comparacao: 'Comparação' };
-  const lugarDe = (exp, predio) => exp === 'chefe' ? 'carregador' : predio === 'distrito' ? 'distrito' : predio === 'chamine' ? 'telhados' : 'torreE';
+  const lugarDe = (exp, predio) => exp === 'chefe' ? 'carregador' : ['aqueduto', 'distrito'].includes(predio) ? predio : predio === 'chamine' ? 'telhados' : 'torreE';
   function config(op) {
-    const exp = NOMES[op.exp] ? op.exp : 'cidade', predio = exp === 'cidade' ? '' : exp === 'chefe' ? op.predio || '' : Cid.existe(op.predio) ? op.predio : 'chamine', c = Regras.nova({ ...op, id: 'cid-' + exp, modo: exp === 'cidade' ? 'aventura' : 'fase', lugar: exp === 'cidade' ? 'telhados' : lugarDe(exp, predio), predio, caixa: 'sim', cidade: 'sim', faixa: op.faixa || 'B' });
+    const exp = NOMES[op.exp] ? op.exp : 'cidade', predio = exp === 'cidade' ? '' : exp === 'chefe' ? op.predio || '' : Regras.PREDIOS_CIDADE.includes(op.predio) ? op.predio : 'chamine', c = Regras.nova({ ...op, id: 'cid-' + exp, modo: exp === 'cidade' ? 'aventura' : 'fase', lugar: exp === 'cidade' ? 'telhados' : lugarDe(exp, predio), predio, caixa: 'sim', cidade: 'sim', faixa: op.faixa || 'B' });
     c.exp = exp; c.vem = chegadaDe(op.chegada).id; c.nome = op.nome || NOMES[exp] + (exp === 'construcao' || exp === 'comparacao' ? ' · ' + Cid.PREDIOS[predio].nome : '') + (c.vazio ? ' (vazio)' : ''); return c;
   }
   // Monta a partida de uma experiência. semente: a das peças (e das lojas, cores e lados da Cidade). A mesma semente dá as mesmas peças com ou sem

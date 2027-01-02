@@ -170,9 +170,10 @@
   // ==================== As construções em miniatura ====================
   // O tabuleiro com que a fase vai começar, bloco por bloco, nas cores de verdade. casas: 64 números, -1 = vazio. pid: de que peça é cada uma, pro contorno
   // torta: a Casa Torta pende pro lado, um pixel por andar
-  function maquete(x, y, casas, pid, s, apagada, torta) {   // x = meio, y = chão
+  function maquete(x, y, casas, pid, s, apagada, torta, cristal) {   // x = meio, y = chão
     const n = 8, L = n * s, X = R(x - L / 2), pende = k => torta ? 5 - (k >> 3) : 0, y0 = y - L; for (let k = 0; k < 64; k++) { if (casas[k] < 0) continue; const x0 = X + pende(k), a = x0 + (k & 7) * s, b = y0 + (k >> 3) * s; xy(a - 1, b - 1, s + 2, s + 2, LINHA); }
     for (let k = 0; k < 64; k++) { if (casas[k] < 0) continue; const x0 = X + pende(k), a = x0 + (k & 7) * s, b = y0 + (k >> 3) * s, c = apagada ? '#8a94a0' : CORES[casas[k]], junto = q => q >= 0 && q < 64 && pid[q] === pid[k], d = (k & 7) < 7 && junto(k + 1) ? s : s - 1, e = junto(k + 8) ? s : s - 1; xy(a, b, d, e, c); if (!junto(k - 8)) xy(a, b, d, 1, claro(c, .5)); if (!((k & 7) && junto(k - 1))) xy(a, b, 1, e, claro(c, .35)); if (!junto(k + 8)) xy(a, b + e - 1, d, 1, escuro(c, .3)); }
+    if (Number.isInteger(cristal)) joia(X + (cristal & 7) * s + 2, y0 + (cristal >> 3) * s + 2, 5, 5, apagada);
   }
   // A escada de peças que sobe da mina: um degrau por bloco da última jogada. feitos: quantos já chegaram
   const degrau = i => [R(sen(i * .9) * 5), 6 - i * 8];
@@ -286,7 +287,7 @@
       alto: 46, largo: 52, pe: [0, 6],
       desenha(x, y, n, t) {
         const m = n.maquete, morto = n.modo === 'perdido', feito = n.modo === 'feito', p = morto ? APAGADO : n.comigo ? OURO : feito ? MENTA : ['#4b2f4a', '#a8746b', '#f0b983', '#fff0c4']; if (!morto && !feito) halo(x, y - 18, n.foco ? 40 : 28, n.foco ? '#fff0ae8c' : '#fef7c54a'); base(x, y, p);
-        if (feito) return bandeira(x - 7, y - 3, t, n.bandeira); if (m) maquete(x, y - 3 - (morto ? 0 : R(sen(t * .0022 + x) * 1.2)), m.casas, m.pid, 5, morto, m.torta); else emblema(x, y, false, t, n.foco, morto);
+        if (feito) return bandeira(x - 7, y - 3, t, n.bandeira); if (m) maquete(x, y - 3 - (morto ? 0 : R(sen(t * .0022 + x) * 1.2)), m.casas, m.pid, 5, morto, m.torta, m.cristal); else emblema(x, y, false, t, n.foco, morto);
       },
       brilha(x, y, n, t, f) { if (n.modo !== 'vivo' || n.comigo || f < .05) return; halo(x, y - 16, 26 + sen(t / 500 + x) * 2, '#ffb36b7a'); if (n.maquete) { g.globalAlpha = .55 * Math.min(1, f * 1.6); maquete(x, y - 3, n.maquete.casas, n.maquete.pid, 5, false, n.maquete.torta); g.globalAlpha = 1; } },
     },

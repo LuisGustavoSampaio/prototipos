@@ -6,11 +6,14 @@
   const node = typeof module !== 'undefined' && module.exports;
   const C = node ? require('../core.js') : root.Core;
   const Caixa = node ? require('../caixa/caixa.js') : root.Caixa;   // só age quando a aventura tem S.caixa
-  const { TIPOS, REGIOES, ANTERIORES } = node ? require('./regioes.js') : root.Regioes, Cid = C.Cid;
+  const { TIPOS, REGIOES, TREZE, ANTERIORES } = node ? require('./regioes.js') : root.Regioes, Cid = C.Cid;
 
-  const VERSAO = 3;
+  const VERSAO = 4;
   // Uma partida antiga continua na trilha em que começou, inclusive ao mudar de região.
-  const regioes = S => S && S.mapa && S.mapa.v === 2 ? ANTERIORES : REGIOES;
+  const regioes = S => {
+    const versao = S && S.mapa && S.mapa.v;
+    return versao === 2 ? ANTERIORES : versao === 3 ? TREZE : REGIOES;
+  };
   // A aventura acaba no chefe da última região: é o "último nível" pro núcleo. Os chefes das outras pagam o prêmio e abrem o portão
   // (a Cidade fica de fora desta conta: ela só serve pro sorteio dos chefes, e sortear um a mais mudaria a aventura original)
   C.CONFIG.levels = 1 + Math.max(...REGIOES.filter(r => !r.pede).flatMap(r => Object.values(r.nos).map(n => n.nivel || 0)));
@@ -73,7 +76,7 @@
   function montaFase(S, id) {
     const N = lugar(S, id);
     S.status = 'shop'; S.level = N.nivel; S.phase = N.fase - 1;   // o núcleo monta a próxima fase a partir da loja
-    if (S.mapa.v === VERSAO) S.encontro = id;
+    if (S.mapa.v >= 3) S.encontro = id;
     if (N.chefe) S.bosses[N.nivel] = N.chefe;   // o chefe deste lugar, no lugar do sorteado
     C.nextPhase(S);
     if (N.pecas) S.piecesTotal = S.left = N.pecas;
@@ -262,7 +265,7 @@
   // Partida guardada: só serve se o caminho dela ainda existe no mapa de hoje
   function serve(S) {
     const m = S && S.mapa, todas = regioes(S), certa = (r, x) => !!todas[r] && Array.isArray(x.trilha) && x.trilha[0] === 'inicio' && !!x.fez && !!x.pontes && !!x.premios && x.trilha.every((id, i) => todas[r].nos[id] && (!i || todas[r].nos[x.trilha[i - 1]].vai.includes(id)));
-    return !!m && (m.v === VERSAO || m.v === 2) && Array.isArray(m.antes) && m.antes.length > 0 === m.r > 0 && certa(m.r, m) && m.antes.every(a => certa(a.r, a));   // sem exigir que as regiões venham em fila: um dia uma pode ficar ao lado da outra
+    return !!m && (m.v === VERSAO || m.v === 3 || m.v === 2) && Array.isArray(m.antes) && m.antes.length > 0 === m.r > 0 && certa(m.r, m) && m.antes.every(a => certa(a.r, a));   // sem exigir que as regiões venham em fila: um dia uma pode ficar ao lado da outra
   }
   // A aventura inteira, região por região: [{ r, trilha, fez, premios }]
   const jornada = S => S.mapa ? [...S.mapa.antes, S.mapa] : [];

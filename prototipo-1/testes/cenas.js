@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   const node = typeof module !== 'undefined' && module.exports, M = node ? require('../mapa/mapa.js') : root.Mapa, C = M.nucleo, K = node ? require('../caixa/caixa.js') : root.Caixa, Mat = C.Mat;
-  const CAMINHO = { primeira: ['inicio'], normal: ['inicio', 'primeira', 'loja1'], normal2: ['inicio', 'primeira', 'loja1', 'normal', 'loja2'], chefe: ['inicio', 'primeira', 'loja1', 'normal', 'loja2', 'normal2', 'loja3', 'quarta', 'loja4'], galeria: ['inicio'], guardiao: ['inicio', 'galeria', 'forja', 'camara', 'loja5', 'salao'] }, NA_MINA = { galeria: 1, guardiao: 1 }, LINHA = [[0, 1, 2, 3, 0, 1, 2, 3]];
+  const CAMINHO = { primeira: ['inicio'], normal: ['inicio', 'primeira', 'loja1'], normal2: ['inicio', 'primeira', 'loja1', 'normal', 'loja2'], chefe: ['inicio', 'primeira', 'loja1', 'normal', 'loja2', 'normal2', 'loja3', 'quarta', 'loja4'], galeria: ['inicio'], guardiao: ['inicio', 'galeria', 'forja', 'camara', 'quartzo', 'loja5', 'salao'] }, NA_MINA = { galeria: 1, guardiao: 1 }, LINHA = [[0, 1, 2, 3, 0, 1, 2, 3]];
 
   // Peças especiais já na Caixa, sorteadas com a semente da aventura. quantas: { areia: 2 }
   function poe(S, quantas = {}) { const K1 = S.caixa, D = C.aParte({ seed: S.seed, level: 60, phase: 7 }, 6); for (const m of K.ORDEM) for (let q = quantas[m] || 0; q > 0; q--) { const l = K.livres(K1, m); if (!l.length) break; const k = l[Math.floor(C.rand(D) * l.length)]; K1.pecas[k] = { s: K1.pecas[k].s, m, onde: 'teste' }; } return S; }

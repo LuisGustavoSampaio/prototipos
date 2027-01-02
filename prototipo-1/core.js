@@ -5,7 +5,7 @@
 
   // ---------- Números do jogo (mexa aqui pra balancear) ----------
   const CONFIG = {
-    levels: 4,                                  // quatro conjuntos de regras. O mapa escolhe as 13 fases da aventura
+    levels: 4,                                  // quatro conjuntos de regras. O mapa escolhe as 15 fases da aventura
     phaseNames: ['Fase pequena', 'Fase grande', 'Chefe'],
     pieces: [18, 21, 18],                       // peças por fase
     targets: [                                  // meta de pontos [pequena, grande, chefe] por nível, no Normal
@@ -439,7 +439,7 @@
     let h = S.seed >>> 0;
     // Os desafios usam o modelo de uma fase existente, mas têm sequências próprias.
     // O número dos demais encontros permanece idêntico, inclusive nos mapas antigos.
-    const fase = S.encontro === 'salao' || S.encontro === 'distrito' ? 4 : S.phase + 1;
+    const fase = premioFixo(S) ? 5 : desafioDaFase(S) ? 4 : S.phase + 1;
     for (const x of [S.level + 1, fase, qual]) { h = Math.imul(h ^ Math.imul(x, 0x9E3779B1), 0x85EBCA77); h ^= h >>> 15; }
     S.rng = h >>> 0;
   }
@@ -928,7 +928,11 @@
   function bonusDaFase(S) {
     return S.encontro === 'salao' ? S.quebrados >= 2 : S.encontro === 'distrito' && S.aliviou > 0;
   }
+  // Entre a escolha de rota e a última loja, só o prêmio da fase. Uma entrada
+  // extra de juros e sobras daria uma vantagem crescente a quem já tem mais.
+  function premioFixo(S) { return S.encontro === 'quartzo' || S.encontro === 'aqueduto'; }
   function reward(S) {
+    if (premioFixo(S)) return { base: 2, leftover: 0, interest: 0, total: 2, fixo: true };
     if (desafioDaFase(S)) return { base: 0, leftover: 0, interest: 0, total: 0, desafio: S.encontro, bonus: bonusDaFase(S) ? 1 : 0 };
     const base = CONFIG.rewards[S.phase];
     const leftover = Math.min(CONFIG.leftoverCap, remaining(S));

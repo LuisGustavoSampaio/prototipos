@@ -159,44 +159,70 @@
   // os dois lados da bifurcação dividem a mesma lista de propósito: é assim que mapa.js sabe que eles não podem repetir a construção
   { const lista = ['gemeas', 'jardins', 'instavel', 'campanario'], nos = ANTERIORES[2].nos; nos.torreE.predio = nos.torreD.predio = lista; }
 
-  // A nova parada fica entre o último balcão e o chefe. Mantemos o alto da região no lugar e
-  // deslocamos juntos a parte de baixo, suas curvas, o enquadramento da câmera e a névoa.
-  function amplia(reg, loja, chefe, id, encontro, ida, volta, metas = {}) {
-    const extra = 136, nos = {}, caminhos = {}, abaixo = novos => novos.map(v => v + extra);
-    let move = true;
+  // Insere uma fase entre uma ou mais entradas e a próxima parada. O alto do mapa
+  // fica no lugar. O trecho inferior sobe de tamanho com as curvas, a câmera e a névoa.
+  function amplia(reg, destino, id, encontro, entradas, volta, metas = {}) {
+    const salto = 136, nos = {}, caminhos = {}, abaixo = valores => valores.map(v => v + salto);
+    const movidos = new Set();
     for (const [chave, original] of Object.entries(reg.nos)) {
-      if (chave === chefe) { nos[id] = { ...encontro, vai: [chefe] }; move = false; }
+      if (chave === destino) nos[id] = { ...encontro, vai: [destino] };
       const n = nos[chave] = { ...original };
-      if (move) {
-        n.y += extra; n.quadro = abaixo(n.quadro); n.ve = abaixo(n.ve);
+      if (!nos[id]) {
+        movidos.add(chave);
+        n.y += salto; n.quadro = abaixo(n.quadro); n.ve = abaixo(n.ve);
         if (n.depois) n.depois = abaixo(n.depois);
+      }
+      if (entradas[chave]) {
+        n.vai = n.vai.map(x => x === destino ? id : x);
+        // A maquete reserva mais espaço no painel. Enquadra as duas pontas da passagem no celular.
+        if (encontro.enquadra) n.depois = encontro.enquadra;
       }
       if (metas[chave]) n.faixas = { ...n.faixas, B: metas[chave] };
     }
-    nos[loja].vai = [id];
     for (const [k, curva] of Object.entries(reg.caminhos)) {
-      if (k === loja + '>' + chefe) {
-        caminhos[loja + '>' + id] = ida;
-        caminhos[id + '>' + chefe] = volta;
-      } else caminhos[k] = k.startsWith(chefe + '>') ? curva : curva.map(([x, y]) => [x, y + extra]);
+      const [de, para] = k.split('>');
+      if (entradas[de] && para === destino) caminhos[de + '>' + id] = entradas[de];
+      else caminhos[k] = movidos.has(de) ? curva.map(([x, y]) => [x, y + salto]) : curva;
     }
-    return { ...reg, extra, nos, caminhos };
+    caminhos[id + '>' + destino] = volta;
+    return { ...reg, extra: (reg.extra || 0) + salto, nos, caminhos };
   }
-  const REGIOES = [
+
+  // As versões 2 e 3 continuam inteiras para quem já começou uma aventura.
+  const TREZE = [
     ANTERIORES[0],
-    amplia(ANTERIORES[1], 'loja5', 'guardiao', 'salao', {
+    amplia(ANTERIORES[1], 'guardiao', 'salao', {
       tipo: 'fase', nome: 'Salão dos Cristais', curto: 'Salão', perigo: 3, nivel: 2, fase: 1, pecas: 18, alvo: 11000, cristais: 2, premio: 0,
       aviso: 'Quebre os 2 cristais para ganhar +1 peça contra o Guardião. A marca clara indica o próximo.',
       x: 134, y: 262, quadro: [44, 288], ve: [190, 60],
-    }, [[82, 398], [34, 354], [88, 310], [134, 262]], [[134, 262], [183, 212], [142, 164], [112, 124]]),
-    amplia(ANTERIORES[2], 'loja6', 'carregador', 'distrito', {
+    }, { loja5: [[82, 398], [34, 354], [88, 310], [134, 262]] }, [[134, 262], [183, 212], [142, 164], [112, 124]]),
+    amplia(ANTERIORES[2], 'carregador', 'distrito', {
       tipo: 'predio', nome: 'Distrito Suspenso', curto: 'Distrito', perigo: 3, nivel: 3, fase: 1, pecas: 18, faixas: { A: 11000, B: 31000, C: 40000 },
       predio: 'distrito', ombro: 3, premio: 0, x: 78, y: 300, quadro: [60, 324], ve: [214, 60],
-    }, [[112, 436], [165, 396], [118, 353], [78, 300]], [[78, 300], [32, 258], [71, 199], [111, 156]],
+    }, { loja6: [[112, 436], [165, 396], [118, 353], [78, 300]] }, [[78, 300], [32, 258], [71, 199], [111, 156]],
     { telhados: 17500, torreE: 26000, torreD: 26000, carregador: 42000 }),
   ];
 
-  const Regioes = { TIPOS, REGIOES, ANTERIORES };
+  const REGIOES = [
+    TREZE[0],
+    amplia(TREZE[1], 'loja5', 'quartzo', {
+      tipo: 'predio', nome: 'Veio de Quartzo', curto: 'Quartzo', perigo: 3, nivel: 2, fase: 1, pecas: 18, alvo: 9800,
+      predio: 'quartzo', cristais: 1, premio: 2, enquadra: [482, 688], aviso: 'Linha ou coluna no cristal vale +50%.',
+      x: 144, y: 526, quadro: [340, 550], ve: [326, 196],
+    }, { camara: [[122, 662], [78, 626], [96, 566], [144, 526]] },
+    [[144, 526], [180, 486], [132, 436], [82, 398]]),
+    amplia(TREZE[2], 'loja6', 'aqueduto', {
+      tipo: 'predio', nome: 'Aqueduto', curto: 'Aqueduto', perigo: 3, nivel: 3, fase: 1, pecas: 18,
+      faixas: { A: 9800, B: 28500, C: 37000 }, predio: 'aqueduto', premio: 2,
+      enquadra: [511, 706], aviso: 'Preencha os dois arcos para fazer uma dupla.',
+      x: 112, y: 546, quadro: [368, 576], ve: [350, 196],
+    }, {
+      forja2: [[54, 682], [40, 623], [69, 591], [112, 546]],
+      bau2: [[170, 682], [184, 623], [155, 591], [112, 546]],
+    }, [[112, 546], [171, 516], [162, 466], [112, 436]]),
+  ];
+
+  const Regioes = { TIPOS, REGIOES, TREZE, ANTERIORES };
   if (typeof module !== 'undefined' && module.exports) module.exports = Regioes;
   else root.Regioes = Regioes;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

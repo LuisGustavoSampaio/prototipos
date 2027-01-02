@@ -5,7 +5,7 @@
   const L = root.Lab, { Regras, Dados, Medidor, Experiencias: X } = L, J = root.Jogo, { h, n0, n1, seg } = L.Graficos, C = root.Mapa.nucleo, Cid = root.Cidade, A = root.CidadeArte;
   // as escolhas da aba, guardadas entre uma visita e outra
   const E = Object.assign({ chegada: 'equilibrada', faixa: 'B', ombro: '', virada: '', predio: 'chamine', semente: '', metas: {}, fragil: 'D', torta: 'sim', alivio: 'peso' }, Dados.le('cidade', {})), lembra = () => Dados.poe('cidade', E);
-  const FAIXAS = { A: ['A · Referência', 'As mesmas metas das Minas. Uma construção quase resolve a fase.'], B: ['B · Intermediária', 'Perto de três vezes as das Minas. É por onde eu começaria.'], C: ['C · Desafiadora', 'Perto de quatro vezes. Pede cascata, combo e a Caixa trabalhando.'] };
+  const FAIXAS = { A: ['A · Referência', 'Metas mais baixas para testar construções.'], B: ['B · Intermediária', 'Metas da aventura no Normal.'], C: ['C · Desafiadora', 'Metas maiores para testar cascatas, combos e peças especiais.'] };
   // As três regras que chegaram com a Cidade. Cada uma liga e desliga sozinha; versão 1 é tudo como antes, versão 2 é tudo novo
   const V1 = { fragil: '', torta: '', alivio: '' }, V2 = { fragil: 'D', torta: 'sim', alivio: 'peso' }, igualA = V => Object.keys(V).every(k => E[k] === V[k]), regras = () => ({ fragil: E.fragil, torta: E.torta, alivio: E.alivio });
   const NOVAS = [
@@ -13,8 +13,9 @@
     ['torta', 'Casa Torta', { '': ['Pra todos', 'Aparece pra qualquer um, em metade das aventuras.'], sim: ['Com Fragilidade', 'Só aparece pra quem tem a relíquia, em 3 de cada 4 aventuras, sempre com outra construção do lado.'] }],
     ['alivio', 'Troca que fecha linha', { '': ['Original', 'Só os pontos da linha.'], so: ['Reação', 'Ele sente o alívio, e a meta continua a mesma.'], peso: ['Meta diminui', 'Ele sente o alívio, e cada linha tira ' + Math.round(C.ALIVIO.linha * 100) + '% da meta, até a metade.'] }],
   ];
-  // Sem relíquia nenhuma as metas de verdade são impossíveis: estas são as que um robô atento alcança em metade das vezes, só com construção e combo
-  const SEM = { telhados: 1900, torreE: 2400, torreD: 2400, distrito: 2600, carregador: 2300 };
+  // Metas de referência para jogar sem relíquias, só com construção e combo.
+  const SEM = { telhados: 1900, torreE: 2400, torreD: 2400, aqueduto: 2400, distrito: 2600, carregador: 2300 };
+  const ETAPAS = ['telhados', 'torreE', 'aqueduto', 'distrito', 'carregador'];
   const maquete = (id, u = 2, virada) => { const P = A.daPlanta(virada ? Cid.vira(Cid.PREDIOS[id].planta) : Cid.PREDIOS[id].planta), s = h('span', { class: 'planta' }); s.innerHTML = A.mini(P.casas, P.pid, u, { torta: id === 'instavel' }); return s; };
 
   // ==================== O que a pessoa faz por conta própria ====================
@@ -61,11 +62,12 @@
     const R = X.chegadaDe(E.chegada), T = R.id === 'robo' ? null : X.chega(R.id), esp = T ? T.caixa.pecas.filter(p => p.m).length : 0;
     d.append(h('h2', {}, 'Direto na Cidade'), h('p', { class: 'sub' }, 'Com o que você chega. Menos a primeira, são aventuras de verdade: um robô venceu o Vale e as Minas e parou na porta.'), h('div', { class: 'fichas chegadas' }, X.CHEGADAS.map(c => h('button', { 'aria-pressed': String(c.id === R.id), onclick: () => muda('chegada', c.id) }, c.nome))),
       h('p', { class: 'detalhe' }, R.sub + (T && T.relics.length ? ' ' + T.relics.map(r => C.RELICS[r.id].name).join(', ') + '. ' + esp + ' especiais, ' + T.coins + ' moedas' + (T.items.length ? ', ' + T.items.map(i => C.ITEMS[i].name).join(' e ') : '') + '.' : R.id === 'nada' ? ' As metas descem pra caber sem combinação.' : '')));
-    d.append(h('div', { class: 'campo' }, h('span', {}, 'Metas'), escolha(Object.entries(FAIXAS).map(([k, v]) => [k, v[0]]), E.faixa, v => muda('faixa', v), 'Metas')), h('p', { class: 'sub' }, FAIXAS[E.faixa][1] + ' ' + ['telhados', 'torreE', 'carregador'].map(l => n0(valor(l).meta)).join(', ') + ' pontos.'));
+    const metas = Regras.valores(config('cidade'));
+    d.append(h('div', { class: 'campo' }, h('span', {}, 'Metas'), escolha(Object.entries(FAIXAS).map(([k, v]) => [k, v[0]]), E.faixa, v => muda('faixa', v), 'Metas')), h('p', { class: 'sub' }, FAIXAS[E.faixa][1] + ' ' + ETAPAS.map(l => n0(metas[l].meta)).join(', ') + ' pontos.'));
 
     // ---------- os quatro jeitos de entrar ----------
-    d.append(h('div', { class: 'modos' }, h('article', { class: 'modo grande' }, h('h3', {}, 'Cidade isolada'), h('p', {}, 'A região inteira: Os Telhados, uma construção à escolha, a loja e o Carregador.'), h('button', { class: 'forte', onclick: () => joga(config('cidade')) }, 'Subir'))));
-    d.append(h('h3', {}, 'Construções'), h('p', { class: 'sub' }, 'Escolha uma. Jogar abre a fase dela direto. Comparar joga as mesmas peças duas vezes: com ela e com o tabuleiro vazio.'), h('div', { class: 'plantas' }, Cid.ORDEM().map(id => h('button', { class: 'pl', 'aria-pressed': String(E.predio === id), onclick: () => muda('predio', id) }, maquete(id, 2, E.virada === 'sim'), h('b', {}, Cid.PREDIOS[id].nome)))), h('p', { class: 'detalhe' }, Cid.PREDIOS[E.predio].ideia),
+    d.append(h('div', { class: 'modos' }, h('article', { class: 'modo grande' }, h('h3', {}, 'Cidade isolada'), h('p', {}, 'Passe pelos Telhados, escolha uma construção e cruze o Aqueduto. Depois da loja, encare o Distrito Suspenso e o Carregador.'), h('button', { class: 'forte', onclick: () => joga(config('cidade')) }, 'Subir'))));
+    d.append(h('h3', {}, 'Construções'), h('p', { class: 'sub' }, 'Escolha uma. Jogar abre a fase dela direto. Comparar joga as mesmas peças duas vezes: com ela e com o tabuleiro vazio.'), h('div', { class: 'plantas' }, Regras.PREDIOS_CIDADE.map(id => h('button', { class: 'pl', 'aria-pressed': String(E.predio === id), onclick: () => muda('predio', id) }, maquete(id, 2, E.virada === 'sim'), h('b', {}, Cid.PREDIOS[id].nome)))), h('p', { class: 'detalhe' }, Cid.PREDIOS[E.predio].ideia),
       h('div', { class: 'acoes dupla' }, h('button', { class: 'forte', onclick: () => joga(config('construcao')) }, 'Jogar'), h('button', { onclick: () => compara(E.predio) }, 'Comparar com e sem')));
     d.append(h('h3', {}, 'O Carregador'), h('div', { class: 'campo' }, h('span', {}, 'De quanto em quanto ele troca de ombro'), escolha([['1', '1 mão'], ['', '2 mãos'], ['3', '3 mãos'], ['4', '4 mãos'], ['0', 'Nunca']], E.ombro, v => muda('ombro', v), 'Troca de ombro')), h('div', { class: 'acoes' }, h('button', { class: 'forte', onclick: () => joga(config('chefe', { predio: '' })) }, 'Enfrentar')));
 
@@ -73,16 +75,14 @@
     d.append(h('details', { class: 'mais', open: !!E.aberto, ontoggle: e => { E.aberto = e.currentTarget.open; lembra(); } }, h('summary', {}, 'Ajustes e cenas prontas'),
       h('label', { class: 'campo semente' }, h('span', {}, 'Semente das peças'), h('input', { inputmode: 'numeric', value: E.semente, placeholder: 'nova a cada partida', oninput: e => { E.semente = e.target.value; lembra(); } })), h('p', { class: 'sub' }, 'O mesmo número dá as mesmas peças, com ou sem construção e em qualquer meta.'),
       h('div', { class: 'campo' }, h('span', {}, 'Lado do desenho'), escolha([['', 'Sorteado'], ['nao', 'Como desenhado'], ['sim', 'De trás pra frente']], E.virada, v => muda('virada', v), 'Lado do desenho')),
-      ...['telhados', 'torreE', 'distrito', 'carregador'].map(l => ajuste(l, refaz)),
+      ...ETAPAS.map(l => ajuste(l, refaz)),
       h('h3', {}, 'Cenas prontas'), h('p', { class: 'sub' }, 'Um instante só, já montado. Não entram nos resultados.'), h('div', { class: 'acoes dupla' }, CENAS.map(c => h('button', { onclick: () => cena(c) }, c.nome)))));
     d.append(resumo()); return d;
   }
-  // a meta e as peças de um lugar, já com a faixa e os ajustes
-  const valor = l => { const c = config('cidade'); return Regras.valores(c)[l]; };
   function ajuste(l, refaz) {
     const base = Regras.valores({ ...config('cidade'), fases: E.chegada === 'nada' ? { [l]: { meta: SEM[l] } } : {} })[l], m = E.metas[l] || {}, poe = (k, v) => { const f = { ...(E.metas[l] || {}) }; if (v == null || v === base[k]) delete f[k]; else f[k] = v; E.metas = { ...E.metas, [l]: f }; if (l === 'torreE') E.metas.torreD = { ...f }; lembra(); refaz(); };
     const num = (k, nome, passo, min, max) => { const v = m[k] == null ? base[k] : m[k]; return h('div', { class: 'numero' + (m[k] != null ? ' mudou' : '') }, h('span', {}, nome), h('div', {}, h('button', { 'aria-label': 'Menos ' + nome, onclick: () => poe(k, Math.max(min, v - passo)) }, '−'), h('input', { inputmode: 'numeric', value: v, 'aria-label': nome, onchange: e => poe(k, Math.max(min, Math.min(max, +e.target.value.replace(/\D/g, '') || base[k]))) }), h('button', { 'aria-label': 'Mais ' + nome, onclick: () => poe(k, Math.min(max, v + passo)) }, '+')), h('small', {}, m[k] != null ? h('button', { onclick: () => poe(k, null) }, 'voltar pra ' + n0(base[k])) : 'da faixa')); };
-    return h('fieldset', {}, h('legend', {}, { telhados: 'Os Telhados', torreE: 'Construção à escolha', distrito: 'Distrito Suspenso', carregador: 'O Carregador' }[l]), h('div', { class: 'campos' }, num('meta', 'Meta', l === 'telhados' ? 500 : 1000, 100, 99990), num('pecas', 'Peças', 1, 6, 36)));
+    return h('fieldset', {}, h('legend', {}, { telhados: 'Os Telhados', torreE: 'Construção à escolha', aqueduto: 'Aqueduto', distrito: 'Distrito Suspenso', carregador: 'O Carregador' }[l]), h('div', { class: 'campos' }, num('meta', 'Meta', l === 'telhados' ? 500 : 1000, 100, 99990), num('pecas', 'Peças', 1, 6, 36)));
   }
 
   // ==================== Cenas prontas ====================
@@ -109,7 +109,7 @@
     S.lab = Medidor.ficha({ ...cfg, nome: 'Cena: ' + c.nome }, 4242, {}); S.lab.atalho = true; J.liga(); if (J.joga(S)) L.fecha();
   }
   // o Guardião a uma linha de cair, numa aventura que segue até a Cidade
-  function escada() { const R = X.chegadaDe('equilibrada'), cfg = Regras.nova({ id: 'cena', nome: 'Cena: a escada', modo: 'aventura', caixa: 'sim', cidade: 'sim', faixa: 'B' }); J.guarda(); Medidor.larga(J.estado()); Regras.aplica(cfg); const S = X.chega(R.id); const a = S.mapa.antes.pop(); Object.assign(S.mapa, { r: 1, trilha: a.trilha.slice(0, -2), fez: a.fez, pontes: {}, premios: a.premios, dentro: false }); delete S.mapa.fez.guardiao; S.faixa = 'B'; S.status = 'shop'; root.Mapa.entra(S, 'guardiao'); S.board.fill(-1); S.pid.fill(0); for (let k = 1; k < 8; k++) { S.board[56 + k] = k % 4; S.pid[56 + k] = 900 + k; } S.hand = mao('m1', 'o2', null); S.score = S.target - 10; S.lab = Medidor.ficha(cfg, S.seed, {}); S.lab.atalho = true; J.liga(); if (J.joga(S)) L.fecha(); }
+  function escada() { const R = X.chegadaDe('equilibrada'), cfg = Regras.nova({ id: 'cena', nome: 'Cena: a escada', modo: 'aventura', caixa: 'sim', cidade: 'sim', faixa: 'B' }); J.guarda(); Medidor.larga(J.estado()); Regras.aplica(cfg); const S = X.chega(R.id); const a = S.mapa.antes.pop(); Object.assign(S.mapa, { r: 1, trilha: Regras.LUGARES.guardiao.caminho.slice(), fez: a.fez, pontes: {}, premios: a.premios, dentro: false }); for (const id of S.mapa.trilha.slice(1)) S.mapa.fez[id] = 1; delete S.mapa.fez.guardiao; S.faixa = 'B'; S.status = 'shop'; root.Mapa.entra(S, 'guardiao'); S.board.fill(-1); S.pid.fill(0); for (let k = 1; k < 8; k++) { S.board[56 + k] = k % 4; S.pid[56 + k] = 900 + k; } S.hand = mao('m1', 'o2', null); S.score = S.target - 10; S.lab = Medidor.ficha(cfg, S.seed, {}); S.lab.atalho = true; J.liga(); if (J.joga(S)) L.fecha(); }
 
   // ==================== O fim de uma experiência ====================
   // Perguntas de um toque. Só aparecem as que fazem sentido pro que foi jogado, e nenhuma é obrigatória. A resposta é guardada na hora

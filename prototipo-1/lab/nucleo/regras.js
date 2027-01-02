@@ -20,14 +20,16 @@
     // Região 2. Sozinhas, elas começam sem build: pra testar de verdade, use uma chegada de quem venceu o Vale
     galeria: { nome: 'Galeria', caminho: ['inicio'] },
     camara: { nome: 'Câmara', caminho: ['inicio', 'galeria', 'forja'] },
-    salao: { nome: 'Salão dos Cristais', caminho: ['inicio', 'galeria', 'forja', 'camara', 'loja5'] },
-    guardiao: { nome: 'Guardião', caminho: ['inicio', 'galeria', 'forja', 'camara', 'loja5', 'salao'] },
+    quartzo: { nome: 'Veio de Quartzo', caminho: ['inicio', 'galeria', 'forja', 'camara'] },
+    salao: { nome: 'Salão dos Cristais', caminho: ['inicio', 'galeria', 'forja', 'camara', 'quartzo', 'loja5'] },
+    guardiao: { nome: 'Guardião', caminho: ['inicio', 'galeria', 'forja', 'camara', 'quartzo', 'loja5', 'salao'] },
     // Região 3. As duas torres são a mesma fase, em lados diferentes da bifurcação
     telhados: { nome: 'Os Telhados', caminho: ['inicio'] },
     torreE: { nome: 'Construção da esquerda', caminho: ['inicio', 'telhados'] },
     torreD: { nome: 'Construção da direita', caminho: ['inicio', 'telhados'] },
-    distrito: { nome: 'Distrito Suspenso', caminho: ['inicio', 'telhados', 'torreE', 'forja2', 'loja6'] },
-    carregador: { nome: 'O Carregador', caminho: ['inicio', 'telhados', 'torreE', 'forja2', 'loja6', 'distrito'] },
+    aqueduto: { nome: 'Aqueduto', caminho: ['inicio', 'telhados', 'torreE', 'forja2'] },
+    distrito: { nome: 'Distrito Suspenso', caminho: ['inicio', 'telhados', 'torreE', 'forja2', 'aqueduto', 'loja6'] },
+    carregador: { nome: 'O Carregador', caminho: ['inicio', 'telhados', 'torreE', 'forja2', 'aqueduto', 'loja6', 'distrito'] },
   };
 
   // ==================== Parâmetros ====================
@@ -38,6 +40,8 @@
   //   poe(S, valor): como o valor entra na partida (só pra onde: 'partida'). naFase(S, valor): depois que a fase isolada foi montada
   const PRECO = M.REGIOES[0].nos.ponte.custo, DA_CIDADE = Object.keys(M.REGIOES[2].nos).filter(l => 'predio' in M.REGIOES[2].nos[l]);   // os lugares que têm construção
   const nomes = (o, k = 'name') => Object.fromEntries(Object.entries(o).map(([id, v]) => [id, v[k]]));
+  // O quartzo usa a mesma representação das construções, mas pertence às Minas.
+  const PREDIOS_CIDADE = Object.keys(C.Cid.PREDIOS).filter(id => id !== 'quartzo');
   const PARAMS = [
     { id: 'meta', onde: 'lugar', grupo: 'Fase', rotulo: 'Meta de pontos', tipo: 'numero', min: 10, max: 99990, passo: 10 },
     { id: 'pecas', onde: 'lugar', grupo: 'Fase', rotulo: 'Peças', tipo: 'numero', min: 3, max: 36, passo: 1 },
@@ -55,8 +59,8 @@
     { id: 'caixa', onde: 'partida', grupo: 'Partida', rotulo: 'Caixa de Peças', tipo: 'escolha', opcoes: { '': 'Sem a Caixa', sim: 'Com a Caixa, como no jogo' }, original: '', poe: (S, v) => { if (v) K.comeca(S); } },
     // ---------- A Cidade Suspensa ----------
     { id: 'cidade', onde: 'partida', grupo: 'Cidade', rotulo: 'Até onde a aventura vai', tipo: 'escolha', opcoes: { '': 'Vale e Minas, como era antes', sim: 'Vale, Minas e Cidade, como no jogo' }, original: '', poe: (S, v) => { if (v) S.cidade = 1; } },
-    { id: 'faixa', onde: 'partida', grupo: 'Cidade', rotulo: 'Metas da Cidade', tipo: 'escolha', opcoes: { A: 'A · iguais às das Minas', B: 'B · intermediárias', C: 'C · desafiadoras' }, original: 'A', poe: (S, v) => { if (v !== 'A') S.faixa = v; } },
-    { id: 'predio', onde: 'partida', grupo: 'Cidade', rotulo: 'Construção', tipo: 'escolha', opcoes: { '': 'A de cada lugar', ...nomes(C.Cid.PREDIOS, 'nome') }, original: '', poe: (S, v) => { if (v) S.predios = Object.fromEntries(DA_CIDADE.map(l => [l, v])); } },
+    { id: 'faixa', onde: 'partida', grupo: 'Cidade', rotulo: 'Metas da Cidade', tipo: 'escolha', opcoes: { A: 'A · referência', B: 'B · intermediárias', C: 'C · desafiadoras' }, original: 'A', poe: (S, v) => { if (v !== 'A') S.faixa = v; } },
+    { id: 'predio', onde: 'partida', grupo: 'Cidade', rotulo: 'Construção', tipo: 'escolha', opcoes: { '': 'A de cada lugar', ...Object.fromEntries(PREDIOS_CIDADE.map(id => [id, C.Cid.PREDIOS[id].nome])) }, original: '', poe: (S, v) => { if (v) S.predios = Object.fromEntries(DA_CIDADE.map(l => [l, v])); } },
     { id: 'virada', onde: 'partida', grupo: 'Cidade', rotulo: 'Lado da construção', tipo: 'escolha', opcoes: { '': 'Sorteado', nao: 'Como foi desenhada', sim: 'De trás pra frente' }, original: '', poe: (S, v) => { if (v) S.virar = v === 'sim' ? 1 : 0; } },
     { id: 'vazio', onde: 'partida', grupo: 'Cidade', rotulo: 'Tabuleiro da Cidade', tipo: 'escolha', opcoes: { '': 'Com a construção', sim: 'Vazio, pra comparar' }, original: '', poe: (S, v) => { if (v) S.semPredio = 1; } },
     { id: 'ombro', onde: 'partida', grupo: 'Cidade', rotulo: 'Deslize e troca de ombro', tipo: 'escolha', opcoes: { '': 'Ritmo de cada fase', 1: 'A cada mão', 2: 'A cada 2 mãos', 3: 'A cada 3 mãos', 4: 'A cada 4 mãos', 0: 'Nunca' }, original: '', poe: (S, v) => { if (v !== '') S.cadaOmbro = +v; } },
@@ -160,6 +164,6 @@
   const COM_BROCHE = B.ORDEM.map(id => nova({ id: 'br-' + id, nome: 'Broche ' + B.BROCHES[id].nome, nota: B.detalhe(id, M.HOJE.fragil), broche: id, ...DE_HOJE }));
   const AVENTURA = [nova({ id: 'aventura', nome: 'Aventura', nota: 'O caminho inteiro. As cartas novas podem aparecer nas lojas do Bob.', ...DE_HOJE })];
 
-  const Regras = { PARAMS, LUGARES, PRONTAS, SOLO, COM_BROCHE, AVENTURA, DE_HOJE, nova, limpa, assinatura, aplica, restaura, com, monta, poeNa, DA_CIDADE, naMargem, valores, semente, buildAleatoria, get valendo() { return valendo; } };
+  const Regras = { PARAMS, LUGARES, PRONTAS, SOLO, COM_BROCHE, AVENTURA, DE_HOJE, nova, limpa, assinatura, aplica, restaura, com, monta, poeNa, DA_CIDADE, PREDIOS_CIDADE, naMargem, valores, semente, buildAleatoria, get valendo() { return valendo; } };
   if (node) module.exports = Regras; else (root.Lab = root.Lab || {}).Regras = Regras;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

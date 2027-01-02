@@ -99,6 +99,15 @@
         lasca(x + lado * 41, y - 2, 7, 16, lado * 4);
       }
     }
+    if (reg.nos.quartzo) {
+      const { x, y } = reg.nos.quartzo;
+      for (const lado of [-1, 1]) {
+        halo(x + lado * 38, y - 9, 28, '#a8dfff66');
+        lasca(x + lado * 37, y + 1, 11, 34, lado * 8);
+        lasca(x + lado * 44, y + 4, 8, 21, lado * 10);
+        lasca(x + lado * 30, y + 3, 6, 13, lado);
+      }
+    }
     // ---------- Trilhos ----------
     yield;
     for (const k in trilhas) if (!k.endsWith('>subida')) trilhos(trilhas[k], D);

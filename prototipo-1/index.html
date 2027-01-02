@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only dark">
 <title>Vale das Peças</title>
 <meta name="description" content="Encaixe blocos, construa a ponte com a sua última jogada, escolha o caminho e monte combinações de relíquias.">
-<link rel="stylesheet" href="lab/tela/fonte.css?v=travessia13a">
+<link rel="stylesheet" href="lab/tela/fonte.css?v=travessia15a">
 <style>
 :root{color-scheme:only dark;--fp:1px;--pm:1.5px;--bg:#0f2427;--bg2:#12292d;--panel:#163236;--slot:#1f4247;--line:#061113;--ink:#f4f0e6;--mute:#a3bcba;--chips:#ffc53d;--mult:#ff6b57;--go:#34d399;--cell:40px;--gap:3px;--n:8;--m:16px;--px:3px;--mpx:2px;--font:'Jersey 10',ui-monospace,monospace}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:only dark}
@@ -42,7 +42,7 @@ header{display:flex;align-items:center;gap:8px}
 .st.boss.now i{background:var(--mult)}
 .st.boss.now{color:#ffb3a8}
 .ln{width:12px;height:3px;background:var(--slot);margin:0 2px 16px;flex:none}
-.muitos .st{font-size:0;gap:0}.muitos .st i{width:20px;height:20px;border-width:2px}.muitos .ln{width:5px;margin:0 1px}#steps.muitos{margin-right:4px}
+.muitos .st{font-size:0;gap:0;min-width:0;flex:0 1 20px;grid-template-columns:minmax(0,1fr)}.muitos .st svg{max-width:100%}.muitos .st i{width:100%;height:20px;border-width:2px}.muitos .ln{width:5px;margin:0 1px}#steps.muitos{margin-right:4px}
 .ln.done{background:var(--go)}
 @media(max-width:389px){
   header{gap:5px}
@@ -53,8 +53,10 @@ header{display:flex;align-items:center;gap:8px}
 @media(max-width:349px){
   #lvl{font-size:19px}
   #lvlof{font-size:14px}
-  .muitos .st i{width:17px;height:18px}
-  .muitos .st svg{max-width:13px}
+  .muitos .st{flex-basis:17px}
+  .muitos .st i{height:18px}
+  .muitos .ln{width:2px}
+  #coins{font-size:21px;gap:3px}
 }
 button.gear{flex:none;width:44px;min-height:44px;padding:0;display:grid;place-items:center}
 #goal{position:relative;z-index:2;background:var(--panel);border:3px solid var(--line);box-shadow:inset 3px 3px 0 rgba(255,255,255,.06),0 4px 0 var(--line);padding:5px 8px 8px}
@@ -1158,12 +1160,12 @@ body.aula .sbar .acts button{position:relative}
 @media(prefers-reduced-motion:reduce){.tool.chosen svg{animation:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="mapa/mapa.css?v=travessia13a">
-<link rel="stylesheet" href="broches/broches.css?v=travessia13a">
-<link rel="stylesheet" href="farol/farol.css?v=travessia13a">
-<link rel="stylesheet" href="caixa/caixa.css?v=travessia13a">
-<link rel="stylesheet" href="cidade/cidade.css?v=travessia13a">
-<link rel="stylesheet" href="menu/menu.css?v=travessia13a">
+<link rel="stylesheet" href="mapa/mapa.css?v=travessia15a">
+<link rel="stylesheet" href="broches/broches.css?v=travessia15a">
+<link rel="stylesheet" href="farol/farol.css?v=travessia15a">
+<link rel="stylesheet" href="caixa/caixa.css?v=travessia15a">
+<link rel="stylesheet" href="cidade/cidade.css?v=travessia15a">
+<link rel="stylesheet" href="menu/menu.css?v=travessia15a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23061113' d='M0 0h12v12H0z'/%3E%3Cpath fill='%23ffc53d' d='M1 1h10v10H1z'/%3E%3Cpath fill='%23ffe49e' d='M1 1h10v1H2v9H1z'/%3E%3Cpath fill='%23b28a2b' d='M10 2h1v9H2v-1h8z'/%3E%3Cpath fill='%232a1d00' d='M3 4h2v3H3zm4 0h2v3H7zM5 8h2v1H5z'/%3E%3C/svg%3E">
 </head>
 <body class="abrindo">
@@ -1218,56 +1220,56 @@ body.aula .sbar .acts button{position:relative}
 <div id="brochev" role="dialog" aria-modal="true" aria-label="Broches da mochila" hidden></div>
 <div id="menuv" hidden></div>
 
-<script src="caixa/materiais.js?v=travessia13a"></script>
-<script src="cidade/regras.js?v=travessia13a"></script>
-<script src="core.js?v=travessia13a"></script>
-<script src="caixa/caixa.js?v=travessia13a"></script>
-<script src="caixa/arte.js?v=travessia13a"></script>
-<script src="caixa/sons.js?v=travessia13a"></script>
-<script src="caixa/demo.js?v=travessia13a"></script>
-<script src="caixa/escolha.js?v=travessia13a"></script>
-<script src="caixa/tela.js?v=travessia13a"></script>
-<script src="apoio.js?v=travessia13a"></script>
-<script src="bob.js?v=travessia13a"></script>
-<script src="mapa/regioes.js?v=travessia13a"></script>
-<script src="mapa/mapa.js?v=travessia13a"></script>
-<script src="mapa/tinta.js?v=travessia13a"></script>
-<script src="mapa/vale.js?v=travessia13a"></script>
-<script src="mapa/mina.js?v=travessia13a"></script>
-<script src="cidade/arte.js?v=travessia13a"></script>
-<script src="cidade/mundo.js?v=travessia13a"></script>
-<script src="cidade/sons.js?v=travessia13a"></script>
-<script src="cidade/tela.js?v=travessia13a"></script>
-<script src="mapa/cena.js?v=travessia13a"></script>
-<script src="mapa/sons.js?v=travessia13a"></script>
-<script src="mapa/tela.js?v=travessia13a"></script>
-<script src="broches/broches.js?v=travessia13a"></script>
-<script src="desafios.js?v=travessia13a"></script>
-<script src="broches/arte.js?v=travessia13a"></script>
-<script src="broches/tela.js?v=travessia13a"></script>
-<script src="farol/farol.js?v=travessia13a"></script>
-<script src="farol/arte.js?v=travessia13a"></script>
-<script src="farol/tela.js?v=travessia13a"></script>
-<script src="farol/cenas.js?v=travessia13a"></script>
-<script src="farol/ponte.js?v=travessia13a"></script>
-<script src="menu/nome.js?v=travessia13a"></script>
-<script src="menu/letras.js?v=travessia13a"></script>
-<script src="menu/mesa.js?v=travessia13a"></script>
-<script src="menu/descobertas.js?v=travessia13a"></script>
-<script src="menu/arte.js?v=travessia13a"></script>
-<script src="menu/sons.js?v=travessia13a"></script>
-<script src="menu/vale.js?v=travessia13a"></script>
-<script src="menu/cena.js?v=travessia13a"></script>
-<script src="menu/retratos.js?v=travessia13a"></script>
-<script src="menu/oficina.js?v=travessia13a"></script>
-<script src="menu/colecao.js?v=travessia13a"></script>
-<script src="menu/tela.js?v=travessia13a"></script>
-<script src="lab/nucleo/regras.js?v=travessia13a"></script>
-<script src="lab/nucleo/registro.js?v=travessia13a"></script>
-<script src="lab/nucleo/robos.js?v=travessia13a"></script>
-<script src="lab/nucleo/simula.js?v=travessia13a"></script>
-<script src="lab/nucleo/resumo.js?v=travessia13a"></script>
-<script src="lab/nucleo/cidade.js?v=travessia13a"></script>
+<script src="caixa/materiais.js?v=travessia15a"></script>
+<script src="cidade/regras.js?v=travessia15a"></script>
+<script src="core.js?v=travessia15a"></script>
+<script src="caixa/caixa.js?v=travessia15a"></script>
+<script src="caixa/arte.js?v=travessia15a"></script>
+<script src="caixa/sons.js?v=travessia15a"></script>
+<script src="caixa/demo.js?v=travessia15a"></script>
+<script src="caixa/escolha.js?v=travessia15a"></script>
+<script src="caixa/tela.js?v=travessia15a"></script>
+<script src="apoio.js?v=travessia15a"></script>
+<script src="bob.js?v=travessia15a"></script>
+<script src="mapa/regioes.js?v=travessia15a"></script>
+<script src="mapa/mapa.js?v=travessia15a"></script>
+<script src="mapa/tinta.js?v=travessia15a"></script>
+<script src="mapa/vale.js?v=travessia15a"></script>
+<script src="mapa/mina.js?v=travessia15a"></script>
+<script src="cidade/arte.js?v=travessia15a"></script>
+<script src="cidade/mundo.js?v=travessia15a"></script>
+<script src="cidade/sons.js?v=travessia15a"></script>
+<script src="cidade/tela.js?v=travessia15a"></script>
+<script src="mapa/cena.js?v=travessia15a"></script>
+<script src="mapa/sons.js?v=travessia15a"></script>
+<script src="mapa/tela.js?v=travessia15a"></script>
+<script src="broches/broches.js?v=travessia15a"></script>
+<script src="desafios.js?v=travessia15a"></script>
+<script src="broches/arte.js?v=travessia15a"></script>
+<script src="broches/tela.js?v=travessia15a"></script>
+<script src="farol/farol.js?v=travessia15a"></script>
+<script src="farol/arte.js?v=travessia15a"></script>
+<script src="farol/tela.js?v=travessia15a"></script>
+<script src="farol/cenas.js?v=travessia15a"></script>
+<script src="farol/ponte.js?v=travessia15a"></script>
+<script src="menu/nome.js?v=travessia15a"></script>
+<script src="menu/letras.js?v=travessia15a"></script>
+<script src="menu/mesa.js?v=travessia15a"></script>
+<script src="menu/descobertas.js?v=travessia15a"></script>
+<script src="menu/arte.js?v=travessia15a"></script>
+<script src="menu/sons.js?v=travessia15a"></script>
+<script src="menu/vale.js?v=travessia15a"></script>
+<script src="menu/cena.js?v=travessia15a"></script>
+<script src="menu/retratos.js?v=travessia15a"></script>
+<script src="menu/oficina.js?v=travessia15a"></script>
+<script src="menu/colecao.js?v=travessia15a"></script>
+<script src="menu/tela.js?v=travessia15a"></script>
+<script src="lab/nucleo/regras.js?v=travessia15a"></script>
+<script src="lab/nucleo/registro.js?v=travessia15a"></script>
+<script src="lab/nucleo/robos.js?v=travessia15a"></script>
+<script src="lab/nucleo/simula.js?v=travessia15a"></script>
+<script src="lab/nucleo/resumo.js?v=travessia15a"></script>
+<script src="lab/nucleo/cidade.js?v=travessia15a"></script>
 <script>
 {
   // As regras são as de core.js. A única diferença é que vencer uma fase conclui o lugar dela no mapa.
@@ -3585,7 +3587,7 @@ body.aula .sbar .acts button{position:relative}
     if (!retoma) { $('coins').textContent = num(before); await festa(boss); }
     // com a escolha dentro do placar, quem tocou na festa pulou a festa, não as moedas: cada toque corta uma coisa só. Sem ela, o placar espera o botão
     const junto = caixa.temEscolha(S); if (junto) sumSkip = false;
-    const rows = [['pts', 'Pontos', num(S.score) + ' / ' + num(S.target)], ['', boss ? 'Chefe vencido' : 'Meta batida', '+' + rw.base]];
+    const rows = [['pts', 'Pontos', num(S.score) + ' / ' + num(S.target)], ['', rw.fixo ? 'Prêmio fixo' : boss ? 'Chefe vencido' : 'Meta batida', '+' + rw.base]];
     if (rw.desafio) {
       const cristais = rw.desafio === 'salao';
       rows[1] = ['', cristais ? 'Cristais quebrados' : 'Linha no deslize', cristais ? S.quebrados + '/2' : rw.bonus ? 'Sim' : 'Não'];
@@ -4587,8 +4589,9 @@ body.aula .sbar .acts button{position:relative}
       '<li><b>Broches</b>: prêmios que ficam com você de uma aventura pra outra. Antes de sair, prenda um na mochila: ele muda o seu começo.</li>' +
       '<li><b>Torre</b>: cada linha limpa vira um bloco da torre que fica no começo do Vale. Ela é sua e não se perde, nem quando a aventura acaba mal.</li>' +
       '<li><b>Mapa</b>: as linhas da jogada que vence a fase viram a ponte do rio. Toque num lugar pra ver o que tem lá; quem confirma é sempre o botão. Numa bifurcação só dá pra seguir por um lado.</li>' +
+      ((!S || !S.mapa || S.mapa.v >= 4) ? '<li>A aventura tem <b>15 fases</b>, cinco por região. O <b>Veio de Quartzo</b> e o <b>Aqueduto</b> pagam 2 moedas cada, sem juros nem bônus por peças restantes.</li>' : '') +
       ((!S || !S.mapa || S.mapa.v >= 3) ?
-        '<li>Nas aventuras de <b>13 fases</b>, o <b>Salão dos Cristais</b> e o <b>Distrito Suspenso</b> não pagam moedas nem juros. Bata a meta para avançar. Se também quebrar os dois cristais no Salão ou fechar uma linha no deslize do Distrito, você ganha <b>+1 peça</b> contra o chefe daquela região.</li>' +
+        '<li>O <b>Salão dos Cristais</b> e o <b>Distrito Suspenso</b> não pagam moedas nem juros. Bata a meta para avançar. Se também quebrar os dois cristais no Salão ou fechar uma linha no deslize do Distrito, você ganha <b>+1 peça</b> contra o chefe daquela região.</li>' +
         '<li>Nas lojas das Minas e da Cidade, a primeira renovação custa 3 moedas. Cada nova tentativa na mesma loja custa 4 moedas a mais.</li>' : '') +
       '<li><b>Moedas</b>: ' + C.CONFIG.rewards[0] + ' na fase inicial e ' + C.CONFIG.rewards[1] + ' na seguinte (o elite paga um bônus), +1 por peça que sobrou (até ' + C.CONFIG.leftoverCap + ') e juros de +1 a cada 5 guardadas (até ' + C.CONFIG.interestCap + ').</li></ul></details>' +
       (TESTE && !deTeste(S) ? '<h3>Atalhos de teste</h3><p class="small">Eles só funcionam numa partida começada pelo laboratório, pra nunca mexer na sua aventura.</p>' : TESTE ? '<h3>Atalhos de teste</h3><p class="small">Com eles, a partida deixa de contar no laboratório.</p><div class="row tight" style="margin-bottom:14px"><button data-a="t-vence" type="button">Quase vencendo</button><button data-a="t-perde" type="button">Quase perdendo</button><button data-a="t-moedas" type="button">+10 moedas</button></div>' : '') +
@@ -5852,11 +5855,11 @@ body.aula .sbar .acts button{position:relative}
   if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data ? hot.data : {});
 }
 </script>
-<script src="lab/tela/dados.js?v=travessia13a"></script>
-<script src="lab/tela/medidor.js?v=travessia13a"></script>
-<script src="lab/tela/graficos.js?v=travessia13a"></script>
-<script src="lab/tela/resultados.js?v=travessia13a"></script>
-<script src="lab/tela/painel.js?v=travessia13a"></script>
-<script src="lab/tela/cidade.js?v=travessia13a"></script>
+<script src="lab/tela/dados.js?v=travessia15a"></script>
+<script src="lab/tela/medidor.js?v=travessia15a"></script>
+<script src="lab/tela/graficos.js?v=travessia15a"></script>
+<script src="lab/tela/resultados.js?v=travessia15a"></script>
+<script src="lab/tela/painel.js?v=travessia15a"></script>
+<script src="lab/tela/cidade.js?v=travessia15a"></script>
 </body>
 </html>

@@ -11,6 +11,12 @@
   function mini(casas, pid, u = 1, o = {}) {
     const s = 5, n = 8, pende = y => o.torta ? 7 - y : 0; let r = ''; for (let y = 0; y < n; y++) r += ret(pende(y), y ? 1 + y * s : 0, n * s + 2, s + (y ? 0 : 1) + (y === 7 ? 1 : 0), LINHA) + ret(1 + pende(y), 1 + y * s, n * s, s, '#0f2427'); for (let y = 0; y < n; y++) for (let x = (y & 1); x < n; x += 2) r += ret(1 + x * s + pende(y), 1 + y * s, s, s, '#132c30');
     const junto = (k, q) => q >= 0 && q < 64 && casas[q] >= 0 && pid[q] === pid[k]; for (let k = 0; k < 64; k++) { if (casas[k] < 0) continue; const x = 1 + (k & 7) * s + pende(k >> 3), y = 1 + (k >> 3) * s, c = o.cor || CORES[casas[k]], d = (k & 7) < 7 && junto(k, k + 1), b = junto(k, k + 8), e = (k & 7) && junto(k, k - 1), a = junto(k, k - 8); r += ret(x, y, s, s, LINHA) + ret(x, y, d ? s : s - 1, b ? s : s - 1, c); if (!a) r += ret(x, y, d ? s : s - 1, 1, 'rgba(255,255,255,.5)'); if (!e) r += ret(x, y, 1, b ? s : s - 1, 'rgba(255,255,255,.3)'); if (!b) r += ret(x, y + s - 2, d ? s : s - 1, 1, 'rgba(0,0,0,.28)'); }
+    // No Veio, o cristal marca uma casa até quando há minério ali. O contorno separa a gema do bloco.
+    if (Number.isInteger(o.cristal) && o.cristal >= 0 && o.cristal < n * n) {
+      const linha = o.cristal >> 3, x = 1 + (o.cristal & 7) * s + pende(linha), y = 1 + linha * s;
+      r += ret(x + 2, y, 1, 5, LINHA) + ret(x + 1, y + 1, 3, 3, LINHA) + ret(x, y + 2, 5, 1, LINHA);
+      r += ret(x + 2, y + 1, 1, 1, '#e8ffff') + ret(x + 1, y + 2, 3, 1, '#64f8ff') + ret(x + 2, y + 3, 1, 1, '#20b9de');
+    }
     return svg(n * s + 2 + pende(0), n * s + 2, u, r, 'mini8' + (o.cls ? ' ' + o.cls : ''));
   }
   // A mesma coisa a partir da planta, com cores fixas (pra lista do laboratório, onde não há partida nenhuma)

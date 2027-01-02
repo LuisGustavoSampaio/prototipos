@@ -1,4 +1,4 @@
-// A Cidade Suspensa: as construções, o deslize do Distrito e a troca de ombro do Carregador.
+// Plantas iniciais das Minas e da Cidade, deslize do Distrito e troca de ombro do Carregador.
 // Só regra, sem tela e sem sorteio próprio: quem chama passa a sorte. Carrega antes do core.js, como caixa/materiais.js.
 //
 // Nada aqui inventa uma física nova. A construção é feita de peças do jogo, com a mesma regra de sempre: peça sem apoio só cai depois
@@ -38,8 +38,19 @@
       nome: 'A Cidade nos Ombros', ideia: 'Um buraco em cada andar, cada um num lugar. Quando ele troca de ombro, os buracos se alinham na ponta.',
       planta: ['........', '........', '........', '.....B..', '.....B..', 'CCC.EBFF', 'C.EEEBFF', 'DDDAAA..'],
     },
+    // Plantas exclusivas de uma parada, fora da lista de construções intercambiáveis do laboratório.
+    quartzo: {
+      nome: 'Veio de Quartzo', exclusiva: true,
+      ideia: 'Uma fenda atravessa o veio até o chão. Complete a base ou prepare uma dupla antes de soltar as pontas de quartzo.',
+      planta: ['........', '........', '........', '..A.....', '..A..B..', '.CA..BD.', '.CC.EBDD', 'FFF.EGGG'],
+    },
+    aqueduto: {
+      nome: 'Aqueduto', exclusiva: true,
+      ideia: 'Os dois arcos recebem uma peça quadrada cada. Preencha os dois para fechar duas linhas juntas.',
+      planta: ['........', '........', '........', '........', '.AA..BB.', 'CCC.DDDD', 'E..FF..G', 'E..FF..G'],
+    },
   };
-  const ORDEM = () => Object.keys(PREDIOS), existe = id => Object.prototype.hasOwnProperty.call(PREDIOS, id);
+  const ORDEM = () => Object.keys(PREDIOS).filter(id => !PREDIOS[id].exclusiva), existe = id => Object.prototype.hasOwnProperty.call(PREDIOS, id);
 
   // As peças de uma planta: [{ letra, ks: as casas }], de cima pra baixo
   function pecas(planta) { const P = new Map(); planta.forEach((l, r) => [...l].forEach((ch, c) => { if (ch === '.') return; if (!P.has(ch)) P.set(ch, []); P.get(ch).push(r * 8 + c); })); return [...P].map(([letra, ks]) => ({ letra, ks })); }

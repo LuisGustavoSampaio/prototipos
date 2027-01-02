@@ -87,6 +87,27 @@
       varal(116, 279, 176, 268, D);
     }
 
+    // A água passa por dois arcos de cada lado da ilha e se perde nas nuvens.
+    if (reg.nos.aqueduto) {
+      const { x, y } = reg.nos.aqueduto;
+      for (const lado of [-1, 1]) {
+        const pedra = (d, a, w, h, c) => xy(x + lado * d - (lado < 0 ? w : 0), y + a, w, h, c);
+        for (const d of [34, 55, 76]) {
+          pedra(d, -4, 7, 23, '#593b59'); pedra(d + 1, -4, 5, 21, '#b77872');
+          for (let i = 0; i < 4; i++) pedra(d + 1, i * 5, 4, 1, '#ffcf94');
+          pedra(d - 1, 15, 9, 4, '#714967');
+        }
+        for (const d of [41, 62]) for (const a of [0, 1, 2]) {
+          pedra(d, a * 2 - 1, 5 - a * 2, 2, '#80536d');
+          pedra(d + 9 + a * 2, a * 2 - 1, 5 - a * 2, 2, '#80536d');
+        }
+        pedra(33, -7, 51, 7, '#563650'); pedra(34, -6, 49, 2, '#ffe3a2');
+        pedra(35, -4, 48, 2, '#c78371'); pedra(34, -9, 51, 2, '#55d9eb');
+        pedra(84, -8, 3, 27, '#55d9eb'); pedra(85, -7, 1, 17, '#dcffff');
+        for (let i = 0; i < 6; i++) pedra(84 + (i % 3), 19 + 4 * i, 2, 3, i < 3 ? '#87e9f3bc' : '#dbfcff88');
+      }
+    }
+
     // ---------- Pontes de corda ----------
     for (const k in trilhas) if (!k.startsWith('inicio>')) ponteDeCorda(trilhas[k]);
     // o fim da escada: degraus que sobem das nuvens até a primeira ilha
