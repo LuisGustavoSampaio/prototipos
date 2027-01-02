@@ -23,6 +23,9 @@
       '<nav class="mbotoes" aria-label="Menu principal"><button type="button" class="bt jogar" id="mJogar"><span class="face"><b></b><small></small></span></button><div class="mlinha"></div></nav><div class="mtelas"></div></div>';
     const palco = $('.mpalco', raiz), jogar = $('#mJogar', raiz), linha = $('.mlinha', raiz), casa = $('.mtelas', raiz), agora = () => performance.now(); let aberto = false, indo = false, travado = 0, vezes = 0, folha = null, solta = null, presos = [];
     $('.titulo', raiz).textContent = document.title = root.Nome.inteiro;
+    const praca = h('button', { type: 'button', id: 'mPraca', class: 'bt praca', 'aria-haspopup': 'dialog', 'aria-label': 'Praça dos Campeões', title: 'Praça dos Campeões', hidden: true,
+      html: '<span class="face">' + root.ValeMenu.taca() + '<span>Praça</span></span>' });
+    $('#mAjustes', raiz).before(praca);
 
     // ==================== O que o dedo sente ====================
     // O botão afunda na hora e volta com um quique. A classe `bt` já basta
@@ -60,21 +63,36 @@
     // tira todas de uma vez, e só então segue: é o caminho de quem sai do menu por dentro de uma folha
     function limpa(depois) { const n = nivel(), l = camadas.splice(0); l.reverse().forEach(c => c.fecha(true)); if (!n) return depois(); let foi = false; const f = () => { if (foi) return; foi = true; esperaPop = null; depois(); }; esperaPop = f; setTimeout(f, 300); try { history.go(-n); } catch (e) { f(); } }
     root.addEventListener('popstate', () => { if (esperaPop) return esperaPop(); if (!history.state) return history.replaceState({ vale: camadas.length }, ''); camadas.splice(nivel()).reverse().forEach(c => c.fecha()); });   // a lista sai antes de fechar: uma camada pode querer voltar (a aventura que ainda não pode sair)
-    document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !aberto || indo) return; e.preventDefault(); e.stopPropagation(); if (camadas.length) desce(); }, true);
+    document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !aberto || indo || document.getElementById('renascer')) return; e.preventDefault(); e.stopPropagation(); if (camadas.length) desce(); }, true);
 
     // ==================== A cena e os botões ====================
     const rel = b => { const r = palco.getBoundingClientRect(), q = b.getBoundingClientRect(); return { x: q.left - r.left, y: q.top - r.top, w: q.width, h: q.height, pe: q.bottom - r.top }; };
     const cena = root.MenuCena({
-      palco, tela: $('.mcena', raiz), reduz: J.reduz, flutua: J.flutua, som: J.som, nota: J.nota, vibra: J.vibra, tocou: J.liga, quem: () => J.quem(J.dados()), ui: () => { const a = $('#mAjustes', raiz); return { seguro: { topo: Math.max(0, a.offsetTop - (innerHeight > 600 ? 12 : 8)), pe: 0 }, canto: rel(a), jogar: rel(jogar) }; },
-      ensina: () => !J.dados().cenas.mesa, encaixou() { const d = J.dados(); if (!d.cenas.mesa) { d.cenas.mesa = 1; J.grava(d); } }, viuPonte() { const d = J.dados(); if (!d.cenas.ponte) { d.cenas.ponte = 1; J.grava(d); } }, de: () => { const d = J.dados(); return d.n.fim + vezes++ + (d.cenas.mesa ? 1 : 0); },   // quem está começando vê primeiro o encaixe mais bonito. Depois ela muda a cada visita
+      palco, tela: $('.mcena', raiz), reduz: J.reduz, flutua: J.flutua, som: J.som, nota: J.nota, vibra: J.vibra, tocou: J.liga, quem: () => J.quem(J.dados()), ui: () => { const a = $('#mAjustes', raiz); return { seguro: { topo: Math.max(0, a.offsetTop - (innerHeight > 600 ? 12 : 8)), pe: 0 }, canto: rel(a), praca: praca.hidden ? null : rel(praca), jogar: rel(jogar) }; },
+      abrePraca: () => praca.click(), ensina: () => !J.dados().cenas.mesa, encaixou() { const d = J.dados(); if (!d.cenas.mesa) { d.cenas.mesa = 1; J.grava(d); } }, viuPonte() { const d = J.dados(); if (!d.cenas.ponte) { d.cenas.ponte = 1; J.grava(d); } }, de: () => { const d = J.dados(); return d.n.fim + vezes++ + (d.cenas.mesa ? 1 : 0); },   // quem está começando vê primeiro o encaixe mais bonito. Depois ela muda a cada visita
     });
     // A Coleção não sai do lugar quando a Nova aventura aparece: o dedo aprende onde ela está
     function botoes() {
+      praca.hidden = !J.praca || !J.quem(J.dados()).praca;
       const S = J.aventura(), o = S && D.onde(S), onde = o ? o.regiao + ' · ' + o.lugar : ''; $('b', jogar).textContent = S ? 'CONTINUAR' : 'JOGAR'; $('small', jogar).textContent = onde; jogar.classList.toggle('com', !!S); jogar.setAttribute('aria-label', S ? 'Continuar a aventura: ' + onde : 'Jogar');
       const c = liga(botao('Coleção', 'colecao', '', { id: 'mColecao' }), () => abreColecao()), n = S && liga(botao('Nova aventura', 'nova', '', { id: 'mNova', 'data-larga': true, 'aria-label': 'Começar outra aventura' }), () => abreFolha(nova(S))); linha.replaceChildren(c, ...(n ? [n] : [])); faisca();
     }
     function faisca() { const c = $('#mColecao', raiz), tem = D.temNovo(J.dados()), f = c && $('.faisca', c); if (!c) return; if (tem && !f) c.append(h('i', { class: 'faisca' })); else if (!tem && f) f.remove(); c.setAttribute('aria-label', tem ? 'Coleção, com novidade' : 'Coleção'); }
     liga(jogar, () => sai(J.mostra), 900); liga($('#mAjustes', raiz), () => abreFolha(ajustes()));
+
+    // O monumento fica em um diálogo próprio, mas participa da mesma pilha das outras telas.
+    liga(praca, () => {
+      if (praca.hidden || !aberto || camadas.length) return;
+      prende(true); cena.cobre(true);
+      let dispensa;
+      const fechar = () => { if (camadas[camadas.length - 1]?.nome === 'praca') desce(); };
+      empilha('praca', tudo => {
+        if (dispensa) dispensa();
+        prende(false); cena.cobre(false); trava(120);
+        if (!tudo) praca.focus({ preventScroll: true });
+      });
+      dispensa = J.praca(fechar);
+    });
 
     // Sair pro jogo. A peça encaixa, a linha acende e a cortina nasce dela: quem aperta Jogar faz o primeiro encaixe. O toque já vale; nada espera a animação
     async function sai(troca) {
@@ -92,7 +110,7 @@
     }
     function abreFolha(t) { if (folha || indo) return; folha = t; casa.replaceChildren(t); prende(true); cena.cobre(true); J.som('meAbre'); trava(150); empilha('folha', tiraFolha); const b = $('.fechar', t); if (b) b.focus({ preventScroll: true }); }
     function tiraFolha(tudo) { const t = folha; if (!t) return; folha = null; nadaPresa(); prende(false); cena.cobre(false); trava(120); if (tudo || J.reduz()) return t.remove(); t.classList.add('sai'); setTimeout(() => t.remove(), 125); }
-    const prende = v => { $('.mbotoes', raiz).inert = $('#mAjustes', raiz).inert = v; };
+    const prende = v => { $('.mbotoes', raiz).inert = $('#mAjustes', raiz).inert = praca.inert = v; };
 
     // Configurações: as de verdade, as mesmas das Opções de dentro da aventura
     function ajustes() {

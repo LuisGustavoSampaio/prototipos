@@ -4,7 +4,25 @@
   'use strict';
   const { folha, dado, mix, escala, R, entre } = root.Tinta;
   const { sin, cos, abs, floor, min, max, pow } = Math;
-  root.ValeMenu = function paisagem(W, H, G, torre, extra = 0) {
+  // A mesma silhueta aparece no monumento e no botão da Praça dos Campeões.
+  const TACA = [
+    '...kkkkkkkkkkk...',
+    '...kwwwwwwwllk...',
+    '.kkklyyyyyyyokkk.',
+    'kllyklyyyyyokyylk',
+    'kykkwlyylyyorkkyk',
+    'kykkwlylwlorkkkyk',
+    '.kykklyylyorkkyk.',
+    '..kyoklyyorkoyk..',
+    '...kkkloorkkkk...',
+    '......klyk.......',
+    '......klyk.......',
+    '.....klyyok......',
+    '....kwwlllyk.....',
+    '...kryyyyorok....',
+    '...kkkkkkkkkk....'
+  ], OURO = { k: '#281830', w: '#fffde6', l: '#ffeb8e', y: '#ffbd2c', o: '#dc7720', r: '#9f472e' };
+  root.ValeMenu = function paisagem(W, H, G, torre, extra = 0, praca = null) {
     const fundo = folha(W + 2*extra, H), g = fundo.g, rnd = dado(62711), rola = rnd.rola;
     g.translate(extra,0);
     const yT = G.my, world = max(33, yT - G.fimNome + 9);
@@ -132,7 +150,7 @@
     }
     for(const side of [-1,1])rive(side,.34,13,'#293c67','#303c68','#634e79');
     for(const side of [-1,1])rive(side,.13,14,'#142e46','#14354d','#296064');
-    const chaletX=R(W*.165), chaletY=agua-5;
+    const chaletX=praca ? max(13, R(W*.305)-42) : R(W*.165), chaletY=agua-5;
     for (let x=0;x<W;x++) {
       const s=1-abs(x/W-.5)*2, y=R(agua-10+pow(s,2.8)*37+sin(x*.21));
       rect(x,y,1,H-y,'#102439');
@@ -153,7 +171,7 @@
       form.forEach((l,i)=>[...l].forEach((ch,j)=>{if(couleurs[ch])rect(x+(j-10)*scale,b+i*scale,scale,scale,couleurs[ch]);}));
       luz(x-4*scale,y-4*scale,7*scale,'#ffac423d');return [x+4*scale,b];
     }
-    const cheminee=chalet(chaletX,chaletY,1);
+    let cheminee=praca ? null : chalet(chaletX,chaletY,1);
     for(const s of [-1,1]){
       const x=s===1?0:W-1;
       for(let i=0;i<11;i++)pin(x+s*rola(0,19),agua+rola(1,16),rola(15,36),'#10283e','#195058');
@@ -217,6 +235,99 @@
       rect(x+1,y-1,2,2,c);rect(x-1,y-2,1,3,c);
       if(i%3===0){rect(x-1,y-4,2,2,rnd.pega(['#fbad5d','#ce7283','#feda98']));pt(x-1,y-4,'#ffe997');}
     }
+    // Os moradores abriram uma praça na margem, entre o chalé e o lago.
+    // Os oito ladrilhos são a última linha da primeira vitória, na ordem em que saiu.
+    const px = R(W * .305), py = min(agua, yT - 12);
+    const lampadas = [], bandeiras = { facil: '#40deb0', normal: '#60b9ff', dificil: '#c390ff', brutal: '#ffbd37' };
+    if (praca) {
+      const bloco = (x, y, w, h, cor) => rect(px+x,py+y,w,h,cor);
+      const contorno = '#101932';
+      // A rua de entrada segue a encosta do chalé e sustenta o terraço sobre o lago.
+      cheminee = chalet(chaletX,py-2,1);
+      bloco(chaletX-px-9,-2,22,2,'#664456');
+      for (let i=0; i<9; i++) {
+        const r=34-i;
+        bloco(-r,i+6,2*r,1,i<2?'#21243c':'#102439');
+        if (i<4) for (let j=-r; j<r-4; j+=7) bloco(j,i+6,5,1,i%2?'#2b344d':'#49384c');
+      }
+      // Parapeito de pedra e o calçamento em perspectiva.
+      for (let i=0; i<10; i++) {
+        const r = 28 + min(6,i);
+        bloco(-r,i-3,r*2+1,1,['#161630','#ffd1a1','#946078','#593e60','#80637c','#936c7c','#ac8180','#644862','#3c3350','#131d34'][i]);
+      }
+      for (let i=-29; i<31; i+=6) {
+        bloco(i,2,4,1,'#c89786');
+        bloco(i+2,4,3,1,'#382f52');
+        bloco(i+3,0,1,1,'#573957');
+      }
+      // Lanternas de bronze e festões até as bordas da praça.
+      for (const lado of [-1,1]) {
+        const x = lado * 29;
+        bloco(x-1,-16,3,18,contorno); bloco(x,-14,1,14,'#ad6651');
+        bloco(x-2,-1,5,3,contorno); bloco(x-1,-1,3,1,'#db9763');
+        bloco(x-2,-20,5,6,contorno); bloco(x-3,-19,7,1,contorno);
+        bloco(x-1,-21,3,1,'#cf794c'); bloco(x,-22,1,1,'#ffde8b');
+        bloco(x-1,-18,3,3,'#ff9a45'); bloco(x-1,-18,2,2,'#fff3a4');
+        luz(px+x,py-17,9,'#ffaf355c');
+        for (let i=0; i<=17; i++) {
+          const h = -14 + R(i*.12 + 2*sin(i*Math.PI/17)), q=x-lado*i;
+          bloco(q,h,1,1,'#402842');
+          if (i%4 === 2) {
+            bloco(q-1,h+1,3,2,'#a04550');
+            bloco(q-1,h+1,2,1,'#ffac54');
+            bloco(q,h+2,1,1,'#ffe69a');
+            lampadas.push([px+q,py+h+1]);
+          }
+        }
+      }
+      // Um estandarte por dificuldade concluída.
+      const ganhos = Object.keys(bandeiras).filter(id => praca.bandeiras.includes(id));
+      ganhos.forEach((id, i) => {
+        const lado = i%2 ? 1 : -1, x = (i<2?13:21)*lado, h=i<2?22:18, cor=bandeiras[id];
+        bloco(x,-h,1,h-3,contorno); bloco(x,-h-1,1,2,'#ffe590');
+        const x0=lado<0?x-6:x+1;
+        bloco(x0,-h+1,6,7,contorno); bloco(x0+1,-h+2,4,5,cor);
+        bloco(x0+1,-h+2,4,1,mix(cor,'#ffffff',.58)); bloco(x0+2,-h+6,2,2,contorno);
+      });
+      // A taça de ouro e a fileira da vitória.
+      luz(px,py-14,17,'#ffc04c80');
+      bloco(-9,-8,19,8,contorno); bloco(-8,-7,17,5,'#a75c48');
+      bloco(-12,-6,25,7,contorno); bloco(-11,-5,23,1,'#ffc784');
+      bloco(-14,-4,28,6,contorno);
+      for (let i=0; i<8; i++) {
+        const x = i*3-12, c = root.Tinta.CORES[praca.cores[i]] || '#ffcc61';
+        bloco(x,-3,3,4,mix(c,contorno,.6)); bloco(x,-3,2,3,c);
+        bloco(x,-3,2,1,mix(c,'#ffffff',.55));
+      }
+      bloco(-16,1,32,3,contorno); bloco(-15,1,30,1,'#ed996a');
+      bloco(-12,2,24,1,'#855369');
+      const taca = root.MenuArte.deLinhas(TACA,OURO,'praca-taca');
+      g.drawImage(taca.c,px-8,py-22);
+    }
+    // Anima só as pessoas e os pontos de luz. O resto fica no fundo estático.
+    function festejo(clock, quieto, pinta) {
+      const pe = (dx, fase, casaco, cabelo) => {
+        const t=clock*.58+fase, x=px+dx+(quieto?0:R(4*sin(t))), y=py+4, lado=dx<0?1:-1;
+        const passo=quieto?0:floor(clock*3+fase)%2;
+        pinta(x-3,y,6,1,'#4c3853');
+        pinta(x-2,y-1,1,1,'#201632'); pinta(x+1,y-1-passo,1,1,'#201632');
+        pinta(x-2,y-5,4,4,'#171529'); pinta(x-1,y-4,2,3,casaco);
+        pinta(x-2,y-7,4,4,'#23152f'); pinta(x-1,y-6,2,2,'#ffb47c');
+        pinta(x+(lado===1?0:-2),y-6,2,1,'#ffe2a4');
+        pinta(x-2,y-8,4,2,cabelo); pinta(x+(lado===1?-2:1),y-6,1,2,cabelo);
+        pinta(x-1,y-8,2,1,'#ffe29f');
+      };
+      pe(-22,.3,'#f3675c','#823d49'); pe(21,2.7,'#4ed7a7','#2b2851');
+      pe(-40,4.2,'#65b9ff','#c96345');
+      for (let i=0;i<lampadas.length;i++) {
+        const [x,y]=lampadas[i]; if (sin(clock*2+i)>.1) pinta(x,y,1,1,'#fff8bb');
+      }
+      if (!quieto && clock%4<.62) {
+        const x=px+5,y=py-20;
+        pinta(x-1,y,3,1,'#fff7c5'); pinta(x,y-1,1,3,'#fff7c5'); pinta(x,y,1,1,'#fff');
+      }
+    }
+    const naPraca = (x,y) => !!praca && abs(x-px)<=30 && y>=py-23 && y<=py+5;
     // Bob fica na beira da trilha, fora da área da mesa. Usa o mesmo desenho da Oficina.
     const lado = min(32,G.mx-7), cx = W-floor((G.mx-3)/2), chao = G.base-2;
     const aparece = lado >= 22 && root.Bob && root.MenuArte;
@@ -280,8 +391,10 @@
         ctx.globalAlpha=shine*.85;px(u,v,1,1,'#fff089');
       }
       ctx.globalAlpha=1;
+      if(praca)festejo(clock,calme,px);
       if(aparece)bob(ctx,t,calme,px);
     };
-    return { fundo, anim, agua, carinho, fimCarinho() { carinhoEm = -Infinity; } };
+    return { fundo, anim, agua, naPraca, carinho, fimCarinho() { carinhoEm = -Infinity; } };
   };
+  root.ValeMenu.taca = () => root.MenuArte.svg(TACA, OURO);
 })(globalThis);

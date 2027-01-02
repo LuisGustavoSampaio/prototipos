@@ -30,6 +30,10 @@ async function joga(P, o) {
   for (;;) {
     if (P.erros.length) throw new Error('erro na página: ' + P.erros[0]); const q = await onde(P), S = q ? await estado(P) : null, ja = q + (S ? S.stats.placed + S.status + (S.mapa ? S.mapa.trilha.length : '') + S.coins : ''); if (ja !== antes) { antes = ja; parado = Date.now(); } else if (Date.now() - parado > 25000) throw new Error('parou em ' + ja + ': ' + (await P.js('document.body.innerText')).replace(/\s+/g, ' ').slice(0, 200)); if (Date.now() - t0 > (o.limite || 9) * 60000) throw new Error('demorou demais');
     if (S && o.para && o.para(S, q)) { R.S = S; return R; }
+    // A cena estática de movimento reduzido só deixa o placar abrir depois de um toque.
+    if (S?.status === 'victory' && q === 'transicao' && await P.js('Jogo.reduz && document.getElementById("pularRenascer")?.offsetWidth')) {
+      await P.toca('#pularRenascer'); continue;
+    }
     if (S && (S.status === 'lost' || S.status === 'victory') && (q === 'fim' || q === 'pausa')) { R.fim = S.status; R.S = S; return R; }
     if (q === 'dicas') { R.dicas++; const b = await meio(P, '#coach button'); await P.toca(b || { x: P.l / 2, y: P.a / 2 }); await dorme(120); continue; }
     if (q === 'mapa') {

@@ -72,6 +72,15 @@
 @media(max-width:360px){#menuv .mbotoes .mlinha .bt:not(:only-child) .face>span{font-size:19px}#menuv .mbotoes .mlinha .bt:not(:only-child) .face{gap:5px}}
 @media(hover:hover) and (pointer:fine){#menuv .mbotoes .bt:hover .face,#menuv .engrenagem:hover .face{filter:brightness(1.11)}}
 
+/* A taça no canto abre o mesmo monumento que aparece na margem do lago. */
+#menuv .bt.praca{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 12px);height:48px;width:108px;--linha:#080e23;--q:calc(var(--p)*3);--c2:#171330;filter:drop-shadow(0 calc(var(--p)*1.5) 0 #050e2099)}
+#menuv .bt.praca .face{background:linear-gradient(#493966 48%,#372d57 48%);box-shadow:inset 0 var(--p) #ad7590,inset var(--p) 0 #765581,inset calc(-1*var(--p)) calc(-1*var(--p)) #251f40;color:#fff0be;gap:6px;text-shadow:0 var(--p) #201332}
+#menuv .bt.praca .face span{font-size:21px}
+#menuv .bt.praca svg{width:32px;height:28px;filter:drop-shadow(0 2px #1e1832)}
+@media(hover:hover) and (pointer:fine){#menuv .bt.praca:hover .face{filter:brightness(1.14)}}
+@media(max-height:600px){#menuv .bt.praca{top:calc(env(safe-area-inset-top) + 8px);left:max(8px,env(safe-area-inset-left));width:98px}#menuv .bt.praca .face span{font-size:19px}}
+@media(orientation:landscape) and (max-height:480px){#menuv .bt.praca{width:48px}#menuv .bt.praca .face span{display:none}}
+
 /* ==================== A Oficina do Bob: a Coleção ==================== */
 #menuv .mtelas{position:absolute;inset:0;z-index:20;pointer-events:none}#menuv .mtelas>*{pointer-events:auto}
 #menuv .px{display:block;image-rendering:pixelated;flex:none;pointer-events:none}

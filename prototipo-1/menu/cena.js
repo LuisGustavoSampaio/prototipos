@@ -39,7 +39,7 @@
 
   // J, o que quem abre empresta:
   //   palco, tela: onde ela mora e o canvas dela   ui(): onde estão os botões, em pixels da tela a partir do canto do palco
-  //   quem(): o que a pessoa já conquistou: { materiais, minas, cidade, carregador, torre: o desenho do Farol ou null, luz: ele está aceso, ponte: falta a cena da ponte }
+  //   quem(): o que a pessoa já conquistou: { materiais, minas, cidade, carregador, praca, torre: o desenho do Farol ou null, luz: ele está aceso, ponte: falta a cena da ponte }
   //   reduz(): movimento reduzido   flutua(): as peças flutuam?   ensina(): mostrar a patinha   de(): por que jogada começar
   //   som(nome, dados)   nota(força): a nota da música neste instante   vibra(ms)   encaixou(): a pessoa fez um encaixe   viuPonte()
   function fabrica(J) {
@@ -70,8 +70,8 @@
     function letreiro() {
       const l = [], S = dado(14), mats = materiais(), larg = W - 26, espaco = G.base - P.seguro.topo, linhas = root.Nome.linhas.map(q => ({ M: root.Letras.monta(q.texto), peq: q.pequena })), maxU = linhas.length > 2 ? 8 : 11;
       for (const q of linhas) q.u = q.peq ? 0 : entre(Math.floor(larg / q.M.w), 3, maxU); const menor = Math.min(...linhas.filter(q => !q.peq).map(q => q.u), maxU); for (const q of linhas) if (q.peq) q.u = entre(Math.min(R(menor * .445), Math.floor(larg * .74 / q.M.w)), 2, 4); else q.u = Math.min(q.u, menor + 1);
-      const alt = q => (7 + q.M.topo) * q.u + fundura(q.u), vao = 6, soma = () => linhas.reduce((a, q) => a + alt(q) + vao, 0); while (soma() > espaco * .483) { const maior = Math.max(...linhas.filter(z => !z.peq).map(z => z.u)), q = linhas.find(q => !q.peq && q.u > 3 && q.u >= maior); if (!q) break; q.u--; }
-      let y = P.seguro.topo + R(Math.max(20, (espaco - soma()) * .175)); { const q = linhas[0]; if (R((W + q.M.w * q.u) / 2) > P.ui.canto.x - 5) y = Math.max(y, P.ui.canto.pe + 3); } G.yNome = y; G.linhas = linhas; let n = 0;
+      const alt = q => (7 + q.M.topo) * q.u + fundura(q.u), vao = 6, soma = () => linhas.reduce((a, q) => a + alt(q) + vao, 0); const limite = P.ui.praca ? Math.min(espaco * .483, G.base - P.ui.canto.pe - 94) : espaco * .483; while (soma() > limite) { const maior = Math.max(...linhas.filter(z => !z.peq).map(z => z.u)), q = linhas.find(q => !q.peq && q.u > 3 && q.u >= maior); if (!q) break; q.u--; }
+      let y = P.seguro.topo + R(Math.max(20, (espaco - soma()) * .175)); { const q = linhas[0]; if (R((W + q.M.w * q.u) / 2) > P.ui.canto.x - 5 || (P.ui.praca && R((W - q.M.w * q.u) / 2) < P.ui.praca + 5)) y = Math.max(y, P.ui.canto.pe + (P.ui.praca ? 7 : 3)); } G.yNome = y; G.linhas = linhas; let n = 0;
       linhas.forEach((q, i) => {
         q.x = R((W - q.M.w * q.u) / 2); q.y = y + q.M.topo * q.u; y += alt(q) + vao; const cores = []; q.M.letras.forEach((_, z) => { let c = [0, 1, 2, 3, 0, 2, 1, 3][(z + i * 3) % 8]; const doC = q.M.cedilha && q.M.cedilha.l === z; if (doC && c === 1) c = 2; while (z && cores[z - 1] === c) c = (c + 1) % 4; if (doC && c === 1) c = 3; cores.push(c); });
         for (const p of root.Letras.emPecas(q.M)) {
@@ -93,7 +93,7 @@
     // Fundo permanente do vale. Na troca de tamanho a linha do lago acompanha a mesa.
     function chao() {
       const margem = Math.max(0, Math.ceil((root.innerWidth / P.p - W) / 2));
-      C.vale = root.ValeMenu(W, H, G, !!(Q.torre && Q.torre.blocos.length), margem);
+      C.vale = root.ValeMenu(W, H, G, !!(Q.torre && Q.torre.blocos.length), margem, Q.praca);
       C.fundo = C.vale.fundo;
       el.parentElement.querySelector('.mpanorama')?.remove();
       if (margem) {
@@ -312,10 +312,10 @@
     // ==================== Medir ====================
     function mede() {
       const r = el.getBoundingClientRect(), d = Math.max(1, Math.min(4, root.devicePixelRatio || 1)); P.p = Math.max(1.5, Math.floor(r.width / 192 * d) / d); W = P.W = Math.ceil(r.width / P.p); H = P.H = Math.ceil(r.height / P.p); el.style.setProperty('--p', P.p + 'px'); if (tela.width !== W || tela.height !== H) { tela.width = W; tela.height = H; } tela.style.width = W * P.p + 'px'; tela.style.height = H * P.p + 'px'; g0.imageSmoothingEnabled = false;
-      const u = J.ui(), a = v => R(v / P.p); P.seguro = { topo: a(u.seguro.topo), pe: a(u.seguro.pe) }; P.ui = { canto: { x: a(u.canto.x), pe: a(u.canto.pe) }, jogar: { x: a(u.jogar.x), y: a(u.jogar.y), w: a(u.jogar.w), h: a(u.jogar.h) } };
+      const u = J.ui(), a = v => R(v / P.p); P.seguro = { topo: a(u.seguro.topo), pe: a(u.seguro.pe) }; P.ui = { praca: u.praca ? a(u.praca.x + u.praca.w) : 0, canto: { x: a(u.canto.x), pe: a(u.canto.pe) }, jogar: { x: a(u.jogar.x), y: a(u.jogar.y), w: a(u.jogar.w), h: a(u.jogar.h) } };
     }
     function monta() {
-      mede(); if (W < 40 || H < 40) return false; Q = J.quem(); D = dado(23); C = {}; G = { base: P.ui.jogar.y - 9 }; letreiro(); G.ms = Math.max(9, Math.min(Math.floor((P.ui.jogar.w - 13) / N), Math.round(G.base * .050))); G.mx = P.ui.jogar.x + Math.ceil((P.ui.jogar.w - N * G.ms + 1) / 2); G.my = G.base - VE * G.ms; G.fileiras = (G.base - G.fimNome) / G.ms; roteiro = Mesa.roteiro({ materiais: Q.materiais }, Math.max(4.5, G.fileiras)); chao(); torre(); casinhas(); return true;
+      mede(); if (W < 40 || H < 40) return false; Q = J.quem(); D = dado(23); C = {}; G = { base: P.ui.jogar.y - 9 }; letreiro(); G.ms = Math.max(9, Math.min(Math.floor((P.ui.jogar.w - 13) / N), Math.round(G.base * .050), Q.praca ? Math.floor((G.base - G.fimNome - 40) / VE) : Infinity)); G.mx = P.ui.jogar.x + Math.ceil((P.ui.jogar.w - N * G.ms + 1) / 2); G.my = G.base - VE * G.ms; G.fileiras = (G.base - G.fimNome) / G.ms; roteiro = Mesa.roteiro({ materiais: Q.materiais }, Math.max(4.5, G.fileiras)); chao(); torre(); casinhas(); return true;
     }
 
     // ==================== O dedo ====================
@@ -330,6 +330,7 @@
       if (!vivo || coberto || saindo || dedo || e.button > 0) return; const [x, y] = onde(e); acorda(1200); J.tocou(); if (filme && filme.fase === 'ponte') { if (P.t - filme.t0 > 500) acabaPonte(); return; }   // durante a travessia, um toque pula pro fim. Antes dela, tudo responde como sempre: quem fecha a linha pode ser a própria pessoa
       if (Math.hypot(x - G.heroi.x, y - G.heroi.y + 5) < Math.max(10, 20 / P.p)) { pulo.heroi = pulo.ultimo = P.t; pulo.alto = 12; J.som('mePulo', { n: 5 }); J.vibra(8); return; }
       if (naPeca(x, y)) { const [a, b] = [G.mx + M.px * G.ms, Y(0) + M.py * G.ms]; dedo = { id: e.pointerId, x, y, x0: x, y0: y, gx: x - a, gy: y - b, andou: 0, toque: e.pointerType !== 'mouse' }; try { tela.setPointerCapture(e.pointerId); } catch (x) {} autos = Math.max(autos, 1); auto = Infinity; poe('segura', { ima: false, py0: M.py, v: 1 }); J.som('pick'); J.vibra(6); return acorda(); }
+      if (C.vale.naPraca(x, y) && J.abrePraca) return J.abrePraca();
       if (C.vale.carinho(x, y, P.t)) {
         J.som('mePulo', { n: 5 }); J.vibra(8);
         if (calmo()) {
@@ -356,7 +357,7 @@
     function joga() { if (!vivo || calmo()) return Promise.resolve(); saindo = agora(); filme = null; if (M && ['espera', 'arruma', 'volta', 'segura', 'leva'].includes(M.fase)) { M.pede = 0; if (M.fase === 'arruma') { M.px = M.V.peca.de; M.py = M.V.peca.espera; } poe('leva', { dela: true, de: [M.px, M.py], pata: false, dura: 90, v: 1 }); } acorda(1200); return new Promise(ok => setTimeout(ok, 170)); }
 
     return { abre, fecha, joga, redesenha, acorda, cobre(v) { coberto = v; if (!v) { antes = 0; acorda(); } }, get viva() { return vivo; }, ocupada: () => !!(vivo && !coberto && !calmo() && (agitada() || agora() < ativo)),
-      espia: () => ({ fase: M && M.fase, id: M && M.V.id, material: M ? M.V.peca.m : '', virada: M && M.V.virada, casas: M ? M.b.filter(v => v >= 0).length : 0, roteiro: roteiro.map(r => r[0]), vez, autos, quadros, custo, abrindo: abrindo && T0() < G.fimMonta + 500 ? abrindo : '', filme: filme && filme.fase, torre: C.torre ? Q.torre.blocos.length : 0, luz: !!(C.torre && C.torre.luz), casinhas: (C.casas || []).length, letras: [...new Set((G.pecas || []).map(p => p.mat).filter(Boolean))].sort(), correndo: !!raf, dormindo: !raf && !lento, W, H, p: P.p,
+      espia: () => ({ fase: M && M.fase, id: M && M.V.id, material: M ? M.V.peca.m : '', virada: M && M.V.virada, casas: M ? M.b.filter(v => v >= 0).length : 0, roteiro: roteiro.map(r => r[0]), vez, autos, quadros, custo, abrindo: abrindo && T0() < G.fimMonta + 500 ? abrindo : '', filme: filme && filme.fase, torre: C.torre ? Q.torre.blocos.length : 0, luz: !!(C.torre && C.torre.luz), praca: !!Q.praca, casinhas: (C.casas || []).length, letras: [...new Set((G.pecas || []).map(p => p.mat).filter(Boolean))].sort(), correndo: !!raf, dormindo: !raf && !lento, W, H, p: P.p,
         nome: !G.pecas ? null : { x: Math.min(...G.pecas.map(p => p.q.x + p.F.x)) * P.p, y: G.yNome * P.p, x2: Math.max(...G.pecas.map(p => p.q.x + p.F.x + p.F.F.w)) * P.p, y2: G.fimNome * P.p }, mesa: !G.ms ? null : { x: G.mx * P.p, y: G.my * P.p, w: N * G.ms * P.p, casa: G.ms * P.p }, peca: M ? { x: (G.mx + (M.px + M.V.peca.w / 2) * G.ms) * P.p, y: (Y(0) + (M.py + M.V.peca.h / 2) * G.ms) * P.p, topo: (Y(0) + M.py * G.ms) * P.p } : null, alvo: M ? { x: (G.mx + (M.V.peca.c + M.V.peca.w / 2) * G.ms) * P.p, y: (Y(0) + (M.V.peca.r + M.V.peca.h / 2) * G.ms) * P.p } : null, heroi: G.heroi && { x: G.heroi.x * P.p, y: (G.heroi.y - 5) * P.p } }) };
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this);

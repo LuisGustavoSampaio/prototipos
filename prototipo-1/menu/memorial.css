@@ -1,0 +1,82 @@
+/* Filme e painel de conquistas. Textos em HTML, com a arte na resolução nativa do Vale. */
+.prDialog{padding:0;border:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;background:#080c20;color:#fff6de;font:inherit;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+.prDialog[open]{display:flex;align-items:center;justify-content:center;flex-direction:column}
+.prDialog::backdrop{background:#070a1c}
+.prDialog canvas{width:100%;display:block;image-rendering:pixelated}
+.prDialog :is(h2,h3,p){padding:0;margin:0;font-weight:400}
+.prDialog button,#vicv button.prVer{font:400 21px/1 var(--font);min-height:44px;cursor:pointer}
+.prDialog button:focus-visible{outline:3px solid #fff9dd;outline-offset:2px}
+#renascer{overflow:hidden;background:radial-gradient(ellipse at center,#3c3261,#090d22 74%)}
+.prFilme{position:relative;flex:none;width:min(100vw,62.21vh,540px);width:min(100vw,62.21dvh,540px);aspect-ratio:224/360;container-type:inline-size;box-shadow:0 0 0 4px #08091c,0 0 0 6px #68618a,0 0 72px #050418}
+.prFilme canvas{position:absolute;inset:0}
+.prTitulo{position:absolute;top:6.8%;width:100%;text-align:center;text-shadow:0 .7cqw #2e1733}
+.prTitulo small{color:#fff3a5;font-size:5.9cqw;letter-spacing:.37cqw}
+.prTitulo h2{color:#fff4c5;font-size:13.1cqw;line-height:.81;letter-spacing:.4cqw;filter:drop-shadow(.65cqw 0 #21172d) drop-shadow(-.65cqw 0 #21172d) drop-shadow(0 .65cqw #21172d) drop-shadow(0 -.65cqw #21172d);text-shadow:0 1cqw #c37552,0 1.65cqw #592b39}
+.prTitulo strong{color:#ffdc55;font-size:16cqw;font-weight:400;text-shadow:0 1cqw #e27735,0 1.65cqw #712f34}
+.prFalas{position:absolute;left:5%;width:90%;top:73.4%}
+.prFala:not([hidden]){display:flex;align-items:center;gap:3cqw;background:#18263efa;border:.85cqw solid #090e21;box-shadow:inset 0 0 0 .5cqw #cf9959,0 .85cqw 0 #070a19;padding:2.45cqw 3cqw;line-height:1.02;font-size:5.65cqw}
+.prFala .bob{display:grid;place-items:center;flex:none;width:15cqw;height:auto}
+.prFala .bob svg{display:block;width:100%;height:auto}
+.prFala b{display:block;color:#ffcd5b;font-size:5.8cqw;font-weight:400;margin-bottom:.5cqw}
+.prFala.sombra{background:#190f2f;box-shadow:inset 0 0 0 .5cqw #7555a2,0 .85cqw #070a19;padding-left:4cqw}
+.prFala.sombra b{color:#dfb7ff}
+.prControles{position:absolute;bottom:1.6%;right:5%;display:flex;gap:2.7cqw;align-items:center}
+.prControles button{background:#0b0f23;border:0;box-shadow:none;padding:.65cqw 1.5cqw;color:#d4dbf5;font-size:5.3cqw;letter-spacing:.08cqw}
+.prControles button:active,.prControles button:hover{color:#fff5c2}
+.prControles .prMisterio{color:#d3b2ff}
+#pularRenascer i{display:inline-block;margin-left:2.5cqw;width:3.5cqw;height:3cqw;clip-path:polygon(0 0,70% 50%,70% 0,100% 0,100% 100%,70% 100%,70% 50%,0 100%);background:currentColor}
+#pracaCampeoes{padding:max(11px,env(safe-area-inset-top)) 9px max(13px,env(safe-area-inset-bottom));background:#070c1ddb;justify-content:flex-start}
+#pracaCampeoes::backdrop{background:#08122b66}
+.prPedestal{margin:auto;width:min(100%,414px);background:#121e31;box-shadow:0 0 0 3px #070e1d,0 0 0 5px #b48350,0 0 0 7px #151120,0 14px 60px #060a18;border:2px solid #f5c97d;flex:none;container-type:inline-size}
+.prHero{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:224/142;border-bottom:3px solid #b38350;background:#22284a}
+.prHero canvas{position:absolute;top:-75%;z-index:-1}
+.prHero h2{position:absolute;inset:0 0 auto 0;color:#ffe289;text-shadow:0 3px #66332d,0 4px #070e20;text-align:center;background:linear-gradient(#0b102bf7 0%,#0d122bc9 62%,transparent);font-size:9cqw;line-height:1;padding:2.4cqw 0 8cqw}
+.prDados,.prConquistas{text-align:center;padding:2.8cqw 3cqw 2.4cqw}
+.prPedestal h3{display:flex;align-items:center;justify-content:center;gap:2.8cqw;color:#ffdf90;font-size:6.6cqw;line-height:1}
+.prPedestal h3::before,.prPedestal h3::after{content:"";flex:1;height:2px;background:#785944;box-shadow:0 2px #0b111f}
+.prPlacar{display:flex;justify-content:space-evenly;padding:2.8cqw 0 1cqw;line-height:1;font-size:7cqw}
+.prPlacar>div{flex:1;display:grid;gap:.7cqw}
+.prPlacar>div+div{border-left:2px solid #2d4255}
+.prPlacar b{font-weight:400;color:#fff5cf}
+.prPlacar small,.prPedestal p{font-size:4.85cqw;color:#b5cbd6;line-height:1.05}
+.prPedestal p{margin:1.9cqw auto 0}
+.prPedestal .prDestaque b{font-weight:400;color:#ffd475}
+.prItens,.prBandeiras{display:flex;justify-content:space-evenly;gap:1cqw;margin:2.6cqw auto 0}
+.prItem,.prBand{flex:1;display:grid;justify-items:center;align-content:start;gap:1cqw;font-size:4.1cqw;line-height:1;min-width:0}
+.prItem i{display:grid;place-items:center;width:13cqw;height:13cqw;border:2px solid #060e1a;background:#273b4a;box-shadow:inset 0 2px #415e68,inset 0 -2px #0d1a26}
+.prItem svg{width:10cqw;height:10cqw}
+.prItem.eleita i{border-color:#ffcb55;background:#50392b;box-shadow:inset 0 2px #ffedbb,inset 0 -2px #d37b36}
+.prItem span{overflow-wrap:anywhere;width:100%}
+.prItem .prLongo{font-size:3.65cqw}
+.prConquistas{background:#0a1627;border-top:2px solid #2b384b}
+.prBand{color:var(--bandeira);font-size:5cqw}
+.prBand svg{width:10cqw;height:10.5cqw}
+.prLeitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.prBotoes{display:flex;gap:2.6cqw;padding:2.5cqw 3cqw 3.6cqw}
+.prBotoes button{flex:1;min-width:0;font-size:6cqw;padding:.7cqw}
+.prBotoes .prReplay{background:#24394b;color:#ffe9b5}
+#vicv .prVer{width:100%;background:#283353;color:#ffe192;border-color:#0e1226;box-shadow:inset 0 -3px #424b6d,0 3px #070d17}
+#menuv .ofLugar .prCoroa{position:absolute;top:1px;left:2px;z-index:3;width:17px;height:13px;pointer-events:none;filter:drop-shadow(1px 1px #190f20) drop-shadow(-1px -1px #190f20)}
+#menuv .prCoroa::after{content:"";display:block;width:100%;height:100%;background:var(--cor);clip-path:polygon(0 8%,30% 39%,50% 0,70% 39%,100% 8%,87% 73%,13% 73%,13% 81%,87% 81%,87% 100%,13% 100%,13% 73%)}
+@media(max-height:690px) and (orientation:portrait){
+  .prPedestal{max-width:52vh}
+  .prHero{aspect-ratio:224/128}
+  .prHero canvas{top:-87%}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .prPedestal{width:min(95vw,670px);display:grid;grid-template-columns:.87fr 1fr;container-type:normal}
+  .prPedestal section,.prBotoes{container-type:normal}
+  .prHero{grid-row:span 3;aspect-ratio:auto;border-bottom:0;container-type:inline-size}
+  .prHero canvas{top:50%;transform:translateY(-50%)}
+  .prHero h2{font-size:26px;padding-top:12px}
+  .prPedestal h3{font-size:19px}
+  .prDados,.prConquistas,.prBotoes{padding:6px}
+  .prItem .prLongo{font-size:12px}
+  .prItem,.prPlacar small,.prBand,.prPedestal p{font-size:15px;gap:2px}
+  .prPedestal p{margin-top:4px}
+  .prPlacar,.prBotoes button{font-size:20px;padding:4px}
+  .prItem i{width:32px;height:32px}
+  .prBotoes{gap:6px;padding:6px 7px 10px}
+  .prItem svg,.prBand svg{width:26px;height:26px}
+  .prItens,.prBandeiras{margin-top:4px;gap:2px}
+}

@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only dark">
 <title>Vale das Peças</title>
 <meta name="description" content="Encaixe blocos, construa a ponte com a sua última jogada, escolha o caminho e monte combinações de relíquias.">
-<link rel="stylesheet" href="lab/tela/fonte.css?v=travessia15a">
+<link rel="stylesheet" href="lab/tela/fonte.css?v=renascer1">
 <style>
 :root{color-scheme:only dark;--fp:1px;--pm:1.5px;--bg:#0f2427;--bg2:#12292d;--panel:#163236;--slot:#1f4247;--line:#061113;--ink:#f4f0e6;--mute:#a3bcba;--chips:#ffc53d;--mult:#ff6b57;--go:#34d399;--cell:40px;--gap:3px;--n:8;--m:16px;--px:3px;--mpx:2px;--font:'Jersey 10',ui-monospace,monospace}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:only dark}
@@ -352,7 +352,7 @@ canvas.fire{position:absolute;pointer-events:none;z-index:2;image-rendering:pixe
 #vicv .rels p{margin:0;font-size:18px;color:var(--ink)}
 #vicv .rcard{position:relative;width:58px;display:grid;justify-items:center;align-content:start;gap:3px}
 #vicv .rcard i{--cx:52px;display:grid;place-items:center;padding-bottom:3px;background:linear-gradient(var(--rt),#0d2023);border:3px solid var(--line);box-shadow:inset 0 -3px 0 var(--rc),inset 2px 2px 0 rgba(255,255,255,.07),0 3px 0 var(--line)}
-#vicv .rcard small{font-size:13px;line-height:1;color:var(--ink);text-align:center;white-space:nowrap;overflow:hidden;max-width:60px}
+#vicv .rcard small{font-size:13px;line-height:1;color:var(--ink);text-align:center;max-width:61px;white-space:normal;overflow-wrap:anywhere}
 #vicv .rcard b,#vicv .rcard .coin{font:400 17px/1 var(--font)}
 #vicv .rcard .coin{gap:4px;text-shadow:none}
 #vicv .rcard .coin::before{width:11px;height:11px;box-shadow:none}
@@ -1160,12 +1160,13 @@ body.aula .sbar .acts button{position:relative}
 @media(prefers-reduced-motion:reduce){.tool.chosen svg{animation:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="mapa/mapa.css?v=travessia15a">
-<link rel="stylesheet" href="broches/broches.css?v=travessia15a">
-<link rel="stylesheet" href="farol/farol.css?v=travessia15a">
-<link rel="stylesheet" href="caixa/caixa.css?v=travessia15a">
-<link rel="stylesheet" href="cidade/cidade.css?v=travessia15a">
-<link rel="stylesheet" href="menu/menu.css?v=travessia15a">
+<link rel="stylesheet" href="mapa/mapa.css?v=renascer1">
+<link rel="stylesheet" href="broches/broches.css?v=renascer1">
+<link rel="stylesheet" href="farol/farol.css?v=renascer1">
+<link rel="stylesheet" href="caixa/caixa.css?v=renascer1">
+<link rel="stylesheet" href="cidade/cidade.css?v=renascer1">
+<link rel="stylesheet" href="menu/menu.css?v=renascer1">
+<link rel="stylesheet" href="menu/memorial.css?v=renascer1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23061113' d='M0 0h12v12H0z'/%3E%3Cpath fill='%23ffc53d' d='M1 1h10v10H1z'/%3E%3Cpath fill='%23ffe49e' d='M1 1h10v1H2v9H1z'/%3E%3Cpath fill='%23b28a2b' d='M10 2h1v9H2v-1h8z'/%3E%3Cpath fill='%232a1d00' d='M3 4h2v3H3zm4 0h2v3H7zM5 8h2v1H5z'/%3E%3C/svg%3E">
 </head>
 <body class="abrindo">
@@ -1220,56 +1221,59 @@ body.aula .sbar .acts button{position:relative}
 <div id="brochev" role="dialog" aria-modal="true" aria-label="Broches da mochila" hidden></div>
 <div id="menuv" hidden></div>
 
-<script src="caixa/materiais.js?v=travessia15a"></script>
-<script src="cidade/regras.js?v=travessia15a"></script>
-<script src="core.js?v=travessia15a"></script>
-<script src="caixa/caixa.js?v=travessia15a"></script>
-<script src="caixa/arte.js?v=travessia15a"></script>
-<script src="caixa/sons.js?v=travessia15a"></script>
-<script src="caixa/demo.js?v=travessia15a"></script>
-<script src="caixa/escolha.js?v=travessia15a"></script>
-<script src="caixa/tela.js?v=travessia15a"></script>
-<script src="apoio.js?v=travessia15a"></script>
-<script src="bob.js?v=travessia15a"></script>
-<script src="mapa/regioes.js?v=travessia15a"></script>
-<script src="mapa/mapa.js?v=travessia15a"></script>
-<script src="mapa/tinta.js?v=travessia15a"></script>
-<script src="mapa/vale.js?v=travessia15a"></script>
-<script src="mapa/mina.js?v=travessia15a"></script>
-<script src="cidade/arte.js?v=travessia15a"></script>
-<script src="cidade/mundo.js?v=travessia15a"></script>
-<script src="cidade/sons.js?v=travessia15a"></script>
-<script src="cidade/tela.js?v=travessia15a"></script>
-<script src="mapa/cena.js?v=travessia15a"></script>
-<script src="mapa/sons.js?v=travessia15a"></script>
-<script src="mapa/tela.js?v=travessia15a"></script>
-<script src="broches/broches.js?v=travessia15a"></script>
-<script src="desafios.js?v=travessia15a"></script>
-<script src="broches/arte.js?v=travessia15a"></script>
-<script src="broches/tela.js?v=travessia15a"></script>
-<script src="farol/farol.js?v=travessia15a"></script>
-<script src="farol/arte.js?v=travessia15a"></script>
-<script src="farol/tela.js?v=travessia15a"></script>
-<script src="farol/cenas.js?v=travessia15a"></script>
-<script src="farol/ponte.js?v=travessia15a"></script>
-<script src="menu/nome.js?v=travessia15a"></script>
-<script src="menu/letras.js?v=travessia15a"></script>
-<script src="menu/mesa.js?v=travessia15a"></script>
-<script src="menu/descobertas.js?v=travessia15a"></script>
-<script src="menu/arte.js?v=travessia15a"></script>
-<script src="menu/sons.js?v=travessia15a"></script>
-<script src="menu/vale.js?v=travessia15a"></script>
-<script src="menu/cena.js?v=travessia15a"></script>
-<script src="menu/retratos.js?v=travessia15a"></script>
-<script src="menu/oficina.js?v=travessia15a"></script>
-<script src="menu/colecao.js?v=travessia15a"></script>
-<script src="menu/tela.js?v=travessia15a"></script>
-<script src="lab/nucleo/regras.js?v=travessia15a"></script>
-<script src="lab/nucleo/registro.js?v=travessia15a"></script>
-<script src="lab/nucleo/robos.js?v=travessia15a"></script>
-<script src="lab/nucleo/simula.js?v=travessia15a"></script>
-<script src="lab/nucleo/resumo.js?v=travessia15a"></script>
-<script src="lab/nucleo/cidade.js?v=travessia15a"></script>
+<script src="caixa/materiais.js?v=renascer1"></script>
+<script src="cidade/regras.js?v=renascer1"></script>
+<script src="core.js?v=renascer1"></script>
+<script src="caixa/caixa.js?v=renascer1"></script>
+<script src="caixa/arte.js?v=renascer1"></script>
+<script src="caixa/sons.js?v=renascer1"></script>
+<script src="caixa/demo.js?v=renascer1"></script>
+<script src="caixa/escolha.js?v=renascer1"></script>
+<script src="caixa/tela.js?v=renascer1"></script>
+<script src="apoio.js?v=renascer1"></script>
+<script src="bob.js?v=renascer1"></script>
+<script src="mapa/regioes.js?v=renascer1"></script>
+<script src="mapa/mapa.js?v=renascer1"></script>
+<script src="mapa/tinta.js?v=renascer1"></script>
+<script src="mapa/vale.js?v=renascer1"></script>
+<script src="mapa/mina.js?v=renascer1"></script>
+<script src="cidade/arte.js?v=renascer1"></script>
+<script src="cidade/mundo.js?v=renascer1"></script>
+<script src="cidade/sons.js?v=renascer1"></script>
+<script src="cidade/tela.js?v=renascer1"></script>
+<script src="mapa/cena.js?v=renascer1"></script>
+<script src="mapa/sons.js?v=renascer1"></script>
+<script src="mapa/tela.js?v=renascer1"></script>
+<script src="broches/broches.js?v=renascer1"></script>
+<script src="desafios.js?v=renascer1"></script>
+<script src="broches/arte.js?v=renascer1"></script>
+<script src="broches/tela.js?v=renascer1"></script>
+<script src="farol/farol.js?v=renascer1"></script>
+<script src="farol/arte.js?v=renascer1"></script>
+<script src="farol/tela.js?v=renascer1"></script>
+<script src="farol/cenas.js?v=renascer1"></script>
+<script src="farol/ponte.js?v=renascer1"></script>
+<script src="menu/nome.js?v=renascer1"></script>
+<script src="menu/letras.js?v=renascer1"></script>
+<script src="menu/mesa.js?v=renascer1"></script>
+<script src="menu/descobertas.js?v=renascer1"></script>
+<script src="menu/arte.js?v=renascer1"></script>
+<script src="menu/sons.js?v=renascer1"></script>
+<script src="menu/vale.js?v=renascer1"></script>
+<script src="menu/cena.js?v=renascer1"></script>
+<script src="menu/retratos.js?v=renascer1"></script>
+<script src="menu/oficina.js?v=renascer1"></script>
+<script src="menu/praca.js?v=renascer1"></script>
+<script src="menu/renascer.js?v=renascer1"></script>
+<script src="menu/memorial.js?v=renascer1"></script>
+<script src="menu/colecao.js?v=renascer1"></script>
+<script src="menu/tela.js?v=renascer1"></script>
+<script src="lab/nucleo/regras.js?v=renascer1"></script>
+<script src="lab/nucleo/registro.js?v=renascer1"></script>
+<script src="lab/nucleo/robos.js?v=renascer1"></script>
+<script src="lab/nucleo/simula.js?v=renascer1"></script>
+<script src="lab/nucleo/resumo.js?v=renascer1"></script>
+<script src="lab/nucleo/cidade.js?v=renascer1"></script>
 <script>
 {
   // As regras são as de core.js. A única diferença é que vencer uma fase conclui o lugar dela no mapa.
@@ -3674,7 +3678,17 @@ body.aula .sbar .acts button{position:relative}
   // ---------- Vitória da run: a build campeã ----------
   let vicRun = 0, vicSkip = false;
   function showVictory() {
-    const animate = !S.victoryShown && !reduce;   // a animação roda uma vez; voltando das Opções a tela já vem pronta
+    if ($('renascer')) return;
+    const marco = conquista && conquista.run === S ? conquista : null;
+    if (marco && marco.inedita && !marco.viu) {
+      marco.viu = true;
+      const run = S;
+      return memorial.cena(marco.dados, () => {
+        if (S === run) showVictory();
+      });
+    }
+    // Depois do filme, o placar já vem inteiro e pode ser consultado sem nova espera.
+    const animate = !S.victoryShown && !reduce && !marco?.inedita;   // a animação roda uma vez; voltando das Opções a tela já vem pronta
     S.victoryShown = true;
     const id = ++vicRun; vicSkip = !animate;
     hideTip(); closeCoach(); closeModal(); E.shopv.hidden = true; E.shopv.classList.remove('prep');
@@ -3705,6 +3719,15 @@ body.aula .sbar .acts button{position:relative}
       rec + (daTorre() ? '<div class="tfimv' + H + '" id="vtor">' + daTorre() + '</div>' : '') + '<div class="bfim' + H + '" id="vbro">' + desafioFaixa() + broche.faixa(S) + '</div><div class="vacts' + H + '" id="vacts"><p class="fimProt">' + (S.cidade ? 'O Carregador descansa, e a cidade pousou no Vale.' : 'Na próxima aventura, uma escada sobe daqui até a Cidade Suspensa.') + '</p>' + acts + '</div>' +
       '<details class="' + H + '" id="vdet"><summary>Detalhes da partida</summary>' + statsHTML() + '</details></div>';
     document.body.appendChild(v);
+    if (marco) {
+      const p = v.querySelector('.fimProt');
+      if (marco.inedita) p.textContent = 'Sua última linha virou a base da Praça dos Campeões.';
+      else if (marco.bandeira) p.textContent = 'A bandeira do ' + diffName(S.diff) + ' chegou à Praça dos Campeões!';
+      else if (marco.novas.length) p.textContent = marco.novas.length === 1 ? 'Uma nova coroa na Coleção!' : marco.novas.length + ' novas coroas na Coleção!';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'prVer'; b.textContent = 'Ver Praça dos Campeões';
+      b.onclick = () => { vicSkip = true; Sfx.play('pick'); memorial.abre(marco.dados); };
+      p.after(b);
+    }
     v.addEventListener('pointerdown', e => { if (!e.target.closest('button,summary,details')) vicSkip = true; });
     v.addEventListener('click', e => {
       if (e.target.closest('[data-a=retoma]')) return largaTeste();
@@ -3717,7 +3740,7 @@ body.aula .sbar .acts button{position:relative}
       try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (err) {}
       partir();
     });
-    if (animate) playVictory(v, id, rows, ups.length);
+    if (animate) playVictory(v, id, rows, ups.length); else v.querySelector('button.main')?.focus({ preventScroll: true });
   }
   async function playVictory(v, id, rows, nUps) {
     const w = ms => vicSkip ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
@@ -4900,7 +4923,7 @@ body.aula .sbar .acts button{position:relative}
     Sfx.play('place');
   });
   document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape' || $('renascer') || $('pracaCampeoes')) return;
     if (coachOn) closeCoach();
     else if (!E.tip.hidden) hideTip();
     else if (!E.modal.hidden && E.card.dataset.tela === 'opcoes') showState();
@@ -5737,9 +5760,27 @@ body.aula .sbar .acts button{position:relative}
   function dadosCol() {
     const g = lida(COL_KEY), T = lida(SAVE_KEY), torre = () => window.Farol.arruma(lida('minas-do-eco-2-farol')); if (g && g.v >= 2) return Desc.arruma(g); if (g) { const d = Desc.renova(g, { S: T, farol: torre() }); gravaCol(d); return d; } const D = Desc.semeia(Desc.vazio(Date.now()), { S: boa(T) && !deTeste(T) ? T : null, broches: Broches.arruma(lida(BROCHES_KEY)), farol: torre(), caixa: lida('minas-do-eco-2-heranca') || {}, dicas: seen, recorde: lida(REC_KEY) || {}, viagens }); gravaCol(D); return D;
   }
+  // A coleção sabe se o Carregador já caiu, mas as versões antigas não guardavam a build.
+  const PRACA_KEY = 'minas-do-eco-2-praca', Praca = window.Praca;
+  let pracaVolatil = null, conquista = null;
+  const lePraca = d => Praca.le(pracaVolatil || lida(PRACA_KEY), d);
+  const memorial = window.Memorial.cria({
+    som: Sfx.play, vibra: vibe, silencio: v => Music.silencio(v), reduz: () => reduce, bob: () => bobHTML('feliz', false),
+    nome: id => C.RELICS[id].name, icone: iconSVG, diff: diffName, cores: COLORS, num,
+  });
+  function consagra(d, ev) {
+    if (!Praca.venceu(S) || conquista?.run === S || atrasada()) return;
+    const p = lePraca(d), evento = Praca.registra(p, S, ev, d);
+    if (!evento) return;
+    try { localStorage.setItem(PRACA_KEY, JSON.stringify(p)); pracaVolatil = null; }
+    catch (e) { pracaVolatil = p; }
+    conquista = { ...evento, run: S, dados: Praca.vista(p) };
+  }
   // Olha a aventura de agora (e a jogada, se houver uma). Pode ser chamado à vontade: só grava se mudou alguma coisa
   function anota(ev) {
-    if (!S || !S.mapa || !praValer(S) || Aula.ativa) return; const d = dadosCol(), antes = JSON.stringify(d); Desc.olha(d, S, Broches.arruma(lida(BROCHES_KEY)).tem); if (ev) Desc.jogada(d, S, ev); if (!emAndamento(S)) Desc.termina(d, S); if (JSON.stringify(d) !== antes) gravaCol(d);
+    if (!S || !S.mapa || !praValer(S) || Aula.ativa) return; const d = dadosCol(), antes = JSON.stringify(d);
+    if (S.status === 'victory') consagra(d, ev);
+    Desc.olha(d, S, Broches.arruma(lida(BROCHES_KEY)).tem); if (ev) Desc.jogada(d, S, ev); if (!emAndamento(S)) Desc.termina(d, S); if (JSON.stringify(d) !== antes) gravaCol(d);
   }
   // ---------- Desafios ----------
   // O que a pessoa já cumpriu mora neste aparelho, fora da partida, como os broches. A regra está em core.js, a contabilidade em desafios.js
@@ -5759,6 +5800,7 @@ body.aula .sbar .acts button{position:relative}
   }
   // A tela deixa de ter uma aventura. O que está guardado no aparelho não muda: quem grava por cima é a próxima, na hora em que ela começar
   function semAventura() {
+    conquista = null;
     vicRun++; vicSkip = true; const v = $('vicv'); if (v) v.remove(); closeModal(); fechaPremios(); E.shopv.hidden = true; $('app').classList.remove('gray'); E.board.classList.remove('lose'); $('bar').classList.remove('full', 'near'); Fogo.out(true); cidade.limpa(); zeraItens(); shopKey = -1; shopSel = null; busy = false; hudKey = ''; S = null; mapa.some(); resetCalc(); renderAll();
   }
   const vaiProMenu = () => !Aula.ativa && !deTeste(S);
@@ -5772,17 +5814,20 @@ body.aula .sbar .acts button{position:relative}
     recua() { if (busy || drag || mapa.trocando) return false; if (!E.modal.hidden && E.card.dataset.tela === 'opcoes') { showState(); return true; } if (broche.aberta) { if (largaBroches) largaBroches(); return true; } return false; },
     // No meio de uma conta ou de uma cena do mapa não dá pra sair. Sem aventura na tela, o mapa atrás do cartão é só paisagem
     pode() {
+      if ($('renascer') || $('pracaCampeoes')) return false;
       if (!S) return !busy && !mapa.trocando && !broche.aberta && !Lab.aberto && !document.querySelector('.mcortina'); if (Aula.ativa || busy || drag || saindo || mapa.trocando || Lab.aberto || caixa.aberta || broche.aberta || $('sumv') || document.querySelector('.mcortina')) return false; if (mapa.on) { const m = mapa.espia(); if (m.ocupado || m.tocando) return false; } return true;
     },
     // quem desistiu de começar outra volta a ter a sua: na tela, inteira, e não só guardada
     recolhe() { Music.fundo(true); largou = false; Aula.larga(); hideTip(); closeCoach(); OfferReveal.stop(); if (S && emAndamento(S)) { guarda(); closeModal(); fechaPremios(); E.shopv.hidden = true; E.shopv.inert = false; E.shopv.classList.remove('baixa'); } else { semAventura(); const T = esperando(); if (T) retoma(T); } },
-    quem(d) { const V = farol.obra.desenho(), luz = !!V.acesa && V.pronta; return { materiais: d.tem.materiais, minas: d.tem.regioes.includes('mina'), cidade: d.tem.regioes.includes('cidade'), carregador: d.venceu.includes('carregador'), torre: V.blocos.length ? V : null, luz, ponte: luz && !d.cenas.ponte }; },
+    praca(fechar) { return memorial.abre(Praca.vista(lePraca(dadosCol())), fechar); },
+    quem(d) { const V = farol.obra.desenho(), luz = !!V.acesa && V.pronta; return { praca: Praca.vista(lePraca(d)), materiais: d.tem.materiais, minas: d.tem.regioes.includes('mina'), cidade: d.tem.regioes.includes('cidade'), carregador: d.venceu.includes('carregador'), torre: V.blocos.length ? V : null, luz, ponte: luz && !d.cenas.ponte }; },
     ajustes: {
       ve: k => k === 'reduz' ? reduce : settings[k],
       poe(k, v) { settings[k] = v; try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (e) {} if (k === 'music') Music.toggle(); else if (k === 'musicVol') Music.setVolume(); else if (k === 'reduz') poeCalmo(); else if (k === 'sound') Sfx.init(); },
     },
     colecao: {
       carta: id => C.cartaDe(id, Mapa.HOJE.fragil), raro: r => ({ nome: C.RARITY[r].name, cor: RARC[r] }), icone: iconSVG, item: id => ({ nome: C.ITEMS[id].name, texto: C.ITEMS[id].desc, svg: MINI[id] }), broches: { usa: () => broche.usa, progresso: id => broche.progresso(id) },
+      coroas: () => lePraca().coroas,
       desafio: relic => Des.de(leDes(), relic),
       recorde: () => lida(REC_KEY) || {}, dificuldades: Object.keys(C.CONFIG.difficulties).map(k => [k, diffName(k)]), torre: () => farol.obra.desenho(),
     },
@@ -5832,6 +5877,7 @@ body.aula .sbar .acts button{position:relative}
     redesenha() { joiaDeAgora(); checaSaida(); renderAll(true); dica(); },
     // o que está na frente da pessoa agora, pra saber de quem é o tempo que passa
     onde() {
+      if ($('renascer')) return 'transicao'; if ($('pracaCampeoes')) return 'pausa';
       if (menu.aberto) return 'pausa'; if (broche.aberta) return 'broches';
       if (caixa.aberta) return 'caixa';
       if (!E.modal.hidden) return 'pausa'; if (!E.coach.hidden) return 'dicas'; if (document.querySelector('.mcortina')) return 'transicao'; if ($('sumv')) return 'placar'; if ($('vicv')) return 'fim';
@@ -5855,11 +5901,11 @@ body.aula .sbar .acts button{position:relative}
   if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data ? hot.data : {});
 }
 </script>
-<script src="lab/tela/dados.js?v=travessia15a"></script>
-<script src="lab/tela/medidor.js?v=travessia15a"></script>
-<script src="lab/tela/graficos.js?v=travessia15a"></script>
-<script src="lab/tela/resultados.js?v=travessia15a"></script>
-<script src="lab/tela/painel.js?v=travessia15a"></script>
-<script src="lab/tela/cidade.js?v=travessia15a"></script>
+<script src="lab/tela/dados.js?v=renascer1"></script>
+<script src="lab/tela/medidor.js?v=renascer1"></script>
+<script src="lab/tela/graficos.js?v=renascer1"></script>
+<script src="lab/tela/resultados.js?v=renascer1"></script>
+<script src="lab/tela/painel.js?v=renascer1"></script>
+<script src="lab/tela/cidade.js?v=renascer1"></script>
 </body>
 </html>
