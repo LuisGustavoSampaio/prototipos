@@ -9,7 +9,12 @@
     final: 'The Final Battle · RedStone128', vitoria: 'O Vale renasceu',
   };
   const temas = {};
-  for (const [id, name] of Object.entries(faixas)) temas[id] = { id, name, url: 'musica/' + id + '.mp3?v=1' };
+  // O índice vem no começo do M4A, para não esperar um grande trecho do MP3 em redes lentas.
+  const aac = document.createElement('audio').canPlayType('audio/mp4; codecs="mp4a.40.2"');
+  for (const [id, name] of Object.entries(faixas)) {
+    const base = 'musica/' + id, mp3 = base + '.mp3?v=1';
+    temas[id] = { id, name, url: aac ? base + '.m4a?v=1' : mp3, reserva: aac ? mp3 : null };
+  }
   const intensidade = { menu: .86, mapa: .73, loja: .8, vale: .92, minas: .96, cidade: .91, chefe: .94, final: 1, vitoria: .93 };
   const continua = new Set(['menu', 'mapa', 'loja', 'vale', 'minas', 'cidade']);
 
@@ -17,7 +22,7 @@
     const canais = [], posicoes = new Map(), falhou = new Set();
     let minhas = [], indice = 0, versao = 0, onChange = () => {};
     let atual = null, entrando = null, ligada = false, pausa = document.hidden, silencio = false;
-    let lugar = 'menu', aguarda = 0, relogio = 0;
+    let lugar = 'menu', relogio = 0;
     const volume = () => Math.min(1, Math.max(0, Number(settings.musicVol) || 0));
     const muda = () => onChange();
     const mudo = () => !settings.music || !volume() || silencio || lugar === 'derrota' || lugar === 'queda';
@@ -39,20 +44,30 @@
       if (!g) a.volume = 0;
       const v = { a, g, ctx, faixa: null, alvo: 0, pedido: 0, fim: 0, inicio: 0, de: 0 };
       a.onplaying = () => {
-        if (v !== entrando || pausa || mudo()) return;
-        const tempo = lugar === 'final' || lugar === 'chefe' || lugar === 'vitoria' ? .85 : 1.35;
-        if (atual) rampa(atual, 0, tempo);
-        atual = v; entrando = null;
-        rampa(v, nivel(), tempo); muda();
+        if (v === entrando && !pausa && !mudo()) assume(v);
       };
       a.onerror = () => {
+        // Há aparelhos que anunciam AAC mas falham ao decodificar. Tenta o MP3 uma vez.
+        const arquivo = v.arquivo;
+        if (arquivo?.reserva) {
+          arquivo.url = arquivo.reserva; arquivo.reserva = null;
+          if (v === entrando) { carrega(v, arquivo, v.repetindo); if (!pausa) toca(v); return; }
+        } else if (v.faixa) falhou.add(v.faixa);
         if (v !== entrando && v !== atual) return;
-        falhou.add(v.faixa);
         if (v === atual) atual = null;
         if (v === entrando) entrando = null;
         para(v); muda();
       };
       return v;
+    }
+
+    function assume(v) {
+      // A volta da própria faixa acompanha o final gravado. A troca de tela é bem mais curta.
+      const tempo = v.repetindo ? 1.35 : ['final', 'chefe', 'vitoria'].includes(lugar) ? .22 : .32;
+      v.repetindo = false;
+      if (atual) rampa(atual, 0, tempo);
+      atual = v; entrando = null;
+      rampa(v, nivel(), tempo); muda();
     }
 
     function rampa(v, alvo, tempo) {
@@ -87,13 +102,32 @@
       });
     }
 
-    function entra(v, faixa, repetindo) {
-      entrando = v; v.faixa = faixa; v.bloqueado = false;
-      const ponto = !repetindo && posicoes.get(faixa.id);
-      v.a.onloadedmetadata = () => {
-        if (ponto && ponto < v.a.duration - 3) v.a.currentTime = ponto;
+    function carrega(v, faixa, repetindo) {
+      const a = v.a, ponto = !repetindo && posicoes.get(faixa.id);
+      const posiciona = () => {
+        const inicio = ponto && ponto < a.duration - 3 ? ponto : 0;
+        if (Math.abs(inicio - a.currentTime) > .04) a.currentTime = inicio;
       };
-      v.pronta = true; v.a.src = faixa.url;
+      // Reutiliza o áudio já carregado sem reiniciar o download nem a busca no arquivo.
+      if (v.arquivo !== faixa || a.error) {
+        v.arquivo = faixa; a.preload = 'auto'; a.src = faixa.url;
+      }
+      a.onloadedmetadata = posiciona;
+      if (a.readyState >= 1) posiciona();
+    }
+
+    // Durante a caminhada ou o placar, prepara só o destino confirmado no canal livre.
+    function prepara(id) {
+      if (!ligada || pausa || !settings.music || !volume() || minhas.length || navigator.connection?.saveData) return;
+      const faixa = temas[id], v = canais.find(c => !c.faixa);
+      if (!v || !faixa || falhou.has(faixa) || canais.some(c => c.faixa === faixa)) return;
+      carrega(v, faixa, false);
+    }
+
+    function entra(v, faixa, repetindo) {
+      entrando = v; v.faixa = faixa; v.bloqueado = false; v.repetindo = repetindo;
+      v.pronta = true;
+      carrega(v, faixa, repetindo);
       toca(v);
     }
 
@@ -113,8 +147,6 @@
       const agora = performance.now();
       const nova = cena(lugar);
       if (nova !== lugar) {
-        // Não interrompe uma música só porque a pessoa atravessou o mapa para ir à loja.
-        aguarda = nova === 'mapa' && atual && lugar !== 'menu' ? agora + 1300 : 0;
         lugar = nova;
         if (lugar !== 'vitoria') posicoes.delete('vitoria');
       }
@@ -135,7 +167,6 @@
         if (!canais.some(v => v.faixa) && (!settings.music || !volume())) pararRelogio();
         return;
       }
-      if (agora < aguarda) return;
       let proxima = escolha();
       const repete = atual && atual.faixa === proxima && (atual.a.ended || atual.a.duration - atual.a.currentTime < 1.65);
       if (repete && minhas.length > 1 && !entrando) {
@@ -143,13 +174,20 @@
         proxima = escolha();
       }
       if (entrando && entrando.faixa !== proxima) { para(entrando); entrando = null; }
-      if (atual) rampa(atual, proxima ? nivel() : 0, .33);
+      if (atual && (!proxima || atual.faixa === proxima)) rampa(atual, proxima ? nivel() : 0, .16);
       if (gesto) for (const v of [atual, entrando]) {
         if (v && (v.bloqueado || v.a.paused && !v.a.ended)) { v.bloqueado = false; toca(v); }
       }
       if (!proxima || entrando || (atual?.faixa === proxima && !repete)) return;
-      // Espera a voz anterior terminar de sair e a nova começar de verdade, mesmo numa rede lenta.
-      const livre = canais.find(v => !v.faixa);
+      // Voltar logo para a tela anterior inverte a transição. Um terceiro destino
+      // libera o canal em saída sem cortar a música que ainda está em primeiro plano.
+      const saida = canais.find(v => v.faixa && v !== atual);
+      if (saida) {
+        if (!repete && saida.faixa === proxima && !saida.a.paused && !saida.a.ended) assume(saida);
+        else rampa(saida, 0, .045);
+        return;
+      }
+      const livre = canais.find(v => !v.faixa && v.arquivo === proxima) || canais.find(v => !v.faixa);
       if (livre) entra(livre, proxima, repete);
     }
 
@@ -165,7 +203,7 @@
     function preparaTroca() {
       if (!navigator.vendor?.includes('Apple') || !navigator.maxTouchPoints) return;
       const v = canais[1];
-      if (!v || v.faixa || v.pronta) return;
+      if (!v || v.faixa || v.pronta || v.arquivo) return;
       v.a.src = 'data:audio/wav;base64,UklGRjQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YRAAAAAAAAAAAAAAAAAAAAAAAAAA';
       v.pronta = true;
       v.a.play()?.catch(() => { v.pronta = false; });
@@ -199,7 +237,7 @@
     const now = () => atual?.faixa.name || '';
     const tocando = v => !v.a.paused && !v.a.ended && v.a.readyState >= 2;
     return {
-      load, start, pause, resume,
+      load, start, pause, resume, prepara, sincroniza: () => atualiza(),
       next() { if (minhas.length) indice = (indice + 1) % minhas.length; start(); },
       setVolume() { if (settings.music && volume()) start(); else atualiza(); muda(); },
       toggle() { if (settings.music) start(); else atualiza(); muda(); },

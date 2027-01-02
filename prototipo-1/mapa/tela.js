@@ -245,7 +245,7 @@
     async function vai(id) {
       const S = J.estado(); if (!S || ocupado || !podeIr(id)) return; if (M.tipo(S, id).tela === 'ponte') return J.ponte();   // quem confirma é a tela das relíquias
       if (bobAli) J.ouviu(bobAli); cena.acaba(); const v = nos[id], de = M.aqui(S), k = de + '>' + id, minha = ++vez;
-      ocupado = tocando = true; vel = 1; J.liga(); recolhe(); cam.solta = false; eu.cara = ''; eu.seta = false; for (const o of lista) o.seta = false;
+      ocupado = tocando = true; vel = 1; J.liga(); J.preparaMusica?.(id); recolhe(); cam.solta = false; eu.cara = ''; eu.seta = false; for (const o of lista) o.seta = false;
       if (eu.no === id) await pulinho(10, 210);
       else {
         abandona(S, id); const n = mundo.trilhas[k].length, ms = entre(n * 5.6, 640, 900), c0 = cam.y, c1 = quadroDe(id, 0); let foot = -1; if (nos[de]) nos[de].comigo = false; andados.push([k, 0]); eu.no = null; eu.anda = true; abreNevoa(reg.nos[id].ve[0], ms); som('mPulo');
@@ -254,6 +254,7 @@
       if (minha !== vez) return; chega(v); await dorme(150); if (minha !== vez) return;
       // a escolha vale a partir daqui, e já fica guardada antes de a tela trocar
       const t = M.entra(S, id); J.guarda(); if (!t) { ocupado = tocando = false; le(); oferece(); return; }
+      J.sincronizaMusica?.();
       const c = naTela(v.x, v.y - 10); if (t === 'portao') { J.entrou(t, id); let toca; await cortina(c.x, c.y, v.cor, () => { toca = mostra({ novo: true }); }); return toca(); }
       await cortina(c.x, c.y, v.cor, () => { some(); J.entrou(t, id); }); J.abriu(t, id);
     }
@@ -450,9 +451,10 @@
     // no lugar da tela em que eles estão. Eles atravessam a cortina e viram a ponte
     let trocando = false;
     async function volta(o, antes) {
+      J.sincronizaMusica?.();
       let toca; trocando = true; const S = J.estado(), viva = o.blocos && o.blocos.length && (S.mapa.travessia || S.mapa.abre), t = performance.now();
       const pega = (g, abrindo) => { if (abrindo) return filme ? filme.pinta(g) : false; const e = entre((performance.now() - t) / 160), an = papel(g); for (const b of o.blocos) { const s = b.s / U; bloco((b.x - dx) / U, b.y / U - 3 * entra(e), s, s, b.cor); } papel(an); return true; };
-      await cortina(o.x || innerWidth / 2, o.y || innerHeight * .6, viva ? o.blocos.map(b => b.cor) : o.cor || VERDE, () => { trocando = false; antes(); toca = mostra(o); }, viva ? { sobre: pega, relogio: () => filme ? filme.t : 1e4 } : {}); if (toca) toca();
+      await cortina(o.x || innerWidth / 2, o.y || innerHeight * .6, viva ? o.blocos.map(b => b.cor) : o.cor || VERDE, () => { trocando = false; antes(); toca = mostra(o); J.sincronizaMusica?.(); }, viva ? { sobre: pega, relogio: () => filme ? filme.t : 1e4 } : {}); if (toca) toca();
     }
 
     // ==================== Dedo e teclado ====================

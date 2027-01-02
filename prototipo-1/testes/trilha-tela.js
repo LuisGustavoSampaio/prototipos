@@ -113,8 +113,10 @@ const testes = {
     await abreMenu(P, loja()); await P.toca('#mJogar');
     await P.espera('Jogo.onde() === "loja" && !document.getElementById("shopv").hidden', 'loja');
     const bob = await tocando(P, 'loja');
+    await P.espera('document.querySelector("#shopv .sbar:not(.lock) [data-s=next]") !== null', 'botão da loja liberado');
     await P.toca('#shopv [data-s=next]'); await P.espera('Jogo.onde() === "mapa"', 'o mapa após a loja');
-    // A loja ainda toca por um instante quando a pessoa só está de passagem pelo mapa.
+    // A música entra junto com o mapa, sem a antiga espera de 1,3 s.
+    await P.espera('gameDebug.trilha().id === "mapa" && gameDebug.trilha().ativas === 1', 'transição curta da loja ao mapa', 1000);
     await tocando(P, 'mapa', bob.src);
   },
   async 'regiões e chefes ao continuar aventuras salvas'(P) {

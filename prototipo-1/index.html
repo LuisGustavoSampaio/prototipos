@@ -1243,7 +1243,7 @@ body.aula .sbar .acts button{position:relative}
 <script src="cidade/tela.js?v=trilhas1"></script>
 <script src="mapa/cena.js?v=trilhas1"></script>
 <script src="mapa/sons.js?v=trilhas1"></script>
-<script src="mapa/tela.js?v=trilhas1"></script>
+<script src="mapa/tela.js?v=trilhas2"></script>
 <script src="broches/broches.js?v=trilhas1"></script>
 <script src="desafios.js?v=trilhas1"></script>
 <script src="broches/arte.js?v=trilhas1"></script>
@@ -1259,7 +1259,7 @@ body.aula .sbar .acts button{position:relative}
 <script src="menu/descobertas.js?v=trilhas1"></script>
 <script src="menu/arte.js?v=trilhas1"></script>
 <script src="menu/sons.js?v=trilhas1"></script>
-<script src="musica/trilha.js?v=trilhas1"></script>
+<script src="musica/trilha.js?v=trilhas2"></script>
 <script src="menu/vale.js?v=trilhas1"></script>
 <script src="menu/cena.js?v=trilhas1"></script>
 <script src="menu/retratos.js?v=trilhas1"></script>
@@ -1268,7 +1268,7 @@ body.aula .sbar .acts button{position:relative}
 <script src="menu/renascer.js?v=trilhas1"></script>
 <script src="menu/memorial.js?v=trilhas1"></script>
 <script src="menu/colecao.js?v=trilhas1"></script>
-<script src="menu/tela.js?v=trilhas1"></script>
+<script src="menu/tela.js?v=trilhas2"></script>
 <script src="lab/nucleo/regras.js?v=trilhas1"></script>
 <script src="lab/nucleo/registro.js?v=trilhas1"></script>
 <script src="lab/nucleo/robos.js?v=trilhas1"></script>
@@ -1708,7 +1708,10 @@ body.aula .sbar .acts button{position:relative}
     if (S.status === 'lost') return 'derrota';
     if (emFesta || $('sumv') || (busy && S.status === 'shop' && !mapa.on)) return anterior;
     if (!S.mapa.dentro) return 'mapa';
-    const id = Mapa.aqui(S), tela = Mapa.tipo(S, id).tela;
+    return temaDoLugar(S, Mapa.aqui(S));
+  }
+  function temaDoLugar(S, id) {
+    const tela = Mapa.tipo(S, id).tela;
     if (['loja', 'bau', 'forja'].includes(tela)) return 'loja';
     if (tela !== 'fase') return 'mapa';
     if (Mapa.lugar(S, id).tipo === 'chefe') return id === 'carregador' ? 'final' : 'chefe';
@@ -3408,8 +3411,9 @@ body.aula .sbar .acts button{position:relative}
     if (S.status === 'play') { dica(); return; }
     busy = true;
     // meta batida: comemora, mostra o placar da fase e volta pro mapa
-    if (S.status === 'shop') { setTimeout(() => winSummary().then(o => voltaDaFase(o)), reduce ? 60 : 90); return; }
+    if (S.status === 'shop') { Music.prepara('mapa'); setTimeout(() => winSummary().then(o => voltaDaFase(o)), reduce ? 60 : 90); return; }
     if (S.status === 'lost') { broche.terminou(S); farol.termina(S); loseMoment().then(() => { busy = false; showState(); }); return; }
+    Music.prepara('vitoria');
     // chefe vencido: a queda dele é no mapa, e a tela de vitória vem depois
     recordInfo(); broche.terminou(S); farol.termina(S);   // o recorde e o broche valem desde já, mesmo se a pessoa fechar a página no meio da comemoração
     setTimeout(async () => { await festa(true); Fogo.out(); voltaDaFase({ venceu: true }); }, reduce ? 60 : 90);
@@ -4638,6 +4642,7 @@ body.aula .sbar .acts button{position:relative}
   const mapa = window.MapaTela($('mapav'), {
     estado: () => S, guarda, num, vibra: vibe, get reduz() { return reduce; }, parado: () => menu.aberto,
     liga() { Sfx.init(); Music.start(); }, som: Sfx.play,
+    preparaMusica: id => Music.prepara(temaDoLugar(S, id)), sincronizaMusica: Music.sincroniza,
     entrou: tela => { broche.recolhe(); TELAS[tela].entra(); }, abriu: tela => TELAS[tela].abre(),
     fim: () => showVictory(), opcoes: () => showOptions(), balcao: sobeBalcao,
     viagens: () => viagens, viajou() { viagens++; try { localStorage.setItem(VIAGENS, viagens); } catch (e) {} },
@@ -5668,7 +5673,12 @@ body.aula .sbar .acts button{position:relative}
   const vaiProMenu = () => !Aula.ativa && !deTeste(S);
   menu = window.MenuTela($('menuv'), {
     som: Sfx.play, vibra: vibe, faiscas: burst, num, reduz: () => reduce, flutua: () => settings.float !== false && !reduce, liga() { Sfx.init(); Music.start(); }, nota(v) { Sfx.play('meNota', { f: 523.25, v }); }, dados: dadosCol, grava: gravaCol,
-    cortina: (x, y, cor, troca, o) => mapa.cortina(x, y, cor, troca, o), adianta: ms => mapa.adianta(ms),
+    preparaMusica(T) { Music.prepara(T?.mapa?.dentro ? temaDoLugar(T, Mapa.aqui(T)) : 'mapa'); },
+    cortina(x, y, cor, troca, o) {
+      if (!menu.aberto) Music.prepara('menu');
+      return mapa.cortina(x, y, cor, () => { troca(); Music.sincroniza(); }, o);
+    },
+    adianta: ms => mapa.adianta(ms),
     // a aventura que o Continuar mostra: a que está na tela ou, se a tela não tem nenhuma, a que está guardada
     aventura() { if (S) return emAndamento(S) && !deTeste(S) ? S : null; return esperando(); },
     mostra() { if (!S) { const T = guardada(); if (T && !deTeste(T)) retoma(T); } showState(); dica(); },

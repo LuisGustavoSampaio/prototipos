@@ -96,7 +96,9 @@
 
     // Sair pro jogo. A peça encaixa, a linha acende e a cortina nasce dela: quem aperta Jogar faz o primeiro encaixe. O toque já vale; nada espera a animação
     async function sai(troca) {
-      if (indo || !aberto) return; indo = true; J.som('meVai'); J.vibra([14, 24, 26]); await cena.joga(); const e = cena.espia().alvo, r = palco.getBoundingClientRect();
+      if (indo || !aberto) return; indo = true;
+      if (troca === J.mostra) J.preparaMusica?.(J.aventura());
+      J.som('meVai'); J.vibra([14, 24, 26]); await cena.joga(); const e = cena.espia().alvo, r = palco.getBoundingClientRect();
       try { await J.cortina(e ? r.left + e.x : innerWidth / 2, e ? r.top + e.y : innerHeight * .7, '#ffc53d', () => { some(); empilha('jogo', vem); troca(); }); } finally { indo = false; }
     }
 

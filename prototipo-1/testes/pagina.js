@@ -3,7 +3,7 @@
 // Cada página nasce num espaço separado, como uma aba anônima nova: nenhum teste enxerga o que outro guardou, e nada do seu navegador é tocado.
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), { spawn } = require('child_process');
 const dorme = ms => new Promise(r => setTimeout(r, ms));
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mp3': 'audio/mpeg' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4' };
 
 function acha() {
   const e = process.env, l = [e.NAVEGADOR, ...[e['ProgramFiles(x86)'], e.ProgramFiles, e.LOCALAPPDATA].filter(Boolean).flatMap(p => [path.join(p, 'Microsoft/Edge/Application/msedge.exe'), path.join(p, 'Google/Chrome/Application/chrome.exe')]),
@@ -18,11 +18,11 @@ async function abre(raiz) {
     const u = decodeURIComponent(q.url.split('?')[0]), manda = (n, t, b) => { r.writeHead(n, { 'Content-Type': t, 'Cache-Control': 'no-store' }); r.end(b); }; if (u === '/vazia') return manda(200, TIPOS['.html'], '<!doctype html><meta charset="utf-8">vazia');
     const f = path.join(raiz, u === '/' ? 'index.html' : u); if (!f.startsWith(raiz) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return manda(404, 'text/plain', 'nada aqui');
     // O navegador só avança de volta ao ponto da música se o servidor permitir buscar por trecho.
-    if (path.extname(f) === '.mp3') {
+    if (['.mp3', '.m4a'].includes(path.extname(f))) {
       const total = fs.statSync(f).size, parte = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range || '');
       const inicio = parte ? +parte[1] : 0, fim = parte?.[2] ? Math.min(total - 1, +parte[2]) : total - 1;
       if (inicio > fim) { r.writeHead(416, { 'Content-Range': 'bytes */' + total }); return r.end(); }
-      const headers = { 'Content-Type': TIPOS['.mp3'], 'Accept-Ranges': 'bytes', 'Content-Length': fim - inicio + 1 };
+      const headers = { 'Content-Type': TIPOS[path.extname(f)], 'Accept-Ranges': 'bytes', 'Content-Length': fim - inicio + 1 };
       if (parte) headers['Content-Range'] = 'bytes ' + inicio + '-' + fim + '/' + total;
       r.writeHead(parte ? 206 : 200, headers);
       return fs.createReadStream(f, { start: inicio, end: fim }).pipe(r);
